@@ -1,11 +1,14 @@
 /**
- * Zero-asset Web Audio API Studio Metrology Synthesizer.
- * Muted by default; safely initializes AudioContext on first explicit user enable.
- * Designed for crisp, restrained architectural acoustic cues (never noisy or gimmicky).
+ * Zero-asset Web Audio API Tactile Keycap Synthesizer.
+ * Muted by default; tuned for warm, ultra-low-fatigue mechanical typing / archival
+ * card-riffle acoustics (short 10-45ms low-passed wood/keycap impulses, zero harsh
+ * sawtooth waves, zero high-pitched piercing sines).
  */
 
 class RemandSoundEngine {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
   private enabled = false;
   private lastTickAt = 0;
 
@@ -18,7 +21,12 @@ class RemandSoundEngine {
     if (next) {
       const ctx = this.ensureContext();
       if (ctx) {
-        this.playToggleOn(ctx);
+        this.triggerKeyTap(ctx, ctx.currentTime, {
+          bodyFreq: 260,
+          clickFreq: 1350,
+          gain: 0.24,
+          duration: 0.026,
+        });
       }
     }
   }
@@ -31,6 +39,28 @@ class RemandSoundEngine {
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
+
+      // Global warm low-pass shelf + restrained master gain so nothing ever pierces
+      const warmth = this.ctx.createBiquadFilter();
+      warmth.type = "lowpass";
+      warmth.frequency.setValueAtTime(2200, this.ctx.currentTime);
+      warmth.Q.setValueAtTime(0.7, this.ctx.currentTime);
+
+      const master = this.ctx.createGain();
+      master.gain.setValueAtTime(0.32, this.ctx.currentTime);
+
+      master.connect(warmth);
+      warmth.connect(this.ctx.destination);
+      this.masterGain = master;
+
+      // Pre-build a short reusable noise burst buffer for crisp PBT keycap transients
+      const len = Math.floor(this.ctx.sampleRate * 0.045);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+      }
+      this.noiseBuffer = buf;
     }
     if (this.ctx.state === "suspended") {
       void this.ctx.resume();
@@ -38,181 +68,184 @@ class RemandSoundEngine {
     return this.ctx;
   }
 
-  private playToggleOn(ctx: AudioContext): void {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(780, now + 0.075);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.045, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.1);
+  /**
+   * Core mechanical keycap ("thock") primitive:
+   * 1) Tiny filtered noise transient (finger hitting keycap)
+   * 2) Ultra-short pitched woody body resonance (switch bottom-out)
+   */
+  private triggerKeyTap(
+    ctx: AudioContext,
+    atTime: number,
+    opts: { bodyFreq: number; clickFreq: number; gain: number; duration: number },
+  ): void {
+    if (!this.masterGain) return;
+    const { bodyFreq, clickFreq, gain, duration } = opts;
+
+    // 1. Soft keycap transient
+    if (this.noiseBuffer) {
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(clickFreq, atTime);
+      bp.Q.setValueAtTime(1.1, atTime);
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(gain * 0.55, atTime);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, atTime + Math.min(0.022, duration));
+
+      noise.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(this.masterGain);
+      noise.start(atTime);
+      noise.stop(atTime + 0.03);
+    }
+
+    // 2. Warm woody bottom-out resonance
+    const body = ctx.createOscillator();
+    const bGain = ctx.createGain();
+    body.type = "triangle";
+    body.frequency.setValueAtTime(bodyFreq, atTime);
+    body.frequency.exponentialRampToValueAtTime(Math.max(55, bodyFreq * 0.56), atTime + duration);
+
+    bGain.gain.setValueAtTime(0.0001, atTime);
+    bGain.gain.linearRampToValueAtTime(gain, atTime + 0.0025);
+    bGain.gain.exponentialRampToValueAtTime(0.0001, atTime + duration);
+
+    body.connect(bGain);
+    bGain.connect(this.masterGain);
+    body.start(atTime);
+    body.stop(atTime + duration + 0.008);
   }
 
-  /** Crisp mechanical ruling stamp when user selects SHIP or HOLD */
+  /** Satisfying weighted spacebar / Return key thock when locking SHIP or HOLD */
   public playRuleStamp(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Low tactile thump
-    const sub = ctx.createOscillator();
-    const subGain = ctx.createGain();
-    sub.type = "triangle";
-    sub.frequency.setValueAtTime(140, now);
-    sub.frequency.exponentialRampToValueAtTime(48, now + 0.12);
-    subGain.gain.setValueAtTime(0.09, now);
-    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-    sub.connect(subGain);
-    subGain.connect(ctx.destination);
-    sub.start(now);
-    sub.stop(now + 0.14);
-
-    // High precision click
-    const click = ctx.createOscillator();
-    const clickGain = ctx.createGain();
-    click.type = "sine";
-    click.frequency.setValueAtTime(1320, now);
-    clickGain.gain.setValueAtTime(0.03, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
-    click.connect(clickGain);
-    clickGain.connect(ctx.destination);
-    click.start(now);
-    click.stop(now + 0.04);
+    this.triggerKeyTap(ctx, now, {
+      bodyFreq: 165,
+      clickFreq: 1050,
+      gain: 0.42,
+      duration: 0.048,
+    });
   }
 
-  /** Sweeping sparse-pixel fracture & linear SSA scan across 1.65M tokens */
+  /** Gentle mechanical typing riffle as the scanline sweeps across 1.65M tokens */
   public playPixelFracture(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Filtered white-noise optical sweep
-    const duration = 0.65;
-    const bufferSize = Math.floor(ctx.sampleRate * duration);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.55));
-    }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.Q.setValueAtTime(3.2, now);
-    filter.frequency.setValueAtTime(340, now);
-    filter.frequency.exponentialRampToValueAtTime(2800, now + 0.45);
-    filter.frequency.exponentialRampToValueAtTime(920, now + duration);
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start(now);
-    noise.stop(now + duration + 0.02);
+    // 7 whisper-soft tactile taps (like brisk typing / flipping thick archival cards)
+    const offsets = [0.02, 0.085, 0.145, 0.21, 0.28, 0.355, 0.44];
+    offsets.forEach((dt, idx) => {
+      const jitter = (idx % 2 === 0 ? 1 : -1) * 18;
+      this.triggerKeyTap(ctx, now + dt, {
+        bodyFreq: 210 + idx * 14 + jitter,
+        clickFreq: 1150 + idx * 65,
+        gain: 0.14 + (idx === offsets.length - 1 ? 0.06 : 0),
+        duration: 0.022,
+      });
+    });
   }
 
-  /** Clean harmonic fifth chime when SubQ SSA locks onto distributed anchors */
+  /** Soft double-tap wooden confirmation when SubQ SSA settles onto anchors */
   public playSsaLock(isShip: boolean): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const freqs = isShip ? [440, 659.25, 880] : [392, 523.25, 622.25];
 
-    freqs.forEach((f, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      const t = now + idx * 0.045;
-      osc.frequency.setValueAtTime(f, t);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.032, t + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.36);
+    // Gentle muted marimba-like double tap (ascending for SHIP, grounded for HOLD)
+    this.triggerKeyTap(ctx, now, {
+      bodyFreq: 280,
+      clickFreq: 1300,
+      gain: 0.22,
+      duration: 0.04,
+    });
+    this.triggerKeyTap(ctx, now + 0.075, {
+      bodyFreq: isShip ? 355 : 220,
+      clickFreq: isShip ? 1500 : 980,
+      gain: 0.25,
+      duration: 0.055,
     });
   }
 
-  /** Dull damped double-bounce when toggling BM25 RAG lexical echo trap */
+  /** Soft muted double-bump when toggling BM25 RAG lexical echo trap */
   public playRagEcho(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    [0, 0.11, 0.22].forEach((offset, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      const t = now + offset;
-      osc.frequency.setValueAtTime(210 - idx * 24, t);
-      gain.gain.setValueAtTime(0.035 / (idx + 1), t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.09);
+    this.triggerKeyTap(ctx, now, {
+      bodyFreq: 175,
+      clickFreq: 820,
+      gain: 0.22,
+      duration: 0.032,
+    });
+    this.triggerKeyTap(ctx, now + 0.085, {
+      bodyFreq: 145,
+      clickFreq: 720,
+      gain: 0.15,
+      duration: 0.03,
     });
   }
 
-  /** Subtle throttled metrology tick when scrubbing the optical loupe or waveform */
+  /** Whisper-quiet PBT keycap micro-tick while scrubbing optical field or waveform */
   public playLoupeTick(intensity = 0.3): void {
     if (!this.enabled) return;
     const perfNow = performance.now();
-    if (perfNow - this.lastTickAt < 55) return;
+    if (perfNow - this.lastTickAt < 92) return;
     this.lastTickAt = perfNow;
 
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
     const clamped = Math.max(0, Math.min(1, intensity));
-    osc.frequency.setValueAtTime(640 + clamped * 920, now);
-    gain.gain.setValueAtTime(0.012 + clamped * 0.018, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.03);
+
+    this.triggerKeyTap(ctx, now, {
+      bodyFreq: 215 + clamped * 135,
+      clickFreq: 1000 + clamped * 480,
+      gain: 0.07 + clamped * 0.07,
+      duration: 0.016,
+    });
   }
 
-  /** Crisp step pulse during live Docker verification replay */
+  /** Crisp typewriter carriage tap for each Docker verification step */
   public playReplayPulse(status: "PASS" | "FAIL"): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = status === "PASS" ? "sine" : "sawtooth";
-    osc.frequency.setValueAtTime(status === "PASS" ? 587.33 : 196, now);
-    if (status === "FAIL") {
-      osc.frequency.linearRampToValueAtTime(155, now + 0.16);
+
+    if (status === "PASS") {
+      this.triggerKeyTap(ctx, now, {
+        bodyFreq: 310,
+        clickFreq: 1400,
+        gain: 0.22,
+        duration: 0.034,
+      });
+    } else {
+      // Soft damped double-thock on FAIL (zero harsh sawtooth)
+      this.triggerKeyTap(ctx, now, {
+        bodyFreq: 160,
+        clickFreq: 850,
+        gain: 0.26,
+        duration: 0.04,
+      });
+      this.triggerKeyTap(ctx, now + 0.07, {
+        bodyFreq: 132,
+        clickFreq: 720,
+        gain: 0.18,
+        duration: 0.038,
+      });
     }
-    gain.gain.setValueAtTime(status === "PASS" ? 0.028 : 0.022, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.2);
   }
 }
 
