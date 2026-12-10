@@ -26,6 +26,7 @@ build/
 web/node_modules/
 web/dist/
 web/.vite/
+*.tsbuildinfo
 .vercel/
 
 # Demo capture artifacts (raw takes)

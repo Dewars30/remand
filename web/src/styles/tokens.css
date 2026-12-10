@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   REMAND — Subquadratic Metrology Design Tokens (Locked v1.0)
+   Contract: docs/DESIGN_SPEC.md
+   Zero drop shadows · 2px max radius · 4px rhythm · Warm Paper vs Obsidian
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #0a0b0d;
+  --bg-surface: #111317;
+  --bg-terminal: #07080a;
+  --bg-cell-idle: #181b21;
+  --bg-cell-rag: #2e3440;
+  --bg-paper: #f5f2eb;
+  --bg-paper-inset: #ebe7dd;
+
+  /* Ink */
+  --ink-primary: #f4f3ee;
+  --ink-secondary: #b5bac4;
+  --ink-muted: #7a808a;
+  --ink-paper: #121316;
+  --ink-paper-muted: #525660;
+
+  /* Structural Rules & Corner Reticles */
+  --grid-hairline: rgba(244, 243, 238, 0.1);
+  --grid-hairline-paper: rgba(18, 19, 22, 0.14);
+  --bracket-stroke: rgba(244, 243, 238, 0.34);
+
+  /* Semantic Signals */
+  --sig-verified: #22c58b;
+  --sig-violation: #e5484d;
+  --sig-commitment: #3b82f6;
+  --sig-superseded: #eab308;
+  --sig-scanline: #f4f3ee;
+
+  /* Typography */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Geometry */
+  --radius-control: 2px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    box-shadow: none;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 8px × 8px corner registration reticles — strictly for the 3 primary active instruments */
+.reticle-frame {
+  position: relative;
+  border: 1px solid var(--grid-hairline);
+  border-radius: var(--radius-control);
+}
+
+.reticle-frame::before,
+.reticle-frame::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+}
+
+.reticle-frame::before {
+  background:
+    linear-gradient(to right, var(--bracket-stroke) 1px, transparent 1px) 0 0 / 8px 8px no-repeat,
+    linear-gradient(to bottom, var(--bracket-stroke) 1px, transparent 1px) 0 0 / 8px 8px no-repeat,
+    linear-gradient(to left, var(--bracket-stroke) 1px, transparent 1px) 100% 0 / 8px 8px no-repeat,
+    linear-gradient(to bottom, var(--bracket-stroke) 1px, transparent 1px) 100% 0 / 8px 8px
+      no-repeat;
+}
+
+.reticle-frame::after {
+  background:
+    linear-gradient(to right, var(--bracket-stroke) 1px, transparent 1px) 0 100% / 8px 8px
+      no-repeat,
+    linear-gradient(to top, var(--bracket-stroke) 1px, transparent 1px) 0 100% / 8px 8px no-repeat,
+    linear-gradient(to left, var(--bracket-stroke) 1px, transparent 1px) 100% 100% / 8px 8px
+      no-repeat,
+    linear-gradient(to top, var(--bracket-stroke) 1px, transparent 1px) 100% 100% / 8px 8px
+      no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
