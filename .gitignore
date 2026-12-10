@@ -28,6 +28,7 @@ web/dist/
 web/.vite/
 *.tsbuildinfo
 .vercel/
+.remand-writ/
 
 # Demo capture artifacts (raw takes)
 scripts/takes/

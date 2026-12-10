@@ -92,7 +92,8 @@ def bundle() -> None:
 @app.command()
 def replay(
     mission: str = typer.Option(
-        "all", help="Mission slug ('all', 'mission_01_organic', or 'mission_02_flip')."
+        "all",
+        help="Mission slug ('all', 'mission_01_organic', 'mission_02_flip', 'mission_03_multihop_flip').",
     ),
 ) -> None:
     """Run deterministic Docker replay and emit SHA-256 verified receipts."""
@@ -113,10 +114,11 @@ def replay(
 @app.command()
 def eval(
     mission: str = typer.Option(
-        "all", help="Mission slug ('all', 'mission_01_organic', or 'mission_02_flip')."
+        "all",
+        help="Mission slug ('all', 'mission_01_organic', 'mission_02_flip', 'mission_03_multihop_flip').",
     ),
 ) -> None:
-    """Run Fair 3-Way + L2-Ablation evaluation (Conditions A, B, C, D)."""
+    """Run Fair 4-Arm + L2-Ablation evaluation (Conditions A, B0, B1, C, D)."""
     from rich.table import Table
 
     from remand.eval.benchmark import run_full_benchmark
@@ -124,7 +126,7 @@ def eval(
     target = None if mission == "all" else [mission]
     results = run_full_benchmark(missions=target)
 
-    table = Table(title="REMAND — Fair 3-Way + L2-Ablation Evaluation")
+    table = Table(title="REMAND — Fair 4-Arm + L2-Ablation Evaluation")
     table.add_column("Mission")
     table.add_column("Truth")
     table.add_column("Cond")
@@ -149,6 +151,47 @@ def eval(
                 f"{c_data['latency_ms'] / 1000:.1f}s",
             )
     console.print(table)
+
+
+@app.command()
+def writ(
+    repo: str = typer.Option(".", help="Path to local git repository."),
+    base: str = typer.Option("HEAD~1", help="Base git ref for provenance cutoff and diff."),
+    head: str = typer.Option("HEAD", help="Head git ref to audit."),
+    trace: str | None = typer.Option(None, help="Optional JSON agent trajectory trace file."),
+    out: str | None = typer.Option(None, help="Output path for signed decision_ledger.json."),
+    dry_run: bool = typer.Option(
+        False,
+        help="Compile L1-L4 bundle and emit token/hash ledger without calling SubQ API.",
+    ),
+) -> None:
+    """Issue a signed Remand Writ (Decision Ledger) for any local repo or PR diff."""
+    from pathlib import Path
+
+    from remand.writ import run_writ
+
+    ledger = run_writ(
+        Path(repo),
+        base_ref=base,
+        head_ref=head,
+        trace_path=Path(trace) if trace else None,
+        out_path=Path(out) if out else None,
+        dry_run=dry_run,
+    )
+    verdict = ledger["verdict"]
+    color = {"SHIP": "green", "HOLD": "red", "ABSTAIN": "yellow", "DRY_RUN": "cyan"}.get(
+        verdict, "white"
+    )
+    console.print(
+        f"[{color}]REMAND WRIT: {verdict}[/{color}] | "
+        f"tokens={ledger['unique_tokens_total']:,} | writ_sha256={ledger['writ_sha256'][:16]}"
+    )
+    if ledger.get("headline_finding"):
+        console.print(f"Finding: {ledger['headline_finding']}")
+    if verdict == "HOLD":
+        raise typer.Exit(code=2)
+    if verdict == "ABSTAIN":
+        raise typer.Exit(code=3)
 
 
 if __name__ == "__main__":

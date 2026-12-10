@@ -1,0 +1,47 @@
+name: Remand Writ (Full-Record PR Audit)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Base git ref (e.g. origin/main or HEAD~1)
+        required: true
+        default: HEAD~1
+      head_ref:
+        description: Head git ref to audit
+        required: true
+        default: HEAD
+      dry_run:
+        description: Compile Decision Ledger offline without SubQ API call
+        type: boolean
+        required: true
+        default: true
+
+jobs:
+  remand-writ:
+    name: Issue Signed Remand Writ
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Run remand writ
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ] || [ -z "${SUBQ_API_KEY:-}" ]; then
+            uv run remand writ --repo . --base "${{ inputs.base_ref }}" --head "${{ inputs.head_ref }}" --out decision_ledger.json --dry-run
+          else
+            uv run remand writ --repo . --base "${{ inputs.base_ref }}" --head "${{ inputs.head_ref }}" --out decision_ledger.json
+          fi
+      - name: Upload signed Decision Ledger
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remand-decision-ledger
+          path: decision_ledger.json
