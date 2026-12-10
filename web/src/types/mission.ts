@@ -1,4 +1,5 @@
 export type LayerName = "L1_REPO" | "L2_GOVERNANCE" | "L3_TRAJECTORY" | "L4_HANDOFF";
+export type MissionId = "mission_01_organic" | "mission_02_flip" | "mission_03_multihop_flip";
 export type VerdictLabel = "SHIP" | "HOLD" | "ABSTAIN";
 export type EvidenceSlot =
   | "ORIGINAL_COMMITMENT"
@@ -184,6 +185,28 @@ export interface ConditionBOverlay {
   };
 }
 
+export interface CrossExamProbe {
+  probe_id: string;
+  title: string;
+  question: string;
+  answer: string;
+  cited_record_ids: string[];
+  prompt_tokens: number;
+  cached_tokens: number;
+  cache_hit_ratio: number;
+  completion_tokens: number;
+  latency_ms: number;
+  estimated_cost_usd: number;
+}
+
+export interface CrossExamArtifact {
+  mission_id: string;
+  model: string;
+  prefix_sha256: string;
+  unique_tokens_total: number;
+  probes: CrossExamProbe[];
+}
+
 export interface MissionBundle {
   manifest: MissionManifest;
   handoff: HandoffArtifact;
@@ -192,6 +215,7 @@ export interface MissionBundle {
   replay: ReplayReceipt;
   evidenceRecords: Record<string, RawEvidenceRecord>;
   overlay: ConditionBOverlay;
+  crossExam?: CrossExamArtifact;
 }
 
 export interface EvalConditionResult {

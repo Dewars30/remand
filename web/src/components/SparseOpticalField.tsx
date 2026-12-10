@@ -49,7 +49,7 @@ const LAYER_META: Array<{ id: LayerName; short: string; color: string }> = [
 
 function anchorColor(anchor: EvidenceAnchor): string {
   if (anchor.status === "SUPERSEDED") return "#F5C518";
-  if (anchor.record_id === "L2-0410") return "#F5C518";
+  if (anchor.record_id === "L2-0410" || anchor.record_id === "L2-0411") return "#F5C518";
   if (anchor.layer === "L1_REPO") return "#2450D6";
   if (anchor.layer === "L2_GOVERNANCE") return "#F5C518";
   if (anchor.layer === "L3_TRAJECTORY") return "#E03E36";
@@ -413,7 +413,7 @@ export function SparseOpticalField({
         ctx.font = '600 13px "Manrope", sans-serif';
         ctx.fillStyle = "#F5C518";
         ctx.fillText(
-          "BM25 Lexical Echo Trap: 0 chunks retrieved from L1 Repository or L2 Governance -> ABSTAIN (0/2)",
+          "BM25 Lexical Echo Trap: 0 chunks retrieved from L1 Repository or L2 Governance -> ABSTAIN (0/3)",
           padX + 8,
           44,
         );
@@ -440,7 +440,7 @@ export function SparseOpticalField({
         ctx.font = '600 13px "Manrope", sans-serif';
         ctx.fillStyle = "#C4C4CC";
         ctx.fillText(
-          `96K Rolling + rg Agent: ${overlay.b1_iterative_agent.tool_turns_used} sequential tool calls (2/2 tie on exact keywords, 0% prefix reuse)`,
+          `96K Rolling + rg Agent: ${overlay.b1_iterative_agent.tool_turns_used} tool calls · ${overlay.b1_iterative_agent.verdict} (2/3 overall — fails 2-hop vocabulary gap)`,
           padX + 8,
           44,
         );
@@ -762,9 +762,9 @@ export function SparseOpticalField({
           >
             {(
               [
-                ["none", "SubQ SSA (2/2)"],
-                ["b0_rag", "BM25 RAG (0/2)"],
-                ["b1_agent", "96K + rg Agent"],
+                ["none", "SubQ SSA (3/3)"],
+                ["b0_rag", "BM25 RAG (0/3)"],
+                ["b1_agent", "96K + rg (2/3)"],
               ] as [RetrievalOverlayMode, string][]
             ).map(([mode, label]) => {
               const active = physicsMode === mode;

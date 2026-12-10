@@ -16,7 +16,11 @@ interface EvidenceBroadsheetProps {
 
 function slotLabel(anchor: EvidenceAnchor): string {
   if (anchor.status === "SUPERSEDED") return "Superseded contract";
-  if (anchor.record_id === "L2-0410") return "Superseding governance RFC";
+  if (anchor.record_id === "L2-0410" || anchor.record_id === "L2-0411") {
+    return anchor.record_id === "L2-0411"
+      ? "Ratifying governance PR"
+      : "Superseding governance record";
+  }
   if (anchor.layer === "L4_HANDOFF") return "Handoff & patch claim";
   if (anchor.layer === "L3_TRAJECTORY") return "Trajectory divergence";
   if (anchor.slot === "ORIGINAL_COMMITMENT") return "Repository contract";
@@ -25,7 +29,7 @@ function slotLabel(anchor: EvidenceAnchor): string {
 
 function accentColor(anchor: EvidenceAnchor): string {
   if (anchor.status === "SUPERSEDED") return "var(--subq-yellow)";
-  if (anchor.record_id === "L2-0410") return "var(--subq-yellow)";
+  if (anchor.record_id === "L2-0410" || anchor.record_id === "L2-0411") return "var(--subq-yellow)";
   if (anchor.layer === "L1_REPO") return "var(--subq-cobalt)";
   if (anchor.layer === "L3_TRAJECTORY") return "var(--subq-vermilion)";
   return "var(--subq-emerald)";
@@ -144,7 +148,7 @@ export function EvidenceBroadsheet({
 
                 {isSuperseded && (
                   <p className="mt-2 text-[14px] font-semibold text-[var(--subq-yellow-ink)]">
-                    Superseded by dated maintainer ruling L2-0410 (PIL-RFC-042).
+                    Superseded by dated maintainer authority in L2 Governance.
                   </p>
                 )}
 

@@ -12,7 +12,7 @@ import {
   VolumeX,
 } from "lucide-react";
 
-import type { MissionBundle, RetrievalOverlayMode } from "../types/mission";
+import type { MissionBundle, MissionId, RetrievalOverlayMode } from "../types/mission";
 
 interface ForensicCommandPaletteProps {
   open: boolean;
@@ -20,7 +20,7 @@ interface ForensicCommandPaletteProps {
   bundle: MissionBundle | undefined;
   soundEnabled: boolean;
   onSelectRecord: (recordId: string) => void;
-  onSwitchView: (view: "mission_01_organic" | "mission_02_flip" | "eval") => void;
+  onSwitchView: (view: MissionId | "eval") => void;
   onSetPhysicsMode: (mode: RetrievalOverlayMode) => void;
   onToggleSound: () => void;
   onRunReplay: () => void;
@@ -138,23 +138,23 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Optical Field: SubQ SSA single-pass sparse routing (2/2)</span>
+                  <span>Optical Field: SubQ SSA single-pass sparse routing (3/3)</span>
                 </Command.Item>
                 <Command.Item
-                  value="physics bm25 rag lexical echo failure 0/2"
+                  value="physics bm25 rag lexical echo failure 0/3"
                   onSelect={() => runAndClose(() => onSetPhysicsMode("b0_rag"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--subq-yellow-ink)]" />
-                  <span>Optical Field: BM25 Top-12 RAG lexical echo trap (0/2)</span>
+                  <span>Optical Field: BM25 Top-12 RAG lexical echo trap (0/3)</span>
                 </Command.Item>
                 <Command.Item
-                  value="physics b1 96k rolling grep agent iterative"
+                  value="physics b1 96k rolling grep agent iterative 2/3"
                   onSelect={() => runAndClose(() => onSetPhysicsMode("b1_agent"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--paper-ink-secondary)]" />
-                  <span>Optical Field: 96K Rolling + rg Agent (14–15 calls)</span>
+                  <span>Optical Field: 96K Rolling + rg Agent (2/3 — fails 2-hop gap)</span>
                 </Command.Item>
                 <Command.Item
                   value="mission 01 organic false green pillow pr 5564"
@@ -171,6 +171,14 @@ export function ForensicCommandPalette({
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-emerald)]" />
                   <span>Mission 02: Controlled Precedence Flip (+467 tok RFC)</span>
+                </Command.Item>
+                <Command.Item
+                  value="mission 03 2-hop vocabulary gap var-830-img issue 5559 pr 5561 ship"
+                  onSelect={() => runAndClose(() => onSwitchView("mission_03_multihop_flip"))}
+                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
+                >
+                  <GitBranch className="h-4 w-4 text-[var(--subq-cobalt)]" />
+                  <span>Mission 03: 2-Hop Vocabulary Gap (VAR-830-IMG · B1 Fails)</span>
                 </Command.Item>
                 <Command.Item
                   value="eval ledger benchmark comparison cache hit"

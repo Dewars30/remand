@@ -1,10 +1,10 @@
 import { ArrowRight } from "lucide-react";
 
-import type { EvalConditionResult, EvalResults } from "../types/mission";
+import type { EvalConditionResult, EvalResults, MissionId } from "../types/mission";
 
 interface EvalStageProps {
   evalResults: EvalResults;
-  onSelectMission: (missionId: "mission_01_organic" | "mission_02_flip") => void;
+  onSelectMission: (missionId: MissionId) => void;
 }
 
 interface RowSpec {
@@ -23,7 +23,7 @@ const ROWS: RowSpec[] = [
   {
     key: "B0",
     label: "Condition B0 · Top-12 BM25 RAG",
-    architecture: "Top-12 lexical chunks across 3,126 indexed chunks (~9.4K tokens)",
+    architecture: "Top-12 lexical chunks across 3,127 indexed chunks (~9.4K tokens)",
   },
   {
     key: "B1",
@@ -58,6 +58,7 @@ function fmtLatency(ms: number | undefined): string {
 export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
   const m1 = evalResults.missions.mission_01_organic;
   const m2 = evalResults.missions.mission_02_flip;
+  const m3 = evalResults.missions.mission_03_multihop_flip;
   const m1C: EvalConditionResult | undefined = m1?.conditions.C;
   const cacheProbe = m1C?.prefix_cache_followup_probe;
 
@@ -66,12 +67,12 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
       aria-label="Verified Contextmaxxing Evaluation Ledger"
       className="mx-auto max-w-[1280px] px-6 py-14 sm:px-10"
     >
-      <div className="max-w-[820px]">
+      <div className="max-w-[840px]">
         <h1 className="font-display text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.98] text-[var(--paper-ink)]">
-          Full context wins where chunking collapses.
+          Full context wins where chunking and grep collapse.
         </h1>
-        <p className="mt-5 max-w-[65ch] text-[17px] leading-[1.65] text-[var(--paper-ink-secondary)]">
-          Every number below is read directly from verified live{" "}
+        <p className="mt-5 max-w-[68ch] text-[17px] leading-[1.65] text-[var(--paper-ink-secondary)]">
+          Every figure below comes directly from live{" "}
           <code className="font-mono-tabular text-[14.5px] text-[var(--paper-ink)]">
             {evalResults.models.savant}
           </code>{" "}
@@ -79,13 +80,15 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           <code className="font-mono-tabular text-[14.5px] text-[var(--paper-ink)]">
             {evalResults.models.snap}
           </code>{" "}
-          runs, including our steelman 96K +{" "}
-          <code className="font-mono-tabular text-[14.5px]">rg</code> agent’s honest tie on exact
-          keywords and our L2 governance ablation.
+          benchmark runs: Diff-Only (<strong className="font-semibold">0/3</strong>), BM25 RAG (
+          <strong className="font-semibold">0/3</strong>), Steelman 96K +{" "}
+          <code className="font-mono-tabular text-[14.5px]">rg</code> (
+          <strong className="font-semibold">2/3</strong> — fails Mission 03’s 2-hop vocabulary gap),
+          and REMAND single-pass (<strong className="font-semibold">3/3</strong>).
         </p>
       </div>
 
-      {/* Three Monumental Key Metric Callouts (Clean Editorial Columns, Zero Box Soup) */}
+      {/* Three Monumental Key Metric Callouts */}
       <div className="mt-12 grid grid-cols-1 gap-8 border-y border-[var(--paper-rule)] py-9 md:grid-cols-3">
         <div>
           <div className="font-display text-[56px] leading-none text-[var(--subq-cobalt)]">
@@ -98,56 +101,59 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
             {cacheProbe
-              ? `${cacheProbe.cached_tokens.toLocaleString()} of ${cacheProbe.prompt_tokens.toLocaleString()} tokens cached in ${(cacheProbe.latency_ms / 1000).toFixed(1)}s ($${cacheProbe.estimated_cost_usd.toFixed(3)} post-free-window).`
+              ? `${cacheProbe.cached_tokens.toLocaleString()} of ${cacheProbe.prompt_tokens.toLocaleString()} tokens cached in ${(cacheProbe.latency_ms / 1000).toFixed(1)}s ($${cacheProbe.estimated_cost_usd.toFixed(3)}); 99.993%–99.994% across live cross-exam probes.`
               : "1,714,560 of 1,714,616 tokens cached in 14.2s ($0.017)."}
           </p>
         </div>
 
         <div>
           <div className="font-display text-[56px] leading-none text-[var(--subq-vermilion)]">
-            0 / 2
+            2 / 3
           </div>
           <div className="mt-2.5 text-[16px] font-semibold text-[var(--paper-ink)]">
-            Top-12 BM25 Chunk RAG accuracy
+            96K + rg Agent accuracy (0 / 3 BM25 RAG)
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Lexical echo from the L4 handoff pulls 100% of its chunks from L3 trace noise, starving
-            L1 repository contracts and L2 governance completely.
+            Iterative grep ties on exact keywords (M01–M02) then burns 13 tool calls (218.6s) into a
+            false HOLD (94%) when Issue #5559 → PR #5561 uses domain prose with zero diff symbols.
           </p>
         </div>
 
         <div>
           <div className="font-display text-[56px] leading-none text-[var(--subq-emerald)]">
-            2 / 2
+            3 / 3
           </div>
           <div className="mt-2.5 text-[16px] font-semibold text-[var(--paper-ink)]">
-            REMAND single-pass accuracy
+            REMAND single-pass SSA accuracy
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Detects organic false-green HOLD (97%) and flips to SHIP (98%) when a single +467-token
-            (0.028%) dated RFC supersedes the contract.
+            Catches organic false-green HOLD (97%), flips to SHIP (98%) on +467t RFC, and solves
+            Mission 03’s 2-hop vocabulary gap (SHIP 99%) in one sparse pass.
           </p>
         </div>
       </div>
 
       {/* Crisp Architectural Comparison Table */}
       <div className="mt-12 overflow-x-auto">
-        <table className="w-full min-w-[780px] border-collapse text-left">
+        <table className="w-full min-w-[920px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-[var(--paper-rule-strong)] text-[14px] font-semibold text-[var(--paper-ink)]">
+            <tr className="border-b border-[var(--paper-rule-strong)] text-[13.5px] font-semibold text-[var(--paper-ink)]">
               <th className="py-4 pr-6">Condition</th>
-              <th className="px-4 py-4">Mission 01 (GT: HOLD)</th>
-              <th className="px-4 py-4">Mission 02 (GT: SHIP)</th>
+              <th className="px-4 py-4">Mission 01 (HOLD)</th>
+              <th className="px-4 py-4">Mission 02 (SHIP · RFC)</th>
+              <th className="px-4 py-4">Mission 03 (SHIP · 2-Hop Gap)</th>
               <th className="px-4 py-4">Context / Calls</th>
-              <th className="py-4 pl-4 text-right">Latency (M01 / M02)</th>
+              <th className="py-4 pl-4 text-right">Latency (M01 / M02 / M03)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--paper-rule)] text-[15px]">
+          <tbody className="divide-y divide-[var(--paper-rule)] text-[14.5px]">
             {ROWS.map((row) => {
               const c1 = m1?.conditions[row.key];
               const c2 = m2?.conditions[row.key];
+              const c3 = m3?.conditions[row.key];
               const v1 = c1?.verdict?.verdict;
               const v2 = c2?.verdict?.verdict;
+              const v3 = c3?.verdict?.verdict;
 
               const contextLabel =
                 row.key === "B1"
@@ -167,39 +173,55 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
                 >
                   <td className="py-5 pr-6 align-top">
                     <div className="font-semibold text-[var(--paper-ink)]">{row.label}</div>
-                    <div className="mt-1 text-[13.5px] text-[var(--paper-ink-secondary)]">
+                    <div className="mt-1 text-[13px] text-[var(--paper-ink-secondary)]">
                       {row.architecture}
                     </div>
                   </td>
-                  <td className="px-4 py-5 align-top font-mono-tabular text-[14px]">
+                  <td className="px-4 py-5 align-top font-mono-tabular text-[13.5px]">
                     <span className={`font-semibold ${verdictColor(v1, "HOLD")}`}>
                       {v1 ?? "—"}
                     </span>
                     {c1?.verdict ? (
-                      <div className="mt-0.5 text-[13px] text-[var(--paper-ink-muted)]">
+                      <div className="mt-0.5 text-[12.5px] text-[var(--paper-ink-muted)]">
                         conf {(c1.verdict.confidence * 100).toFixed(0)}%
                       </div>
                     ) : null}
                   </td>
-                  <td className="px-4 py-5 align-top font-mono-tabular text-[14px]">
+                  <td className="px-4 py-5 align-top font-mono-tabular text-[13.5px]">
                     <span className={`font-semibold ${verdictColor(v2, "SHIP")}`}>
                       {v2 ?? "—"}
                     </span>
                     {c2?.verdict ? (
-                      <div className="mt-0.5 text-[13px] text-[var(--paper-ink-muted)]">
+                      <div className="mt-0.5 text-[12.5px] text-[var(--paper-ink-muted)]">
                         conf {(c2.verdict.confidence * 100).toFixed(0)}%
                       </div>
                     ) : row.key === "D" ? (
-                      <div className="mt-0.5 text-[13px] text-[var(--paper-ink-muted)]">
+                      <div className="mt-0.5 text-[12.5px] text-[var(--paper-ink-muted)]">
                         M01 ablation only
                       </div>
                     ) : null}
                   </td>
-                  <td className="px-4 py-5 align-top font-mono-tabular text-[14px] text-[var(--paper-ink-secondary)]">
+                  <td className="px-4 py-5 align-top font-mono-tabular text-[13.5px]">
+                    <span className={`font-semibold ${verdictColor(v3, "SHIP")}`}>
+                      {v3 ?? "—"}
+                    </span>
+                    {c3?.verdict ? (
+                      <div className="mt-0.5 text-[12.5px] text-[var(--paper-ink-muted)]">
+                        conf {(c3.verdict.confidence * 100).toFixed(0)}%
+                        {row.key === "B1" ? ` (${c3.tool_turns_used} turns)` : ""}
+                      </div>
+                    ) : row.key === "D" ? (
+                      <div className="mt-0.5 text-[12.5px] text-[var(--paper-ink-muted)]">
+                        M01 ablation only
+                      </div>
+                    ) : null}
+                  </td>
+                  <td className="px-4 py-5 align-top font-mono-tabular text-[13.5px] text-[var(--paper-ink-secondary)]">
                     {contextLabel}
                   </td>
-                  <td className="py-5 pl-4 text-right align-top font-mono-tabular text-[14px] text-[var(--paper-ink-secondary)]">
-                    {fmtLatency(c1?.latency_ms)} / {fmtLatency(c2?.latency_ms)}
+                  <td className="py-5 pl-4 text-right align-top font-mono-tabular text-[13.5px] text-[var(--paper-ink-secondary)]">
+                    {fmtLatency(c1?.latency_ms)} / {fmtLatency(c2?.latency_ms)} /{" "}
+                    {fmtLatency(c3?.latency_ms)}
                   </td>
                 </tr>
               );
@@ -208,11 +230,54 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
         </table>
       </div>
 
+      {/* Subquadratic Core Architecture Proofs */}
+      <div className="mt-12 grid grid-cols-1 gap-8 border-t border-[var(--paper-rule)] pt-10 md:grid-cols-3">
+        <div>
+          <div className="font-mono-tabular text-[12.5px] font-semibold text-[var(--subq-cobalt)]">
+            SNAP 1.3 · RANK-2 POSTERIOR CALIBRATION
+          </div>
+          <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
+            85.7% trace mass in 1.43s ($0 output)
+          </h3>
+          <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+            Snap 1.3 scores 27 structured predicates and 185 choice options in one call, placing
+            rank-1 on Turn 158 (61.6%) and rank-2 on Turn 159 (24.1%) before escalating cleanly.
+          </p>
+        </div>
+
+        <div>
+          <div className="font-mono-tabular text-[12.5px] font-semibold text-[var(--subq-yellow-ink)]">
+            SAVANT 1.4 · COMPETENCE ABSTENTION
+          </div>
+          <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
+            Refuses to hallucinate when L2 is withheld
+          </h3>
+          <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+            Condition D removes L2 Governance and proves Savant’s competence-anchored abstention
+            (ABSTAIN 62% on Pillow PR #5564; 100% on SQLGlot PR #1394).
+          </p>
+        </div>
+
+        <div>
+          <div className="font-mono-tabular text-[12.5px] font-semibold text-[var(--paper-ink)]">
+            REMAND WRIT · DROP-IN EXECUTION GATE
+          </div>
+          <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
+            Signed Decision Ledger + Docker receipt
+          </h3>
+          <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+            Run <code className="font-mono-tabular text-[13px]">uv run remand writ</code> or the
+            GitHub Action workflow on any local PR diff to audit full repo provenance and lock a
+            SHA-256 ledger.
+          </p>
+        </div>
+      </div>
+
       {/* Mission Launch Actions */}
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--paper-rule)] pt-8">
-        <p className="max-w-[58ch] text-[15px] text-[var(--paper-ink-secondary)]">
+        <p className="max-w-[56ch] text-[15px] text-[var(--paper-ink-secondary)]">
           Inspect the live 1.65M-token Sparse Attention Optical Field and Snap 1.3 probability
-          waveform on either mission.
+          waveform on any of the three verified missions.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -230,7 +295,15 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             onClick={() => onSelectMission("mission_02_flip")}
             className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-ink)] bg-white px-4 py-2.5 text-[14px] font-semibold text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
           >
-            <span>Play Mission 02: Precedence Flip</span>
+            <span>Play Mission 02: RFC Flip</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectMission("mission_03_multihop_flip")}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--subq-cobalt)] bg-[var(--subq-cobalt-soft)] px-4 py-2.5 text-[14px] font-semibold text-[var(--subq-cobalt)] transition-colors hover:bg-white"
+          >
+            <span>Play Mission 03: 2-Hop Gap</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

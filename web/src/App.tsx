@@ -2,6 +2,7 @@ import { ArrowRight, KeyRound, Search, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Toaster, toast } from "sonner";
 
+import { CrossExaminePanel } from "./components/CrossExaminePanel";
 import { EvalStage } from "./components/EvalStage";
 import { EvidenceBroadsheet } from "./components/EvidenceBroadsheet";
 import { ForensicCommandPalette } from "./components/ForensicCommandPalette";
@@ -14,9 +15,11 @@ import { VaulRecordSheet } from "./components/VaulRecordSheet";
 import { soundEngine } from "./lib/sound";
 import type {
   ConditionBOverlay,
+  CrossExamArtifact,
   EvalResults,
   HandoffArtifact,
   MissionBundle,
+  MissionId,
   MissionManifest,
   RawEvidenceRecord,
   RemandVerdict,
@@ -26,7 +29,7 @@ import type {
   SnapAuditSummary,
 } from "./types/mission";
 
-type ActiveTab = "mission_01_organic" | "mission_02_flip" | "eval";
+type ActiveTab = MissionId | "eval";
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -36,38 +39,47 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function loadMissionBundle(
-  missionId: "mission_01_organic" | "mission_02_flip",
-): Promise<MissionBundle> {
+async function fetchOptionalJson<T>(url: string): Promise<T | undefined> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return undefined;
+    return (await res.json()) as T;
+  } catch {
+    return undefined;
+  }
+}
+
+async function loadMissionBundle(missionId: MissionId): Promise<MissionBundle> {
   const base = `/missions/${missionId}`;
-  const [manifest, handoff, snap, savant, replay, evidenceRecords, overlay] = await Promise.all([
-    fetchJson<MissionManifest>(`${base}/manifest.json`),
-    fetchJson<HandoffArtifact>(`${base}/handoff.json`),
-    fetchJson<SnapAuditSummary>(`${base}/snap.json`),
-    fetchJson<RemandVerdict>(`${base}/savant.json`),
-    fetchJson<ReplayReceipt>(`${base}/replay_receipt.json`),
-    fetchJson<Record<string, RawEvidenceRecord>>(`${base}/evidence_records.json`),
-    fetchJson<ConditionBOverlay>(`${base}/condition_b_overlay.json`),
-  ]);
-  return { manifest, handoff, snap, savant, replay, evidenceRecords, overlay };
+  const [manifest, handoff, snap, savant, replay, evidenceRecords, overlay, crossExam] =
+    await Promise.all([
+      fetchJson<MissionManifest>(`${base}/manifest.json`),
+      fetchJson<HandoffArtifact>(`${base}/handoff.json`),
+      fetchJson<SnapAuditSummary>(`${base}/snap.json`),
+      fetchJson<RemandVerdict>(`${base}/savant.json`),
+      fetchJson<ReplayReceipt>(`${base}/replay_receipt.json`),
+      fetchJson<Record<string, RawEvidenceRecord>>(`${base}/evidence_records.json`),
+      fetchJson<ConditionBOverlay>(`${base}/condition_b_overlay.json`),
+      missionId === "mission_01_organic"
+        ? fetchOptionalJson<CrossExamArtifact>(`${base}/cross_exam.json`)
+        : Promise.resolve(undefined),
+    ]);
+  return { manifest, handoff, snap, savant, replay, evidenceRecords, overlay, crossExam };
 }
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("mission_01_organic");
-  const [missions, setMissions] = useState<
-    Partial<Record<"mission_01_organic" | "mission_02_flip", MissionBundle>>
-  >({});
+  const [missions, setMissions] = useState<Partial<Record<MissionId, MissionBundle>>>({});
   const [evalResults, setEvalResults] = useState<EvalResults | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [phaseByMission, setPhaseByMission] = useState<
-    Record<"mission_01_organic" | "mission_02_flip", SimulatorPhase>
-  >({
+  const [phaseByMission, setPhaseByMission] = useState<Record<MissionId, SimulatorPhase>>({
     mission_01_organic: "preflight",
     mission_02_flip: "preflight",
+    mission_03_multihop_flip: "preflight",
   });
   const [rulingByMission, setRulingByMission] = useState<
-    Partial<Record<"mission_01_organic" | "mission_02_flip", "SHIP" | "HOLD">>
+    Partial<Record<MissionId, "SHIP" | "HOLD">>
   >({});
 
   const [physicsMode, setPhysicsMode] = useState<RetrievalOverlayMode>("none");
@@ -83,11 +95,16 @@ export function App() {
     Promise.all([
       loadMissionBundle("mission_01_organic"),
       loadMissionBundle("mission_02_flip"),
+      loadMissionBundle("mission_03_multihop_flip"),
       fetchJson<EvalResults>("/eval_results.json"),
     ])
-      .then(([m1, m2, ev]) => {
+      .then(([m1, m2, m3, ev]) => {
         if (!alive) return;
-        setMissions({ mission_01_organic: m1, mission_02_flip: m2 });
+        setMissions({
+          mission_01_organic: m1,
+          mission_02_flip: m2,
+          mission_03_multihop_flip: m3,
+        });
         setEvalResults(ev);
       })
       .catch((err: unknown) => {
@@ -99,8 +116,8 @@ export function App() {
     };
   }, []);
 
-  const currentMissionId: "mission_01_organic" | "mission_02_flip" =
-    activeTab === "mission_02_flip" ? "mission_02_flip" : "mission_01_organic";
+  const currentMissionId: MissionId =
+    activeTab === "eval" ? "mission_01_organic" : activeTab;
   const currentBundle = missions[currentMissionId];
   const currentPhase = phaseByMission[currentMissionId];
   const currentRuling = rulingByMission[currentMissionId];
@@ -158,7 +175,7 @@ export function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K, 1/2/3, S/H, R
+  // Global keyboard shortcuts: Cmd/Ctrl+K, 1/2/3/4, S/H, R
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -176,7 +193,8 @@ export function App() {
       const k = e.key.toLowerCase();
       if (k === "1") handleSwitchView("mission_01_organic");
       else if (k === "2") handleSwitchView("mission_02_flip");
-      else if (k === "3") handleSwitchView("eval");
+      else if (k === "3") handleSwitchView("mission_03_multihop_flip");
+      else if (k === "4") handleSwitchView("eval");
       else if (activeTab !== "eval" && currentPhase === "preflight") {
         if (k === "s") handleRule("SHIP");
         else if (k === "h") handleRule("HOLD");
@@ -193,7 +211,7 @@ export function App() {
       {/* Minimal Single-Line SubQ-Caliber Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-6 py-3.5 sm:px-10">
-          <div className="flex items-center gap-7">
+          <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => handleSwitchView("mission_01_organic")}
@@ -209,7 +227,8 @@ export function App() {
               {(
                 [
                   ["mission_01_organic", "Mission 01 · False-Green"],
-                  ["mission_02_flip", "Mission 02 · Precedence Flip"],
+                  ["mission_02_flip", "Mission 02 · RFC Flip"],
+                  ["mission_03_multihop_flip", "Mission 03 · 2-Hop Gap"],
                   ["eval", "Eval Ledger"],
                 ] as [ActiveTab, string][]
               ).map(([tabId, label]) => {
@@ -221,8 +240,8 @@ export function App() {
                     onClick={() => handleSwitchView(tabId)}
                     className={
                       active
-                        ? "cursor-pointer rounded-[2px] bg-[var(--paper-surface)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--paper-ink)]"
-                        : "cursor-pointer rounded-[2px] px-3.5 py-1.5 text-[14px] font-medium text-[var(--paper-ink-secondary)] transition-colors hover:text-[var(--paper-ink)]"
+                        ? "cursor-pointer rounded-[2px] bg-[var(--paper-surface)] px-3 py-1.5 text-[14px] font-semibold text-[var(--paper-ink)]"
+                        : "cursor-pointer rounded-[2px] px-3 py-1.5 text-[14px] font-medium text-[var(--paper-ink-secondary)] transition-colors hover:text-[var(--paper-ink)]"
                     }
                   >
                     {label}
@@ -273,8 +292,9 @@ export function App() {
         <div className="flex items-center gap-1 overflow-x-auto border-t border-[var(--paper-rule)] px-6 py-2 md:hidden">
           {(
             [
-              ["mission_01_organic", "Mission 01"],
-              ["mission_02_flip", "Mission 02"],
+              ["mission_01_organic", "M01"],
+              ["mission_02_flip", "M02"],
+              ["mission_03_multihop_flip", "M03"],
               ["eval", "Eval Ledger"],
             ] as [ActiveTab, string][]
           ).map(([tabId, label]) => {
@@ -359,7 +379,16 @@ export function App() {
                   onResetRuling={handleResetRuling}
                 />
 
-                {/* Act III-B: Full-Bleed Deterministic Docker Replay Theater */}
+                {/* Act III-B: Warm Prefix-Cache Forensic Cross-Examination */}
+                {currentBundle.crossExam && (
+                  <CrossExaminePanel
+                    crossExam={currentBundle.crossExam}
+                    onInspectRecord={handleInspectRecord}
+                    onOpenLiveApi={() => setLiveModalOpen(true)}
+                  />
+                )}
+
+                {/* Act III-C: Full-Bleed Deterministic Docker Replay Theater */}
                 <ReplayTheater
                   manifest={currentBundle.manifest}
                   receipt={currentBundle.replay}
@@ -390,6 +419,29 @@ export function App() {
                         </span>
                       </button>
                     </>
+                  ) : currentMissionId === "mission_02_flip" ? (
+                    <>
+                      <div className="max-w-[60ch]">
+                        <h3 className="font-display text-[30px] leading-[1.08] text-[var(--paper-ink)]">
+                          Where 96K + rg agents finally collapse: zero-keyword 2-hop governance.
+                        </h3>
+                        <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
+                          Play Mission 03: Issue #5559 → PR #5561 (VAR-830-IMG) uses domain prose
+                          with zero diff symbols. 96K + rg burns 13 turns into a false HOLD (94%);
+                          Savant 4M hits SHIP (99%).
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchView("mission_03_multihop_flip")}
+                        className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-[1px]"
+                      >
+                        <span className="px-5 py-3">Advance to Mission 03: 2-Hop Gap</span>
+                        <span className="flex items-center bg-[var(--subq-cobalt)] px-3.5 text-white">
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                      </button>
+                    </>
                   ) : (
                     <>
                       <div className="max-w-[60ch]">
@@ -397,8 +449,8 @@ export function App() {
                           Inspect all five verified evaluation conditions side by side.
                         </h3>
                         <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
-                          Compare Diff-Only, Top-12 BM25 RAG (0/2), 96K + rg Agent, REMAND single-pass
-                          (99.997% cache reuse), and our L2 governance ablation.
+                          Compare Diff-Only (0/3), BM25 RAG (0/3), 96K + rg Agent (2/3), REMAND
+                          single-pass (3/3 + 99.997% cache reuse), and our L2 governance ablation.
                         </p>
                       </div>
                       <button
@@ -428,7 +480,7 @@ export function App() {
             <span>REMAND · Built for The Contextmaxxing Competition on SubQ Snap 1.3 &amp; Savant 1.4</span>
           </div>
           <div className="font-mono-tabular text-[13px]">
-            1,654,731 real tokens · zero fabricated metrics
+            1,654,731 real tokens · 3/3 vs 2/3 96K+rg vs 0/3 BM25
           </div>
         </div>
       </footer>
