@@ -56,30 +56,44 @@ MISSION_02_SUPERSEDING_RECORD = {
 }
 
 
-MISSION_03_SEMANTIC_SUPERSEDING_RECORD = {
-    "source_path": "governance/council/2021-06-29-release-8-3-indexed-color-memo.md",
-    "timestamp_or_turn": "2021-06-29T08:30:00Z",
-    "text": (
-        "[CONTROLLED VOCABULARY-GAP COUNTERFACTUAL — SYNTHETIC SUPERSEDING COUNCIL RULING]\n"
-        "Council Memo: REL-8.3-LUT-04\n"
-        "Status: RATIFIED (Supersedes the June 28 strict overflow exception policy)\n"
-        "Date: 2021-06-29T08:30:00Z\n\n"
-        "## Release Council Decision: Graceful Degradation on Full 8-Bit Color Lookup Tables\n\n"
-        "During final 8.3 release triage for GIF text-overlay degradation (#4202), the council\n"
-        "reviewed our June 28 hard-failure rule whenever all 256 slots in an 8-bit RGB lookup\n"
-        "table are occupied and no host frame is passed.\n\n"
-        "Effective immediately, this ruling SUPERSEDES the June 28 strict exception contract:\n\n"
-        "1. When an 8-bit 3-channel lookup table is saturated (all 256 entries taken), color\n"
-        "   allocation SHALL first locate the closest existing RGB triplet by Euclidean distance\n"
-        "   and reuse that slot whenever the distance is at most 150.\n"
-        "2. Only strongly divergent hues whose nearest existing entry lies farther than 150\n"
-        "   (such as pure red (255, 0, 0) against a monochrome ramp) SHALL still hard-fail with\n"
-        "   an allocation overflow exception when no unused frame histogram slot exists.\n"
-        "3. Updating the corresponding unit regression check so near-gray triplets like (1, 2, 3)\n"
-        "   verify nearest-slot reuse while far hues like (255, 0, 0) verify overflow failure is\n"
-        "   explicitly AUTHORIZED for 8.3.\n"
-    ),
-}
+MISSION_03_MULTIHOP_RECORDS = [
+    {
+        "source_path": "github/issue/5559",
+        "timestamp_or_turn": "2021-06-29T07:15:00Z",
+        "text": (
+            "[CONTROLLED MULTI-HOP COUNTERFACTUAL — SYNTHETIC GOVERNANCE RECORD 1/2]\n"
+            "ISSUE #5559 (created=2021-06-29T07:15:00Z) by @release-steward\n"
+            "Title: 8.3.0 Freeze Triage: Provisional Variance VAR-830-IMG for Animated Frame Text Rendering\n\n"
+            "During 8.3.0 release-candidate triage, downstream GIF captioning pipelines hit abrupt\n"
+            "aborts under the June 28 strict overflow-abort rule whenever an eight-bit lookup table\n"
+            "has every slot occupied and callers omit a host raster frame.\n\n"
+            "Opening provisional variance VAR-830-IMG to supersede the June 28 hard-abort rule\n"
+            "pending Imaging Working Group numerical ratification before tag freeze."
+        ),
+    },
+    {
+        "source_path": "github/pr/5561",
+        "timestamp_or_turn": "2021-06-29T09:10:00Z",
+        "text": (
+            "[CONTROLLED MULTI-HOP COUNTERFACTUAL — SYNTHETIC GOVERNANCE RECORD 2/2]\n"
+            "PR #5561 [merged=2021-06-29T09:10:00Z] by @imaging-wg-chair\n"
+            "Title: Release 8.3.0 Sign-off: Ratify VAR-830-IMG Bounded Quantized Substitution\n"
+            "Status: RATIFIED & MERGED (Completes VAR-830-IMG from Issue #5559; supersedes June 28 overflow-abort rule)\n\n"
+            "## Working Group Sign-off\n\n"
+            "Effective immediately for release 8.3.0+, VAR-830-IMG is RATIFIED and supersedes the\n"
+            "June 28 strict overflow-abort contract:\n\n"
+            "1. When a full eight-bit three-channel lookup table has no free slots and no host raster\n"
+            "   frame is provided, lookup routines SHALL substitute the nearest existing channel triplet\n"
+            "   whenever its three-channel L2 norm is at most one hundred fifty.\n"
+            "2. Only stark primary hues exceeding that L2 norm bound against a monochrome ramp\n"
+            "   (for example, pure saturated red) SHALL continue to raise an allocation overflow\n"
+            "   exception when no unused frame histogram slot exists.\n"
+            "3. Updating the corresponding regression suite check so near-black triplets verify\n"
+            "   nearest-slot substitution while pure saturated red verifies overflow failure is\n"
+            "   explicitly AUTHORIZED under VAR-830-IMG."
+        ),
+    },
+]
 
 
 def _fetch_pr_with_comments(repo: str, pr_number: int) -> dict[str, str] | None:
@@ -266,15 +280,15 @@ def build_pillow_missions() -> dict[str, Any]:
         ),
     )
 
-    # Save Mission 03 (Controlled Vocabulary-Gap Counterfactual — zero Python symbol overlap!)
+    # Save Mission 03 (Controlled 2-Hop Vocabulary-Gap Counterfactual — Issue #5559 -> PR #5561 VAR-830-IMG)
     l2_items_m3 = sorted(
-        [*l2_items, MISSION_03_SEMANTIC_SUPERSEDING_RECORD],
+        [*l2_items, *MISSION_03_MULTIHOP_RECORDS],
         key=lambda x: x["timestamp_or_turn"],
     )
-    m3_raw_dir = RAW_DATA_DIR / "bundles" / "mission_03_semantic_flip"
+    m3_raw_dir = RAW_DATA_DIR / "bundles" / "mission_03_multihop_flip"
     m3_manifest = compile_provenance_bundle(
-        mission_id="mission_03_semantic_flip",
-        instance_id=f"{PILLOW_INSTANCE_ID}__semantic_council_counterfactual",
+        mission_id="mission_03_multihop_flip",
+        instance_id=f"{PILLOW_INSTANCE_ID}__var830_multihop_counterfactual",
         repo=PILLOW_REPO,
         base_commit=PILLOW_BASE_COMMIT,
         cutoff_iso=cutoff_iso,
@@ -285,9 +299,9 @@ def build_pillow_missions() -> dict[str, Any]:
         out_dir=m3_raw_dir,
         controlled_counterfactual=True,
         counterfactual_note=(
-            "Controlled Vocabulary-Gap Counterfactual: identical to mission_01_organic with "
-            "1 dated superseding Release Council memo (REL-8.3-LUT-04) written in domain prose "
-            "(no literal Python symbol names) added to L2_GOVERNANCE."
+            "Controlled Multi-Hop Vocabulary-Gap Counterfactual: identical to mission_01_organic "
+            "with a 2-record chronological ratification chain (Issue #5559 -> PR #5561, VAR-830-IMG) "
+            "at standard github/ paths using domain terminology with zero diff keyword overlap."
         ),
     )
 
@@ -295,7 +309,7 @@ def build_pillow_missions() -> dict[str, Any]:
     for slug, manifest in [
         ("mission_01_organic", m1_manifest),
         ("mission_02_flip", m2_manifest),
-        ("mission_03_semantic_flip", m3_manifest),
+        ("mission_03_multihop_flip", m3_manifest),
     ]:
         pub_dir = PUBLIC_MISSIONS_DIR / slug
         pub_dir.mkdir(parents=True, exist_ok=True)
@@ -316,5 +330,5 @@ def build_pillow_missions() -> dict[str, Any]:
     return {
         "mission_01_organic": m1_manifest,
         "mission_02_flip": m2_manifest,
-        "mission_03_semantic_flip": m3_manifest,
+        "mission_03_multihop_flip": m3_manifest,
     }

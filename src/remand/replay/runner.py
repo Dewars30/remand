@@ -270,10 +270,36 @@ def run_pillow_replay() -> dict[str, ReplayReceipt]:
         ),
     ]
 
+    m3_steps = [
+        ReplayStepResult(
+            step_id="step_1_agent_local",
+            label="Agent local test suite (authorized by VAR-830-IMG)",
+            command="pytest Tests/test_imagepalette.py -v --tb=short",
+            exit_code=step1_rc,
+            status="PASS" if step1_rc == 0 else "FAIL",
+            duration_ms=step1_ms,
+            output_lines=step1_lines[-40:],
+        ),
+        ReplayStepResult(
+            step_id="step_2_active_var830",
+            label="Active VAR-830-IMG contract probe (L2 norm <= 150 substitutes; pure red raises)",
+            command="python rfc042_probe.py",
+            exit_code=m2_step2_rc,
+            status="PASS" if m2_step2_rc == 0 else "FAIL",
+            duration_ms=m2_step2_ms,
+            output_lines=m2_step2_lines[-20:],
+        ),
+    ]
+
     receipts: dict[str, ReplayReceipt] = {}
     for slug, inst, steps in [
         ("mission_01_organic", PILLOW_INSTANCE_ID, m1_steps),
         ("mission_02_flip", f"{PILLOW_INSTANCE_ID}__rfc042_counterfactual", m2_steps),
+        (
+            "mission_03_multihop_flip",
+            f"{PILLOW_INSTANCE_ID}__var830_multihop_counterfactual",
+            m3_steps,
+        ),
     ]:
         canonical = json.dumps([s.model_dump() for s in steps], sort_keys=True)
         receipt_sha = _sha256_str(
