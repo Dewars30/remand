@@ -193,6 +193,13 @@ class SubQClient:
 
             last_error = SubQAPIError(resp.status_code, str(err_payload), err_payload)
             if resp.status_code in RETRYABLE_STATUS_CODES and attempt < self._max_retries:
+                import sys
+
+                print(
+                    f"[subq_client] HTTP {resp.status_code} on {url} (attempt {attempt + 1}/{self._max_retries + 1}); retrying...",
+                    file=sys.stderr,
+                    flush=True,
+                )
                 self._sleep_jitter(attempt)
                 continue
             raise last_error

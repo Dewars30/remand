@@ -1,17 +1,22 @@
 # Minimal deterministic replay container (native ARM64 + AMD64).
-# Pins upstream repo checkout, patch application, and isolated pytest execution
-# without requiring multi-gigabyte third-party SWE-bench images.
-FROM python:3.12-slim
+# Pre-installs build toolchain for Python C-extensions (e.g. Pillow) + pytest so
+# every replay runs in seconds with zero external network access at test time.
+FROM python:3.10-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+    gcc \
     git \
     patch \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    libjpeg62-turbo-dev \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install -q pytest
 
 WORKDIR /workspace
-CMD ["python3", "--version"]
+CMD ["pytest", "--version"]

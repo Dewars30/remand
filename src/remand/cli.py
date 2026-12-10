@@ -33,37 +33,122 @@ def smoke() -> None:
 
 @app.command()
 def mine(
-    max_rows: int = typer.Option(15_000, help="Maximum streamed SWE-rebench rows to scan."),
+    max_rows: int = typer.Option(8_000, help="Maximum streamed SWE-rebench rows to scan."),
+    top_k: int = typer.Option(30, help="Number of top false-green candidates to save."),
 ) -> None:
     """Mine organic false-green coding-agent trajectories (Dec 10 Evidence Gate)."""
+    from rich.table import Table
+
+    from remand.bundle.miner import mine_false_green_candidates
+
     console.print(
-        f"[yellow]Candidate miner scaffolded (max_rows={max_rows}). "
-        "Ready to implement once Doppler smoke test passes.[/yellow]"
+        f"Streaming up to {max_rows:,} rows from nebius/SWE-rebench-openhands-trajectories..."
     )
+    ranked = mine_false_green_candidates(max_rows=max_rows, top_k=top_k)
+
+    table = Table(title=f"Top False-Green Candidates ({len(ranked)} unique issues)")
+    table.add_column("#", style="dim")
+    table.add_column("instance_id")
+    table.add_column("repo")
+    table.add_column("edit_test")
+    table.add_column("resolved_sib")
+    table.add_column("attempts", justify="right")
+    table.add_column("turns", justify="right")
+    table.add_column("trace_tok", justify="right")
+    table.add_column("patch_loc", justify="right")
+
+    for i, c in enumerate(ranked[:20], start=1):
+        table.add_row(
+            str(i),
+            c.instance_id,
+            c.repo,
+            "YES" if c.edits_existing_test_file else "no",
+            "YES" if c.has_resolved_sibling else "no",
+            str(c.total_attempts_on_issue),
+            str(c.turns),
+            f"{c.unique_trace_tokens_est:,}",
+            str(c.patch_lines),
+        )
+    console.print(table)
 
 
 @app.command()
-def bundle(
-    candidate: str = typer.Option(..., help="Target SWE-rebench instance_id."),
-) -> None:
-    """Compile a deduplicated L1–L4 Provenance Bundle and 1,600-cell matrix map."""
-    console.print(f"[yellow]Bundle compiler pending candidate selection ({candidate}).[/yellow]")
+def bundle() -> None:
+    """Compile Mission 01 (organic HOLD) and Mission 02 (controlled precedence SHIP) bundles."""
+    from remand.bundle.mission_builder import build_pillow_missions
+
+    manifests = build_pillow_missions()
+    for slug, m in manifests.items():
+        console.print(
+            f"[green]{slug}[/green]: {m['unique_tokens_total']:,} unique o200k_base tokens "
+            f"(L1={m['layer_unique_tokens']['L1_REPO']:,}, "
+            f"L2={m['layer_unique_tokens']['L2_GOVERNANCE']:,}, "
+            f"L3={m['layer_unique_tokens']['L3_TRAJECTORY']:,}, "
+            f"L4={m['layer_unique_tokens']['L4_HANDOFF']:,}) | "
+            f"prefix_sha256={m['prefix_sha256'][:12]}"
+        )
 
 
 @app.command()
 def replay(
-    mission: str = typer.Option("mission_01_organic", help="Mission slug to replay in Docker."),
+    mission: str = typer.Option(
+        "all", help="Mission slug ('all', 'mission_01_organic', or 'mission_02_flip')."
+    ),
 ) -> None:
-    """Run deterministic Docker replay and emit a SHA-256 verified receipt."""
-    console.print(f"[yellow]Replay harness pending verified mission ({mission}).[/yellow]")
+    """Run deterministic Docker replay and emit SHA-256 verified receipts."""
+    from remand.replay.runner import run_pillow_replay
+
+    receipts = run_pillow_replay()
+    for slug, r in receipts.items():
+        if mission != "all" and slug != mission:
+            continue
+        console.print(f"\n[bold]{slug}[/bold] (receipt sha256={r.receipt_sha256[:16]})")
+        for s in r.steps:
+            color = "green" if s.status == "PASS" else "red"
+            console.print(
+                f"  [{color}]{s.status}[/{color}] {s.label} (exit={s.exit_code}, {s.duration_ms}ms)"
+            )
 
 
 @app.command()
 def eval(
-    mission: str = typer.Option("mission_01_organic", help="Mission slug to benchmark."),
+    mission: str = typer.Option(
+        "all", help="Mission slug ('all', 'mission_01_organic', or 'mission_02_flip')."
+    ),
 ) -> None:
     """Run Fair 3-Way + L2-Ablation evaluation (Conditions A, B, C, D)."""
-    console.print(f"[yellow]Evaluation harness pending verified mission ({mission}).[/yellow]")
+    from rich.table import Table
+
+    from remand.eval.benchmark import run_full_benchmark
+
+    target = None if mission == "all" else [mission]
+    results = run_full_benchmark(missions=target)
+
+    table = Table(title="REMAND — Fair 3-Way + L2-Ablation Evaluation")
+    table.add_column("Mission")
+    table.add_column("Truth")
+    table.add_column("Cond")
+    table.add_column("Verdict")
+    table.add_column("Conf", justify="right")
+    table.add_column("Prompt Tok", justify="right")
+    table.add_column("Cached Tok", justify="right")
+    table.add_column("Latency (s)", justify="right")
+
+    for m_id, m_data in results["missions"].items():
+        gt = m_data["ground_truth"]
+        for c_key, c_data in m_data["conditions"].items():
+            v = c_data["verdict"]
+            table.add_row(
+                m_id,
+                gt,
+                c_key,
+                v["verdict"],
+                f"{v['confidence']:.2f}",
+                f"{c_data['prompt_tokens']:,}",
+                f"{c_data['cached_tokens']:,}",
+                f"{c_data['latency_ms'] / 1000:.1f}s",
+            )
+    console.print(table)
 
 
 if __name__ == "__main__":
