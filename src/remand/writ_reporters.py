@@ -253,20 +253,43 @@ def render_writ_markdown(ledger: dict[str, Any]) -> str:
             [
                 "",
                 "#### Commitment Precedence Ledger",
-                "| Record | Source Path | Status | Authority Summary |",
+                "| Commitment | Introduced -> Superseded | Status | Authority Summary |",
                 "| :--- | :--- | :--- | :--- |",
             ]
         )
         for row in decision_rows[:10]:
+            cid = row.get("commitment_id") or row.get("record_id") or "—"
+            intro = row.get("introduced_in") or row.get("source_path") or "—"
+            sup = row.get("superseded_by")
+            chain = f"{intro} -> {sup}" if sup else str(intro)
+            status = row.get("effective_status") or row.get("status") or "—"
+            summary = row.get("summary") or row.get("authority_summary") or ""
             lines.append(
-                f"| `{_md_cell(row.get('record_id', ''))}` | "
-                f"`{_md_cell(row.get('source_path', ''))}` | "
-                f"**{_md_cell(row.get('status', ''))}** | "
-                f"{_md_cell(row.get('authority_summary', ''))} |"
+                f"| `{_md_cell(cid)}` | "
+                f"`{_md_cell(chain)}` | "
+                f"**{_md_cell(status)}** | "
+                f"{_md_cell(summary)} |"
             )
 
     triptych = ledger.get("evidence_triptych")
-    if isinstance(triptych, dict):
+    if isinstance(triptych, list) and triptych:
+        lines.extend(
+            [
+                "",
+                "<details><summary>Evidence Triptych (Anchored Records)</summary>",
+                "",
+            ]
+        )
+        for item in triptych[:6]:
+            if not isinstance(item, dict):
+                continue
+            slot = _md_cell(item.get("slot", "EVIDENCE"))
+            rec = _md_cell(item.get("record_id", ""))
+            spath = _md_cell(item.get("source_path", ""))
+            claim = _md_cell(item.get("claim", ""))
+            lines.append(f"- **{slot}** (`{rec}` · `{spath}`): {claim}")
+        lines.append("</details>")
+    elif isinstance(triptych, dict):
         lines.extend(
             [
                 "",

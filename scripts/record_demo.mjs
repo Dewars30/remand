@@ -290,6 +290,7 @@ async function main() {
     context = await browser.newContext({
       viewport: VIEWPORT,
       deviceScaleFactor: 1,
+      permissions: ["clipboard-read", "clipboard-write"],
       recordVideo: {
         dir: tmpDir,
         size: VIEWPORT,
@@ -410,7 +411,7 @@ async function main() {
     await smoothClick(page, 'button:has-text("SubQ SSA (3/3)")', 220);
     await page.waitForTimeout(1000);
 
-    // Beat 6: Eval Ledger Finale (~6.0s)
+    // Beat 6: Eval Ledger (~5.0s)
     await smoothClick(page, 'header nav button:has-text("Eval Ledger")', 280);
     await page.evaluate(() =>
       window.scrollTo({ top: 0, behavior: "instant" }),
@@ -418,11 +419,23 @@ async function main() {
     await setCaption(
       page,
       "#168A57",
-      "REMAND & REMAND WRIT",
-      "3/3 SubQ SSA vs 2/3 96K+rg vs 0/3 BM25 RAG — Full Record + Sealed Docker Proof",
-      "remand-theta.vercel.app · #BuiltWithSavant",
+      "BEAT 06 · EVAL LEDGER",
+      "3/3 SubQ SSA vs 2/3 96K+rg vs 0/3 BM25 RAG across 1.65M uncompacted tokens",
+      "99.997% cache hit · 1.43s Snap 1.3",
     );
-    await page.waitForTimeout(4800);
+    await page.waitForTimeout(4200);
+
+    // Beat 7: Remand Writ Product Quickstart (~5.2s)
+    await smoothScrollTo(page, "#remand-writ-install");
+    await setCaption(
+      page,
+      "#2450D6",
+      "BEAT 07 · REMAND WRIT",
+      "Drop-in verification product: uvx CLI + GitHub Action with Sealed Replay, in-toto v1 & SARIF",
+      "Dewars30/remand@main · remand-theta.vercel.app",
+    );
+    await smoothClick(page, 'button[data-copy-target="cli"]', 300);
+    await page.waitForTimeout(4400);
 
     const video = page.video();
     await context.close();

@@ -100,21 +100,41 @@ cd web && pnpm install && pnpm dev
 # Opens http://127.0.0.1:5173 (zero API key needed for verified playback)
 ```
 
-### Run Remand Writ on Any Repository & Reproduce Benchmarks
+### Run Remand Writ (`remand-writ`) on Any Repository or PR
+See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
+
 ```bash
+# Zero-clone CLI via uvx (fast install — excludes optional dataset-mining deps)
+uvx --from git+https://github.com/Dewars30/remand remand-writ \
+  --repo . --base origin/main --head HEAD \
+  --replay-cmd "uv run pytest -q" \
+  --markdown .remand-writ/decision_ledger.md \
+  --intoto .remand-writ/decision_ledger.intoto.json \
+  --sarif .remand-writ/remand_writ.sarif
+
+# Or inside this repo:
 uv sync
 make verify                              # ruff + pytest + tsc + vite build
-uv run remand writ --repo . --dry-run    # compile Decision Ledger offline on your repo/PR diff
-doppler run -- uv run remand writ --repo . --base HEAD~1 --head HEAD  # live Snap+Savant Writ
+uv run remand-writ --repo . --dry-run    # offline ledger + diff-integrity + replay
+doppler run -- uv run remand-writ --repo . --base HEAD~1 --head HEAD
 uv run remand replay                     # reproduce Mission 01, 02 & 03 SHA-256 Docker receipts
 doppler run -- uv run remand smoke       # live Savant 1.4 + Snap 1.3 smoke test
 doppler run -- uv run remand eval        # reproduce 4-arm + L2-ablation benchmark
 ```
-A ready-to-use GitHub Action workflow is included at [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).
+
+**Drop-in GitHub Action ([`action.yml`](action.yml)):**
+```yaml
+- uses: Dewars30/remand@main
+  with:
+    replay-cmd: uv run pytest -q
+    subq-api-key: ${{ secrets.SUBQ_API_KEY }}
+```
+Configured via [`.remand.toml`](.remand.toml), issuing signed `decision_ledger.json` + sticky PR comments (`<!-- remand-writ:sticky-comment -->`) + `in-toto` v1 attestations (`actions/attest@v4`) + SARIF 2.1.0 (`remand_writ.sarif`). See [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).
 
 ---
 
 ## Documentation & Governance
+- [Remand Writ Product Handbook (`uvx`, GitHub Action, `.remand.toml`, in-toto v1 & SARIF)](docs/REMAND_WRIT.md)
 - [Experimental Research Log & Negative-Result Regime Map](docs/RESEARCH_LOG.md)
 - [Architecture & Build Specification](CLAUDE.md)
 - [Subquadratic Metrology Design Specification](docs/DESIGN_SPEC.md)

@@ -1,4 +1,6 @@
-import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
 
 import type { EvalConditionResult, EvalResults, MissionId } from "../types/mission";
 
@@ -55,12 +57,34 @@ function fmtLatency(ms: number | undefined): string {
   return `${(ms / 1000).toFixed(1)}s`;
 }
 
+const CLI_SNIPPET = `uvx --from git+https://github.com/Dewars30/remand remand-writ \\
+  --repo . --base origin/main --head HEAD \\
+  --replay-cmd "uv run pytest -q" \\
+  --intoto decision_ledger.intoto.json --sarif remand_writ.sarif`;
+
+const ACTION_SNIPPET = `- uses: Dewars30/remand@main
+  with:
+    replay-cmd: uv run pytest -q
+    subq-api-key: \${{ secrets.SUBQ_API_KEY }}`;
+
 export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
+  const [copiedId, setCopiedId] = useState<"cli" | "action" | null>(null);
   const m1 = evalResults.missions.mission_01_organic;
   const m2 = evalResults.missions.mission_02_flip;
   const m3 = evalResults.missions.mission_03_multihop_flip;
   const m1C: EvalConditionResult | undefined = m1?.conditions.C;
   const cacheProbe = m1C?.prefix_cache_followup_probe;
+
+  const handleCopy = async (id: "cli" | "action", text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      toast.success(`Copied ${label}.`);
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    } catch {
+      toast.error("Clipboard unavailable in this browser context.");
+    }
+  };
 
   return (
     <section
@@ -260,18 +284,129 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
 
         <div>
           <div className="font-mono-tabular text-[12.5px] font-semibold text-[var(--paper-ink)]">
-            REMAND WRIT · DROP-IN EXECUTION GATE
+            REMAND WRIT · DROP-IN MERGE BOUNDARY
           </div>
           <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
-            Signed Decision Ledger + Docker receipt
+            Signed Decision Ledger + Sealed Replay
           </h3>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
-            Run <code className="font-mono-tabular text-[13px]">uv run remand writ</code> or the
-            GitHub Action workflow on any local PR diff to audit full repo provenance and lock a
-            SHA-256 ledger.
+            Run <code className="font-mono-tabular text-[13px]">remand-writ</code> via{" "}
+            <code className="font-mono-tabular text-[13px]">uvx</code> or{" "}
+            <code className="font-mono-tabular text-[13px]">uses: Dewars30/remand@main</code> to
+            bind 4M provenance, <code className="font-mono-tabular text-[13px]">in-toto v1</code>,
+            and <code className="font-mono-tabular text-[13px]">SARIF 2.1.0</code>.
           </p>
         </div>
       </div>
+
+      {/* Install remand-writ in 30 Seconds */}
+      <section
+        id="remand-writ-install"
+        aria-label="Install remand-writ in 30 seconds"
+        className="mt-12 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white p-6 sm:p-8"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--paper-rule)] pb-5">
+          <div>
+            <div className="font-mono-tabular text-[12px] font-semibold tracking-[0.04em] text-[var(--subq-cobalt)] uppercase">
+              REMAND WRIT · STANDALONE PRODUCT
+            </div>
+            <h2 className="mt-1.5 font-display text-[30px] leading-[1.08] text-[var(--paper-ink)]">
+              Install <span className="text-[var(--subq-cobalt)]">remand-writ</span> in 30 seconds.
+            </h2>
+            <p className="mt-2 max-w-[68ch] text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+              Drop full-record provenance auditing + sealed replay receipts into any repository or
+              pull request pipeline — zero clone via{" "}
+              <code className="font-mono-tabular text-[13px]">uvx</code> or a 4-line composite
+              GitHub Action.
+            </p>
+          </div>
+          <a
+            href="https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.md"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-[var(--paper-surface)] px-3.5 py-2 text-[13px] font-semibold text-[var(--paper-ink)] transition-colors hover:border-[var(--subq-cobalt)] hover:text-[var(--subq-cobalt)]"
+          >
+            <span>Read docs/REMAND_WRIT.md</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {[
+            ".remand.toml Policy",
+            "Sealed Replay Receipt (PASS forced before SHIP)",
+            "in-toto v1 / Sigstore Attestation",
+            "SARIF 2.1.0 + Sticky PR Comment",
+          ].map((tag) => (
+            <span
+              key={tag}
+              className="rounded-[2px] border border-[var(--paper-rule)] bg-[var(--paper-surface)] px-2.5 py-1 font-mono-tabular text-[12px] text-[var(--paper-ink-secondary)]"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="rounded-[2px] border border-[var(--paper-rule)] bg-[var(--paper-surface)] p-4">
+            <div className="flex items-center justify-between gap-2 pb-2.5">
+              <span className="font-mono-tabular text-[12px] font-semibold text-[var(--paper-ink)]">
+                1 · Zero-Clone CLI (<code className="text-[var(--subq-cobalt)]">uvx</code>)
+              </span>
+              <button
+                type="button"
+                data-copy-target="cli"
+                onClick={() => handleCopy("cli", CLI_SNIPPET, "uvx CLI command")}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-2.5 py-1 text-[12px] font-semibold text-[var(--paper-ink)] transition-colors hover:border-[var(--subq-cobalt)]"
+              >
+                {copiedId === "cli" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--subq-emerald)]" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy CLI</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[2px] border border-[var(--paper-rule)] bg-white p-3.5 font-mono-tabular text-[12.5px] leading-[1.55] text-[var(--paper-ink)]">
+              <code>{CLI_SNIPPET}</code>
+            </pre>
+          </div>
+
+          <div className="rounded-[2px] border border-[var(--paper-rule)] bg-[var(--paper-surface)] p-4">
+            <div className="flex items-center justify-between gap-2 pb-2.5">
+              <span className="font-mono-tabular text-[12px] font-semibold text-[var(--paper-ink)]">
+                2 · Composite GitHub Action (<code className="text-[var(--subq-cobalt)]">action.yml</code>)
+              </span>
+              <button
+                type="button"
+                data-copy-target="action"
+                onClick={() => handleCopy("action", ACTION_SNIPPET, "GitHub Action snippet")}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-2.5 py-1 text-[12px] font-semibold text-[var(--paper-ink)] transition-colors hover:border-[var(--subq-cobalt)]"
+              >
+                {copiedId === "action" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--subq-emerald)]" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy Workflow</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[2px] border border-[var(--paper-rule)] bg-white p-3.5 font-mono-tabular text-[12.5px] leading-[1.55] text-[var(--paper-ink)]">
+              <code>{ACTION_SNIPPET}</code>
+            </pre>
+          </div>
+        </div>
+      </section>
 
       {/* Mission Launch Actions */}
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--paper-rule)] pt-8">

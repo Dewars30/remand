@@ -176,11 +176,32 @@ def test_replay_failure_forces_hold_and_emits_sarif(tmp_path: Path) -> None:
     assert "REMAND-REPLAY-FAIL" in rule_ids
     assert "REMAND-HOLD" in rule_ids
 
-    # Check in-toto statement reflects HOLD + override cleanly
+    # Check in-toto statement and Markdown rendering reflect HOLD + structured ledger/triptych
     stmt = build_intoto_statement(ledger)
     assert stmt["predicate"]["verdict"] == "HOLD"
     assert stmt["predicate"]["verdict_override_reason"] == "deterministic_replay_failed"
-    assert "BLOCKED · HOLD" in render_writ_markdown(ledger)
+    ledger_with_rows = dict(ledger)
+    ledger_with_rows["decision_ledger"] = [
+        {
+            "commitment_id": "C-01",
+            "summary": "Maintainer RFC authorizes regression update.",
+            "introduced_in": "L2-0023",
+            "superseded_by": "NONE",
+            "effective_status": "ACTIVE",
+        }
+    ]
+    ledger_with_rows["evidence_triptych"] = [
+        {
+            "slot": "SUPERSEDING_DECISION",
+            "record_id": "L2-0023",
+            "source_path": "git/commit/3bf49de",
+            "claim": "Authorizes remand-writ tests.",
+        }
+    ]
+    rendered_md = render_writ_markdown(ledger_with_rows)
+    assert "BLOCKED · HOLD" in rendered_md
+    assert "L2-0023 -> NONE" in rendered_md
+    assert "SUPERSEDING_DECISION" in rendered_md
 
 
 def test_github_pr_governance_and_sticky_comment_upsert() -> None:
