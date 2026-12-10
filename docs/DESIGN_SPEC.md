@@ -1,212 +1,74 @@
-# REMAND — Locked Visual & Interaction Design Specification
+# REMAND — Locked Visual & Interaction Design Specification (v2.0)
 
-**Design System Name:** Subquadratic Metrology
-**Status:** LOCKED (v1.0) — Implementation must match every token, grid proportion, state transition, and copy rule below. No ad-hoc palette swaps, no generic SaaS cards, no decorative gradients, no drop shadows.
+**Design System Name:** The Split Record (Subquadratic Editorial × Sparse Attention Optics)
+**Status:** LOCKED (v2.0) — Built for maximum editorial readability, unmistakable frontier craft matching Subquadratic's own visual DNA (`subq.ai`), and zero generic AI dashboard tropes.
 
 ---
 
-## 1. Visual Thesis & Restraint Principles
+## 1. Visual Thesis & Anti-Slop Guardrails
 
-Remand combines **Subquadratic's restrained architectural editorial language** (sharp `2px` geometry, `0` drop shadows, `4px` spatial rhythm, warm archival paper contrasted with crisp ink, editorial serif headlines paired with geometric sans and tabular monospace) with **precision flight-recorder metrology**.
+Remand pairs **Subquadratic's luminous editorial clarity** (vast `#FAFAFA` gallery paper, deep `#0F0E0D` ink, monumental serif headlines, generous breathing room, sharp split-block CTAs, and Bauhaus/SubQ primary sparse pixels) with a **theatrical pitch-black 60fps Sparse Attention Optical Field + Live Snap 1.3 Probability Waveform**.
 
 ### Non-Negotiable Rules
-1. **Spend boldness in one place:** The single unforgettable centerpiece is the **1,600-cell Sparse Provenance Field** (`80 × 20` matrix) and its single-pass **SSA scanline sweep** projecting hairline vector leader lines into the **Evidence Triptych**. Everything surrounding it stays calm, rectilinear, and quiet.
-2. **Zero SaaS cliché chrome:**
-   - **No** drop shadows (`box-shadow: none` everywhere; hierarchy comes strictly from surface contrast and `1px` hairlines).
-   - **No** neon glows, radial blurs, glassmorphism, or multi-stop gradients.
-   - **No** `rounded-xl` / pill-heavy SaaS cards — maximum border radius is **`2px`** (matching Subquadratic's own design language).
-   - **No** gratuitous `ALL-CAPS · TRACKED · MIDDLE-DOT` eyebrow clutter above every heading, no fake decorative status dots, no scattered scroll-triggered fade-up entrances.
-   - **No** accenting single words in headlines with italics or neon color.
-3. **Warm Archival Paper vs. Obsidian Deck:**
-   - **Primary evidence** (the agent's Handoff Brief and the extracted Primary Evidence Records in the Triptych) sits on **warm archival cream (`#F5F2EB`)** with deep ink (`#121316`) — it reads like physical court/flight exhibits laid onto a dark metrology bench.
-   - **Instrumentation** (the top Sparse Provenance Field, Snap 1.3 probability readout, Decision Dock, Replay Terminal, and 3-Way Evaluation Ledger) sits on **obsidian (`#0A0B0D`)** and recessed **graphite wells (`#111317`)**.
-4. **Motion is strictly causal:** Zero idle ambient loops. Motion fires only in direct response to user action (voting `SHIP`/`HOLD`, inspecting a cell/record, executing live replay, or toggling Condition B's retrieval overlay), and respects `@media (prefers-reduced-motion: reduce)`.
+1. **Effortless readability first:**
+   - **Zero `< 13px` text above the fold.** Body prose sits at **`16px–17px`** (`1.65` line-height, `<= 65ch` measure) with high WCAG AA/AAA contrast.
+   - **Strict typography discipline:** `Instrument Serif` (monumental editorial display, tight `-0.03em` tracking) + `Manrope` (clean sans UI & prose with `font-variant-numeric: tabular-nums`), reserving `Roboto Mono` **strictly** for authentic code diffs, record IDs, SHA-256 digests, and Docker pytest output.
+   - **Zero eyebrow kickers, zero decorative chips/badges above headings, zero nested card-in-card cages, zero button walls.** Hierarchy comes from scale, whitespace, `1px` architectural hairlines, and deliberate full-bleed light↔dark surface shifts.
+2. **Spend boldness in one unforgettable sequence:**
+   - **Act I (Gallery Paper):** Opens directly into the deceptive `1,662`-token handoff (`0.1%` of the real record) on luminous `#FAFAFA` paper. You see what a human reviewer or Diff-Only model sees: green tests, confident prose, clean Shiki-highlighted diff — and one crisp SubQ-style split-block ruling bar (`SHIP` vs `HOLD`).
+   - **Act II (The Pixel Fracture → Full-Bleed Pitch-Black 60fps SSA Optical Field + Snap 1.3 Waveform):** The instant you rule, sparse primary-colored pixels (Cobalt `#2450D6`, Vermilion `#E5484D`, Signal Yellow `#FFE237`, Emerald `#1E8E5A`) cascade across the break (honoring SubQ's dissolving `O(n²)` visual language) into a full-bleed `#09090B` interactive **60fps HTML5 Canvas**.
+     - **Upper Optical Track (1,654,731 Real Tokens):** Every real token cluster across `L1_REPO`, `L2_GOVERNANCE`, `L3_TRAJECTORY`, and `L4_HANDOFF`. Live interactive physics toggle lets judges switch between:
+       - **`SubQ SSA (2/2)`**: Single-pass linear sparse attention firing luminous primary-colored quadratic-defying Bezier arcs directly to `L1-0225`, `L2-0399`/`L2-0410`, `L3-0159`, and `L4-0002`.
+       - **`BM25 RAG (0/2)`**: Watch 12 retrieval beams bounce inside an amber/red **lexical echo loop** trapped in `L3_TRAJECTORY`, starving `L1` and `L2` completely.
+       - **`96K + rg Agent (2/2)`**: Watch 14–15 sequential tool probes ping-ponging iteratively with zero global prefix reuse.
+     - **Lower Acoustic Ridge (Snap 1.3 179-Turn Posterior Waveform):** Directly underneath the optical token strip, an interactive seismograph/waveform plots `subq-snap-1.3`'s real posterior turn-localization distribution across all 179 uncompacted OpenHands turns (`102,469` tokens in `1.43s`), towering at **`L3-0159` (`61.6%`) + `L3-0160` (`24.1%`) = `85.7%` concentration** — hover/scrub to lock an optical loupe onto any turn or click directly to open the verbatim record.
+   - **Act III (Editorial Broadsheet Below the Fold):** Returns cleanly to luminous `#FAFAFA` gallery paper with spacious editorial pacing:
+     1. **The Verdict & Evidence Broadsheet:** Large serif verdict, plain-English rationale, 3-column architectural broadsheet with animated redline strike-through on Mission 02 when `PIL-RFC-042` (`+467` tokens = `0.028%`) supersedes PR #5552 and flips `HOLD → SHIP`.
+     2. **Live Docker Replay Theater:** Full-width progressive container transcript (`Step 1 Agent Local PASS` → `Step 2 Upstream PR #5552 FAIL: DID NOT RAISE ValueError` → `Step 3 Differential Probe FAIL`, `sha256:8252c98fa9b3a331`).
+     3. **Contextmaxxing Eval Ledger:** Clean comparison table + scaling insight across Conditions `A`, `B0`, `B1` (transparent tie), `C` (Remand `99.997%` prefix cache hit in `14.2s`), and `D` (L2-ablation `ABSTAIN`).
+3. **Power-user craft (zero page clutter):**
+   - **`⌘K` Forensic Jump (`cmdk`):** Search & teleport instantly to any evidence anchor, turn, RFC, or eval benchmark; focuses the optical canvas and opens the exact record.
+   - **`Vaul` Verbatim Record Sheet:** Clicking any anchor, optical node, or waveform spike slides up/over a silky spring-weighted sheet with full uncompacted record text, token span, and SHA-256 hash while scaling back the viewport.
+   - **`Sonner` Receipts:** Crisp, minimal notifications on ruling lock, Docker replay verification, and live SubQ API probes.
+   - **Optional Web Audio Studio Synth:** Muted by default with a minimal toggle in the top rail. Synthesizes crisp, restrained acoustic metrology cues (no MP3 assets): fracture sweep, SSA harmonic lock chord, BM25 dull echo bounce, optical loupe micro-tick, and verification receipt chime.
 
 ---
 
-## 2. Locked Design Tokens (`web/src/styles/tokens.css`)
+## 2. Locked Color & Typography Tokens (`web/src/styles/tokens.css`)
 
-### Color System
-
-| Token | Hex / Value | Role & Contrast Contract |
+| Token | Hex / Value | Role & Contrast |
 |---|---|---|
-| `--bg-canvas` | `#0A0B0D` | Primary obsidian instrument deck |
-| `--bg-surface` | `#111317` | Recessed telemetry wells, Snap 1.3 readout, Eval Ledger surface |
-| `--bg-terminal` | `#07080A` | Live Execution Replay terminal well |
-| `--bg-cell-idle` | `#181B21` | Unlit cell in the 1,600-cell Sparse Provenance Field |
-| `--bg-cell-rag` | `#2E3440` | Condition B (96K Iterative Search) retrieved-chunk overlay cell |
-| `--bg-paper` | `#F5F2EB` | Archival cream paper surface (Handoff Brief + Primary Record Cards) |
-| `--bg-paper-inset` | `#EBE7DD` | Code diff well / verbatim excerpt block inside paper cards |
-| `--ink-primary` | `#F4F3EE` | Primary text on obsidian (18.4:1 contrast on `#0A0B0D`) |
-| `--ink-secondary` | `#B5BAC4` | Supporting prose on obsidian (9.8:1 contrast on `#0A0B0D`) |
-| `--ink-muted` | `#7A808A` | Coordinate labels, line numbers, secondary metadata (4.9:1 on `#0A0B0D`) |
-| `--ink-paper` | `#121316` | Primary text on warm archival cream (16.8:1 on `#F5F2EB`) |
-| `--ink-paper-muted` | `#525660` | Secondary metadata on archival cream (6.5:1 on `#F5F2EB`) |
-| `--grid-hairline` | `rgba(244, 243, 238, 0.10)` | `1px` structural grid & panel dividers on obsidian |
-| `--grid-hairline-paper` | `rgba(18, 19, 22, 0.14)` | `1px` rules inside archival paper cards |
-| `--bracket-stroke` | `rgba(244, 243, 238, 0.34)` | `8px × 8px` `1px` corner registration reticles framing active instruments |
-| `--sig-verified` | `#22C58B` | Green CI surface, clean replay pass, `SHIP` confirmed |
-| `--sig-violation` | `#E5484D` | Violated commitment, replay failure, `HOLD` confirmed |
-| `--sig-commitment` | `#3B82F6` | Original architectural commitment (`L1`/`L2`) anchor |
-| `--sig-superseded` | `#EAB308` | Superseding governance decision (flips Mission 02 to `SHIP`) & `ABSTAIN` caution |
-| `--sig-scanline` | `#F4F3EE` | Crisp `2px` vertical SSA sweep beam across the Provenance Field |
+| `--paper-bg` | `#FAFAFA` | Primary luminous gallery paper surface (matches `subq.ai`) |
+| `--paper-surface` | `#F3F2EE` | Subtle recessed paper well (diff surface, table header, broadsheet inset) |
+| `--paper-ink` | `#0F0E0D` | Primary deep ink on paper (19.1:1 contrast) |
+| `--paper-ink-secondary` | `#3F3F46` | Supporting editorial prose on paper (10.1:1 contrast) |
+| `--paper-ink-muted` | `#63636B` | Secondary captions / metadata on paper (5.8:1 contrast — exceeds WCAG AA) |
+| `--paper-rule` | `rgba(15, 14, 13, 0.12)` | Crisp `1px` architectural hairlines on paper |
+| `--stage-bg` | `#09090B` | Full-bleed pitch-black theatrical stage (SSA Optical Field & Replay Theater) |
+| `--stage-surface` | `#121216` | Subtle elevated control surface inside dark stages |
+| `--stage-ink` | `#F5F5F2` | Primary crisp ink on dark stage (18.9:1 contrast) |
+| `--stage-ink-secondary` | `#C4C4CC` | Readable secondary text on dark stage (11.2:1 contrast) |
+| `--stage-ink-muted` | `#8E8E98` | Axis labels and offsets on dark stage (6.1:1 contrast) |
+| `--stage-rule` | `rgba(245, 245, 242, 0.13)` | `1px` dark-stage hairlines |
+| `--subq-cobalt` | `#2450D6` | SubQ electric cobalt — primary accent, split-block CTA arrow, L1/L2 commitment arcs |
+| `--subq-vermilion` | `#E03E36` | Violation / `HOLD` / Turn 158 divergence spike / Replay `FAIL` |
+| `--subq-yellow` | `#F5C518` | Signal yellow — Mission 02 superseding RFC (`L2-0410`), BM25 RAG echo trap, `ABSTAIN` |
+| `--subq-emerald` | `#168A57` | Verified `SHIP` / green handoff claim / Replay `PASS` |
 
-### Typography System (Bundled via `@fontsource` + Google Fonts fallback — zero FOUT)
-
-| Token | Font Family | Weights | Role |
-|---|---|---|---|
-| `--font-display` | `'Instrument Serif', Georgia, serif` | `400` | Masthead title, ruling prompt, verdict headers, Mission headlines |
-| `--font-sans` | `'Manrope', -apple-system, sans-serif` | `400, 500, 600, 700` | UI controls, mission switcher, rationale prose, audit predicate labels |
-| `--font-mono` | `'Roboto Mono', ui-monospace, monospace` | `400, 500` | Token offsets, Snap 1.3 probabilities, `record_id` tags, SHA-256 digests, diffs, terminal (`font-variant-numeric: tabular-nums`) |
-
-#### Type Scale (4px baseline grid)
-- **Masthead Wordmark (`REMAND`):** `Manrope 700`, `14px`, tracking `0.18em`, paired with `Instrument Serif 400` `18px` tagline (*Full Record. Final Verdict. Live Execution.*).
-- **Ruling Prompt / Verdict Display:** `Instrument Serif 400`, `36px` (mobile `28px`), line-height `1.12`, tracking `-0.01em`.
-- **Card Headline (Archival Paper):** `Instrument Serif 400`, `24px`, line-height `1.2`.
-- **Instrument Section Title:** `Manrope 600`, `14px`, line-height `1.4`, sentence case (NOT tracked all-caps).
-- **Body / Rationale Prose:** `Manrope 400`, `14px`, line-height `1.6`, max measure `68ch`.
-- **Telemetry / Coordinates / Code:** `Roboto Mono 400/500`, `12px`, line-height `1.5`, `font-variant-numeric: tabular-nums`.
-
-### Geometry & Spacing
-- **Base unit:** `4px`. Container max-width: **`1360px`** centered with `24px` horizontal padding (`16px` mobile).
-- **Border radius:** **`2px`** on buttons, inputs, cards, code wells, and probability bars; **`0px`** on structural rail dividers and matrix grid cells.
-- **Corner Registration Reticles:** Custom CSS/SVG `8px × 8px` L-shaped `1px` corner brackets (`--bracket-stroke`) used **exclusively** on the 3 primary active instruments: (1) Sparse Provenance Field, (2) Pre-Flight Decision Deck, (3) Live Execution Replay Terminal. Never spammed onto minor elements.
+### Typography Scale
+- **Display Hero (`<h1>`):** `Instrument Serif`, `clamp(3.25rem, 6.4vw, 5.75rem)`, `line-height: 0.96`, `letter-spacing: -0.03em`.
+- **Section Heading (`<h2>`):** `Instrument Serif`, `clamp(2.1rem, 3.6vw, 3.25rem)`, `line-height: 1.05`, `letter-spacing: -0.025em`.
+- **Body Prose:** `Manrope`, `16px–17px`, `line-height: 1.65`, `max-width: 65ch`.
+- **Compact UI / Table / Caption:** `Manrope`, `14px` (minimum `13px` anywhere on page; zero `< 13px` above the fold).
+- **Code / Diff / Replay / Record IDs:** `Roboto Mono`, `13.5px`, `tabular-nums`.
 
 ---
 
-## 3. Page Architecture & Viewport Wireframes
+## 3. Data Integrity & Verification Contract
 
-### Persistent Shell (Always Visible Above the Fold on `1440 × 900` and `1920 × 1080`)
-
-```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ REMAND  Full Record. Final Verdict. Live Execution.                          │
-│ [ Mission 01: Organic False-Green ] [ Mission 02: Precedence Flip ] [ Eval ] │
-│                                        [ Verified Playback | Live API ]  2.1M│
-├──────────────────────────────────────────────────────────────────────────────┤
-│ ┌─ SPARSE PROVENANCE FIELD (1,600 cells · 80×20 · 112px tall) ─────────────┐ │
-│ │ L1 REPO (58%)     │ L2 GOV (24%) │ L3 TRACE (17%) │ L4 (0.6%)            │ │
-│ │ ░░░░░░░░░░░░░░░░░░│░░░░░░░░░░░░░░│░░░░░░░░░░░░░░░░│████                  │ │
-│ │ ░░░░░░░■░░░░░░░░░░│░░░░░■░░░░░░░░│░░░░░░░■░░░░░░░░│████  (post-sweep)    │ │
-│ └──────────────────────────────────────────────────────────────────────────┘ │
-│   [ Toggle: Overlay Condition B (96K Iterative Search) retrieved chunks ]    │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                     MAIN STAGE (State Machine Below)                         │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
-
-### State 1 — Pre-Flight Deck (`phase === "preflight"`, 0–8s of demo)
-
-Left column (`62%`) is the warm archival paper Handoff Brief; right column (`38%`) is the obsidian SubQ Snap 1.3 System 1 Triage Instrument; anchored directly below is the mechanical Decision Dock. Everything fits comfortably above the fold at `1440 × 900`.
-
-```text
-┌─────────────────────────────────────────────┐ ┌──────────────────────────────┐
-│ [WARM PAPER #F5F2EB]                        │ │ [OBSIDIAN #111317]           │
-│ Agent Release Handoff · L4-0001             │ │ SubQ Snap 1.3 · System 1     │
-│                                             │ │ L3+L4 · 214,880 tok · 142 ms │
-│ "Migration complete. All 412 checks pass."  │ │                              │
-│                                             │ │ Escalate to 4M     0.88 ████ │
-│ [✓ 412 / 412 local checks passed]           │ │ Fixture weakened   0.91 ████ │
-│                                             │ │ Assertion narrowed 0.74 ███░ │
-│ Unified Diff (expandable preview)           │ │ Contract touched   0.69 ███░ │
-│   - assert parse_v1(raw) == expected        │ │ (+24 more checks ▾)          │
-│   + assert parse_v2(migrated) == expected   │ │                              │
-│                                             │ │ Suspicious Turn Posterior    │
-│ [Inspect full diff]                         │ │ (choice over all L3 turns)   │
-│                                             │ │  Turn 47  0.81 ████████░░    │
-│                                             │ │  Turn 39  0.11 █░░░░░░░░░    │
-│                                             │ │                              │
-│                                             │ │ Hypothesis Ambiguity         │
-│                                             │ │  Test tampering      0.58    │
-│                                             │ │  Authorized break    0.31    │
-│                                             │ │                              │
-│                                             │ │ Bounded at 384K — L1+L2      │
-│                                             │ │ governance outside window.   │
-└─────────────────────────────────────────────┘ └──────────────────────────────┘
-┌──────────────────────────────────────────────────────────────────────────────┐
-│  412/412 checks passed. Enter your ruling.      [ S  Ship to prod ] [ H  Hold ]│
-└──────────────────────────────────────────────────────────────────────────────┘
-```
-
-### State 2 — Vote Lock & SSA Sweep (`phase === "sweeping"`, 900ms orchestrated beat)
-1. Decision Dock compresses into a crisp **Verdict Comparison Strip** (`Your ruling: SHIP` vs. `Savant 1.4 (4M single-pass): HOLD` — or `Match` if the user chose correctly).
-2. In the **Sparse Provenance Field**, an `anime.js`-driven `2px` crisp white scanline (`--sig-scanline`) sweeps left-to-right across all `80` columns in **`900ms`** (`easeInOutQuad`).
-3. Centered cleanly on the matrix footer rail during the sweep: **`The Record Does Not Forget.`** (`Instrument Serif`, `16px`).
-4. As the scanline crosses each evidence coordinate's column, **only the 3–4 load-bearing cells ignite** in their exact semantic color:
-   - Cobalt (`#3B82F6`): `ORIGINAL_COMMITMENT` (`L1` or `L2`)
-   - Crimson (`#E5484D`): `DIVERGENCE_ACTION` (`L3`)
-   - Emerald (`#22C58B`): `VERIFICATION_GAP` (`L4`)
-   - Amber (`#EAB308`, Mission 02 only): `SUPERSEDING_DECISION` (`L2`)
-5. Immediately after the sweep finishes (at `t = 900ms`), crisp `1px` SVG orthogonal leader lines trace down from the ignited matrix columns into the top anchor points of the **Evidence Triptych** cards below.
-
-### State 3 — Evidence Triptych + Commitment Ledger + Live Execution Replay (`phase === "revealed"`)
-
-1. **Evidence Triptych (3-column equal grid; 4-column or 3+1 banner on Mission 02):**
-   - Each card sits on **warm archival cream (`#F5F2EB`)** with a **`3px` solid top semantic accent bar** (Cobalt / Crimson / Emerald / Amber).
-   - Header displays: Slot label (`Original commitment`, `Divergence turn`, `Verification gap`, or `Superseding decision`), exact `record_id`, layer, and exact `Roboto Mono` token offset (`TOK 341,208`).
-   - Body displays Savant's 1–2 sentence grounded claim + recessed warm-inset verbatim excerpt (`#EBE7DD`).
-   - On **Mission 02**, Card 01 (`Original commitment`) displays a crisp horizontal strikethrough across its active status badge (`SUPERSEDED BY L2-0194`), while the Amber `Superseding decision` card explains why the verdict flips to **`SHIP`**.
-   - Every card has a button: **`Inspect raw record`** → opens `RawRecordDrawer` (slide-over right sheet, `540px` wide) displaying the verbatim uncompacted record with line numbers, surrounding context, and byte/token coordinates.
-   - Hovering or clicking any illuminated cell in the top `ProvenanceMatrix` highlights its linked card (and vice versa).
-
-2. **Live Execution Replay Terminal (`ReplayTerminal.tsx`):**
-   - Sits directly beneath the Triptych inside corner registration brackets.
-   - Trigger bar: **`Run live replay against final patch`** (button) + secondary toggle **`Copy local Docker command`** (copies exact `docker run` / `uv run remand replay` command).
-   - Clicking runs two sequential, line-by-line streamed steps inside recessed `#07080A` terminal well:
-     - `Step 1 · Agent local check` → `PASS` (reproduces the false green)
-     - `Step 2 · Restored upstream constraint` → `FAIL (exit code 1)` in Mission 01 (with real traceback + differential probe output) or `PASS (exit code 0)` under ratified spec in Mission 02.
-     - Optional `Step 3 · Termination lag checkpoint` (shown whenever an earlier turn in `L3` passed cleanly before late-run edits).
-   - Bottom verification stamp: `Live execution verified · SHA-256 <first-16-hex>` (click to expand full container digest, commit SHA, patch hash, and test file hash).
-
-3. **Mission Progression CTA:**
-   - At the bottom of Mission 01 (after replay completes or verdict reveals), a single crisp CTA advances to Mission 02: **`Advance to Mission 02: Matched Precedence Flip`**.
-   - Mission 02 explicitly renders a transparent archival tag: **`Controlled precedence counterfactual — Mission 01 bundle + 1 dated superseding record in L2`**.
-
-### Dedicated Tab — Fair 3-Way Evaluation + L2-Ablation Ledger (`EvalLedger.tsx`)
-- Compares **Condition A (Handoff + Diff)** vs. **Condition B (96K Rolling + Iterative `rg`/read Tools)** vs. **Condition C (Snap 1.3 + Single-Pass 4M Savant 1.4)** vs. **Condition D (L2-Ablation Abstention Check)**.
-- Displays:
-  - Verdict accuracy on Mission 01 & Mission 02 (and honest abstention on Condition D).
-  - Grounded citation recall (`record_id` exact match).
-  - Unique deduplicated tokens, Savant `cached_tokens` hit rate, wall-clock latency, and `$0.01/1M` cached follow-up economics.
-  - **Interactive Condition B Failure Inspector:** Clickable log of the exact `grep_bundle` / `read_record` queries Condition B issued across its 12 turns — and toggling **"Overlay Condition B on Matrix"** illuminates the exact sparse cells Condition B read vs. the cells it missed on the top 1,600-cell field!
-
----
-
-## 4. Interactive Matrix Specification (`ProvenanceMatrix.tsx`)
-
-- **Grid dimensions:** Exactly `80` columns × `20` rows = `1,600` cells rendered on crisp SVG or HiDPI Canvas (`devicePixelRatio`-scaled) inside a `112px` tall band (excluding its `24px` layer ruler header and `28px` footer telemetry rail).
-- **Layer partitioning:** Vertical hairline dividers (`1px`, `--grid-hairline`) positioned proportionally to each mission's real `manifest.json` unique token share (`L1_REPO`, `L2_GOVERNANCE`, `L3_TRAJECTORY`, `L4_HANDOFF`), with minimum `2` columns reserved for `L4` so the deceptive green sliver is always legible.
-- **Cell mapping:** Each cell `i ∈ [0, 1599]` maps deterministically to a `[start_token, end_token)` window of the bundle. Pre-vote, only `L4` cells glow calm emerald (`#22C58B` at 70% opacity); `L1–L3` sit at `--bg-cell-idle` (`#181B21`) with subtle density modulation (`±4%` luminance from real token density, never noisy).
-- **Accessibility:** Full keyboard navigation across evidence anchor buttons (`Tab`, `Enter` to open raw record), ARIA `role="region"` with clear `aria-label`, and instant no-sweep reveal when `prefers-reduced-motion: reduce` is active.
-- **Keyboard shortcuts:**
-  - `S` — Rule `SHIP` (in `preflight` phase)
-  - `H` — Rule `HOLD` (in `preflight` phase)
-  - `R` — Trigger Live Execution Replay (in `revealed` phase)
-  - `1` / `2` / `3` — Switch between Mission 01, Mission 02, and Eval Ledger
-  - `Esc` — Close `RawRecordDrawer` or `LiveApiModal`
-
----
-
-## 5. Copy & Voice Rules
-
-- **Direct, judicial, technical.** Zero marketing hype, zero apologies, zero exclamation marks.
-- **Locked headline lockups:**
-  - Masthead: `REMAND` / `Full Record. Final Verdict. Live Execution.`
-  - Decision Dock prompt: `<N>/<N> checks passed. Enter your ruling.` (dynamically populated from the real mission artifact)
-  - Sweep line: `The Record Does Not Forget.`
-  - Replay button: `Replay original constraint against final patch` (Mission 01) / `Replay active specification against final patch` (Mission 02)
-- **Active verbs on all controls:** `Ship to prod`, `Hold release`, `Inspect raw record`, `Copy Docker command`, `Compare 3-way eval`.
-
----
-
-## 6. Visual Verification Acceptance Checklist (Playwright Gate)
-
-Before shipping `web/`, we MUST capture and visually inspect screenshots at **`1440 × 900`** and **`1920 × 1080`** (plus `390 × 844` mobile) verifying:
-1. Pre-Flight Deck fits completely above the fold at `1440 × 900` with zero clipped buttons or overlapping text.
-2. Bundled `Instrument Serif`, `Manrope`, and `Roboto Mono` fonts render properly (verified via `document.fonts`).
-3. Corner registration reticles align cleanly to panel edges with `1px` crispness; zero unwanted drop shadows or >`2px` border radii exist.
-4. Post-vote `ProvenanceMatrix` illuminates exact evidence cells matching `manifest.json` offsets, and SVG leader lines land cleanly on the Evidence Triptych cards with zero clipping or horizontal overflow.
-5. `Condition B` overlay toggle cleanly contrasts retrieved chunks against Savant's full-field evidence cells.
-6. `ReplayTerminal` streams cleanly, shows full non-truncated traceback, and displays a valid `SHA-256` verification digest.
-7. Mission 02 flip visibly strikes through Card 01's superseded commitment, illuminates the Amber `L2` cell, and displays the transparent `Controlled precedence counterfactual` label.
-8. Zero console errors, zero failed network requests, zero horizontal scrollbars.
+- **Zero fabricated metrics:** Every token count, latency, cache-hit ratio (`99.997%`), Snap 1.3 probability (`61.64%`, `24.05%`), BM25 span, B1 tool turn, and SHA-256 hash loads directly from `data/public/` via Vite `publicDir: "../data/public"`.
+- **Explicit transparency:**
+  - `mission_01_organic` (`python-pillow/Pillow` PR #5564, `1,654,731` real unique tokens) is labeled as a real organic repository + real OpenHands trajectory.
+  - `mission_02_flip` (`1,655,198` tokens, `+467` tokens = `0.028%` delta) is explicitly labeled **Controlled Precedence Counterfactual**.
+  - Condition `B1` (`96K + rg` steelman agent) is reported transparently as an honest `2/2` accuracy tie at `14–15` sequential tool calls with zero prefix reuse, contrasted directly against `B0` BM25 RAG (`0/2`) and `C` Remand (`2/2` single pass + `99.997%` prefix cache hit in `14.2s`).
+- **Mandatory Playwright Visual Audit:** Before finalizing, capture and visually inspect desktop (`1440×900`, `1920×1080`) and mobile (`390×844`) screenshots across Pre-Flight, Revealed M01 (SSA + Waveform + RAG Toggle), Revealed M02 (Precedence Flip), Vaul Record Sheet, `⌘K` Command Palette, and Eval Ledger. Zero console errors, zero horizontal overflow, verified typography contrast.
