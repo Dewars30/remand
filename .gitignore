@@ -1,0 +1,39 @@
+# Secrets & local environment files (NEVER commit secrets; use Doppler)
+.env
+.env.*
+*.pem
+*.key
+
+# Large raw archives, mined caches, and private local validation traces
+data/raw/
+data/private/
+*.jsonl.gz
+*.parquet
+*.tar.gz
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Node / Web
+web/node_modules/
+web/dist/
+web/.vite/
+.vercel/
+
+# Demo capture artifacts (raw takes)
+scripts/takes/
+*.mp4
+!data/public/**/*.mp4
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp

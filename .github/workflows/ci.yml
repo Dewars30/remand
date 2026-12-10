@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  hygiene:
+    name: Zero-Leak & Repo Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify no .env or private transcripts are tracked
+        run: |
+          if git ls-files | grep -E '(^\.env($|\.)|^data/private/|^data/raw/)'; then
+            echo "ERROR: Prohibited secret or private data file tracked in git."
+            exit 1
+          fi
+      - name: Verify no hardcoded SubQ API keys
+        run: |
+          if git grep -nE 'subq_[A-Za-z0-9_-]{20,}' -- ':!.github/workflows/ci.yml'; then
+            echo "ERROR: Potential hardcoded SubQ API key detected."
+            exit 1
+          fi
+
+  python:
+    name: Python Lint & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run pytest -q
+
+  web:
+    name: Web Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: web/pnpm-lock.yaml
+      - working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec tsc --noEmit
+          pnpm build
