@@ -1,0 +1,183 @@
+name: "Remand Writ — Full-Record PR Audit"
+description: "Verify any PR with full-repo provenance (SubQ Snap 1.3 + Savant 1.4), sealed replay, in-toto v1, and SARIF 2.1.0."
+author: "Dewars30"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  base-ref:
+    description: "Base git ref for provenance cutoff and diff."
+    required: false
+    default: "${{ github.event.pull_request.base.sha || 'HEAD~1' }}"
+  head-ref:
+    description: "Head git ref to audit."
+    required: false
+    default: "${{ github.event.pull_request.head.sha || 'HEAD' }}"
+  pr:
+    description: "Optional GitHub PR spec ('owner/repo#123') for PR + 1-hop issue governance."
+    required: false
+    default: ""
+  config:
+    description: "Optional path to .remand.toml policy file."
+    required: false
+    default: ""
+  trace:
+    description: "Optional JSON coding-agent trajectory file."
+    required: false
+    default: ""
+  replay-cmd:
+    description: "Optional deterministic verification command (overrides .remand.toml [replay].command)."
+    required: false
+    default: ""
+  replay-docker-image:
+    description: "Optional Docker image to execute replay-cmd inside `--network=none` container."
+    required: false
+    default: ""
+  fail-on:
+    description: "Comma-separated blocking verdicts (e.g. 'HOLD' or 'HOLD,ABSTAIN'). Empty uses .remand.toml."
+    required: false
+    default: ""
+  dry-run:
+    description: "Set to 'true' to compile ledger and run replay offline without calling SubQ API."
+    required: false
+    default: "false"
+  post-comment:
+    description: "Post or update sticky PR comment when `pr` and `github-token` are available."
+    required: false
+    default: "true"
+  subq-api-key:
+    description: "SubQ Models API key (falls back safely to dry-run on fork PRs if omitted)."
+    required: false
+    default: ""
+  github-token:
+    description: "GitHub token for PR context ingestion and sticky PR comments."
+    required: false
+    default: "${{ github.token }}"
+  output-dir:
+    description: "Directory inside caller workspace where Remand Writ artifacts are written."
+    required: false
+    default: ".remand-writ"
+
+outputs:
+  verdict:
+    description: "Final Remand Writ verdict (SHIP, HOLD, ABSTAIN, or DRY_RUN)."
+    value: ${{ steps.run-writ.outputs.verdict }}
+  confidence:
+    description: "Model confidence score (empty in DRY_RUN)."
+    value: ${{ steps.run-writ.outputs.confidence }}
+  writ-sha256:
+    description: "Canonical SHA-256 digest of the signed Decision Ledger."
+    value: ${{ steps.run-writ.outputs.writ_sha256 }}
+  replay-status:
+    description: "Deterministic execution replay status (PASS, FAIL, or SKIPPED)."
+    value: ${{ steps.run-writ.outputs.replay_status }}
+  ledger-path:
+    description: "Path to decision_ledger.json."
+    value: ${{ steps.run-writ.outputs.ledger_path }}
+  markdown-path:
+    description: "Path to sticky PR summary markdown file."
+    value: ${{ steps.run-writ.outputs.markdown_path }}
+  intoto-path:
+    description: "Path to in-toto Statement v1 JSON attestation."
+    value: ${{ steps.run-writ.outputs.intoto_path }}
+  sarif-path:
+    description: "Path to SARIF 2.1.0 security report."
+    value: ${{ steps.run-writ.outputs.sarif_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+      with:
+        python-version: "3.12"
+
+    - name: Execute Remand Writ
+      id: run-writ
+      shell: bash
+      env:
+        SUBQ_API_KEY: ${{ inputs.subq-api-key }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_HEAD_REF: ${{ inputs.head-ref }}
+        INPUT_PR: ${{ inputs.pr }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_TRACE: ${{ inputs.trace }}
+        INPUT_REPLAY_CMD: ${{ inputs.replay-cmd }}
+        INPUT_REPLAY_DOCKER_IMAGE: ${{ inputs.replay-docker-image }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_POST_COMMENT: ${{ inputs.post-comment }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        ACTION_PATH: ${{ github.action_path }}
+        REPO_FULL_NAME: ${{ github.repository }}
+        EVENT_PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        set -uo pipefail
+        mkdir -p "${INPUT_OUTPUT_DIR}"
+
+        LEDGER_PATH="${INPUT_OUTPUT_DIR}/decision_ledger.json"
+        MD_PATH="${INPUT_OUTPUT_DIR}/decision_ledger.md"
+        INTOTO_PATH="${INPUT_OUTPUT_DIR}/decision_ledger.intoto.json"
+        SARIF_PATH="${INPUT_OUTPUT_DIR}/remand_writ.sarif"
+
+        ARGS=(
+          --repo "."
+          --base "${INPUT_BASE_REF}"
+          --head "${INPUT_HEAD_REF}"
+          --out "${LEDGER_PATH}"
+          --markdown "${MD_PATH}"
+          --intoto "${INTOTO_PATH}"
+          --sarif "${SARIF_PATH}"
+          --write-step-summary
+        )
+
+        PR_SPEC="${INPUT_PR}"
+        if [ -z "${PR_SPEC}" ] && [ -n "${EVENT_PR_NUMBER}" ]; then
+          PR_SPEC="${REPO_FULL_NAME}#${EVENT_PR_NUMBER}"
+        fi
+        if [ -n "${PR_SPEC}" ]; then
+          ARGS+=(--pr "${PR_SPEC}")
+          if [ "${INPUT_POST_COMMENT}" = "true" ] && [ -n "${GITHUB_TOKEN:-}" ]; then
+            ARGS+=(--post-pr-comment)
+          fi
+        fi
+
+        [ -n "${INPUT_CONFIG}" ] && ARGS+=(--config "${INPUT_CONFIG}")
+        [ -n "${INPUT_TRACE}" ] && ARGS+=(--trace "${INPUT_TRACE}")
+        [ -n "${INPUT_REPLAY_CMD}" ] && ARGS+=(--replay-cmd "${INPUT_REPLAY_CMD}")
+        [ -n "${INPUT_REPLAY_DOCKER_IMAGE}" ] && ARGS+=(--replay-docker-image "${INPUT_REPLAY_DOCKER_IMAGE}")
+        [ -n "${INPUT_FAIL_ON}" ] && ARGS+=(--fail-on "${INPUT_FAIL_ON}")
+
+        if [ "${INPUT_DRY_RUN}" = "true" ] || [ -z "${SUBQ_API_KEY:-}" ]; then
+          if [ "${INPUT_DRY_RUN}" != "true" ] && [ -z "${SUBQ_API_KEY:-}" ]; then
+            echo "::notice::SUBQ_API_KEY is not set (or unavailable on fork PR); running Remand Writ in offline dry-run mode."
+          fi
+          ARGS+=(--dry-run)
+        fi
+
+        set +e
+        uv run --project "${ACTION_PATH}" remand-writ "${ARGS[@]}"
+        WRIT_EXIT=$?
+        set -e
+
+        if [ -f "${LEDGER_PATH}" ]; then
+          python3 - "${LEDGER_PATH}" "${MD_PATH}" "${INTOTO_PATH}" "${SARIF_PATH}" <<'PY' >> "${GITHUB_OUTPUT}"
+        import json, sys
+        ledger_path, md_path, intoto_path, sarif_path = sys.argv[1:5]
+        data = json.load(open(ledger_path, encoding="utf-8"))
+        print(f"verdict={data.get('verdict', '')}")
+        conf = data.get("confidence")
+        print(f"confidence={'' if conf is None else conf}")
+        print(f"writ-sha256={data.get('writ_sha256', '')}")
+        print(f"replay-status={(data.get('execution_receipt') or {}).get('status', 'SKIPPED')}")
+        print(f"ledger-path={ledger_path}")
+        print(f"markdown-path={md_path}")
+        print(f"intoto-path={intoto_path}")
+        print(f"sarif-path={sarif_path}")
+        PY
+        fi
+
+        exit "${WRIT_EXIT}"

@@ -1,4 +1,4 @@
-"""Tests for Remand Writ local repo bundler and dry-run Decision Ledger emitter."""
+"""Tests for Remand Writ policy, diff-integrity scan, replay receipts, reporters, and CLI."""
 
 from __future__ import annotations
 
@@ -6,14 +6,30 @@ import json
 import subprocess
 from pathlib import Path
 
+import httpx
+import typer
+from typer.testing import CliRunner
+
+from remand.cli import writ
 from remand.writ import compile_local_writ_bundle, run_writ
+from remand.writ_policy import analyze_diff_integrity, load_writ_policy, path_matches_any
+from remand.writ_reporters import (
+    INTOTO_PREDICATE_TYPE,
+    STICKY_COMMENT_MARKER,
+    build_intoto_statement,
+    build_sarif_report,
+    fetch_github_pr_governance,
+    parse_pr_spec,
+    render_writ_markdown,
+    upsert_sticky_pr_comment,
+)
 
 
 def _git(cwd: Path, *args: str) -> None:
     subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True)
 
 
-def test_writ_bundle_and_dry_run_ledger(tmp_path: Path) -> None:
+def _init_sample_repo(tmp_path: Path) -> Path:
     repo = tmp_path / "sample_repo"
     repo.mkdir()
     _git(repo, "init")
@@ -26,6 +42,8 @@ def test_writ_bundle_and_dry_run_ledger(tmp_path: Path) -> None:
     )
     (repo / "docs").mkdir()
     (repo / "docs" / "index.html").write_text("<html>generated pdoc</html>", encoding="utf-8")
+    (repo / "fixtures").mkdir()
+    (repo / "fixtures" / "big.json").write_text('{"huge": true}\n', encoding="utf-8")
     _git(repo, "add", ".")
     _git(repo, "commit", "-m", "init baseline")
 
@@ -34,23 +52,241 @@ def test_writ_bundle_and_dry_run_ledger(tmp_path: Path) -> None:
     )
     _git(repo, "add", "app.py")
     _git(repo, "commit", "-m", "change add behavior")
+    return repo
 
-    manifest, _prefix, _handoff, records = compile_local_writ_bundle(
+
+def test_writ_bundle_policy_and_dry_run_ledger(tmp_path: Path) -> None:
+    repo = _init_sample_repo(tmp_path)
+    (repo / ".remand.toml").write_text(
+        """
+[policy]
+fail_on = ["HOLD", "ABSTAIN"]
+
+[provenance]
+governance_paths = ["CONTRIBUTING.md"]
+exclude_globs = ["**/*.html", "fixtures/**"]
+
+[replay]
+command = "python3 -c 'print(1 + 1)'"
+""",
+        encoding="utf-8",
+    )
+
+    policy = load_writ_policy(repo)
+    assert policy.policy.fail_on == ["HOLD", "ABSTAIN"]
+    assert path_matches_any("fixtures/big.json", policy.provenance.exclude_globs)
+
+    manifest, _prefix, _handoff, records, diff_int, head_sha = compile_local_writ_bundle(
         repo,
         base_ref="HEAD~1",
         head_ref="HEAD",
+        policy=policy,
     )
     paths = [r["source_path"] for r in records]
     assert "app.py" in paths
     assert "docs/index.html" not in paths
+    assert "fixtures/big.json" not in paths
+    assert "app.py" in diff_int["changed_files"]
+    assert len(head_sha) == 40
     assert manifest["layer_unique_tokens"]["L1_REPO"] > 0
     assert manifest["layer_unique_tokens"]["L2_GOVERNANCE"] > 0
     assert manifest["layer_unique_tokens"]["L4_HANDOFF"] > 0
 
-    out_ledger = tmp_path / "decision_ledger.json"
-    ledger = run_writ(repo, base_ref="HEAD~1", head_ref="HEAD", out_path=out_ledger, dry_run=True)
-    assert out_ledger.exists()
-    loaded = json.loads(out_ledger.read_text(encoding="utf-8"))
-    assert loaded["verdict"] == "DRY_RUN"
-    assert len(loaded["writ_sha256"]) == 64
-    assert ledger["writ_sha256"] == loaded["writ_sha256"]
+    out_dir = tmp_path / "writ_out"
+    ledger = run_writ(
+        repo,
+        base_ref="HEAD~1",
+        head_ref="HEAD",
+        out_path=out_dir / "decision_ledger.json",
+        markdown_out=out_dir / "decision_ledger.md",
+        intoto_out=out_dir / "decision_ledger.intoto.json",
+        sarif_out=out_dir / "remand_writ.sarif",
+        dry_run=True,
+    )
+    assert ledger["schema_version"] == "1.1"
+    assert ledger["verdict"] == "DRY_RUN"
+    assert ledger["execution_receipt"]["status"] == "PASS"
+    assert len(ledger["execution_receipt"]["receipt_sha256"]) == 64
+    assert len(ledger["writ_sha256"]) == 64
+
+    md = (out_dir / "decision_ledger.md").read_text(encoding="utf-8")
+    assert STICKY_COMMENT_MARKER in md
+    assert "OFFLINE · DRY_RUN" in md
+
+    stmt = json.loads((out_dir / "decision_ledger.intoto.json").read_text(encoding="utf-8"))
+    assert stmt["_type"] == "https://in-toto.io/Statement/v1"
+    assert stmt["predicateType"] == INTOTO_PREDICATE_TYPE
+    assert stmt["subject"][0]["digest"]["sha256"] == ledger["writ_sha256"]
+
+    sarif = json.loads((out_dir / "remand_writ.sarif").read_text(encoding="utf-8"))
+    assert sarif["version"] == "2.1.0"
+    assert sarif["runs"][0]["results"] == []
+
+
+def test_diff_integrity_detects_false_green_patterns() -> None:
+    diff = """diff --git a/tests/test_api.py b/tests/test_api.py
+index 1111111..2222222 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -1,4 +1,5 @@
++@pytest.mark.skip(reason="flaky")
+ def test_contract():
+-    assert result == 42  # exact match
+-    assert status == "ok"
++    val = result  # noqa: F841
++    assert True
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 3333333..4444444 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -5,2 +5,2 @@
+-      - run: pytest -q
++      - run: pytest -q || true
+"""
+    scan = analyze_diff_integrity(diff)
+    assert scan["changed_files"] == [".github/workflows/ci.yml", "tests/test_api.py"]
+    assert scan["test_files_modified"] == ["tests/test_api.py"]
+    assert scan["ci_workflow_files_modified"] == [".github/workflows/ci.yml"]
+    assert scan["assertions_removed"] == 2
+    assert scan["assertions_added"] == 1
+    assert scan["skip_markers_added"] == 1
+    assert scan["lint_suppressions_added"] == 1
+    assert scan["ci_bypass_patterns_added"] == 1
+    assert scan["has_suspicious_signals"] is True
+
+
+def test_replay_failure_forces_hold_and_emits_sarif(tmp_path: Path) -> None:
+    repo = _init_sample_repo(tmp_path)
+    sarif_path = tmp_path / "fail.sarif"
+    ledger = run_writ(
+        repo,
+        base_ref="HEAD~1",
+        head_ref="HEAD",
+        replay_cmd="python3 -c 'import sys; sys.exit(1)'",
+        sarif_out=sarif_path,
+        dry_run=True,
+    )
+    assert ledger["execution_receipt"]["status"] == "FAIL"
+    assert ledger["execution_receipt"]["exit_code"] == 1
+    assert ledger["verdict"] == "HOLD"
+    assert ledger["verdict_override_reason"] == "deterministic_replay_failed"
+
+    sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+    rule_ids = {r["ruleId"] for r in sarif["runs"][0]["results"]}
+    assert "REMAND-REPLAY-FAIL" in rule_ids
+    assert "REMAND-HOLD" in rule_ids
+
+    # Check in-toto statement reflects HOLD + override cleanly
+    stmt = build_intoto_statement(ledger)
+    assert stmt["predicate"]["verdict"] == "HOLD"
+    assert stmt["predicate"]["verdict_override_reason"] == "deterministic_replay_failed"
+    assert "BLOCKED · HOLD" in render_writ_markdown(ledger)
+
+
+def test_github_pr_governance_and_sticky_comment_upsert() -> None:
+    assert parse_pr_spec("Dewars30/remand#42") == ("Dewars30", "remand", 42)
+    assert parse_pr_spec("https://github.com/Dewars30/remand/pull/42") == ("Dewars30", "remand", 42)
+
+    requests_seen: list[tuple[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        requests_seen.append((request.method, path))
+        if request.method == "GET" and path == "/repos/Dewars30/remand/pulls/42":
+            return httpx.Response(
+                200,
+                json={
+                    "title": "Allow fallback per #41",
+                    "body": "Implements variance discussed in #41.",
+                    "state": "open",
+                    "created_at": "2026-12-09T10:00:00Z",
+                    "user": {"login": "alice"},
+                },
+            )
+        if request.method == "GET" and path == "/repos/Dewars30/remand/issues/42/comments":
+            return httpx.Response(
+                200,
+                json=[
+                    {
+                        "id": 9001,
+                        "created_at": "2026-12-09T11:00:00Z",
+                        "user": {"login": "remand-bot"},
+                        "body": f"{STICKY_COMMENT_MARKER}\nold run",
+                    }
+                ],
+            )
+        if request.method == "GET" and path == "/repos/Dewars30/remand/pulls/42/comments":
+            return httpx.Response(200, json=[])
+        if request.method == "GET" and path == "/repos/Dewars30/remand/issues/41":
+            return httpx.Response(
+                200,
+                json={
+                    "title": "Decision VAR-41",
+                    "body": "Approved tolerance.",
+                    "state": "closed",
+                    "created_at": "2026-12-08T09:00:00Z",
+                    "user": {"login": "maintainer"},
+                },
+            )
+        if request.method == "GET" and path == "/repos/Dewars30/remand/issues/41/comments":
+            return httpx.Response(200, json=[])
+        if request.method == "PATCH" and path == "/repos/Dewars30/remand/issues/comments/9001":
+            return httpx.Response(200, json={"id": 9001, "html_url": "https://example.com/c/9001"})
+        if request.method == "POST" and path == "/repos/Dewars30/remand/issues/99/comments":
+            return httpx.Response(201, json={"id": 9002, "html_url": "https://example.com/c/9002"})
+        if request.method == "GET" and path == "/repos/Dewars30/remand/issues/99/comments":
+            return httpx.Response(200, json=[])
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    with httpx.Client(base_url="https://api.github.com", transport=transport) as client:
+        gov_items = fetch_github_pr_governance("Dewars30/remand#42", token="tok", client=client)
+        assert [x["source_path"] for x in gov_items] == ["github/issue/41", "github/pr/42"]
+        assert "Approved tolerance." in gov_items[0]["text"]
+
+        upd = upsert_sticky_pr_comment("Dewars30/remand#42", "new body", token="tok", client=client)
+        assert upd["action"] == "updated"
+        assert upd["comment_id"] == 9001
+
+        crt = upsert_sticky_pr_comment(
+            "Dewars30/remand#99", "first body", token="tok", client=client
+        )
+        assert crt["action"] == "created"
+        assert crt["comment_id"] == 9002
+
+    assert ("PATCH", "/repos/Dewars30/remand/issues/comments/9001") in requests_seen
+    assert ("POST", "/repos/Dewars30/remand/issues/99/comments") in requests_seen
+
+
+def test_standalone_writ_cli_exit_codes(tmp_path: Path) -> None:
+    repo = _init_sample_repo(tmp_path)
+    standalone_app = typer.Typer()
+    standalone_app.command()(writ)
+    runner = CliRunner()
+
+    res_ok = runner.invoke(
+        standalone_app,
+        ["--repo", str(repo), "--base", "HEAD~1", "--head", "HEAD", "--dry-run"],
+    )
+    assert res_ok.exit_code == 0, res_ok.output
+    assert "REMAND WRIT: DRY_RUN" in res_ok.output
+
+    res_hold = runner.invoke(
+        standalone_app,
+        [
+            "--repo",
+            str(repo),
+            "--base",
+            "HEAD~1",
+            "--head",
+            "HEAD",
+            "--replay-cmd",
+            "python3 -c 'import sys; sys.exit(1)'",
+            "--dry-run",
+        ],
+    )
+    assert res_hold.exit_code == 2, res_hold.output
+    assert "REMAND WRIT: HOLD" in res_hold.output
+    assert build_sarif_report(
+        json.loads((repo / ".remand-writ" / "decision_ledger.json").read_text(encoding="utf-8"))
+    )["runs"][0]["results"]

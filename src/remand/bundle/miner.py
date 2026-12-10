@@ -20,8 +20,6 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from datasets import load_dataset
-
 from remand.config import DEDUP_MIN_BYTES, RAW_DATA_DIR
 
 TEST_FILE_RE = re.compile(r"(^|/)(tests?|testing|spec|fixtures?)/|test_[^/]+\.py$|_test\.py$", re.I)
@@ -119,6 +117,13 @@ def mine_false_green_candidates(
     out_dir: Path | None = None,
 ) -> list[CandidateSummary]:
     """Stream SWE-rebench OpenHands trajectories and persist top false-green candidates."""
+    try:
+        from datasets import load_dataset
+    except ImportError as exc:
+        raise ImportError(
+            "Dataset mining requires optional extra 'mine': run `uv sync --extra mine`."
+        ) from exc
+
     target_dir = out_dir or (RAW_DATA_DIR / "mined")
     target_dir.mkdir(parents=True, exist_ok=True)
 

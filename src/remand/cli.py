@@ -1,6 +1,8 @@
-"""Remand CLI entry point (`uv run remand ...`)."""
+"""Remand CLI entry points (`uv run remand ...` and standalone `remand-writ ...`)."""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import typer
 from rich.console import Console
@@ -74,7 +76,7 @@ def mine(
 
 @app.command()
 def bundle() -> None:
-    """Compile Mission 01 (organic HOLD) and Mission 02 (controlled precedence SHIP) bundles."""
+    """Compile Mission 01 (organic HOLD), Mission 02 (RFC SHIP), and Mission 03 (2-Hop SHIP) bundles."""
     from remand.bundle.mission_builder import build_pillow_missions
 
     manifests = build_pillow_missions()
@@ -160,15 +162,52 @@ def writ(
     head: str = typer.Option("HEAD", help="Head git ref to audit."),
     trace: str | None = typer.Option(None, help="Optional JSON agent trajectory trace file."),
     out: str | None = typer.Option(None, help="Output path for signed decision_ledger.json."),
+    config: str | None = typer.Option(None, help="Optional path to `.remand.toml` policy file."),
+    pr: str | None = typer.Option(
+        None,
+        help="GitHub PR spec ('owner/repo#123' or URL) to ingest PR & 1-hop issue governance.",
+    ),
+    replay_cmd: str | None = typer.Option(
+        None,
+        help="Maintainer verification command bound into execution receipt (overrides .remand.toml).",
+    ),
+    replay_docker_image: str | None = typer.Option(
+        None,
+        help="Optional Docker image to execute replay-cmd inside `--network=none` container.",
+    ),
+    markdown: str | None = typer.Option(None, help="Output path for sticky PR Markdown summary."),
+    intoto: str | None = typer.Option(
+        None, help="Output path for in-toto Attestation Statement v1 JSON."
+    ),
+    sarif: str | None = typer.Option(None, help="Output path for SARIF 2.1.0 JSON report."),
+    post_pr_comment: bool = typer.Option(
+        False,
+        "--post-pr-comment",
+        help="Upsert sticky PR comment using GITHUB_TOKEN and `--pr`.",
+    ),
+    write_step_summary: bool = typer.Option(
+        False,
+        "--write-step-summary",
+        help="Append Markdown report to `$GITHUB_STEP_SUMMARY` when running inside GitHub Actions.",
+    ),
+    fail_on: str | None = typer.Option(
+        None,
+        help="Comma-separated verdicts that return non-zero exit code (e.g. 'HOLD,ABSTAIN').",
+    ),
     dry_run: bool = typer.Option(
         False,
-        help="Compile L1-L4 bundle and emit token/hash ledger without calling SubQ API.",
+        "--dry-run",
+        help="Compile L1-L4 bundle, run diff/replay checks, and emit hash ledger without SubQ API.",
     ),
 ) -> None:
-    """Issue a signed Remand Writ (Decision Ledger) for any local repo or PR diff."""
-    from pathlib import Path
-
+    """Issue a signed Remand Writ (Decision Ledger + Sealed Receipt) for any repo or PR."""
     from remand.writ import run_writ
+
+    fail_on_list = (
+        [x.strip().upper() for x in fail_on.split(",") if x.strip()]
+        if fail_on is not None
+        else None
+    )
 
     ledger = run_writ(
         Path(repo),
@@ -177,21 +216,41 @@ def writ(
         trace_path=Path(trace) if trace else None,
         out_path=Path(out) if out else None,
         dry_run=dry_run,
+        config_path=Path(config) if config else None,
+        pr_spec=pr,
+        replay_cmd=replay_cmd,
+        replay_docker_image=replay_docker_image,
+        markdown_out=Path(markdown) if markdown else None,
+        intoto_out=Path(intoto) if intoto else None,
+        sarif_out=Path(sarif) if sarif else None,
+        post_pr_comment=post_pr_comment,
+        write_step_summary=write_step_summary,
+        fail_on=fail_on_list,
     )
     verdict = ledger["verdict"]
     color = {"SHIP": "green", "HOLD": "red", "ABSTAIN": "yellow", "DRY_RUN": "cyan"}.get(
         verdict, "white"
     )
+    replay_status = (ledger.get("execution_receipt") or {}).get("status", "SKIPPED")
     console.print(
         f"[{color}]REMAND WRIT: {verdict}[/{color}] | "
-        f"tokens={ledger['unique_tokens_total']:,} | writ_sha256={ledger['writ_sha256'][:16]}"
+        f"replay={replay_status} | "
+        f"tokens={ledger['unique_tokens_total']:,} | "
+        f"writ_sha256={ledger['writ_sha256'][:16]}"
     )
+    if ledger.get("verdict_override_reason"):
+        console.print(f"Override: {ledger['verdict_override_reason']}")
     if ledger.get("headline_finding"):
         console.print(f"Finding: {ledger['headline_finding']}")
-    if verdict == "HOLD":
-        raise typer.Exit(code=2)
-    if verdict == "ABSTAIN":
-        raise typer.Exit(code=3)
+
+    blocking_verdicts = set(ledger.get("policy", {}).get("fail_on", ["HOLD"]))
+    if verdict in blocking_verdicts:
+        raise typer.Exit(code=3 if verdict == "ABSTAIN" else 2)
+
+
+def writ_main() -> None:
+    """Standalone CLI entry point for `uvx --from git+https://github.com/Dewars30/remand remand-writ`."""
+    typer.run(writ)
 
 
 if __name__ == "__main__":

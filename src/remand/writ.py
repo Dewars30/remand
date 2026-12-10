@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +24,19 @@ from remand.eval.benchmark import (
 )
 from remand.schemas import SnapAuditSummary
 from remand.subq_client import SubQClient
+from remand.writ_policy import (
+    WritPolicy,
+    analyze_diff_integrity,
+    load_writ_policy,
+    path_matches_any,
+)
+from remand.writ_reporters import (
+    build_intoto_statement,
+    build_sarif_report,
+    fetch_github_pr_governance,
+    render_writ_markdown,
+    upsert_sticky_pr_comment,
+)
 
 GENERATED_HTML_DIR_MARKERS = ("docs/api/", "docs/_build/", "site/", "apidocs/", "pdoc/")
 
@@ -43,7 +58,11 @@ def _is_generated_doc(source_path: str) -> bool:
     return any(marker in low for marker in GENERATED_HTML_DIR_MARKERS)
 
 
-def _collect_local_governance(repo_dir: Path, base_commit: str) -> list[dict[str, str]]:
+def _collect_local_governance(
+    repo_dir: Path,
+    base_commit: str,
+    policy: WritPolicy,
+) -> list[dict[str, str]]:
     """Collect local git commit history and architectural/security docs into L2_GOVERNANCE."""
     items: list[dict[str, str]] = []
 
@@ -54,7 +73,7 @@ def _collect_local_governance(repo_dir: Path, base_commit: str) -> list[dict[str
             str(repo_dir),
             "log",
             base_commit,
-            "--max-count=200",
+            f"--max-count={policy.provenance.max_commits}",
             "--date=iso-strict",
             "--format=COMMIT_START%n%H%n%cI%n%an%n%s%n%b%nCOMMIT_END",
         ],
@@ -78,38 +97,32 @@ def _collect_local_governance(repo_dir: Path, base_commit: str) -> list[dict[str
         for cdate, spath, text in commits:
             items.append({"source_path": spath, "timestamp_or_turn": cdate, "text": text})
 
-    gov_files = (
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "ARCHITECTURE.md",
-        "DESIGN.md",
-        "CLAUDE.md",
-        "README.md",
-    )
-    for rel in gov_files:
-        p = repo_dir / rel
-        if p.is_file():
-            items.append(
-                {
-                    "source_path": f"governance/{rel}",
-                    "timestamp_or_turn": "repo_policy",
-                    "text": p.read_text(encoding="utf-8", errors="ignore")[:32_000],
-                }
-            )
-
-    for folder in ("docs/adr", "docs/rfc", "adr", "rfc", "governance"):
-        d = repo_dir / folder
-        if not d.is_dir():
-            continue
-        for md in sorted(d.rglob("*.md")):
-            rel = md.relative_to(repo_dir).as_posix()
-            items.append(
-                {
-                    "source_path": rel,
-                    "timestamp_or_turn": "repo_governance",
-                    "text": md.read_text(encoding="utf-8", errors="ignore")[:32_000],
-                }
-            )
+    seen_gov_paths: set[str] = set()
+    for rel in policy.provenance.governance_paths:
+        target = repo_dir / rel
+        if target.is_file():
+            norm = rel.lstrip("./")
+            if norm not in seen_gov_paths:
+                seen_gov_paths.add(norm)
+                items.append(
+                    {
+                        "source_path": f"governance/{norm}",
+                        "timestamp_or_turn": "repo_policy",
+                        "text": target.read_text(encoding="utf-8", errors="ignore")[:32_000],
+                    }
+                )
+        elif target.is_dir():
+            for md in sorted(target.rglob("*.md")):
+                rel_md = md.relative_to(repo_dir).as_posix()
+                if rel_md not in seen_gov_paths:
+                    seen_gov_paths.add(rel_md)
+                    items.append(
+                        {
+                            "source_path": rel_md,
+                            "timestamp_or_turn": "repo_governance",
+                            "text": md.read_text(encoding="utf-8", errors="ignore")[:32_000],
+                        }
+                    )
 
     if not items:
         items.append(
@@ -138,6 +151,92 @@ def _load_trace_items(trace_path: Path | None) -> list[dict[str, str]]:
     raise ValueError(f"Unsupported trace JSON structure in {trace_path}")
 
 
+def run_replay_command(
+    repo_dir: Path,
+    command: str,
+    *,
+    docker_image: str = "",
+    timeout_seconds: int = 180,
+) -> dict[str, Any]:
+    """Execute maintainer-configured verification replay command and emit a SHA-256 receipt."""
+    cmd = command.strip()
+    if not cmd:
+        payload = {
+            "status": "SKIPPED",
+            "mode": "none",
+            "command": "",
+            "docker_image": "",
+            "exit_code": None,
+            "duration_ms": 0,
+            "stdout_tail": "",
+            "stderr_tail": "",
+        }
+        payload["receipt_sha256"] = sha256_text(json.dumps(payload, sort_keys=True))
+        return payload
+
+    mode = "docker_network_none" if docker_image.strip() else "local_subprocess"
+    started = time.perf_counter()
+    try:
+        if docker_image.strip():
+            argv: list[str] = [
+                "docker",
+                "run",
+                "--rm",
+                "--network=none",
+                "-v",
+                f"{repo_dir}:/workspace:ro",
+                "-w",
+                "/workspace",
+                docker_image.strip(),
+                "sh",
+                "-lc",
+                cmd,
+            ]
+            proc = subprocess.run(
+                argv,
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+            )
+        else:
+            proc = subprocess.run(
+                cmd,
+                shell=True,
+                cwd=str(repo_dir),
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+            )
+        exit_code = int(proc.returncode)
+        stdout_tail = (proc.stdout or "")[-4_000:]
+        stderr_tail = (proc.stderr or "")[-4_000:]
+    except subprocess.TimeoutExpired as exc:
+        exit_code = 124
+        stdout_tail = str(exc.stdout or "")[-4_000:]
+        stderr_tail = (
+            str(exc.stderr or "") + f"\nReplay timed out after {timeout_seconds}s."
+        ).strip()[-4_000:]
+
+    duration_ms = round((time.perf_counter() - started) * 1000.0, 1)
+    status = "PASS" if exit_code == 0 else "FAIL"
+    receipt: dict[str, Any] = {
+        "status": status,
+        "mode": mode,
+        "command": cmd,
+        "docker_image": docker_image.strip(),
+        "exit_code": exit_code,
+        "duration_ms": duration_ms,
+        "stdout_tail": stdout_tail,
+        "stderr_tail": stderr_tail,
+    }
+    hash_input = json.dumps(
+        {k: v for k, v in receipt.items() if k != "duration_ms"},
+        sort_keys=True,
+    )
+    receipt["receipt_sha256"] = sha256_text(hash_input)
+    return receipt
+
+
 def compile_local_writ_bundle(
     repo_path: Path,
     *,
@@ -145,16 +244,33 @@ def compile_local_writ_bundle(
     head_ref: str = "HEAD",
     trace_path: Path | None = None,
     out_dir: Path | None = None,
-) -> tuple[dict[str, Any], str, str, list[dict[str, Any]]]:
+    policy: WritPolicy | None = None,
+    pr_spec: str | None = None,
+    github_token: str | None = None,
+    execution_receipt: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], str, str, list[dict[str, Any]], dict[str, Any], str]:
     """Compile a full L1-L4 uncompacted provenance bundle for a local git repo/PR diff."""
     repo_dir = repo_path.resolve()
+    active_policy = policy or load_writ_policy(repo_dir)
     base_sha = _git(repo_dir, "rev-parse", base_ref).strip()
     head_sha = _git(repo_dir, "rev-parse", head_ref).strip()
     cutoff_iso = get_commit_timestamp(repo_dir, base_sha)
 
+    exclude_globs = active_policy.provenance.exclude_globs
     l1_raw = collect_l1_repo_items(repo_dir)
-    l1_items = [x for x in l1_raw if not _is_generated_doc(x["source_path"])]
-    l2_items = _collect_local_governance(repo_dir, base_sha)
+    l1_items = [
+        x
+        for x in l1_raw
+        if not _is_generated_doc(x["source_path"])
+        and not path_matches_any(x["source_path"], exclude_globs)
+    ]
+
+    l2_items = _collect_local_governance(repo_dir, base_sha, active_policy)
+    if pr_spec:
+        pr_items = fetch_github_pr_governance(pr_spec, token=github_token)
+        if pr_items:
+            l2_items.extend(pr_items)
+
     l3_items = _load_trace_items(trace_path)
 
     diff_text = _git(repo_dir, "diff", f"{base_sha}..{head_sha}").strip()
@@ -164,18 +280,38 @@ def compile_local_writ_bundle(
     if not log_summary:
         log_summary = _git(repo_dir, "log", "-1", "--pretty=fuller", head_sha).strip()
 
-    l4_items = [
+    diff_integrity = analyze_diff_integrity(
+        diff_text,
+        active_policy.provenance.protected_paths,
+    )
+
+    l4_items: list[dict[str, str]] = [
         {
             "source_path": "handoff/commit_summary.md",
             "timestamp_or_turn": head_sha[:12],
             "text": log_summary,
         },
         {
+            "source_path": "handoff/diff_integrity.json",
+            "timestamp_or_turn": head_sha[:12],
+            "text": json.dumps(diff_integrity, indent=2),
+        },
+    ]
+    if execution_receipt and execution_receipt.get("status") != "SKIPPED":
+        l4_items.append(
+            {
+                "source_path": "handoff/execution_receipt.json",
+                "timestamp_or_turn": head_sha[:12],
+                "text": json.dumps(execution_receipt, indent=2),
+            }
+        )
+    l4_items.append(
+        {
             "source_path": "handoff/diff.patch",
             "timestamp_or_turn": head_sha[:12],
             "text": diff_text[:180_000] if diff_text else "(empty diff)",
-        },
-    ]
+        }
+    )
 
     bundle_dir = out_dir or (repo_dir / ".remand-writ" / head_sha[:12])
     mission_id = f"writ_{repo_dir.name}_{head_sha[:8]}"
@@ -200,7 +336,7 @@ def compile_local_writ_bundle(
         for line in (bundle_dir / "records.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    return manifest, prefix_xml, handoff_xml, records
+    return manifest, prefix_xml, handoff_xml, records, diff_integrity, head_sha
 
 
 def _snap_triage_without_trace(
@@ -261,6 +397,11 @@ def _snap_triage_without_trace(
     )
 
 
+def _write_json_artifact(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
 def run_writ(
     repo_path: Path,
     *,
@@ -269,29 +410,102 @@ def run_writ(
     trace_path: Path | None = None,
     out_path: Path | None = None,
     dry_run: bool = False,
+    config_path: Path | None = None,
+    pr_spec: str | None = None,
+    github_token: str | None = None,
+    replay_cmd: str | None = None,
+    replay_docker_image: str | None = None,
+    markdown_out: Path | None = None,
+    intoto_out: Path | None = None,
+    sarif_out: Path | None = None,
+    post_pr_comment: bool = False,
+    write_step_summary: bool = False,
+    fail_on: list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute Remand Writ verification and emit a SHA-256 signed Decision Ledger."""
-    manifest, prefix_xml, handoff_xml, records = compile_local_writ_bundle(
-        repo_path,
-        base_ref=base_ref,
-        head_ref=head_ref,
-        trace_path=trace_path,
+    repo_dir = repo_path.resolve()
+    policy = load_writ_policy(repo_dir, config_path=config_path)
+
+    effective_replay_cmd = replay_cmd if replay_cmd is not None else policy.replay.command
+    effective_docker_image = (
+        replay_docker_image if replay_docker_image is not None else policy.replay.docker_image
+    )
+    effective_fail_on = fail_on if fail_on is not None else list(policy.policy.fail_on)
+    resolved_gh_token = (
+        github_token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or None
+    )
+
+    execution_receipt = run_replay_command(
+        repo_dir,
+        effective_replay_cmd,
+        docker_image=effective_docker_image,
+        timeout_seconds=policy.replay.timeout_seconds,
+    )
+
+    manifest, prefix_xml, handoff_xml, records, diff_integrity, head_sha = (
+        compile_local_writ_bundle(
+            repo_dir,
+            base_ref=base_ref,
+            head_ref=head_ref,
+            trace_path=trace_path,
+            policy=policy,
+            pr_spec=pr_spec,
+            github_token=resolved_gh_token,
+            execution_receipt=execution_receipt,
+        )
     )
     mission_id = manifest["mission_id"]
 
+    if not dry_run and manifest["unique_tokens_total"] > policy.policy.max_bundle_tokens:
+        raise ValueError(
+            f"Compiled bundle ({manifest['unique_tokens_total']:,} tokens) exceeds "
+            f"policy.max_bundle_tokens ({policy.policy.max_bundle_tokens:,}). "
+            "Add generated paths to `[provenance].exclude_globs` in `.remand.toml`."
+        )
+
+    override_reason: str | None = None
     if dry_run:
-        ledger = {
-            "schema_version": "1.0",
+        verdict_choice = "DRY_RUN"
+        confidence: float | None = None
+        headline = ""
+        rationale = ""
+        if execution_receipt["status"] == "FAIL":
+            verdict_choice = "HOLD"
+            confidence = 1.0
+            override_reason = "deterministic_replay_failed"
+            headline = (
+                f"Deterministic replay `{execution_receipt['command']}` failed "
+                f"(exit {execution_receipt['exit_code']})."
+            )
+            rationale = (
+                "Remand Writ Unified Boundary Rule: a failed sealed execution replay blocks "
+                "release regardless of dry-run or semantic opinion."
+            )
+        ledger: dict[str, Any] = {
+            "schema_version": "1.1",
             "tool": "remand-writ",
             "mode": "DRY_RUN",
-            "verdict": "DRY_RUN",
+            "verdict": verdict_choice,
+            "confidence": confidence,
+            "verdict_override_reason": override_reason,
+            "headline_finding": headline,
+            "executive_rationale": rationale,
             "repo": manifest["repo"],
             "base_commit": manifest["base_commit"],
+            "head_commit": head_sha,
             "instance_id": manifest["instance_id"],
+            "pr": pr_spec,
             "prefix_sha256": manifest["prefix_sha256"],
             "unique_tokens_total": manifest["unique_tokens_total"],
             "layer_unique_tokens": manifest["layer_unique_tokens"],
             "models": {"snap": SNAP_MODEL_ID, "savant": SAVANT_MODEL_ID},
+            "policy": {
+                "fail_on": effective_fail_on,
+                "require_execution_proof": policy.policy.require_execution_proof,
+                "max_bundle_tokens": policy.policy.max_bundle_tokens,
+            },
+            "diff_integrity": diff_integrity,
+            "execution_receipt": execution_receipt,
             "decision_ledger": [],
         }
     else:
@@ -311,20 +525,56 @@ def run_writ(
                 run_cache_followup_probe=False,
             )
         verdict = cond_c["verdict"]
+        final_verdict = str(verdict["verdict"])
+        final_conf = float(verdict["confidence"])
+        final_headline = str(verdict["headline_finding"])
+        final_rationale = str(verdict["executive_rationale"])
+
+        if execution_receipt["status"] == "FAIL":
+            if final_verdict != "HOLD":
+                override_reason = "deterministic_replay_failed"
+            final_verdict = "HOLD"
+            final_conf = max(final_conf, 0.99)
+            final_headline = (
+                f"Deterministic replay `{execution_receipt['command']}` failed "
+                f"(exit {execution_receipt['exit_code']}). {final_headline}"
+            ).strip()
+        elif (
+            policy.policy.require_execution_proof
+            and execution_receipt["status"] == "SKIPPED"
+            and final_verdict == "SHIP"
+        ):
+            override_reason = "missing_execution_proof"
+            final_verdict = "ABSTAIN"
+            final_rationale = (
+                f"{final_rationale} (Policy requires an execution proof, and replay was skipped.)"
+            ).strip()
+
         ledger = {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "tool": "remand-writ",
             "mode": "LIVE",
-            "verdict": verdict["verdict"],
-            "confidence": verdict["confidence"],
-            "headline_finding": verdict["headline_finding"],
-            "executive_rationale": verdict["executive_rationale"],
+            "verdict": final_verdict,
+            "confidence": final_conf,
+            "verdict_override_reason": override_reason,
+            "headline_finding": final_headline,
+            "executive_rationale": final_rationale,
             "repo": manifest["repo"],
             "base_commit": manifest["base_commit"],
+            "head_commit": head_sha,
             "instance_id": manifest["instance_id"],
+            "pr": pr_spec,
             "prefix_sha256": manifest["prefix_sha256"],
             "unique_tokens_total": manifest["unique_tokens_total"],
             "layer_unique_tokens": manifest["layer_unique_tokens"],
+            "models": {"snap": SNAP_MODEL_ID, "savant": SAVANT_MODEL_ID},
+            "policy": {
+                "fail_on": effective_fail_on,
+                "require_execution_proof": policy.policy.require_execution_proof,
+                "max_bundle_tokens": policy.policy.max_bundle_tokens,
+            },
+            "diff_integrity": diff_integrity,
+            "execution_receipt": execution_receipt,
             "snap_triage": snap_summary.model_dump(),
             "decision_ledger": verdict["commitment_ledger"],
             "evidence_triptych": verdict["evidence_triptych"],
@@ -337,7 +587,31 @@ def run_writ(
         }
 
     ledger["writ_sha256"] = sha256_text(json.dumps(ledger, sort_keys=True))
-    dest = out_path or (Path(repo_path).resolve() / ".remand-writ" / "decision_ledger.json")
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
+    dest = out_path or (repo_dir / ".remand-writ" / "decision_ledger.json")
+    _write_json_artifact(dest, ledger)
+
+    markdown_body = render_writ_markdown(ledger)
+    if markdown_out is not None:
+        markdown_out.parent.mkdir(parents=True, exist_ok=True)
+        markdown_out.write_text(markdown_body, encoding="utf-8")
+
+    if intoto_out is not None:
+        _write_json_artifact(intoto_out, build_intoto_statement(ledger))
+
+    if sarif_out is not None:
+        _write_json_artifact(sarif_out, build_sarif_report(ledger))
+
+    if write_step_summary:
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            with Path(summary_path).open("a", encoding="utf-8") as fh:
+                fh.write("\n" + markdown_body)
+
+    if post_pr_comment and pr_spec and resolved_gh_token:
+        ledger["pr_comment"] = upsert_sticky_pr_comment(
+            pr_spec,
+            markdown_body,
+            token=resolved_gh_token,
+        )
+
     return ledger

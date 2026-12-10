@@ -1,0 +1,42 @@
+# Remand Writ Policy — Declarative Verification Boundary for Dewars30/remand
+# See docs/REMAND_WRIT.md for full schema documentation.
+
+[policy]
+fail_on = ["HOLD"]
+require_execution_proof = false
+max_bundle_tokens = 3500000
+
+[provenance]
+governance_paths = [
+  "CLAUDE.md",
+  "SECURITY.md",
+  "README.md",
+  "docs/DESIGN_SPEC.md",
+  "docs/RESEARCH_LOG.md",
+]
+exclude_globs = [
+  "**/*.html",
+  "**/*.htm",
+  "**/dist/**",
+  "**/node_modules/**",
+  ".remand-writ/**",
+  "data/raw/**",
+  "data/private/**",
+  "data/public/missions/**",
+  "data/public/eval_results.json",
+  "output/**",
+]
+protected_paths = [
+  ".github/workflows/**",
+  "tests/**",
+  "Tests/**",
+  "**/*test*.py",
+  "**/*.test.ts",
+  "**/*.test.tsx",
+  "**/*.spec.ts",
+]
+max_commits = 200
+
+[replay]
+command = "uv run pytest -q"
+timeout_seconds = 180

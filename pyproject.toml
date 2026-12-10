@@ -10,7 +10,6 @@ readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
-    "datasets>=3.0.0",
     "httpx>=0.28.0",
     "openai>=1.60.0",
     "pydantic>=2.10.0",
@@ -20,8 +19,19 @@ dependencies = [
     "typer>=0.15.0",
 ]
 
+[project.optional-dependencies]
+mine = [
+    "datasets>=3.0.0",
+]
+
+[project.urls]
+Homepage = "https://remand-theta.vercel.app"
+Repository = "https://github.com/Dewars30/remand"
+Documentation = "https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.md"
+
 [project.scripts]
 remand = "remand.cli:app"
+remand-writ = "remand.cli:writ_main"
 
 [dependency-groups]
 dev = [
