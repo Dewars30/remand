@@ -4,6 +4,7 @@
 - **Competition:** [The Contextmaxxing Competition](https://subq.ai/contextmax)
 - **Deadline:** Tuesday, December 15, 2026 at 11:59 p.m. PT
 - **Public Repository:** https://github.com/Dewars30/remand
+- **Live Simulator:** https://remand-theta.vercel.app
 
 ---
 
@@ -28,7 +29,8 @@ Meet REMAND — full-record release verification built with @subquadratic Snap 1
 - Savant 1.4 holds at 0.97 vs BM25 RAG ABSTAIN (0/2), and flips to SHIP 0.98 on a +467-token dated RFC precedence override
 - 99.997% prefix-cache hit (14.2s warm repeat) + SHA-256 Docker execution receipts
 
-Repo + playable simulator: https://github.com/Dewars30/remand
+Live simulator: https://remand-theta.vercel.app
+GitHub repo: https://github.com/Dewars30/remand
 
 #BuiltWithSavant #contest
 ```
