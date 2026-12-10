@@ -1,5 +1,7 @@
-import { KeyRound, Loader2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArrowRight, KeyRound, Loader2, X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import type { HandoffArtifact } from "../types/mission";
 
@@ -15,21 +17,10 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [resultJson, setResultJson] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, open]);
-
-  if (!open) return null;
-
   const runLiveSnap = async () => {
     const trimmed = apiKey.trim();
     if (!trimmed) {
-      setError("Enter a SubQ API key (held in browser memory for this request only).");
+      setError("Enter a SubQ API key (held in browser memory for this single request only).");
       return;
     }
     setLoading(true);
@@ -65,90 +56,98 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
       const data = await resp.json();
       if (!resp.ok) {
         setError(`HTTP ${resp.status}: ${JSON.stringify(data)}`);
+        toast.error(`SubQ API returned HTTP ${resp.status}`);
       } else {
         setResultJson(JSON.stringify(data, null, 2));
+        toast.success("Live subq-snap-1.3 probe completed.");
       }
     } catch (err) {
       setError(
         `Browser request blocked or failed (${err instanceof Error ? err.message : String(err)}). ` +
-          "Use the local CLI (`doppler run -- uv run remand smoke` / `remand eval`) for full server-side calls.",
+          "Run `uv run remand eval` locally for full 1.65M-token server-side execution.",
       );
+      toast.error("Browser request blocked (CORS/network) — use CLI for server-side runs.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Live SubQ API Mode"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-[560px] rounded-[2px] border border-[var(--bracket-stroke)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-[var(--grid-hairline)] px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-[var(--ink-secondary)]" />
-            <h2 className="text-[14px] font-semibold">Live SubQ API (BYOK)</h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Live API modal"
-            className="cursor-pointer rounded-[2px] border border-[var(--grid-hairline)] p-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-3 p-5 text-[13px]">
-          <p className="text-[var(--ink-secondary)]">
-            Hosted playback streams pre-verified, cryptographically hashed artifacts so visitors
-            require zero API key. To fire a live{" "}
-            <span className="font-mono-tabular text-[var(--ink-primary)]">subq-snap-1.3</span>{" "}
-            triage call directly from your browser, supply a key below (never stored or logged).
-          </p>
-
-          <input
-            type="password"
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-            placeholder="SUBQ_API_KEY"
-            className="font-mono-tabular w-full rounded-[2px] border border-[var(--grid-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-[12px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
-          />
-
-          <div className="flex items-center justify-between">
-            <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-              Full 1.65M-token CLI: uv run remand eval
-            </span>
-            <button
-              type="button"
-              onClick={runLiveSnap}
-              disabled={loading}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-[var(--ink-primary)] px-4 py-2 text-[12px] font-semibold text-[var(--ink-paper)] disabled:opacity-60"
-            >
-              {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>Run live Snap 1.3 check</span>
-            </button>
-          </div>
-
-          {error && (
-            <div className="rounded-[2px] border border-[var(--sig-violation)]/50 bg-[var(--sig-violation)]/10 p-3 font-mono-tabular text-[11.5px] text-[var(--sig-violation)]">
-              {error}
+    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(580px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-[2px] border border-[var(--paper-rule-strong)] bg-[var(--paper-bg)] text-[var(--paper-ink)] shadow-[0_24px_80px_rgba(0,0,0,0.22)]">
+          <div className="flex items-center justify-between border-b border-[var(--paper-rule)] px-6 py-4">
+            <div className="flex items-center gap-2.5">
+              <KeyRound className="h-4 w-4 text-[var(--subq-cobalt)]" />
+              <Dialog.Title className="text-[16px] font-semibold">
+                Live SubQ API Probe (BYOK)
+              </Dialog.Title>
             </div>
-          )}
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                aria-label="Close Live API modal"
+                className="cursor-pointer rounded-[2px] p-1.5 text-[var(--paper-ink-muted)] transition-colors hover:bg-[var(--paper-surface)] hover:text-[var(--paper-ink)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </Dialog.Close>
+          </div>
 
-          {resultJson && (
-            <pre className="max-h-[220px] overflow-auto rounded-[2px] border border-[var(--grid-hairline)] bg-[var(--bg-terminal)] p-3 font-mono-tabular text-[11.5px] text-[var(--sig-verified)]">
-              {resultJson}
-            </pre>
-          )}
-        </div>
-      </div>
-    </div>
+          <div className="space-y-4 p-6 text-[15px] leading-relaxed">
+            <p className="text-[var(--paper-ink-secondary)]">
+              Hosted playback runs on pre-verified, SHA-256-hashed artifacts so judges need zero API
+              keys. To fire a live{" "}
+              <code className="font-mono-tabular rounded-[2px] bg-[var(--paper-surface)] px-1.5 py-0.5 text-[13.5px] text-[var(--paper-ink)]">
+                subq-snap-1.3
+              </code>{" "}
+              triage probe directly from your browser, paste a SubQ key below. Keys are never stored
+              or logged.
+            </p>
+
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              placeholder="subq_..."
+              className="font-mono-tabular w-full rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--paper-ink)] placeholder:text-[var(--paper-ink-muted)]"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="font-mono-tabular text-[13px] text-[var(--paper-ink-muted)]">
+                Full 1.65M CLI: uv run remand eval
+              </span>
+              <button
+                type="button"
+                onClick={runLiveSnap}
+                disabled={loading}
+                className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14px] font-semibold text-white transition-opacity hover:opacity-92 disabled:opacity-60"
+              >
+                <span className="flex items-center gap-2 px-4 py-2.5">
+                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                  <span>Run live Snap 1.3 probe</span>
+                </span>
+                <span className="flex items-center justify-center bg-[var(--subq-cobalt)] px-3">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </button>
+            </div>
+
+            {error && (
+              <div className="rounded-[2px] border border-[var(--subq-vermilion)]/40 bg-[var(--subq-vermilion-soft)] p-3.5 font-mono-tabular text-[13px] text-[var(--subq-vermilion)]">
+                {error}
+              </div>
+            )}
+
+            {resultJson && (
+              <pre className="thin-scroll max-h-[220px] overflow-auto rounded-[2px] bg-[var(--stage-bg)] p-4 font-mono-tabular text-[13px] text-[var(--stage-ink)]">
+                {resultJson}
+              </pre>
+            )}
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

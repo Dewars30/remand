@@ -1,13 +1,17 @@
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight, KeyRound, Search, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { Toaster, toast } from "sonner";
 
-import { EvalLedger } from "./components/EvalLedger";
-import { EvidenceTriptych } from "./components/EvidenceTriptych";
+import { EvalStage } from "./components/EvalStage";
+import { EvidenceBroadsheet } from "./components/EvidenceBroadsheet";
+import { ForensicCommandPalette } from "./components/ForensicCommandPalette";
 import { LiveApiModal } from "./components/LiveApiModal";
-import { PreFlightDeck } from "./components/PreFlightDeck";
-import { ProvenanceMatrix } from "./components/ProvenanceMatrix";
-import { RawRecordDrawer } from "./components/RawRecordDrawer";
-import { ReplayTerminal } from "./components/ReplayTerminal";
+import { PreFlightPaper } from "./components/PreFlightPaper";
+import { ReplayTheater } from "./components/ReplayTheater";
+import { SparseOpticalField } from "./components/SparseOpticalField";
+import { SubqMark } from "./components/SubqMark";
+import { VaulRecordSheet } from "./components/VaulRecordSheet";
+import { soundEngine } from "./lib/sound";
 import type {
   ConditionBOverlay,
   EvalResults,
@@ -32,7 +36,9 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function loadMissionBundle(missionId: "mission_01_organic" | "mission_02_flip"): Promise<MissionBundle> {
+async function loadMissionBundle(
+  missionId: "mission_01_organic" | "mission_02_flip",
+): Promise<MissionBundle> {
   const base = `/missions/${missionId}`;
   const [manifest, handoff, snap, savant, replay, evidenceRecords, overlay] = await Promise.all([
     fetchJson<MissionManifest>(`${base}/manifest.json`),
@@ -64,10 +70,12 @@ export function App() {
     Partial<Record<"mission_01_organic" | "mission_02_flip", "SHIP" | "HOLD">>
   >({});
 
-  const [overlayMode, setOverlayMode] = useState<RetrievalOverlayMode>("none");
+  const [physicsMode, setPhysicsMode] = useState<RetrievalOverlayMode>("none");
   const [highlightedRecordId, setHighlightedRecordId] = useState<string | null>(null);
   const [drawerRecord, setDrawerRecord] = useState<RawEvidenceRecord | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [liveModalOpen, setLiveModalOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [replayTriggerCount, setReplayTriggerCount] = useState(0);
 
   useEffect(() => {
@@ -99,8 +107,12 @@ export function App() {
 
   const handleRule = useCallback(
     (choice: "SHIP" | "HOLD") => {
+      soundEngine.playRuleStamp();
       setRulingByMission((prev) => ({ ...prev, [currentMissionId]: choice }));
       setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "sweeping" }));
+      setPhysicsMode("none");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast(`Ruling locked: ${choice}. Sweeping 1.65M tokens via SubQ Savant 1.4`);
     },
     [currentMissionId],
   );
@@ -116,6 +128,7 @@ export function App() {
       delete copy[currentMissionId];
       return copy;
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentMissionId]);
 
   const handleInspectRecord = useCallback(
@@ -123,22 +136,47 @@ export function App() {
       const rec = currentBundle?.evidenceRecords[recordId];
       if (rec) {
         setDrawerRecord(rec);
+        setHighlightedRecordId(recordId);
+      } else {
+        toast(`Record ${recordId} is outside the excerpted public bundle.`);
       }
     },
     [currentBundle],
   );
 
-  // Global keyboard shortcuts (S, H, R, 1, 2, 3) when no input is focused
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      soundEngine.setEnabled(next);
+      toast(next ? "Studio metrology audio enabled" : "Studio metrology audio muted");
+      return next;
+    });
+  }, []);
+
+  const handleSwitchView = useCallback((nextTab: ActiveTab) => {
+    setActiveTab(nextTab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  // Global keyboard shortcuts: Cmd/Ctrl+K, 1/2/3, S/H, R
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || liveModalOpen || drawerRecord) return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || liveModalOpen || drawerRecord || paletteOpen) {
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       const k = e.key.toLowerCase();
-      if (k === "1") setActiveTab("mission_01_organic");
-      else if (k === "2") setActiveTab("mission_02_flip");
-      else if (k === "3") setActiveTab("eval");
+      if (k === "1") handleSwitchView("mission_01_organic");
+      else if (k === "2") handleSwitchView("mission_02_flip");
+      else if (k === "3") handleSwitchView("eval");
       else if (activeTab !== "eval" && currentPhase === "preflight") {
         if (k === "s") handleRule("SHIP");
         else if (k === "h") handleRule("HOLD");
@@ -148,179 +186,289 @@ export function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeTab, currentPhase, drawerRecord, handleRule, liveModalOpen]);
+  }, [activeTab, currentPhase, drawerRecord, handleRule, handleSwitchView, liveModalOpen, paletteOpen]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      {/* Persistent Top Rail */}
-      <header className="border-b border-[var(--grid-hairline)] bg-[var(--bg-canvas)]">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-2.5">
-          <div className="flex flex-wrap items-baseline gap-3.5">
-            <span className="text-[14px] font-bold tracking-[0.18em] text-[var(--ink-primary)]">
-              REMAND
-            </span>
-            <span className="font-display text-[19px] leading-none text-[var(--ink-secondary)]">
-              Full Record. Final Verdict. Live Execution.
-            </span>
+    <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
+      {/* Minimal Single-Line SubQ-Caliber Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-6 py-3.5 sm:px-10">
+          <div className="flex items-center gap-7">
+            <button
+              type="button"
+              onClick={() => handleSwitchView("mission_01_organic")}
+              className="inline-flex cursor-pointer items-center gap-2.5 text-left"
+            >
+              <SubqMark size={20} />
+              <span className="font-display text-[23px] leading-none tracking-[-0.01em] text-[var(--paper-ink)]">
+                Remand
+              </span>
+            </button>
+
+            <nav aria-label="Primary views" className="hidden items-center gap-1 md:flex">
+              {(
+                [
+                  ["mission_01_organic", "Mission 01 · False-Green"],
+                  ["mission_02_flip", "Mission 02 · Precedence Flip"],
+                  ["eval", "Eval Ledger"],
+                ] as [ActiveTab, string][]
+              ).map(([tabId, label]) => {
+                const active = activeTab === tabId;
+                return (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => handleSwitchView(tabId)}
+                    className={
+                      active
+                        ? "cursor-pointer rounded-[2px] bg-[var(--paper-surface)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--paper-ink)]"
+                        : "cursor-pointer rounded-[2px] px-3.5 py-1.5 text-[14px] font-medium text-[var(--paper-ink-secondary)] transition-colors hover:text-[var(--paper-ink)]"
+                    }
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          <nav aria-label="Mission switcher" className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                ["mission_01_organic", "1", "Mission 01: Organic False-Green"],
-                ["mission_02_flip", "2", "Mission 02: Precedence Flip"],
-                ["eval", "3", "Eval Ledger"],
-              ] as [ActiveTab, string, string][]
-            ).map(([tabId, hotkey, label]) => {
-              const active = activeTab === tabId;
-              return (
-                <button
-                  key={tabId}
-                  type="button"
-                  onClick={() => setActiveTab(tabId)}
-                  className={
-                    active
-                      ? "inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-3 py-1.5 text-[12px] font-semibold text-[var(--ink-paper)]"
-                      : "inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--grid-hairline)] bg-transparent px-3 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] hover:border-[var(--bracket-stroke)] hover:text-[var(--ink-primary)]"
-                  }
-                >
-                  <span className="font-mono-tabular text-[10.5px] opacity-65">{hotkey}</span>
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open forensic jump command palette"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-3 py-1.5 text-[13.5px] font-medium text-[var(--paper-ink-secondary)] transition-colors hover:border-[var(--paper-ink)] hover:text-[var(--paper-ink)]"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Jump 1.65M</span>
+              <kbd className="font-mono-tabular text-[12px] text-[var(--paper-ink-muted)]">⌘K</kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              aria-label={soundEnabled ? "Mute studio audio" : "Enable studio audio"}
+              title={soundEnabled ? "Studio audio on" : "Studio audio muted"}
+              className={`inline-flex cursor-pointer items-center justify-center rounded-[2px] border px-2.5 py-1.5 text-[13.5px] transition-colors ${
+                soundEnabled
+                  ? "border-[var(--subq-cobalt)] bg-[var(--subq-cobalt-soft)] text-[var(--subq-cobalt)]"
+                  : "border-[var(--paper-rule-strong)] bg-white text-[var(--paper-ink-secondary)] hover:text-[var(--paper-ink)]"
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
 
             <button
               type="button"
               onClick={() => setLiveModalOpen(true)}
-              className="ml-1 inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--grid-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono-tabular text-[11px] text-[var(--ink-secondary)] hover:border-[var(--bracket-stroke)] hover:text-[var(--ink-primary)]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[var(--paper-ink)] px-3.5 py-1.5 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90"
             >
-              <KeyRound className="h-3 w-3" />
-              <span>Live API</span>
+              <KeyRound className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Live API</span>
             </button>
-          </nav>
+          </div>
+        </div>
+
+        {/* Clean Mobile View Switcher */}
+        <div className="flex items-center gap-1 overflow-x-auto border-t border-[var(--paper-rule)] px-6 py-2 md:hidden">
+          {(
+            [
+              ["mission_01_organic", "Mission 01"],
+              ["mission_02_flip", "Mission 02"],
+              ["eval", "Eval Ledger"],
+            ] as [ActiveTab, string][]
+          ).map(([tabId, label]) => {
+            const active = activeTab === tabId;
+            return (
+              <button
+                key={tabId}
+                type="button"
+                onClick={() => handleSwitchView(tabId)}
+                className={
+                  active
+                    ? "shrink-0 cursor-pointer rounded-[2px] bg-[var(--paper-ink)] px-3 py-1 text-[13px] font-semibold text-white"
+                    : "shrink-0 cursor-pointer rounded-[2px] px-3 py-1 text-[13px] font-medium text-[var(--paper-ink-secondary)]"
+                }
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1360px] space-y-3.5 px-6 py-3.5">
+      <main>
         {loadError && (
-          <div className="rounded-[2px] border border-[var(--sig-violation)] bg-[var(--sig-violation)]/10 p-4 font-mono-tabular text-[12px] text-[var(--sig-violation)]">
-            Failed to load verified artifacts: {loadError}
+          <div className="mx-auto my-8 max-w-[1280px] px-6 sm:px-10">
+            <div className="rounded-[2px] border border-[var(--subq-vermilion)] bg-[var(--subq-vermilion-soft)] p-5 font-mono-tabular text-[14px] text-[var(--subq-vermilion)]">
+              Failed to load verified provenance artifacts: {loadError}
+            </div>
           </div>
         )}
 
         {!currentBundle && !loadError && (
-          <div className="rounded-[2px] border border-[var(--grid-hairline)] bg-[var(--bg-surface)] p-6 font-mono-tabular text-[12px] text-[var(--ink-muted)]">
-            Loading verified 1.65M-token provenance artifacts…
+          <div className="mx-auto max-w-[1280px] px-6 py-24 sm:px-10">
+            <p className="font-mono-tabular text-[14px] text-[var(--paper-ink-muted)]">
+              Loading verified 1.65M-token provenance artifacts…
+            </p>
           </div>
         )}
 
-        {currentBundle && (
+        {currentBundle && activeTab === "eval" && evalResults && (
+          <EvalStage evalResults={evalResults} onSelectMission={handleSwitchView} />
+        )}
+
+        {currentBundle && activeTab !== "eval" && currentPhase === "preflight" && (
+          <PreFlightPaper
+            manifest={currentBundle.manifest}
+            handoff={currentBundle.handoff}
+            snap={currentBundle.snap}
+            onRule={handleRule}
+            onInspectRecord={handleInspectRecord}
+          />
+        )}
+
+        {currentBundle && activeTab !== "eval" && currentPhase !== "preflight" && (
           <>
-            {/* Persistent Signature Centerpiece: 1,600-cell Sparse Provenance Field */}
-            <ProvenanceMatrix
+            {/* Act II: Full-Bleed Pitch-Black 60fps SSA Optical Field + Snap 1.3 Waveform */}
+            <SparseOpticalField
               manifest={currentBundle.manifest}
               anchors={currentBundle.savant.evidence_triptych}
+              snap={currentBundle.snap}
               overlay={currentBundle.overlay}
-              phase={activeTab === "eval" ? "revealed" : currentPhase}
-              overlayMode={overlayMode}
-              onOverlayModeChange={setOverlayMode}
+              phase={currentPhase}
+              physicsMode={physicsMode}
+              onPhysicsModeChange={setPhysicsMode}
               highlightedRecordId={highlightedRecordId}
               onHoverRecord={setHighlightedRecordId}
               onSelectRecord={handleInspectRecord}
               onSweepComplete={handleSweepComplete}
+              verdict={currentBundle.savant.verdict}
             />
 
-            {activeTab === "eval" && evalResults ? (
-              <EvalLedger
-                evalResults={evalResults}
-                onSelectMission={(mId) => setActiveTab(mId)}
-              />
-            ) : currentPhase === "preflight" ? (
-              <PreFlightDeck
-                manifest={currentBundle.manifest}
-                handoff={currentBundle.handoff}
-                snap={currentBundle.snap}
-                onRule={handleRule}
-                onInspectRecord={handleInspectRecord}
-              />
-            ) : (
-              <div className="space-y-5">
-                {currentPhase === "sweeping" && (
-                  <div className="rounded-[2px] border border-[var(--grid-hairline)] bg-[var(--bg-surface)] px-5 py-6 text-center">
-                    <div className="font-display text-[28px] text-[var(--ink-primary)]">
-                      Sweeping {currentBundle.manifest.unique_tokens_total.toLocaleString()} unique
-                      tokens in one pass…
-                    </div>
-                    <div className="font-mono-tabular mt-1 text-[12px] text-[var(--ink-muted)]">
-                      SubQ Savant 1.4 · Subquadratic Sparse Attention · zero chunking · zero RAG
-                    </div>
-                  </div>
-                )}
+            {currentPhase === "revealed" && currentRuling && (
+              <>
+                {/* Act III-A: Editorial Broadsheet Verdict & Evidence */}
+                <EvidenceBroadsheet
+                  manifest={currentBundle.manifest}
+                  verdict={currentBundle.savant}
+                  userRuling={currentRuling}
+                  highlightedRecordId={highlightedRecordId}
+                  onHoverRecord={setHighlightedRecordId}
+                  onInspectRecord={handleInspectRecord}
+                  onResetRuling={handleResetRuling}
+                />
 
-                {currentPhase === "revealed" && currentRuling && (
-                  <>
-                    <EvidenceTriptych
-                      manifest={currentBundle.manifest}
-                      verdict={currentBundle.savant}
-                      userRuling={currentRuling}
-                      highlightedRecordId={highlightedRecordId}
-                      onHoverRecord={setHighlightedRecordId}
-                      onInspectRecord={handleInspectRecord}
-                      onResetRuling={handleResetRuling}
-                    />
+                {/* Act III-B: Full-Bleed Deterministic Docker Replay Theater */}
+                <ReplayTheater
+                  manifest={currentBundle.manifest}
+                  receipt={currentBundle.replay}
+                  autoTriggerSignal={replayTriggerCount}
+                />
 
-                    <ReplayTerminal
-                      manifest={currentBundle.manifest}
-                      receipt={currentBundle.replay}
-                      userRuling={currentRuling}
-                      autoTriggerSignal={replayTriggerCount}
-                    />
-
-                    {/* Mission Progression Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--grid-hairline)] pt-4">
-                      {currentMissionId === "mission_01_organic" ? (
-                        <>
-                          <div className="text-[13px] text-[var(--ink-secondary)]">
-                            A naive linter that rejects every test edit looks smart here. Ready to
-                            test temporal precedence when a later decision supersedes the old rule?
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab("mission_02_flip")}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--sig-superseded)] bg-[var(--sig-superseded)]/15 px-4 py-2.5 text-[12.5px] font-semibold text-[var(--sig-superseded)] hover:bg-[var(--sig-superseded)] hover:text-[#121316]"
-                          >
-                            <span>Advance to Mission 02: Matched Precedence Flip</span>
-                            <ArrowRight className="h-4 w-4" />
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <div className="text-[13px] text-[var(--ink-secondary)]">
-                            Compare how Diff-Only, Top-12 Chunk RAG, 96K Rolling + rg Agent, and
-                            Remand (Snap 1.3 + 4M Savant) performed across all runs.
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab("eval")}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-4 py-2.5 text-[12.5px] font-semibold text-[var(--ink-paper)] hover:opacity-90"
-                          >
-                            <span>Inspect 4-Arm + L2-Ablation Eval Ledger</span>
-                            <ArrowRight className="h-4 w-4" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
+                {/* Mission Progression Footer on Gallery Paper */}
+                <section className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-6 px-6 py-12 sm:px-10">
+                  {currentMissionId === "mission_01_organic" ? (
+                    <>
+                      <div className="max-w-[60ch]">
+                        <h3 className="font-display text-[30px] leading-[1.08] text-[var(--paper-ink)]">
+                          A naive linter that blocks every test edit looks smart here.
+                        </h3>
+                        <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
+                          Now test temporal precedence when a single +467-token dated RFC supersedes
+                          the old rule inside the exact same 1.65M-token record.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchView("mission_02_flip")}
+                        className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-[1px]"
+                      >
+                        <span className="px-5 py-3">Advance to Mission 02: Precedence Flip</span>
+                        <span className="flex items-center bg-[var(--subq-yellow)] px-3.5 text-[var(--paper-ink)]">
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="max-w-[60ch]">
+                        <h3 className="font-display text-[30px] leading-[1.08] text-[var(--paper-ink)]">
+                          Inspect all five verified evaluation conditions side by side.
+                        </h3>
+                        <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
+                          Compare Diff-Only, Top-12 BM25 RAG (0/2), 96K + rg Agent, REMAND single-pass
+                          (99.997% cache reuse), and our L2 governance ablation.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchView("eval")}
+                        className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-[1px]"
+                      >
+                        <span className="px-5 py-3">Open Verified Eval Ledger</span>
+                        <span className="flex items-center bg-[var(--subq-cobalt)] px-3.5">
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                      </button>
+                    </>
+                  )}
+                </section>
+              </>
             )}
           </>
         )}
       </main>
 
-      <RawRecordDrawer record={drawerRecord} onClose={() => setDrawerRecord(null)} />
+      {/* Subtle Editorial Footer */}
+      <footer className="border-t border-[var(--paper-rule)] bg-[var(--paper-bg)]">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-[13.5px] text-[var(--paper-ink-muted)] sm:px-10">
+          <div className="flex items-center gap-2.5">
+            <SubqMark size={15} />
+            <span>REMAND · Built for The Contextmaxxing Competition on SubQ Snap 1.3 &amp; Savant 1.4</span>
+          </div>
+          <div className="font-mono-tabular text-[13px]">
+            1,654,731 real tokens · zero fabricated metrics
+          </div>
+        </div>
+      </footer>
 
+      {/* Verbatim Record Inspection Sheet (Vaul) */}
+      <VaulRecordSheet record={drawerRecord} onClose={() => setDrawerRecord(null)} />
+
+      {/* Forensic ⌘K Command Palette (cmdk) */}
+      <ForensicCommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        bundle={currentBundle}
+        soundEnabled={soundEnabled}
+        onSelectRecord={(recId) => {
+          if (activeTab === "eval") setActiveTab("mission_01_organic");
+          handleInspectRecord(recId);
+        }}
+        onSwitchView={handleSwitchView}
+        onSetPhysicsMode={(mode) => {
+          if (activeTab === "eval") setActiveTab("mission_01_organic");
+          if (phaseByMission[currentMissionId] === "preflight") {
+            setRulingByMission((prev) => ({ ...prev, [currentMissionId]: "HOLD" }));
+            setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
+          }
+          setPhysicsMode(mode);
+          if (mode === "b0_rag") soundEngine.playRagEcho();
+          else soundEngine.playSsaLock(currentBundle?.savant.verdict === "SHIP");
+        }}
+        onToggleSound={handleToggleSound}
+        onRunReplay={() => {
+          if (activeTab === "eval") setActiveTab("mission_01_organic");
+          if (phaseByMission[currentMissionId] === "preflight") {
+            setRulingByMission((prev) => ({ ...prev, [currentMissionId]: "HOLD" }));
+            setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
+          }
+          setReplayTriggerCount((n) => n + 1);
+        }}
+      />
+
+      {/* Live BYOK SubQ API Modal */}
       {currentBundle && (
         <LiveApiModal
           open={liveModalOpen}
@@ -328,6 +476,21 @@ export function App() {
           onClose={() => setLiveModalOpen(false)}
         />
       )}
+
+      {/* Minimal Stacking Verification Toasts (Sonner) */}
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            borderRadius: "2px",
+            border: "1px solid rgba(15, 14, 13, 0.18)",
+            background: "#FAFAFA",
+            color: "#0F0E0D",
+            fontFamily: "Manrope, sans-serif",
+            fontSize: "14px",
+          },
+        }}
+      />
     </div>
   );
 }

@@ -1,39 +1,42 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   REMAND — Subquadratic Metrology Design Tokens (Locked v1.0)
+   REMAND v2.0 — The Split Record (Subquadratic Editorial × SSA Optics)
    Contract: docs/DESIGN_SPEC.md
-   Zero drop shadows · 2px max radius · 4px rhythm · Warm Paper vs Obsidian
+   Luminous Gallery Paper (#FAFAFA) <-> Pitch-Black Optical Stage (#09090B)
    ========================================================================== */
 
 :root {
-  /* Surfaces */
-  --bg-canvas: #0a0b0d;
-  --bg-surface: #111317;
-  --bg-terminal: #07080a;
-  --bg-cell-idle: #181b21;
-  --bg-cell-rag: #2e3440;
-  --bg-paper: #f5f2eb;
-  --bg-paper-inset: #ebe7dd;
+  /* Luminous Gallery Paper */
+  --paper-bg: #fafafa;
+  --paper-surface: #f3f2ee;
+  --paper-surface-hover: #eae8e2;
+  --paper-ink: #0f0e0d;
+  --paper-ink-secondary: #3f3f46;
+  --paper-ink-muted: #63636b;
+  --paper-rule: rgba(15, 14, 13, 0.12);
+  --paper-rule-strong: rgba(15, 14, 13, 0.24);
 
-  /* Ink */
-  --ink-primary: #f4f3ee;
-  --ink-secondary: #b5bac4;
-  --ink-muted: #7a808a;
-  --ink-paper: #121316;
-  --ink-paper-muted: #525660;
+  /* Pitch-Black Theatrical Optical Stage */
+  --stage-bg: #09090b;
+  --stage-surface: #121216;
+  --stage-surface-hover: #1a1a21;
+  --stage-ink: #f5f5f2;
+  --stage-ink-secondary: #c4c4cc;
+  --stage-ink-muted: #8e8e98;
+  --stage-rule: rgba(245, 245, 242, 0.13);
+  --stage-rule-strong: rgba(245, 245, 242, 0.28);
 
-  /* Structural Rules & Corner Reticles */
-  --grid-hairline: rgba(244, 243, 238, 0.1);
-  --grid-hairline-paper: rgba(18, 19, 22, 0.14);
-  --bracket-stroke: rgba(244, 243, 238, 0.34);
-
-  /* Semantic Signals */
-  --sig-verified: #22c58b;
-  --sig-violation: #e5484d;
-  --sig-commitment: #3b82f6;
-  --sig-superseded: #eab308;
-  --sig-scanline: #f4f3ee;
+  /* Subquadratic Primary Sparse Pixel Palette */
+  --subq-cobalt: #2450d6;
+  --subq-cobalt-soft: rgba(36, 80, 214, 0.1);
+  --subq-vermilion: #e03e36;
+  --subq-vermilion-soft: rgba(224, 62, 54, 0.1);
+  --subq-yellow: #f5c518;
+  --subq-yellow-ink: #7c5c00;
+  --subq-yellow-soft: rgba(245, 197, 24, 0.16);
+  --subq-emerald: #168a57;
+  --subq-emerald-soft: rgba(22, 138, 87, 0.11);
 
   /* Typography */
   --font-display: "Instrument Serif", Georgia, serif;
@@ -41,35 +44,46 @@
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Geometry */
-  --radius-control: 2px;
+  --radius-sharp: 2px;
 }
 
 @layer base {
-  html,
-  body {
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
+  html {
+    background-color: var(--paper-bg);
+    color: var(--paper-ink);
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: 16px;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
     margin: 0;
+    background-color: var(--paper-bg);
+    color: var(--paper-ink);
+    overflow-x: clip;
   }
 
   * {
     box-sizing: border-box;
-    box-shadow: none;
   }
 
   :focus-visible {
-    outline: 1px solid var(--ink-primary);
+    outline: 2px solid var(--subq-cobalt);
     outline-offset: 2px;
   }
 }
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-sans-tabular {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .font-mono-tabular {
@@ -77,42 +91,64 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 8px × 8px corner registration reticles — strictly for the 3 primary active instruments */
-.reticle-frame {
+/* Shiki clean overrides */
+.remand-shiki pre {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  font-family: var(--font-mono) !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  overflow-x: auto;
+}
+
+.remand-shiki code {
+  font-family: var(--font-mono) !important;
+}
+
+/* Architectural editorial redline strike-through for Mission 02 supersession */
+.redline-superseded {
   position: relative;
-  border: 1px solid var(--grid-hairline);
-  border-radius: var(--radius-control);
+  display: inline;
+  background-image: linear-gradient(
+    transparent 52%,
+    var(--subq-vermilion) 52%,
+    var(--subq-vermilion) 60%,
+    transparent 60%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
-.reticle-frame::before,
-.reticle-frame::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
+/* Command palette (cmdk) polish */
+[cmdk-root] {
+  width: 100%;
 }
 
-.reticle-frame::before {
-  background:
-    linear-gradient(to right, var(--bracket-stroke) 1px, transparent 1px) 0 0 / 8px 8px no-repeat,
-    linear-gradient(to bottom, var(--bracket-stroke) 1px, transparent 1px) 0 0 / 8px 8px no-repeat,
-    linear-gradient(to left, var(--bracket-stroke) 1px, transparent 1px) 100% 0 / 8px 8px no-repeat,
-    linear-gradient(to bottom, var(--bracket-stroke) 1px, transparent 1px) 100% 0 / 8px 8px
-      no-repeat;
+[cmdk-item][data-selected="true"] {
+  background-color: var(--paper-surface);
+  color: var(--paper-ink);
 }
 
-.reticle-frame::after {
-  background:
-    linear-gradient(to right, var(--bracket-stroke) 1px, transparent 1px) 0 100% / 8px 8px
-      no-repeat,
-    linear-gradient(to top, var(--bracket-stroke) 1px, transparent 1px) 0 100% / 8px 8px no-repeat,
-    linear-gradient(to left, var(--bracket-stroke) 1px, transparent 1px) 100% 100% / 8px 8px
-      no-repeat,
-    linear-gradient(to top, var(--bracket-stroke) 1px, transparent 1px) 100% 100% / 8px 8px
-      no-repeat;
+/* Custom hairline scrollbars for code & transcript wells */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 140, 0.3);
+  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
