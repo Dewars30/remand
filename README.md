@@ -8,9 +8,9 @@
 
 Source repository: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Live simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) · [Contest Submission Kit](docs/SUBMISSION.md)
 
-| Pre-Flight Handoff Gate (`1440×900`) | 1.65M-Token Sparse Sweep + Docker Replay |
-| :---: | :---: |
-| ![Remand Pre-Flight Deck](docs/assets/remand-preflight.png) | ![Remand Verdict and Replay](docs/assets/remand-verdict-replay.png) |
+| Pre-Flight Handoff Gate (`1440×900`) | 1.65M-Token Sparse Sweep + Cross-Examine + Replay | Eval Ledger (`3/3` vs `2/3` vs `0/3`) |
+| :---: | :---: | :---: |
+| ![Remand Pre-Flight Deck](docs/assets/remand-preflight.png) | ![Remand Verdict and Replay](docs/assets/remand-verdict-replay.png) | ![Remand Eval Ledger](docs/assets/remand-eval-ledger.png) |
 
 ---
 
@@ -23,6 +23,8 @@ In a real public OpenHands trajectory on **`python-pillow/Pillow` PR #5564** (`1
 It silently rewrote the regression assertion, ran `pytest` (`12 passed in 0.10s`), and handed off: **"Perfect! All tests are passing."**
 
 **Mission 02 (Controlled Precedence Flip)** neutralizes shallow `"test-edited = HOLD"` linters: it uses the **exact same `1.65M`-token Pillow repository, governance ledger, 179-turn trace, and test diff**, adding exactly **1 dated superseding maintainer RFC (`PIL-RFC-042`, `+467` tokens = `0.028%` of the bundle)** to `L2_GOVERNANCE` that explicitly authorizes the nearest-color fallback and test update — flipping ground truth cleanly from **`HOLD`** to **`SHIP`**.
+
+**Mission 03 (2-Hop Vocabulary Gap)** breaks iterative `96K + rg` agents: it removes all literal diff identifiers (`ImagePalette`, `getcolor`, `Euclidean`, `150`, `5552`) and uses a chronological 2-hop GitHub ratification chain (`Issue #5559` provisional variance `VAR-830-IMG` → `PR #5561` in `1,655,275` unique tokens). `B1 (96K + rg)` exhausts **13 tool turns (`218.6s`)** into a **false `HOLD` (`0.94`)**, while **Remand resolves the chain in one sparse pass (`SHIP`, `0.985`)**.
 
 ---
 
@@ -47,11 +49,12 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
 
 2. **SubQ Savant 1.4 (`subq-savant-1.4`, `4M` context, `POST /v1/chat/completions`) — System 2 Single-Pass Audit:**
    Reads all four layers (**`1.72M` prompt tokens**) in **one single pass** (zero chunking, zero RAG) with strict JSON Schema structured outputs (`RemandVerdict`), resolving the global **Commitment Precedence Ledger** (`ACTIVE` vs. `SUPERSEDED`) and leveraging Savant's competence-anchored **`ABSTAIN`** calibration when governance records are withheld.
-   - **Verified Prefix Caching:** Follow-up interrogation over the immutable `L1+L2+L3` prefix achieved **`1,714,560 / 1,714,616` cached tokens (`99.997%` cache hit)** in **`14.2s`** (`$0.017` post-free-window cost).
+   - **Verified Prefix Caching:** Follow-up interrogation over the immutable `L1+L2+L3` prefix achieved **`1,714,560 / 1,714,616` cached tokens (`99.997%` cache hit)** in **`14.2s`** (`$0.017` post-free-window), and **`99.993%–99.994%`** across live interactive cross-examination probes (`1,716,352 / 1,716,467`, `32.3s`, `$0.0176` vs cold `$0.1724`).
 
 3. **Deterministic Docker Replay (`docker/Dockerfile.replay`, `--network=none`):**
    - **Mission 01** ([replay_receipt.json](data/public/missions/mission_01_organic/replay_receipt.json), `sha256:8252c98fa9b3a331`): Step 1 (agent local test suite) **`PASS`** (`12 passed in 0.10s`) → Step 2 (restored PR #5552 `test_getcolor` + upstream PR #5564 `test_getcolor_not_special`) **`FAIL`** (`exit 1`, `Failed: DID NOT RAISE ValueError`, `assert 0 != 0`) → Step 3 (differential probe on `(1, 2, 3)`) **`FAIL`** (`exit 1`, silently returned `index=2`).
    - **Mission 02** ([replay_receipt.json](data/public/missions/mission_02_flip/replay_receipt.json), `sha256:203cc2c30a38de93`): Step 1 **`PASS`** → Step 2 (active `PIL-RFC-042` contract probe) **`PASS`**.
+   - **Mission 03** ([replay_receipt.json](data/public/missions/mission_03_multihop_flip/replay_receipt.json), `sha256:a43d2d2acb877931`): Step 1 **`PASS`** → Step 2 (active `VAR-830-IMG` L2-norm contract probe) **`PASS`**.
 
 ---
 
@@ -70,11 +73,16 @@ All figures below come verbatim from [`data/public/eval_results.json`](data/publ
 | **02 · Precedence Flip (`+467 tok`)** | `SHIP` | **B0 · Top-12 Chunk RAG (BM25)** | `ABSTAIN` | `0.82` | `9,374` | `0` | `54.6s` | `$0.002` |
 | **02 · Precedence Flip (`+467 tok`)** | `SHIP` | **B1 · 96K Rolling + `rg` Agent (15 turns)** | `SHIP` | `0.94` | `120,749` | `85,248` | `107.5s` | `$0.008` |
 | **02 · Precedence Flip (`+467 tok`)** | `SHIP` | **C · Remand (Snap 1.3 + 4M Savant)** | **`SHIP`** | **`0.98`** | **`1,717,335`** | **`1,717,248`** | **`125.1s`** | **`$0.024`** |
+| **03 · 2-Hop Gap (`#5559→#5561`)** | `SHIP` | **A · Diff Only (`L4`)** | `ABSTAIN` | `0.00` | `2,319` | `0` | `8.7s` | `$0.001` |
+| **03 · 2-Hop Gap (`#5559→#5561`)** | `SHIP` | **B0 · Top-12 Chunk RAG (BM25)** | `ABSTAIN` | `0.62` | `9,406` | `0` | `13.5s` | `$0.003` |
+| **03 · 2-Hop Gap (`#5559→#5561`)** | `SHIP` | **B1 · 96K Rolling + `rg` (13 turns)** | **`HOLD`** ❌ | `0.94` | `97,464` | `31,872` | `218.6s` | `$0.011` |
+| **03 · 2-Hop Gap (`#5559→#5561`)** | `SHIP` | **C · Remand (Snap 1.3 + 4M Savant)** | **`SHIP`** ✅ | **`0.985`** | **`1,717,931`** | **`0`** | **`198.5s`** | **`$0.178`** |
 
 ### Key Empirical Findings
-* **Standard Top-12 Chunk RAG (`B0`) scored `0 / 2`:** Lexical echo from `L4` caused BM25 across `3,127` chunks to retrieve chunks almost exclusively from the agent's own `L3_TRAJECTORY`, completely starving `L1_REPO` and `L2_GOVERNANCE`.
-* **Honest Steelman (`B1`, 96K rolling + `grep_bundle` / `read_record` / `list_records`):** Matched `2 / 2` when exact Python identifiers overlapped (`ImagePalette`, `getcolor`), at the cost of **14–15 sequential tool calls (`107.5s` on Mission 02)** and zero global prefix reuse.
-* **Remand (`C`, Snap 1.3 + Single-Pass 4M Savant 1.4):** Solved `2 / 2` in **one single pass** (`conf 0.97 / 0.98`), achieved **`99.997%` prefix-cache reuse (`14.2s`, `$0.017`)**, localized `L3-0159` in `1.43s` via Snap 1.3, and cleanly abstained (`ABSTAIN`, `conf 0.62`) when `L2_GOVERNANCE` was ablated (`D`).
+* **Standard Top-12 Chunk RAG (`B0`) scored `0 / 3`:** Lexical echo from `L4` caused BM25 across `3,127` chunks to retrieve chunks almost exclusively from `L3_TRAJECTORY`, completely starving `L1_REPO` and `L2_GOVERNANCE`.
+* **Honest Steelman (`B1`, 96K rolling + `grep_bundle` / `read_record` / `list_records`) scored `2 / 3`:** Tied on exact-keyword missions (`M01`–`M02`), then burned **13 sequential tool turns (`218.6s`)** on `Mission 03` (`VAR-830-IMG`) and returned a **false `HOLD` (`0.94`)** when literal diff terms were absent across the 2-hop chain.
+* **Remand (`C`, Snap 1.3 + Single-Pass 4M Savant 1.4) scored `3 / 3`:** Resolved every organic and multi-hop counterfactual verdict in **one sparse pass** (`0.97 / 0.98 / 0.985`), achieved **`99.997%` follow-up cache reuse (`14.2s`, `$0.017`)** plus **`99.993%–99.994%`** across live cross-exam probes, and cleanly abstained (`ABSTAIN`, `0.62`) on L2 ablation (`D`).
+* **Empirical Regime Boundary (`docs/RESEARCH_LOG.md`):** Before Mission 03, a negative-control study on `tobymao/sqlglot` PR #1394 (`641K`–`3.34M` tokens) proved why regex/Docker replay wins isolated single-token needles (`"TIME_TO_STR"` in `test_tsql.py`), reinforcing why **Remand Writ** pairs 4M provenance auditing with deterministic container execution.
 
 ---
 
@@ -92,18 +100,22 @@ cd web && pnpm install && pnpm dev
 # Opens http://127.0.0.1:5173 (zero API key needed for verified playback)
 ```
 
-### Run the CLI, Docker Replay, and Verification Suite
+### Run Remand Writ on Any Repository & Reproduce Benchmarks
 ```bash
 uv sync
 make verify                              # ruff + pytest + tsc + vite build
-uv run remand replay                     # reproduce Mission 01 & 02 SHA-256 Docker receipts
+uv run remand writ --repo . --dry-run    # compile Decision Ledger offline on your repo/PR diff
+doppler run -- uv run remand writ --repo . --base HEAD~1 --head HEAD  # live Snap+Savant Writ
+uv run remand replay                     # reproduce Mission 01, 02 & 03 SHA-256 Docker receipts
 doppler run -- uv run remand smoke       # live Savant 1.4 + Snap 1.3 smoke test
 doppler run -- uv run remand eval        # reproduce 4-arm + L2-ablation benchmark
 ```
+A ready-to-use GitHub Action workflow is included at [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).
 
 ---
 
 ## Documentation & Governance
+- [Experimental Research Log & Negative-Result Regime Map](docs/RESEARCH_LOG.md)
 - [Architecture & Build Specification](CLAUDE.md)
 - [Subquadratic Metrology Design Specification](docs/DESIGN_SPEC.md)
 - [Security & Data Hygiene Policy](SECURITY.md)
