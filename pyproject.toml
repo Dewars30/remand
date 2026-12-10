@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "remand"
+version = "0.1.0"
+description = "Full Record. Final Verdict. Live Execution. Playable release-verification simulator and CLI audit instrument for autonomous coding agents on SubQ Snap 1.3 and Savant 1.4."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=3.0.0",
+    "httpx>=0.28.0",
+    "openai>=1.60.0",
+    "pydantic>=2.10.0",
+    "rich>=13.9.0",
+    "tenacity>=9.0.0",
+    "tiktoken>=0.9.0",
+    "typer>=0.15.0",
+]
+
+[project.scripts]
+remand = "remand.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/remand"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
