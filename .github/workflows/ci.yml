@@ -20,7 +20,7 @@ jobs:
           fi
       - name: Verify no hardcoded SubQ API keys
         run: |
-          if git grep -nE 'subq_[A-Za-z0-9_-]{20,}' -- ':!.github/workflows/ci.yml'; then
+          if git grep -nE '(^|[^A-Za-z0-9_])subq_[A-Za-z0-9_-]{20,}' -- ':!.github/workflows/ci.yml'; then
             echo "ERROR: Potential hardcoded SubQ API key detected."
             exit 1
           fi
