@@ -6,6 +6,12 @@
 
 **Remand** is a playable release-verification simulator and CLI audit instrument for autonomous coding agents, built for [The Contextmaxxing Competition](https://subq.ai/contextmax) on Subquadratic's full two-model stack (**SubQ Snap 1.3** + **SubQ Savant 1.4**) and a deterministic Docker replay harness.
 
+Source repository: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · [Contest Submission Kit](docs/SUBMISSION.md)
+
+| Pre-Flight Handoff Gate (`1440×900`) | 1.65M-Token Sparse Sweep + Docker Replay |
+| :---: | :---: |
+| ![Remand Pre-Flight Deck](docs/assets/remand-preflight.png) | ![Remand Verdict and Replay](docs/assets/remand-verdict-replay.png) |
+
 ---
 
 ## The Problem: Green CI Is Not an Acquittal
