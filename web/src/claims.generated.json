@@ -32,6 +32,7 @@
     "mission_02_flip"
   ],
   "pending_missions": [
+    "mission_02_flip_v2",
     "mission_03_multihop_flip_v2",
     "mission_04_sqlglot_organic",
     "mission_05_sqlglot_flip"
