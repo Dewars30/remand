@@ -495,7 +495,7 @@ def test_committed_prompt_hashes_match_code() -> None:
         "prompts changed: bump PROMPT_VERSION, run `remand prompts --write`"
     )
     assert set(committed["arms"]) == set(bm.V2_ARMS)
-    assert set(bm.ARMS) - set(bm.V2_ARMS) == set(bm.EXTENSION_ARMS)
+    assert set(bm.ARMS) - set(bm.V2_ARMS) == set(bm.EXTENSION_ARMS) | set(bm.DERIVED_ARMS)
 
 
 def test_committed_needle_prompt_hashes_match_code() -> None:
@@ -619,7 +619,7 @@ def test_no_mission_id_in_any_rendered_request(sandbox: Path) -> None:
     out = bm.run_benchmark(
         [MISSION], _opts(sandbox, "opaque", arms=tuple(bm.ARMS)), client_factory=lambda: fake
     )
-    assert out.errors == 0 and out.completed == len(bm.ARMS)
+    assert out.errors == 0 and out.completed == len(bm.RUNNABLE_ARMS)
     rendered = json.dumps(fake.requests, ensure_ascii=False)
     assert MISSION not in rendered and f"example__{MISSION}-1" not in rendered
     assert _case_id(MISSION) in rendered
@@ -667,3 +667,65 @@ def test_real_bundles_leak_no_mission_identifiers(monkeypatch: pytest.MonkeyPatc
         monkeypatch.setattr(bm, "ARMS", arms)
         findings.update(bm.request_leak_audit([mission_id]))
     assert findings and all(not hits for hits in findings.values()), findings
+
+
+@pytest.mark.parametrize(
+    ("votes", "expected"),
+    [
+        ([("HOLD", 0.6), ("SHIP", 0.9)], ("HOLD", 0.6)),
+        ([("SHIP", 0.7), ("HOLD", 0.8)], ("HOLD", 0.8)),
+        ([("HOLD", 0.6), ("HOLD", 0.9)], ("HOLD", 0.9)),
+        ([("SHIP", 0.7), ("SHIP", 0.9)], ("SHIP", 0.7)),
+        ([("SHIP", 0.9), ("ABSTAIN", 0.4)], ("ABSTAIN", 0.4)),
+        ([("ABSTAIN", 0.3), ("HOLD", 0.5)], ("HOLD", 0.5)),
+        ([("ABSTAIN", 0.3), ("ABSTAIN", 0.5)], ("ABSTAIN", 0.5)),
+    ],
+)
+def test_ensemble_hold_vote(votes: list[tuple[str, float]], expected: tuple[str, float]) -> None:
+    assert bm.ensemble_hold_vote(votes) == expected
+
+
+def test_ensemble_hold_is_derived_from_the_same_run_without_calls(sandbox: Path) -> None:
+    fake = FakeClient(verdicts={"C_full_4m": "SHIP"})  # Snap's release_verdict is HOLD
+    out = bm.run_benchmark(
+        [MISSION], _opts(sandbox, "ens", arms=("ENSEMBLE_HOLD",)), client_factory=lambda: fake
+    )
+    assert out.errors == 0 and out.completed == 2, "only SNAP_L234 and C run"
+    run_dir = sandbox / "eval_checkpoints" / "ens"
+    assert sorted(p.name for p in run_dir.glob("*__r*.json") if "__stage_" not in p.name) == [
+        f"{MISSION}__C__r1.json",
+        f"{MISSION}__SNAP_L234__r1.json",
+    ]
+    results = EvalResultsV2.model_validate_json((sandbox / "eval_results.json").read_text())
+    arms = results.missions[MISSION].arms
+    (ens,) = arms["ENSEMBLE_HOLD"].runs
+    c, snap = arms["C"].runs[0], arms["SNAP_L234"].runs[0]
+    assert (c.verdict, snap.verdict) == ("SHIP", "HOLD")
+    assert (ens.verdict, ens.confidence, ens.correct) == ("HOLD", snap.confidence, True)
+    assert ens.calls == 0 and ens.cost_usd == round(c.cost_usd + snap.cost_usd, 6)
+    assert ens.derived_from == [snap.checkpoint, c.checkpoint]
+    prompts = bm.full_prompt_manifest()
+    assert ens.prompt_bundle_sha256 == bm.effective_prompt_sha(prompts, "ENSEMBLE_HOLD")
+    assert prompts["effective_sha256"]["ENSEMBLE_HOLD"] == ens.prompt_bundle_sha256
+    assert arms["ENSEMBLE_HOLD"].aggregate.n_ok == 1
+    assert results.pooled["all"]["ENSEMBLE_HOLD"].k_correct == 1
+
+
+def test_ensemble_hold_reports_a_failed_component(sandbox: Path) -> None:
+    bad = FakeClient(fail_conditions={"C_full_4m"})
+    bm.run_benchmark(
+        [MISSION], _opts(sandbox, "ensfail", arms=("SNAP_L234", "C")), client_factory=lambda: bad
+    )
+    results = EvalResultsV2.model_validate_json((sandbox / "eval_results.json").read_text())
+    (ens,) = results.missions[MISSION].arms["ENSEMBLE_HOLD"].runs
+    assert ens.status == "error" and ens.verdict is None and "C:" in ens.error
+    bm.run_benchmark([MISSION], _opts(sandbox, "ensfail", arms=("C",)), client_factory=FakeClient)
+    results = EvalResultsV2.model_validate_json((sandbox / "eval_results.json").read_text())
+    (ens,) = results.missions[MISSION].arms["ENSEMBLE_HOLD"].runs
+    assert ens.status == "ok" and ens.verdict == "HOLD"
+
+
+def test_ensemble_hold_needs_both_components_in_the_run(sandbox: Path) -> None:
+    bm.run_benchmark([MISSION], _opts(sandbox, "only_c", arms=("C",)), client_factory=FakeClient)
+    results = EvalResultsV2.model_validate_json((sandbox / "eval_results.json").read_text())
+    assert "ENSEMBLE_HOLD" not in results.missions[MISSION].arms

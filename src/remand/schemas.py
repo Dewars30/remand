@@ -314,6 +314,10 @@ class EvalRun(StrictModel):
     prompt_bundle_sha256: str = ""
     checkpoint: str = ""
     checkpoint_sha256: str = ""
+    derived_from: list[str] = Field(
+        default_factory=list,
+        description="Derived arms only: the component checkpoints this verdict was computed from.",
+    )
     error: str = ""
 
 

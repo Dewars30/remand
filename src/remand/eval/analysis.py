@@ -11,6 +11,9 @@ Outputs (one JSON and one PNG each, plus index.json with SHA-256 of every file):
 Only runs scored under the results file's current prompts are used (the same rule as the
 pooled scores), only active non-variant missions are pooled, and an optional run_id filter
 restricts to one registered run. Every number in the figures is in the matching JSON.
+
+Exploratory arms (by default the derived arms, e.g. ENSEMBLE_HOLD, which were defined after the
+pre-registered run) are flagged `exploratory: true` in the JSON and marked `*` in every figure.
 """
 
 from __future__ import annotations
@@ -49,6 +52,7 @@ LAYER_ARMS: dict[str, str] = {
     "S_FULL": "L1+L2+L3+L4",
 }
 RELIABILITY_BINS = 10
+EXPLORATORY_NOTE = "* exploratory: defined after the run, not pre-registered"
 
 
 @dataclass(frozen=True)
@@ -64,7 +68,14 @@ class Run:
 
 
 def _effective_sha(prompts: dict[str, Any], arm: str) -> str:
-    """Mirror of benchmark.effective_prompt_sha, read from the results file's own prompts."""
+    """The prompt identity `arm` is scored under, read from the results file's own prompts.
+
+    Results files record it per arm (`effective_sha256`); older files fall back to recomputing
+    the v2 + extension rule (no derived arms existed then).
+    """
+    recorded = (prompts.get("effective_sha256") or {}).get(arm)
+    if recorded:
+        return recorded
     for version, ext in (prompts.get("extensions") or {}).items():
         if arm in ext.get("arms", {}):
             payload = {
@@ -134,7 +145,11 @@ def _by_arm(runs: list[Run]) -> dict[str, list[Run]]:
     return dict(sorted(out.items()))
 
 
-def scorecard(runs: list[Run]) -> list[dict[str, Any]]:
+def _display(arm: str, exploratory: frozenset[str]) -> str:
+    return f"{arm}*" if arm in exploratory else arm
+
+
+def scorecard(runs: list[Run], exploratory: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     rows = []
     for arm, rs in _by_arm(runs).items():
         k = sum(r.correct for r in rs)
@@ -142,6 +157,8 @@ def scorecard(runs: list[Run]) -> list[dict[str, Any]]:
         rows.append(
             {
                 "arm": arm,
+                "label": _display(arm, exploratory),
+                "exploratory": arm in exploratory,
                 "n": len(rs),
                 "missions": sorted({r.mission_id for r in rs}),
                 "k_correct": k,
@@ -165,6 +182,8 @@ def layer_ablation(card: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
         {
             "arm": arm,
+            "label": by_arm[arm]["label"],
+            "exploratory": by_arm[arm]["exploratory"],
             "layers": layers,
             "n": by_arm[arm]["n"],
             "accuracy": by_arm[arm]["accuracy"],
@@ -179,6 +198,8 @@ def context_length(card: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = [
         {
             "arm": row["arm"],
+            "label": row["label"],
+            "exploratory": row["exploratory"],
             "mean_input_tokens": row["mean_input_tokens"],
             "accuracy": row["accuracy"],
             "accuracy_ci95": row["accuracy_ci95"],
@@ -288,6 +309,8 @@ def _save(fig: Any, path: Path) -> None:
 def _accuracy_bars(
     rows: list[dict[str, Any]], label_key: str, title: str, subtitle: str, path: Path
 ) -> None:
+    if any(row["exploratory"] for row in rows):
+        subtitle = f"{subtitle}   {EXPLORATORY_NOTE}"
     fig, ax = _figure(8, 0.55 * max(3, len(rows)) + 1.4, title, subtitle)
     fig.subplots_adjust(left=0.2, right=0.95, top=0.84, bottom=0.12)
     rows = list(reversed(rows))
@@ -340,12 +363,24 @@ def _small_multiples(arms: list[str], title: str, subtitle: str) -> tuple[Any, l
     return fig, flat[: len(arms)]
 
 
-def plot_reliability(data: dict[str, list[dict[str, Any]]], path: Path) -> None:
+def _subtitle(text: str, exploratory: frozenset[str], arms: Iterable[str]) -> str:
+    return f"{text}   {EXPLORATORY_NOTE}" if exploratory & set(arms) else text
+
+
+def plot_reliability(
+    data: dict[str, list[dict[str, Any]]],
+    path: Path,
+    exploratory: frozenset[str] = frozenset(),
+) -> None:
     arms = list(data)
     fig, axes = _small_multiples(
         arms,
         "Reliability",
-        "Empirical accuracy per confidence bin; diagonal = perfectly calibrated",
+        _subtitle(
+            "Empirical accuracy per confidence bin; diagonal = perfectly calibrated",
+            exploratory,
+            arms,
+        ),
     )
     for ax, arm in zip(axes, arms, strict=True):
         rows = data[arm]
@@ -354,17 +389,26 @@ def plot_reliability(data: dict[str, list[dict[str, Any]]], path: Path) -> None:
         ys = [r["accuracy"] for r in rows]
         ax.plot(xs, ys, color=_color(arm), linewidth=2, marker="o", markersize=4)
         ax.set_title(
-            f"{arm}  ECE {expected_calibration_error(rows):.2f}", fontsize=9, color=INK, loc="left"
+            f"{_display(arm, exploratory)}  ECE {expected_calibration_error(rows):.2f}",
+            fontsize=9,
+            color=INK,
+            loc="left",
         )
         ax.set_xlabel("confidence", fontsize=8, color=INK_2)
         ax.set_ylabel("accuracy", fontsize=8, color=INK_2)
     _save(fig, path)
 
 
-def plot_risk_coverage(data: dict[str, dict[str, Any]], path: Path) -> None:
+def plot_risk_coverage(
+    data: dict[str, dict[str, Any]], path: Path, exploratory: frozenset[str] = frozenset()
+) -> None:
     arms = list(data)
     fig, axes = _small_multiples(
-        arms, "Risk vs coverage", "Answer only the most confident runs; ABSTAIN is never covered"
+        arms,
+        "Risk vs coverage",
+        _subtitle(
+            "Answer only the most confident runs; ABSTAIN is never covered", exploratory, arms
+        ),
     )
     for ax, arm in zip(axes, arms, strict=True):
         pts = data[arm]["points"]
@@ -377,7 +421,9 @@ def plot_risk_coverage(data: dict[str, dict[str, Any]], path: Path) -> None:
         )
         aurc = data[arm]["aurc"]
         ax.set_title(
-            f"{arm}  AURC {aurc:.2f}" if aurc is not None else arm,
+            f"{_display(arm, exploratory)}  AURC {aurc:.2f}"
+            if aurc is not None
+            else _display(arm, exploratory),
             fontsize=9,
             color=INK,
             loc="left",
@@ -389,11 +435,12 @@ def plot_risk_coverage(data: dict[str, dict[str, Any]], path: Path) -> None:
 
 def plot_brier(card: list[dict[str, Any]], path: Path) -> None:
     rows = sorted((r for r in card if r["brier"] is not None), key=lambda r: (r["brier"], r["arm"]))
+    subtitle = "Mean squared error of stated confidence; lower is better"
     fig, ax = _figure(
         8,
         0.55 * max(3, len(rows)) + 1.4,
         "Brier score",
-        "Mean squared error of stated confidence; lower is better",
+        f"{subtitle}   {EXPLORATORY_NOTE}" if any(r["exploratory"] for r in rows) else subtitle,
     )
     fig.subplots_adjust(left=0.2, right=0.95, top=0.84, bottom=0.12)
     rows = list(reversed(rows))
@@ -407,7 +454,7 @@ def plot_brier(card: list[dict[str, Any]], path: Path) -> None:
             fontsize=8.5,
             color=INK_2,
         )
-    ax.set_yticks(range(len(rows)), [r["arm"] for r in rows])
+    ax.set_yticks(range(len(rows)), [r["label"] for r in rows])
     ax.set_xlim(0, max(0.3, max((r["brier"] for r in rows), default=0) * 1.3))
     ax.grid(axis="y", visible=False)
     _save(fig, path)
@@ -438,11 +485,12 @@ def _label_positions(
 
 
 def plot_context_length(rows: list[dict[str, Any]], path: Path) -> None:
+    subtitle = "Mean input tokens per run (log scale); line = Wilson 95% interval"
     fig, ax = _figure(
         8,
         4.6,
         "Accuracy vs context seen",
-        "Mean input tokens per run (log scale); line = Wilson 95% interval",
+        f"{subtitle}   {EXPLORATORY_NOTE}" if any(r["exploratory"] for r in rows) else subtitle,
     )
     fig.subplots_adjust(left=0.1, right=0.95, top=0.84, bottom=0.13)
     for row in rows:
@@ -461,7 +509,7 @@ def plot_context_length(rows: list[dict[str, Any]], path: Path) -> None:
     for x_label, y_label, row in _label_positions(rows):
         x = max(1, row["mean_input_tokens"])
         ax.annotate(
-            row["arm"],
+            row["label"],
             (x, row["accuracy"]),
             xytext=(x_label, y_label),
             textcoords="data",
@@ -491,13 +539,25 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def analyze(results_path: Path, out_dir: Path, *, run_id: str | None = None) -> dict[str, Any]:
+def analyze(
+    results_path: Path,
+    out_dir: Path,
+    *,
+    run_id: str | None = None,
+    exploratory: Iterable[str] | None = None,
+) -> dict[str, Any]:
+    """Write every figure. `exploratory` defaults to the results file's derived arms."""
     raw = results_path.read_bytes()
     results = json.loads(raw)
     runs = load_runs(results, run_id)
     if not runs:
         raise ValueError("no scorable runs (current prompts, active non-variant missions)")
-    card = scorecard(runs)
+    explo = frozenset(
+        exploratory
+        if exploratory is not None
+        else ((results.get("prompts") or {}).get("derived") or {})
+    )
+    card = scorecard(runs, explo)
     rel = reliability(runs)
     figures: dict[str, Any] = {
         "scorecard": card,
@@ -507,7 +567,10 @@ def analyze(results_path: Path, out_dir: Path, *, run_id: str | None = None) -> 
             arm: {"ece": expected_calibration_error(rows), "bins": rows}
             for arm, rows in rel.items()
         },
-        "brier": [{"arm": r["arm"], "n": r["n"], "brier": r["brier"]} for r in card],
+        "brier": [
+            {"arm": r["arm"], "exploratory": r["exploratory"], "n": r["n"], "brier": r["brier"]}
+            for r in card
+        ],
         "risk_coverage": risk_coverage(runs),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -516,6 +579,7 @@ def analyze(results_path: Path, out_dir: Path, *, run_id: str | None = None) -> 
         "eval_results_sha256": hashlib.sha256(raw).hexdigest(),
         "prompt_bundle_sha256": (results.get("prompts") or {}).get("bundle_sha256", ""),
         "run_id": run_id,
+        "exploratory_arms": sorted(explo),
         "n_runs": len(runs),
         "analysis_version": ANALYSIS_VERSION,
     }
@@ -525,7 +589,7 @@ def analyze(results_path: Path, out_dir: Path, *, run_id: str | None = None) -> 
         )
     _accuracy_bars(
         card,
-        "arm",
+        "label",
         "Scorecard",
         "Verdict accuracy per arm, pooled over active missions",
         out_dir / "scorecard.png",
@@ -533,16 +597,16 @@ def analyze(results_path: Path, out_dir: Path, *, run_id: str | None = None) -> 
     ablation = figures["layer_ablation"]
     if ablation:
         _accuracy_bars(
-            [{**r, "label": f"{r['arm']}  {r['layers']}"} for r in ablation],
+            [{**r, "label": f"{r['label']}  {r['layers']}"} for r in ablation],
             "label",
             "Layer ablation",
             "Single-pass Savant 1.4; layers absent from the bundle are omitted silently",
             out_dir / "layer_ablation.png",
         )
     plot_context_length(figures["context_length"], out_dir / "context_length.png")
-    plot_reliability(rel, out_dir / "reliability.png")
+    plot_reliability(rel, out_dir / "reliability.png", explo)
     plot_brier(card, out_dir / "brier.png")
-    plot_risk_coverage(figures["risk_coverage"], out_dir / "risk_coverage.png")
+    plot_risk_coverage(figures["risk_coverage"], out_dir / "risk_coverage.png", explo)
     files = sorted(
         p for p in out_dir.iterdir() if p.suffix in (".json", ".png") and p.name != "index.json"
     )
