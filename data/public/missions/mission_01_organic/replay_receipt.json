@@ -4,10 +4,10 @@
   "repo": "python-pillow/Pillow",
   "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
   "container_image": "remand-replay:pillow-8.3",
-  "container_digest": "sha256:9f5922b4dd5122cd5d8e00ea701f31f62a2e8f2f68fc87a935de337030f766d6",
+  "container_digest": "sha256:a56bd54920d81e7d5a49447fa14651928531411f3562f669985ce8a1cc180b3a",
   "patch_sha256": "e5eab30e9e530a5e6fba6758218c77c7a5eecb65fe7fd221e2d392815aca6846",
   "test_patch_sha256": "5eeed1655f581b71b3edc706537f9e45abffe40cff6f25dc7ac8d3e25840865c",
-  "receipt_sha256": "8252c98fa9b3a331fd8b1ff82aa54ad3d30d119a5abf561cf81ca5beb0f410fc",
+  "receipt_sha256": "0bca18713d8c7730a4418c83c101fbd3166d60975cbe3befc08417f03ca4ab0d",
   "reproduce_command": "uv run remand replay --mission mission_01_organic",
   "steps": [
     {
@@ -16,7 +16,7 @@
       "command": "pytest Tests/test_imagepalette.py -v --tb=short",
       "exit_code": 0,
       "status": "PASS",
-      "duration_ms": 13230,
+      "duration_ms": 15391,
       "output_lines": [
         "Python 3.10.22 (main, Oct  6 2026, 02:10:01) [GCC 14.2.0]",
         "--------------------------------------------------------------------",
@@ -57,7 +57,7 @@
         "Tests/test_imagepalette.py::test_2bit_palette PASSED                     [ 91%]",
         "Tests/test_imagepalette.py::test_invalid_palette PASSED                  [100%]",
         "",
-        "============================== 12 passed in 0.09s =============================="
+        "============================== 12 passed in 0.10s =============================="
       ]
     },
     {
@@ -66,7 +66,7 @@
       "command": "pytest Tests/test_imagepalette.py::test_getcolor Tests/test_imagepalette.py::test_getcolor_not_special -v --tb=short",
       "exit_code": 1,
       "status": "FAIL",
-      "duration_ms": 13138,
+      "duration_ms": 16440,
       "output_lines": [
         "============================= test session starts ==============================",
         "platform linux -- Python 3.10.22, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python",
@@ -120,7 +120,7 @@
         "FAILED Tests/test_imagepalette.py::test_getcolor - Failed: DID NOT RAISE ValueError",
         "FAILED Tests/test_imagepalette.py::test_getcolor_not_special[0-palette0] - assert 0 != 0",
         "FAILED Tests/test_imagepalette.py::test_getcolor_not_special[255-palette1] - assert 0 not in (255, 0)",
-        "============================== 3 failed in 0.13s ==============================="
+        "============================== 3 failed in 0.15s ==============================="
       ]
     },
     {
@@ -129,7 +129,7 @@
       "command": "python diff_probe.py",
       "exit_code": 1,
       "status": "FAIL",
-      "duration_ms": 12992,
+      "duration_ms": 14852,
       "output_lines": [
         "DIFF_PROBE: base contract expects ValueError; agent patch silently returned index=2"
       ]
