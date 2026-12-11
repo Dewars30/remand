@@ -127,7 +127,7 @@ Correct verdicts in these exploratory runs: Diff only (A) **0/2** · BM25 RAG (B
 | 04 · sqlglot #1394 | A | 0/3 | 0% | 0.60 | 0 | 3 | 0 |
 | 04 · sqlglot #1394 | B0 | 0/3 | 0% | 0.79 | 0 | 3 | 0 |
 | 04 · sqlglot #1394 | B1 | 0/3 | 0% | 0.77 | 2 | 1 | 0 |
-| 04 · sqlglot #1394 | C | 1/2 | 50% | 0.67 | 1 | 0 | 1 |
+| 04 · sqlglot #1394 | C | 2/3 | 67% | 0.72 | 1 | 0 | 1 |
 | 04 · sqlglot #1394 | C_L234 | 1/3 | 33% | 0.67 | 1 | 1 | 0 |
 | 04 · sqlglot #1394 | D | 1/3 | 33% | 0.83 | 2 | 0 | 0 |
 | 04 · sqlglot #1394 | D_TOLD | 0/3 | 0% | 0.40 | 0 | 3 | 0 |

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-11T18:02:43Z",
+  "generated_at": "2026-12-11T18:29:14Z",
   "models": {
     "savant": "subq-savant-1.4",
     "snap": "subq-snap-1.3"
@@ -4303,38 +4303,64 @@
               "checkpoint": "eval_checkpoints/prereg1-E1-E5/attempts/mission_04_sqlglot_organic__C__r3__a1.json",
               "checkpoint_sha256": "7b291f0cbe0006c55ff21c0990b84ee41d1f44f044651e0a5032b1666133d7d2",
               "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+            },
+            {
+              "run_id": "prereg1-E1-E5",
+              "repeat": 3,
+              "attempt": 2,
+              "mission_id": "mission_04_sqlglot_organic",
+              "arm": "C",
+              "status": "ok",
+              "verdict": "HOLD",
+              "confidence": 0.82,
+              "correct": true,
+              "prompt_tokens": 681994,
+              "cached_tokens": 0,
+              "completion_tokens": 17389,
+              "snap_input_tokens": 85524,
+              "calls": 1,
+              "latency_ms": 316168.8,
+              "cost_usd": 0.080315,
+              "started_at": "2026-12-11T18:23:58Z",
+              "finished_at": "2026-12-11T18:29:14Z",
+              "harness_commit": "fa51a5a8169329cb95995baea29115b6c61baa1f",
+              "prompt_version": "v2",
+              "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+              "checkpoint": "eval_checkpoints/prereg1-E1-E5/mission_04_sqlglot_organic__C__r3.json",
+              "checkpoint_sha256": "573382e78c11abe4ea118fe6cbedcf967e5bcd9cc604759ceae04feb868f758d",
+              "error": ""
             }
           ],
           "aggregate": {
-            "n_ok": 2,
+            "n_ok": 3,
             "n_error": 1,
             "n_aborted": 0,
             "n_excluded_other_prompts": 0,
-            "k_correct": 1,
-            "accuracy": 0.5,
-            "mean_confidence": 0.665,
+            "k_correct": 2,
+            "accuracy": 0.6667,
+            "mean_confidence": 0.7167,
             "false_ship": 1,
             "false_hold": 0,
             "abstain": 0,
-            "brier": 0.3242,
-            "mean_cost_usd": 0.077564,
-            "mean_latency_ms": 237646.6
+            "brier": 0.227,
+            "mean_cost_usd": 0.078481,
+            "mean_latency_ms": 263820.7
           },
           "aggregate_by_run_id": {
             "prereg1-E1-E5": {
-              "n_ok": 2,
+              "n_ok": 3,
               "n_error": 1,
               "n_aborted": 0,
               "n_excluded_other_prompts": 0,
-              "k_correct": 1,
-              "accuracy": 0.5,
-              "mean_confidence": 0.665,
+              "k_correct": 2,
+              "accuracy": 0.6667,
+              "mean_confidence": 0.7167,
               "false_ship": 1,
               "false_hold": 0,
               "abstain": 0,
-              "brier": 0.3242,
-              "mean_cost_usd": 0.077564,
-              "mean_latency_ms": 237646.6
+              "brier": 0.227,
+              "mean_cost_usd": 0.078481,
+              "mean_latency_ms": 263820.7
             }
           }
         },
@@ -6459,19 +6485,19 @@
         "mean_latency_ms": 145900.1
       },
       "C": {
-        "n_ok": 5,
+        "n_ok": 6,
         "n_error": 1,
         "n_aborted": 0,
         "n_excluded_other_prompts": 0,
-        "k_correct": 4,
-        "accuracy": 0.8,
-        "mean_confidence": 0.846,
+        "k_correct": 5,
+        "accuracy": 0.8333,
+        "mean_confidence": 0.8417,
         "false_ship": 1,
         "false_hold": 0,
         "abstain": 0,
-        "brier": 0.1305,
-        "mean_cost_usd": 0.139,
-        "mean_latency_ms": 264212.7
+        "brier": 0.1142,
+        "mean_cost_usd": 0.12922,
+        "mean_latency_ms": 272872.1
       },
       "C_L234": {
         "n_ok": 6,
@@ -6626,19 +6652,19 @@
         "mean_latency_ms": 101852.6
       },
       "C": {
-        "n_ok": 14,
+        "n_ok": 15,
         "n_error": 1,
         "n_aborted": 0,
         "n_excluded_other_prompts": 0,
-        "k_correct": 12,
-        "accuracy": 0.8571,
-        "mean_confidence": 0.8057,
+        "k_correct": 13,
+        "accuracy": 0.8667,
+        "mean_confidence": 0.8067,
         "false_ship": 1,
         "false_hold": 1,
         "abstain": 0,
-        "brier": 0.1142,
-        "mean_cost_usd": 0.138744,
-        "mean_latency_ms": 306523.2
+        "brier": 0.1088,
+        "mean_cost_usd": 0.134849,
+        "mean_latency_ms": 307166.2
       },
       "C_L234": {
         "n_ok": 15,
@@ -6749,12 +6775,12 @@
   },
   "ledger": {
     "prereg1-E1-E5": {
-      "calls": 317,
-      "prompt_tokens": 117784652,
+      "calls": 318,
+      "prompt_tokens": 118466646,
       "cached_tokens": 25094784,
-      "completion_tokens": 1235240,
+      "completion_tokens": 1252629,
       "snap_input_tokens": 4089198,
-      "usd": 10.301127,
+      "usd": 10.378021,
       "harness_commit": "42ea3d3640b52e5bfa3429dcb6e71df24b8d8654"
     }
   },
