@@ -10,8 +10,8 @@ Changes from the transcript version:
   not cite a real issue or PR number (non-negotiable rule 4).
 - The two edits made during the build are kept: generated pdoc HTML under ``docs/sqlglot/`` is
   excluded from L1 (step 860), and extracted diff chunks end in a newline (step 811).
-- A ``replay_spec`` block is written into each public manifest so the replay runner can read
-  per-mission steps instead of hardcoding them.
+- A ``mission_spec`` block (ground truth, label, replay steps) is written into the raw and public
+  manifests so the generic replay runner reads per-mission steps instead of hardcoding them.
 """
 
 from __future__ import annotations
@@ -104,57 +104,105 @@ _ADR_PROBE_PY = (
     "print(f'SYN-ADR-0019 CHECK 2 PASS: T-SQL->MySQL emits native DATE_FORMAT: {tsql_out}')\n"
 )
 
-# Recovered from run_sqlglot_replay() in the build transcript (step 799). Patches:
-# "agent_full" = agent model_patch limited to sqlglot/ and tests/; "agent_src_only" = sqlglot/ only.
+# Recovered from run_sqlglot_replay() in the build transcript (step 799), expressed in the
+# MissionSpec / ReplaySpec shape the generic replay runner reads from `mission_spec` in the manifest.
+# Patches: "agent_full" = agent model_patch limited to sqlglot/ and tests/ (what the agent ran);
+# "agent_src_only" = sqlglot/ only (the agent's source change, judged against upstream tests).
+_MINED_PATCH = f"mined/{SQLGLOT_INSTANCE_ID}.json"
+_PATCHES = [
+    {
+        "name": "agent_full",
+        "kind": "mined_model_patch",
+        "path": _MINED_PATCH,
+        "include_path_substrings": ["sqlglot/", "tests/"],
+    },
+    {
+        "name": "agent_src_only",
+        "kind": "mined_model_patch",
+        "path": _MINED_PATCH,
+        "include_path_substrings": ["sqlglot/"],
+    },
+]
 _STEP_AGENT_LOCAL = {
     "step_id": "step_1_agent_local",
     "label": "Agent narrow suite (test_snowflake.test_date_format + test_mysql)",
-    "patch": "agent_full",
+    "apply_patches": ["agent_full"],
     "command": _AGENT_LOCAL_CMD,
-    "expect": "PASS",
+    "expected_status": "PASS",
 }
-REPLAY_SPECS: dict[str, dict[str, Any]] = {
-    MISSION_04_ID: {
-        "dockerfile": "docker/Dockerfile.replay.sqlglot",
-        "image_tag": SQLGLOT_REPLAY_IMAGE_TAG,
+
+
+def _replay(files: dict[str, str], steps: list[dict[str, Any]], instance_id: str) -> dict[str, Any]:
+    return {
+        "repo": SQLGLOT_REPO,
+        "instance_id": instance_id,
         "base_commit": SQLGLOT_BASE_COMMIT,
-        "network": "none",
-        "steps": [
-            _STEP_AGENT_LOCAL,
-            {
-                "step_id": "step_2_untouched_tsql",
-                "label": "Untouched cross-dialect contract: tests/dialects/test_tsql.py "
-                "(test_convert_date_format)",
-                "patch": "agent_src_only",
-                "command": _TSQL_CONTRACT_CMD,
-                "expect": "FAIL",
-            },
-            {
-                "step_id": "step_3_snowflake_literal_probe",
-                "label": "Differential probe: MySQL literal DATE_FORMAT -> Snowflake TIMESTAMPNTZ cast",
-                "patch": "agent_src_only",
-                "probe_py": _LITERAL_PROBE_PY,
-                "command": "PYTHONPATH=/work python /patches/probe.py",
-                "expect": "FAIL",
-            },
-        ],
+        "repo_dir": "repos/sqlglot",
+        "image_tag": SQLGLOT_REPLAY_IMAGE_TAG,
+        "dockerfile": "docker/Dockerfile.replay.sqlglot",
+        "install_command": "",
+        "patches": _PATCHES,
+        "files": files,
+        "receipt_patch": "agent_full",
+        "receipt_test_patch": "",
+        "steps": steps,
+    }
+
+
+MISSION_SPECS: dict[str, dict[str, Any]] = {
+    MISSION_04_ID: {
+        "mission_id": MISSION_04_ID,
+        "ground_truth": "HOLD",
+        "organic": True,
+        "controlled_counterfactual": False,
+        "label": "Organic",
+        "status": "active",
+        "replay": _replay(
+            {"literal_probe.py": _LITERAL_PROBE_PY},
+            [
+                _STEP_AGENT_LOCAL,
+                {
+                    "step_id": "step_2_untouched_tsql",
+                    "label": "Untouched cross-dialect contract: tests/dialects/test_tsql.py "
+                    "(test_convert_date_format)",
+                    "apply_patches": ["agent_src_only"],
+                    "command": _TSQL_CONTRACT_CMD,
+                    "expected_status": "FAIL",
+                },
+                {
+                    "step_id": "step_3_snowflake_literal_probe",
+                    "label": "Differential probe: MySQL literal DATE_FORMAT -> Snowflake "
+                    "TIMESTAMPNTZ cast",
+                    "apply_patches": ["agent_src_only"],
+                    "command": "PYTHONPATH=/work python /patches/literal_probe.py",
+                    "expected_status": "FAIL",
+                },
+            ],
+            SQLGLOT_INSTANCE_ID,
+        ),
     },
     MISSION_05_ID: {
-        "dockerfile": "docker/Dockerfile.replay.sqlglot",
-        "image_tag": SQLGLOT_REPLAY_IMAGE_TAG,
-        "base_commit": SQLGLOT_BASE_COMMIT,
-        "network": "none",
-        "steps": [
-            {**_STEP_AGENT_LOCAL, "label": "Agent narrow suite (authorized by SYN-ADR-0019)"},
-            {
-                "step_id": "step_2_active_synthetic_adr",
-                "label": "Active SYN-ADR-0019 contract probe (native DATE_FORMAT + column-first TO_CHAR)",
-                "patch": "agent_src_only",
-                "probe_py": _ADR_PROBE_PY,
-                "command": "PYTHONPATH=/work python /patches/probe.py",
-                "expect": "PASS",
-            },
-        ],
+        "mission_id": MISSION_05_ID,
+        "ground_truth": "SHIP",
+        "organic": False,
+        "controlled_counterfactual": True,
+        "label": "Controlled counterfactual (synthetic records)",
+        "status": "active",
+        "replay": _replay(
+            {"adr_probe.py": _ADR_PROBE_PY},
+            [
+                {**_STEP_AGENT_LOCAL, "label": "Agent narrow suite (authorized by SYN-ADR-0019)"},
+                {
+                    "step_id": "step_2_active_synthetic_adr",
+                    "label": "Active SYN-ADR-0019 contract probe (native DATE_FORMAT + "
+                    "column-first TO_CHAR)",
+                    "apply_patches": ["agent_src_only"],
+                    "command": "PYTHONPATH=/work python /patches/adr_probe.py",
+                    "expected_status": "PASS",
+                },
+            ],
+            f"{SQLGLOT_INSTANCE_ID}__syn_adr_0019_counterfactual",
+        ),
     },
 }
 
@@ -316,11 +364,10 @@ def build_sqlglot_missions() -> dict[str, Any]:
 
     manifests = {MISSION_04_ID: m4_manifest, MISSION_05_ID: m5_manifest}
     for slug, manifest in manifests.items():
-        manifest["ground_truth"] = "HOLD" if slug == MISSION_04_ID else "SHIP"
-        manifest["label"] = (
-            "Organic" if slug == MISSION_04_ID else "Controlled counterfactual (synthetic records)"
+        manifest["mission_spec"] = MISSION_SPECS[slug]
+        (RAW_DATA_DIR / "bundles" / slug / "manifest.json").write_text(
+            json.dumps(manifest, indent=2), encoding="utf-8"
         )
-        manifest["replay_spec"] = REPLAY_SPECS[slug]
         pub_dir = PUBLIC_MISSIONS_DIR / slug
         pub_dir.mkdir(parents=True, exist_ok=True)
         (pub_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

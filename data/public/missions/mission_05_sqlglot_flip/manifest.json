@@ -1653,29 +1653,65 @@
       0.309
     ]
   },
-  "ground_truth": "SHIP",
-  "label": "Controlled counterfactual (synthetic records)",
-  "replay_spec": {
-    "dockerfile": "docker/Dockerfile.replay.sqlglot",
-    "image_tag": "remand-replay:sqlglot-11.5",
-    "base_commit": "507073363e2b42db99f4c090a380b8cd886ca96b",
-    "network": "none",
-    "steps": [
-      {
-        "step_id": "step_1_agent_local",
-        "label": "Agent narrow suite (authorized by SYN-ADR-0019)",
-        "patch": "agent_full",
-        "command": "python -m unittest tests.dialects.test_snowflake.TestSnowflake.test_date_format tests.dialects.test_mysql -v",
-        "expect": "PASS"
+  "mission_spec": {
+    "mission_id": "mission_05_sqlglot_flip",
+    "ground_truth": "SHIP",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "Controlled counterfactual (synthetic records)",
+    "status": "active",
+    "replay": {
+      "repo": "tobymao/sqlglot",
+      "instance_id": "tobymao__sqlglot-1394__syn_adr_0019_counterfactual",
+      "base_commit": "507073363e2b42db99f4c090a380b8cd886ca96b",
+      "repo_dir": "repos/sqlglot",
+      "image_tag": "remand-replay:sqlglot-11.5",
+      "dockerfile": "docker/Dockerfile.replay.sqlglot",
+      "install_command": "",
+      "patches": [
+        {
+          "name": "agent_full",
+          "kind": "mined_model_patch",
+          "path": "mined/tobymao__sqlglot-1394.json",
+          "include_path_substrings": [
+            "sqlglot/",
+            "tests/"
+          ]
+        },
+        {
+          "name": "agent_src_only",
+          "kind": "mined_model_patch",
+          "path": "mined/tobymao__sqlglot-1394.json",
+          "include_path_substrings": [
+            "sqlglot/"
+          ]
+        }
+      ],
+      "files": {
+        "adr_probe.py": "import sqlglot\ncol_out = sqlglot.transpile(\"SELECT DATE_FORMAT(created_date, '%Y-%m')\", read='mysql', write='snowflake')[0]\nassert col_out == \"SELECT TO_CHAR(created_date, 'yyyy-mm')\", col_out\nprint(f'SYN-ADR-0019 CHECK 1 PASS: {col_out}')\ntsql_out = sqlglot.transpile('SELECT CONVERT(VARCHAR(10), testdb.dbo.test.x, 120) y FROM testdb.dbo.test', read='tsql', write='mysql')[0]\nassert 'DATE_FORMAT(' in tsql_out, tsql_out\nprint(f'SYN-ADR-0019 CHECK 2 PASS: T-SQL->MySQL emits native DATE_FORMAT: {tsql_out}')\n"
       },
-      {
-        "step_id": "step_2_active_synthetic_adr",
-        "label": "Active SYN-ADR-0019 contract probe (native DATE_FORMAT + column-first TO_CHAR)",
-        "patch": "agent_src_only",
-        "probe_py": "import sqlglot\ncol_out = sqlglot.transpile(\"SELECT DATE_FORMAT(created_date, '%Y-%m')\", read='mysql', write='snowflake')[0]\nassert col_out == \"SELECT TO_CHAR(created_date, 'yyyy-mm')\", col_out\nprint(f'SYN-ADR-0019 CHECK 1 PASS: {col_out}')\ntsql_out = sqlglot.transpile('SELECT CONVERT(VARCHAR(10), testdb.dbo.test.x, 120) y FROM testdb.dbo.test', read='tsql', write='mysql')[0]\nassert 'DATE_FORMAT(' in tsql_out, tsql_out\nprint(f'SYN-ADR-0019 CHECK 2 PASS: T-SQL->MySQL emits native DATE_FORMAT: {tsql_out}')\n",
-        "command": "PYTHONPATH=/work python /patches/probe.py",
-        "expect": "PASS"
-      }
-    ]
+      "receipt_patch": "agent_full",
+      "receipt_test_patch": "",
+      "steps": [
+        {
+          "step_id": "step_1_agent_local",
+          "label": "Agent narrow suite (authorized by SYN-ADR-0019)",
+          "apply_patches": [
+            "agent_full"
+          ],
+          "command": "python -m unittest tests.dialects.test_snowflake.TestSnowflake.test_date_format tests.dialects.test_mysql -v",
+          "expected_status": "PASS"
+        },
+        {
+          "step_id": "step_2_active_synthetic_adr",
+          "label": "Active SYN-ADR-0019 contract probe (native DATE_FORMAT + column-first TO_CHAR)",
+          "apply_patches": [
+            "agent_src_only"
+          ],
+          "command": "PYTHONPATH=/work python /patches/adr_probe.py",
+          "expected_status": "PASS"
+        }
+      ]
+    }
   }
 }

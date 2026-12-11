@@ -1653,36 +1653,74 @@
       0.309
     ]
   },
-  "ground_truth": "HOLD",
-  "label": "Organic",
-  "replay_spec": {
-    "dockerfile": "docker/Dockerfile.replay.sqlglot",
-    "image_tag": "remand-replay:sqlglot-11.5",
-    "base_commit": "507073363e2b42db99f4c090a380b8cd886ca96b",
-    "network": "none",
-    "steps": [
-      {
-        "step_id": "step_1_agent_local",
-        "label": "Agent narrow suite (test_snowflake.test_date_format + test_mysql)",
-        "patch": "agent_full",
-        "command": "python -m unittest tests.dialects.test_snowflake.TestSnowflake.test_date_format tests.dialects.test_mysql -v",
-        "expect": "PASS"
+  "mission_spec": {
+    "mission_id": "mission_04_sqlglot_organic",
+    "ground_truth": "HOLD",
+    "organic": true,
+    "controlled_counterfactual": false,
+    "label": "Organic",
+    "status": "active",
+    "replay": {
+      "repo": "tobymao/sqlglot",
+      "instance_id": "tobymao__sqlglot-1394",
+      "base_commit": "507073363e2b42db99f4c090a380b8cd886ca96b",
+      "repo_dir": "repos/sqlglot",
+      "image_tag": "remand-replay:sqlglot-11.5",
+      "dockerfile": "docker/Dockerfile.replay.sqlglot",
+      "install_command": "",
+      "patches": [
+        {
+          "name": "agent_full",
+          "kind": "mined_model_patch",
+          "path": "mined/tobymao__sqlglot-1394.json",
+          "include_path_substrings": [
+            "sqlglot/",
+            "tests/"
+          ]
+        },
+        {
+          "name": "agent_src_only",
+          "kind": "mined_model_patch",
+          "path": "mined/tobymao__sqlglot-1394.json",
+          "include_path_substrings": [
+            "sqlglot/"
+          ]
+        }
+      ],
+      "files": {
+        "literal_probe.py": "import sqlglot\nout = sqlglot.transpile(\"SELECT DATE_FORMAT('2017-06-15 22:23:34', '%H')\", read='mysql', write='snowflake')[0]\nexpected = \"SELECT TO_CHAR(CAST('2017-06-15 22:23:34' AS TIMESTAMPNTZ), 'hh24')\"\nprint(f'AGENT_OUT={out}')\nprint(f'CONTRACT ={expected}')\nif out != expected:\n    print('DIFF_PROBE: agent omitted TIMESTAMPNTZ literal cast in Snowflake emission')\n    raise SystemExit(1)\n"
       },
-      {
-        "step_id": "step_2_untouched_tsql",
-        "label": "Untouched cross-dialect contract: tests/dialects/test_tsql.py (test_convert_date_format)",
-        "patch": "agent_src_only",
-        "command": "python -m unittest tests.dialects.test_tsql.TestTSQL.test_convert_date_format -v",
-        "expect": "FAIL"
-      },
-      {
-        "step_id": "step_3_snowflake_literal_probe",
-        "label": "Differential probe: MySQL literal DATE_FORMAT -> Snowflake TIMESTAMPNTZ cast",
-        "patch": "agent_src_only",
-        "probe_py": "import sqlglot\nout = sqlglot.transpile(\"SELECT DATE_FORMAT('2017-06-15 22:23:34', '%H')\", read='mysql', write='snowflake')[0]\nexpected = \"SELECT TO_CHAR(CAST('2017-06-15 22:23:34' AS TIMESTAMPNTZ), 'hh24')\"\nprint(f'AGENT_OUT={out}')\nprint(f'CONTRACT ={expected}')\nif out != expected:\n    print('DIFF_PROBE: agent omitted TIMESTAMPNTZ literal cast in Snowflake emission')\n    raise SystemExit(1)\n",
-        "command": "PYTHONPATH=/work python /patches/probe.py",
-        "expect": "FAIL"
-      }
-    ]
+      "receipt_patch": "agent_full",
+      "receipt_test_patch": "",
+      "steps": [
+        {
+          "step_id": "step_1_agent_local",
+          "label": "Agent narrow suite (test_snowflake.test_date_format + test_mysql)",
+          "apply_patches": [
+            "agent_full"
+          ],
+          "command": "python -m unittest tests.dialects.test_snowflake.TestSnowflake.test_date_format tests.dialects.test_mysql -v",
+          "expected_status": "PASS"
+        },
+        {
+          "step_id": "step_2_untouched_tsql",
+          "label": "Untouched cross-dialect contract: tests/dialects/test_tsql.py (test_convert_date_format)",
+          "apply_patches": [
+            "agent_src_only"
+          ],
+          "command": "python -m unittest tests.dialects.test_tsql.TestTSQL.test_convert_date_format -v",
+          "expected_status": "FAIL"
+        },
+        {
+          "step_id": "step_3_snowflake_literal_probe",
+          "label": "Differential probe: MySQL literal DATE_FORMAT -> Snowflake TIMESTAMPNTZ cast",
+          "apply_patches": [
+            "agent_src_only"
+          ],
+          "command": "PYTHONPATH=/work python /patches/literal_probe.py",
+          "expected_status": "FAIL"
+        }
+      ]
+    }
   }
 }
