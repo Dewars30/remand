@@ -79,21 +79,24 @@ export function PreFlightPaper({
     >
       {/* Monumental Editorial Hero — Direct, Uncluttered, SubQ Scale */}
       <div className="max-w-[960px]">
+        <p className="mb-4 font-mono-tabular text-[13px] uppercase tracking-[0.08em] text-[var(--paper-ink-muted)]">
+          {isFlip ? "Controlled counterfactual (synthetic records)" : "Organic"}
+        </p>
         <h1
           ref={headlineRef}
           className="font-display text-[clamp(3.15rem,6.3vw,5.6rem)] leading-[0.96] text-[var(--paper-ink)]"
         >
-          {isFlip ? "One dated RFC flips the verdict." : "The agent says ship it."}
+          {isFlip ? "One synthetic RFC flips the verdict." : "The agent says ship it."}
         </h1>
 
         <p className="mt-6 max-w-[64ch] text-[17.5px] leading-[1.65] text-[var(--paper-ink-secondary)]">
           {isFlip ? (
             <>
               Identical <span className="font-sans-tabular font-semibold text-[var(--paper-ink)]">1.65M-token</span>{" "}
-              record, plus one superseding maintainer ruling (
+              record, plus one synthetic maintainer-style RFC (
               <span className="font-mono-tabular text-[15px] text-[var(--paper-ink)]">PIL-RFC-042</span>,{" "}
               <span className="font-sans-tabular font-semibold text-[var(--paper-ink)]">+467 tokens</span>{" "}
-              or <span className="font-sans-tabular">0.028%</span> delta). Controlled precedence counterfactual:
+              or <span className="font-sans-tabular">0.028%</span> delta). Controlled counterfactual (synthetic records):
               make your call before SubQ reads the full record.
             </>
           ) : (

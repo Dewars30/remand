@@ -162,7 +162,7 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-vermilion)]" />
-                  <span>Mission 01: Organic False-Green (Pillow PR #5564)</span>
+                  <span>Mission 01: Organic False Green (Pillow PR #5564)</span>
                 </Command.Item>
                 <Command.Item
                   value="mission 02 precedence flip pil-rfc-042 counterfactual ship"
@@ -170,15 +170,15 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-emerald)]" />
-                  <span>Mission 02: Controlled Precedence Flip (+467 tok RFC)</span>
+                  <span>Mission 02: Synthetic RFC Flip (controlled counterfactual)</span>
                 </Command.Item>
                 <Command.Item
-                  value="mission 03 2-hop vocabulary gap var-830-img issue 5559 pr 5561 ship"
-                  onSelect={() => runAndClose(() => onSwitchView("mission_03_multihop_flip"))}
+                  value="mission 03 v2 2-hop synthetic counterfactual ship"
+                  onSelect={() => runAndClose(() => onSwitchView("mission_03_multihop_flip_v2"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Mission 03: 2-Hop Vocabulary Gap (VAR-830-IMG · B1 Fails)</span>
+                  <span>Mission 03 v2: Synthetic 2-Hop Chain (controlled counterfactual)</span>
                 </Command.Item>
                 <Command.Item
                   value="eval ledger benchmark comparison cache hit"

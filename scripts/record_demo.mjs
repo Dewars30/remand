@@ -384,32 +384,14 @@ async function main() {
       page,
       "#168A57",
       "BEAT 04 · PRECEDENCE FLIP",
-      "Identical 1.65M trace + 1 dated RFC (+467 tokens, 0.028%) flips verdict → SHIP 98%",
+      "Identical 1.65M trace + 1 synthetic RFC (+467 tokens, 0.028%) flips verdict → SHIP 98%",
       "L2-0410 SUPERSEDES PR #5552",
     );
     await page.waitForTimeout(2100);
     await smoothClick(page, 'button:has-text("Hold for Review")', 280);
     await page.waitForTimeout(3600);
 
-    // Beat 5: Mission 03 2-Hop Vocabulary Gap — Breaks 96K + rg Agent (~10.5s)
-    await smoothClick(page, 'button:has-text("Advance to Mission 03: 2-Hop Gap")', 280);
-    await page.evaluate(() =>
-      window.scrollTo({ top: 0, behavior: "instant" }),
-    );
-    await setCaption(
-      page,
-      "#E03E36",
-      "BEAT 05 · BREAKING 96K + rg",
-      "2-hop governance (#5559 → #5561) uses zero diff keywords: 96K+rg fails after 13 turns",
-      "96K+rg: HOLD 94% (218.6s) | Savant: SHIP 98.5%",
-    );
-    await page.waitForTimeout(2100);
-    await smoothClick(page, 'button:has-text("Hold for Review")', 280);
-    await page.waitForTimeout(2000);
-    await smoothClick(page, 'button:has-text("96K + rg (2/3)")', 250);
-    await page.waitForTimeout(2600);
-    await smoothClick(page, 'button:has-text("SubQ SSA (3/3)")', 220);
-    await page.waitForTimeout(1000);
+    // Beat 5 (Mission 03) removed: v1 retired, v2 pending its pre-registered run.
 
     // Beat 6: Eval Ledger (~5.0s)
     await smoothClick(page, 'header nav button:has-text("Eval Ledger")', 280);

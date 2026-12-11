@@ -71,7 +71,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
   const [copiedId, setCopiedId] = useState<"cli" | "action" | null>(null);
   const m1 = evalResults.missions.mission_01_organic;
   const m2 = evalResults.missions.mission_02_flip;
-  const m3 = evalResults.missions.mission_03_multihop_flip;
+  const m3 = evalResults.missions.mission_03_multihop_flip_v2;
   const m1C: EvalConditionResult | undefined = m1?.conditions.C;
   const cacheProbe = m1C?.prefix_cache_followup_probe;
 
@@ -138,8 +138,8 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             96K + rg Agent accuracy (0 / 3 BM25 RAG)
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Iterative grep ties on exact keywords (M01–M02) then burns 13 tool calls (218.6s) into a
-            false HOLD (94%) when Issue #5559 → PR #5561 uses domain prose with zero diff symbols.
+            Iterative grep matches REMAND on both published missions (M01–M02). Mission 03 v2 tests
+            a two-hop chain with no shared keywords; it is pre-registered and not yet run.
           </p>
         </div>
 
@@ -151,8 +151,8 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             REMAND single-pass SSA accuracy
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Catches organic false-green HOLD (97%), flips to SHIP (98%) on +467t RFC, and solves
-            Mission 03’s 2-hop vocabulary gap (SHIP 99%) in one sparse pass.
+            Catches the organic false green (HOLD 97%) and flips to SHIP (98%) when one synthetic
+            RFC supersedes the rule. Mission 03 v2 results will appear after its pre-registered run.
           </p>
         </div>
       </div>
@@ -163,9 +163,9 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           <thead>
             <tr className="border-b border-[var(--paper-rule-strong)] text-[13.5px] font-semibold text-[var(--paper-ink)]">
               <th className="py-4 pr-6">Condition</th>
-              <th className="px-4 py-4">Mission 01 (HOLD)</th>
-              <th className="px-4 py-4">Mission 02 (SHIP · RFC)</th>
-              <th className="px-4 py-4">Mission 03 (SHIP · 2-Hop Gap)</th>
+              <th className="px-4 py-4">Mission 01 (HOLD · Organic)</th>
+              <th className="px-4 py-4">Mission 02 (SHIP · Synthetic RFC)</th>
+              <th className="px-4 py-4">Mission 03 v2 (SHIP · Synthetic · pending)</th>
               <th className="px-4 py-4">Context / Calls</th>
               <th className="py-4 pl-4 text-right">Latency (M01 / M02 / M03)</th>
             </tr>
@@ -412,7 +412,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--paper-rule)] pt-8">
         <p className="max-w-[56ch] text-[15px] text-[var(--paper-ink-secondary)]">
           Inspect the live 1.65M-token Sparse Attention Optical Field and Snap 1.3 probability
-          waveform on any of the three verified missions.
+          waveform on any published mission.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -420,7 +420,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             onClick={() => onSelectMission("mission_01_organic")}
             className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
           >
-            <span className="px-4 py-2.5">Play Mission 01: Organic False-Green</span>
+            <span className="px-4 py-2.5">Play Mission 01: Organic False Green</span>
             <span className="flex items-center bg-[var(--subq-cobalt)] px-3">
               <ArrowRight className="h-4 w-4" />
             </span>
@@ -430,15 +430,16 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             onClick={() => onSelectMission("mission_02_flip")}
             className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-ink)] bg-white px-4 py-2.5 text-[14px] font-semibold text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
           >
-            <span>Play Mission 02: RFC Flip</span>
+            <span>Play Mission 02: Synthetic RFC Flip</span>
             <ArrowRight className="h-4 w-4" />
           </button>
           <button
             type="button"
-            onClick={() => onSelectMission("mission_03_multihop_flip")}
+            hidden={!m3}
+            onClick={() => onSelectMission("mission_03_multihop_flip_v2")}
             className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--subq-cobalt)] bg-[var(--subq-cobalt-soft)] px-4 py-2.5 text-[14px] font-semibold text-[var(--subq-cobalt)] transition-colors hover:bg-white"
           >
-            <span>Play Mission 03: 2-Hop Gap</span>
+            <span>Play Mission 03 v2</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

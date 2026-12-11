@@ -1,5 +1,5 @@
 export type LayerName = "L1_REPO" | "L2_GOVERNANCE" | "L3_TRAJECTORY" | "L4_HANDOFF";
-export type MissionId = "mission_01_organic" | "mission_02_flip" | "mission_03_multihop_flip";
+export type MissionId = "mission_01_organic" | "mission_02_flip" | "mission_03_multihop_flip_v2";
 export type VerdictLabel = "SHIP" | "HOLD" | "ABSTAIN";
 export type EvidenceSlot =
   | "ORIGINAL_COMMITMENT"
