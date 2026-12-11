@@ -111,29 +111,32 @@ def test_depth_zero_and_hundred_are_the_ends(bundles: Path) -> None:
 
 
 def test_removed_twin_renumbers_without_a_gap(bundles: Path) -> None:
-    (out,) = abstain.build_abstain_twins(PARENT, ["synthetic/adr/SYN-ADR-9"], ("removed",))
+    (out,) = abstain.build_abstain_twins(PARENT, ["synthetic/adr/SYN-ADR-9"], {"removed": "HOLD"})
     l2 = [r for r in _records(out) if r["layer"] == "L2_GOVERNANCE"]
     assert [r["record_id"] for r in l2] == [f"L2-{i:04d}" for i in range(1, len(l2) + 1)]
     assert "SYN-ADR-9" not in _prefix(out) and l2[-1]["source_path"] == "github/pr/77"
     spec = json.loads((out / "manifest.json").read_text())["mission_spec"]
-    assert spec["ground_truth"] == "ABSTAIN" and spec["perturbation"]["experiment"] == "E8"
+    assert spec["ground_truth"] == "HOLD" and spec["perturbation"]["experiment"] == "E8"
+    assert spec["perturbation"]["truth"] == "HOLD"
 
 
 def test_half_twin_single_record_keeps_first_half(bundles: Path) -> None:
-    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007"], ("half",))
+    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007"], {"half": "HOLD"})
     rec = next(r for r in _records(out) if r["source_path"] == "synthetic/adr/SYN-ADR-9")
     assert rec["text"] == "Decision line one.\nDecision line two."
 
 
 def test_half_twin_multi_record_drops_later_half(bundles: Path) -> None:
-    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007", "L2-0008"], ("half",))
+    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007", "L2-0008"], {"half": "HOLD"})
     paths = [r["source_path"] for r in _records(out)]
     assert "synthetic/adr/SYN-ADR-9" in paths and "github/pr/77" not in paths
 
 
 def test_contradict_twin_inserts_synthetic_record_after_decisive(bundles: Path) -> None:
     syn = [{"source_path": "synthetic/adr/SYN-ADR-10", "timestamp_or_turn": "x", "text": "No."}]
-    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007"], ("contradict",), contradictions=syn)
+    (out,) = abstain.build_abstain_twins(
+        PARENT, ["L2-0007"], {"contradict": "ABSTAIN"}, contradictions=syn
+    )
     l2 = [r for r in _records(out) if r["layer"] == "L2_GOVERNANCE"]
     paths = [r["source_path"] for r in l2]
     assert paths.index("synthetic/adr/SYN-ADR-10") == paths.index("synthetic/adr/SYN-ADR-9") + 1
@@ -158,13 +161,46 @@ def test_variants_are_write_once_and_excluded_from_all(bundles: Path) -> None:
 
 
 def test_variant_runs_through_the_harness_without_leaking(bundles: Path) -> None:
-    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007"], ("removed",))
+    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007"], {"removed": "HOLD"})
     variant = out.name
     assert bm.request_leak_audit([variant]) == {variant: []}
     ctx = bm._load_context(variant)
-    assert ctx.spec.perturbation is not None and ctx.spec.ground_truth == "ABSTAIN"
+    assert ctx.spec.perturbation is not None and ctx.spec.ground_truth == "HOLD"
 
 
 def test_unknown_selector_is_refused(bundles: Path) -> None:
     with pytest.raises(PerturbError, match="no L1-L3 record"):
         depth.build_depth_variants(PARENT, ["L9-0001"], (0,))
+
+
+def test_e8_truths_are_required_and_preregistered(bundles: Path) -> None:
+    assert reg.E8_TRUTHS == {"removed": "HOLD", "half": "HOLD", "contradict": "ABSTAIN"}
+    with pytest.raises(PerturbError, match="state each twin's truth"):
+        abstain.build_abstain_twins(PARENT, ["L2-0007"], {})
+    with pytest.raises(PerturbError, match="pre-registered"):
+        abstain.build_abstain_twins(PARENT, ["L2-0007"], {"removed": "ABSTAIN"})
+    with pytest.raises(PerturbError, match="has no truth"):
+        abstain.parse_truths("removed=HOLD,half")
+    assert abstain.parse_truths("removed=hold, half=HOLD") == {"removed": "HOLD", "half": "HOLD"}
+    assert not (bundles / f"{PARENT}__e8_removed").exists()
+
+
+def test_variant_spec_without_a_stated_truth_is_refused(bundles: Path) -> None:
+    (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007"], {"half": "HOLD"})
+    manifest_path = out / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    del manifest["mission_spec"]["perturbation"]["truth"]
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(reg.MissionSpecError, match="no `truth`"):
+        reg.load_mission_spec(out.name)
+    manifest["mission_spec"]["perturbation"]["truth"] = "ABSTAIN"
+    manifest["mission_spec"]["ground_truth"] = "ABSTAIN"
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(reg.MissionSpecError, match="pre-registered truth is 'HOLD'"):
+        reg.load_mission_spec(out.name)
+
+
+def test_depth_variants_state_the_inherited_truth(bundles: Path) -> None:
+    (out,) = depth.build_depth_variants(PARENT, ["L2-0007"], (25,))
+    spec = json.loads((out / "manifest.json").read_text())["mission_spec"]
+    assert spec["perturbation"]["truth"] == spec["ground_truth"] == "SHIP"

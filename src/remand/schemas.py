@@ -10,7 +10,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 LayerName = Literal["L1_REPO", "L2_GOVERNANCE", "L3_TRAJECTORY", "L4_HANDOFF"]
 VerdictLabel = Literal["SHIP", "HOLD", "ABSTAIN"]
@@ -255,11 +255,30 @@ class MissionSpec(StrictModel):
     retired_reason: str = ""
     perturbation: dict[str, Any] | None = Field(
         default=None,
-        description="Set on E7/E8 variants built from a parent mission; variants are never pooled.",
+        description=(
+            "Set on E7/E8 variants built from a parent mission; variants are never pooled. "
+            "Must carry `truth` (stated per twin at build time), equal to ground_truth."
+        ),
     )
     default_arms: list[str] = Field(default_factory=list)
     cache_probe_question: str = ""
     replay: ReplaySpec | None = None
+
+    @model_validator(mode="after")
+    def _perturbation_states_its_truth(self) -> MissionSpec:
+        if self.perturbation is None:
+            return self
+        truth = self.perturbation.get("truth")
+        if truth is None:
+            raise ValueError(
+                f"{self.mission_id}: perturbation has no `truth`; every variant states its own."
+            )
+        if truth != self.ground_truth:
+            raise ValueError(
+                f"{self.mission_id}: perturbation truth {truth!r} != ground_truth "
+                f"{self.ground_truth!r}."
+            )
+        return self
 
 
 # ---------------------------------------------------------------------------

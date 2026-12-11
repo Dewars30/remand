@@ -127,6 +127,7 @@ def build_depth_variants(
                 perturbation={
                     "kind": f"e7_depth{int(round(pct)):03d}",
                     "experiment": "E7",
+                    "truth": truth,
                     "decisive_record_ids": [r["record_id"] for r in chosen],
                     "decisive_source_paths": [r["source_path"] for r in chosen],
                     "target_depth": pct / 100.0,

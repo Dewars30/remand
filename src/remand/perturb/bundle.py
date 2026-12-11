@@ -157,6 +157,11 @@ def write_variant(
     out_root: Path | None = None,
 ) -> Path:
     """Write bundle_prefix.xml, handoff.xml, records.jsonl and manifest.json for a variant."""
+    if perturbation.get("truth") != ground_truth:
+        raise PerturbError(
+            f"{variant_id}: perturbation must state its truth ({perturbation.get('truth')!r}) "
+            f"and it must equal ground_truth {ground_truth!r}"
+        )
     out_dir = (out_root or mission_registry.BUNDLES_DIR) / variant_id
     if out_dir.exists():
         raise PerturbError(f"{out_dir} exists; variants are write-once (delete it to rebuild)")

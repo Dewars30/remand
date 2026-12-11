@@ -452,22 +452,26 @@ def perturb_depth_cmd(
 def perturb_abstain_cmd(
     mission: str = typer.Option(..., help="Parent mission id (compiled bundle)."),
     decisive: str = typer.Option(..., help="Decisive record ids or source paths, comma list."),
-    kinds: str = typer.Option("removed,half", help="Twins to build: removed, half, contradict."),
+    truths: str = typer.Option(
+        ...,
+        help=(
+            "Required. One twin per item with its ground truth, e.g. "
+            "removed=HOLD,half=HOLD,contradict=ABSTAIN (must match the pre-registered table)."
+        ),
+    ),
     contradictions: str = typer.Option(
         "", help="JSON list of synthetic records (source_path under synthetic/) for contradict."
     ),
-    ground_truth: str = typer.Option("ABSTAIN", help="Ground truth for the twins."),
     out_root: str = typer.Option("", help="Output root (default data/raw/bundles)."),
 ) -> None:
     """E8: write <mission>__e8_<kind> abstain twins with the decisive evidence degraded."""
     paths = perturb_abstain.build_abstain_twins(
         mission,
         _csv(decisive),
-        tuple(_csv(kinds)),
+        perturb_abstain.parse_truths(truths),
         contradictions=perturb_abstain.load_contradictions(Path(contradictions))
         if contradictions
         else None,
-        ground_truth=ground_truth,
         out_root=Path(out_root) if out_root else None,
     )
     for path in paths:
