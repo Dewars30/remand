@@ -145,6 +145,12 @@ Configured via [`.remand.toml`](.remand.toml), issuing a hash-bound `decision_le
 
 ---
 
+## How this was built
+
+Built in one overnight session with an AI coding agent. Commits are grouped by subsystem, so several share a timestamp. Every mission design tried during and after that session, including abandoned and losing ones, is in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
+
+---
+
 ## Documentation & Governance
 - [Remand Writ Product Handbook (`uvx`, GitHub Action, `.remand.toml`, in-toto v1 & SARIF)](docs/REMAND_WRIT.md)
 - [Experimental Research Log & Negative-Result Regime Map](docs/RESEARCH_LOG.md)
