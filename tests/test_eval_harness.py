@@ -604,9 +604,25 @@ def test_missing_case_id_is_refused(sandbox: Path) -> None:
     assert out.errors == 1 and fake.calls == []
 
 
+SNAP_L234_ARMS = ("C_L234", "SNAP_L234")
+SNAP_WINDOW_TOKENS = 384_000
+
+
 @pytest.mark.skipif(
     not any(reg.BUNDLES_DIR.glob("*/manifest.json")), reason="compiled bundles not present"
 )
-def test_real_bundles_leak_no_mission_identifiers() -> None:
-    findings = bm.request_leak_audit(reg.list_mission_ids())
+def test_real_bundles_leak_no_mission_identifiers(monkeypatch: pytest.MonkeyPatch) -> None:
+    findings: dict[str, list[str]] = {}
+    for mission_id in reg.list_mission_ids():
+        layers = (reg.load_manifest(mission_id) or {}).get("layer_unique_tokens", {})
+        l234 = sum(t for k, t in layers.items() if k != "L1_REPO")
+        # Full-history (_l2v2) bundles do not fit Snap's window on L2+L3+L4, so the harness
+        # refuses those two arms before any call; audit every other arm.
+        arms = (
+            {a: d for a, d in bm.ARMS.items() if a not in SNAP_L234_ARMS}
+            if l234 > SNAP_WINDOW_TOKENS
+            else bm.ARMS
+        )
+        monkeypatch.setattr(bm, "ARMS", arms)
+        findings.update(bm.request_leak_audit([mission_id]))
     assert findings and all(not hits for hits in findings.values()), findings
