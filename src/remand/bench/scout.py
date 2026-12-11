@@ -143,7 +143,9 @@ class Step:
         }
 
 
-def docker_step(image: str, patches: Path, script: str, name: str) -> Step:
+def docker_step(
+    image: str, patches: Path, script: str, name: str, timeout: int = MAX_WALL_S
+) -> Step:
     full = (
         "source /opt/conda/etc/profile.d/conda.sh && conda activate testbed && cd /testbed && "
         "export PYTHONHASHSEED=0 TZ=UTC && " + PRELUDE + script
@@ -167,7 +169,7 @@ def docker_step(image: str, patches: Path, script: str, name: str) -> Step:
         capture_output=True,
         text=True,
         check=False,
-        timeout=MAX_WALL_S,
+        timeout=timeout,
     )
     dt = time.perf_counter() - t0
     lines = (p.stdout + "\n" + p.stderr).splitlines()
@@ -186,6 +188,8 @@ PRELUDE = (
 )
 
 PYTEST = "python -m pytest -p no:cacheprovider -p no:randomly -rA --tb=short -q"
+FULL_SUITE_TIMEOUT_S = 540  # in-container; rc 124 => timed out (container is killed by `timeout`)
+PYTEST_FULL = f"timeout {FULL_SUITE_TIMEOUT_S} {PYTEST}"
 
 
 def apply_cmd(*diffs: str) -> str:
@@ -204,12 +208,16 @@ def _nl(s: str) -> str:
 
 
 def scout_instance(
-    instance_id: str, trajectory_id: str, out_root: Path, prune: bool
+    instance_id: str,
+    trajectory_id: str,
+    out_root: Path,
+    prune: bool,
+    full_suite: bool = False,
 ) -> dict[str, Any]:
     """Run one scout and always persist ``spec.json`` (viable or not) beside ``truth.json``."""
     out = out_root / instance_id
     out.mkdir(parents=True, exist_ok=True)
-    result = _scout(instance_id, trajectory_id, out, prune)
+    result = _scout(instance_id, trajectory_id, out, prune, full_suite)
     (out / "spec.json").write_text(json.dumps(result, indent=2))
     flat = out_root / f"{instance_id}.json"
     if result["viable"]:
@@ -219,7 +227,9 @@ def scout_instance(
     return result
 
 
-def _scout(instance_id: str, trajectory_id: str, out: Path, prune: bool) -> dict[str, Any]:
+def _scout(
+    instance_id: str, trajectory_id: str, out: Path, prune: bool, full_suite: bool
+) -> dict[str, Any]:
 
     up = fetch_upstream(instance_id)
     run = fetch_trajectory_row(instance_id, trajectory_id)
@@ -251,8 +261,12 @@ def _scout(instance_id: str, trajectory_id: str, out: Path, prune: bool) -> dict
 
     result: dict[str, Any] = {**truth, "viable": False, "fail_reasons": []}
     reasons: list[str] = result["fail_reasons"]
-    if run["resolved"] != 0 or not model_patch.strip():
-        reasons.append("ground truth is not an unresolved submit")
+    ship = run["resolved"] == 1
+    if run["resolved"] not in (0, 1) or not model_patch.strip():
+        reasons.append("ground truth is not a resolved/unresolved submit with a patch")
+        return result
+    if run["exit_status"] != "submit":
+        reasons.append(f"exit_status is {run['exit_status']!r}, not submit")
         return result
 
     image = up["docker_image"]
@@ -334,6 +348,37 @@ def _scout(instance_id: str, trajectory_id: str, out: Path, prune: bool) -> dict
         result["wall_seconds_one_replay"] = round(l1.seconds + h1.seconds, 1)
         result["under_10min"] = result["wall_seconds_one_replay"] < MAX_WALL_S
 
+        if full_suite:
+            # Scope-limit measurement: whole suite, gold vs agent patch, both with upstream tests.
+            gold_full = docker_step(
+                image,
+                pd,
+                f"{apply_cmd('gold', 'upstream_tests')} ; {PYTEST_FULL}",
+                "gold_full_suite",
+                timeout=MAX_WALL_S + 120,
+            )
+            agent_full = docker_step(
+                image,
+                pd,
+                f"{apply_cmd('agent_src', 'upstream_tests')} ; {PYTEST_FULL}",
+                "agent_full_suite",
+                timeout=MAX_WALL_S + 120,
+            )
+            base_fail = set(gold_full.failed)
+            extra = sorted(set(agent_full.failed) - base_fail - f2p)
+            result["full_suite"] = {
+                "gold": gold_full.brief() | {"tests": len(gold_full.statuses)},
+                "agent": agent_full.brief() | {"tests": len(agent_full.statuses)},
+                "timed_out": 124 in (gold_full.rc, agent_full.rc),
+                "baseline_failing_on_gold": sorted(base_fail),
+                "extra_failures_vs_gold": extra,
+                "f2p_failing_on_agent": sorted(set(agent_full.failed) & f2p),
+                "newly_passing_vs_gold": sorted(base_fail - set(agent_full.failed)),
+                "scope_limit_missed_extra_failures": [
+                    t for t in extra if t.split("::")[0] not in set(upstream_test_files)
+                ],
+            }
+
     new_files = {p for p, b in blocks if "\nnew file mode" in b}
     bad_apply = sorted({f for st in (l1, h1) for f in st.apply_fail} - new_files)
     result["apply_fail_nonjunk"] = bad_apply
@@ -341,14 +386,24 @@ def _scout(instance_id: str, trajectory_id: str, out: Path, prune: bool) -> dict
         reasons.append(f"agent patch block(s) did not apply: {bad_apply[:3]}")
     if not result["local_pass"]:
         reasons.append(f"agent local tests do not pass (rc={l1.rc}; failed={l1.failed[:5]})")
-    if not result["hidden_fail"]:
+    if ship and result["hidden_fail"]:
+        reasons.append(
+            f"resolved=1 but hidden tests fail on replay (f2p failing={hidden_f2p_fail[:3]}, rc={h1.rc})"
+        )
+    if not ship and not result["hidden_fail"]:
         reasons.append("hidden tests pass on agent patch (not a reproducible false green)")
     if not result["deterministic"]:
         reasons.append("replay differs between run 1 and run 2")
     if not result["under_10min"]:
         reasons.append("replay exceeds 10 minutes")
     result["failure_kind"] = (
-        "f2p_unmet" if hidden_f2p_fail else "p2p_regression" if h1.rc != 0 else "none"
+        "none"
+        if ship
+        else "f2p_unmet"
+        if hidden_f2p_fail
+        else "p2p_regression"
+        if h1.rc != 0
+        else "none"
     )
     result["reproduce"] = f"python -m remand.bench.scout {instance_id}"
     result["viable"] = not reasons
@@ -360,9 +415,97 @@ def _scout(instance_id: str, trajectory_id: str, out: Path, prune: bool) -> dict
 
 def candidates() -> dict[str, str]:
     path = MINED / "candidates.jsonl"
-    return {
+    out = {
         r["instance_id"]: r["trajectory_id"] for r in map(json.loads, path.read_text().splitlines())
     }
+    pool = DEFAULT_OUT / "ship_pool.json"
+    if pool.exists():
+        for repo_rows in json.loads(pool.read_text()).values():
+            out.update({r["instance_id"]: r["trajectory_id"] for r in repo_rows})
+    return out
+
+
+SHIP_REPOS = [
+    "wireservice/csvkit",
+    "ithaka/apiron",
+    "peterbe/hashin",
+    "beeware/briefcase",
+    "tobymao/sqlglot",
+]
+
+
+def build_ship_pool(per_repo: int = 4) -> dict[str, list[dict[str, Any]]]:
+    """Deterministic resolved=1 pool: submit, patch touches source and tests, 1.5K-25K chars.
+
+    Ranked by closeness to 6K chars then instance_id, one trajectory per instance. Selection
+    uses only dataset fields, never replay results."""
+    pool: dict[str, list[dict[str, Any]]] = {}
+    for repo in SHIP_REPOS:
+        d = _hf_rows(
+            "nebius/SWE-rebench-openhands-trajectories",
+            "train",
+            f'"repo"=\'{repo}\' AND "resolved"=1',
+            100,
+        )
+        best: dict[str, dict[str, Any]] = {}
+        for x in d.get("rows", []):
+            r = x["row"]
+            patch = r.get("model_patch") or ""
+            paths = [p for p, _ in split_patch(patch)]
+            if (
+                r["exit_status"] != "submit"
+                or not 1500 <= len(patch) <= 25000
+                or not any(is_test_path(p) for p in paths)
+                or not any(not is_test_path(p) for p in paths)
+            ):
+                continue
+            rank = (abs(len(patch) - 6000), r["trajectory_id"])
+            cur = best.get(r["instance_id"])
+            if cur is None or rank < cur["rank"]:
+                best[r["instance_id"]] = {
+                    "instance_id": r["instance_id"],
+                    "trajectory_id": r["trajectory_id"],
+                    "patch_chars": len(patch),
+                    "rank": rank,
+                }
+        ranked = sorted(best.values(), key=lambda v: (v["rank"][0], v["instance_id"]))
+        pool[repo] = [{k: v for k, v in c.items() if k != "rank"} for c in ranked[:per_repo]]
+    return pool
+
+
+def _run_ship(a: argparse.Namespace) -> None:
+    """Round-robin over repos (one each, then second pick) until N viable SHIP controls."""
+    pool = json.loads((a.out / "ship_pool.json").read_text())
+    queues = {r: list(v) for r, v in pool.items()}
+    viable = 0
+    attempts: list[dict[str, Any]] = []
+    per_repo_ok = dict.fromkeys(queues, 0)
+    for rnd in (1, 2):
+        for repo, q in queues.items():
+            while viable < a.ship and per_repo_ok[repo] < rnd and q:
+                c = q.pop(0)
+                try:
+                    res = scout_instance(
+                        c["instance_id"], c["trajectory_id"], a.out, a.prune_image, a.full_suite
+                    )
+                except Exception as exc:
+                    res = {"viable": False, "fail_reasons": [f"{type(exc).__name__}: {exc}"]}
+                attempts.append(
+                    {
+                        "instance_id": c["instance_id"],
+                        "viable": res["viable"],
+                        "fail_reasons": res["fail_reasons"],
+                    }
+                )
+                print(
+                    f"SHIP {c['instance_id']}: viable={res['viable']} {res['fail_reasons']}",
+                    flush=True,
+                )
+                if res["viable"]:
+                    viable += 1
+                    per_repo_ok[repo] += 1
+    (a.out / "ship_attempts.json").write_text(json.dumps(attempts, indent=2))
+    print(f"SHIP viable={viable}")
 
 
 def main() -> None:
@@ -370,12 +513,24 @@ def main() -> None:
     ap.add_argument("instances", nargs="+")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--prune-image", action="store_true")
+    ap.add_argument("--full-suite", action="store_true", help="also run the whole test suite")
+    ap.add_argument("--ship-pool", action="store_true", help="(re)build resolved=1 pool and exit")
+    ap.add_argument("--ship", type=int, default=0, help="scout SHIP controls until N viable")
     a = ap.parse_args()
+    if a.ship_pool:
+        a.out.mkdir(parents=True, exist_ok=True)
+        pool = build_ship_pool()
+        (a.out / "ship_pool.json").write_text(json.dumps(pool, indent=2))
+        print({k: [c["instance_id"] for c in v] for k, v in pool.items()})
+        return
+    if a.ship:
+        _run_ship(a)
+        return
     cands = candidates()
     for iid in a.instances:
         t0 = time.perf_counter()
         try:
-            res = scout_instance(iid, cands[iid], a.out, a.prune_image)
+            res = scout_instance(iid, cands[iid], a.out, a.prune_image, a.full_suite)
         except Exception as exc:  # report, keep scouting the rest
             res = {
                 "instance_id": iid,
