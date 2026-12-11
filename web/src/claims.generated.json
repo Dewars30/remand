@@ -27,16 +27,23 @@
       "text": "1/1"
     }
   },
+  "scores_basis": "exploratory",
   "scored_missions": [
     "mission_01_organic",
     "mission_02_flip"
   ],
+  "prereg_missions": [],
   "pending_missions": [
+    "mission_01_organic",
     "mission_02_flip_v2",
     "mission_03_multihop_flip_v2",
     "mission_04_sqlglot_organic",
-    "mission_05_sqlglot_flip",
     "mission_05_sqlglot_flip_v2"
+  ],
+  "retired_missions": [
+    "mission_02_flip",
+    "mission_03_multihop_flip",
+    "mission_05_sqlglot_flip"
   ],
   "agent_pytest": {
     "agent_log": "13 passed in 0.07s",

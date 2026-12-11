@@ -46,11 +46,13 @@ ARM_SHORT = {
 }
 MISSION_TITLES = {
     "mission_01_organic": "Pillow #5564",
-    "mission_02_flip": "Pillow #5564 + synthetic RFC",
+    "mission_02_flip": "Pillow #5564 + synthetic RFC (v1, retired)",
+    "mission_02_flip_v2": "Pillow #5564 + synthetic RFC",
     "mission_03_multihop_flip_v2": "Pillow #5564 + synthetic 2-hop chain",
     "mission_04_sqlglot_organic": "sqlglot #1394",
-    "mission_05_sqlglot_flip": "sqlglot #1394 + synthetic ADR",
+    "mission_05_sqlglot_flip_v2": "sqlglot #1394 + synthetic issue, decoy and ADR",
 }
+SPECS_DIR = ROOT / "missions"
 LABEL_ORGANIC = "Organic"
 LABEL_SYNTHETIC = "Controlled counterfactual (synthetic records)"
 PYTEST_SUMMARY = re.compile(r"\b(\d+ (?:passed|failed)(?:, \d+ (?:passed|failed))* in [0-9.]+s)\b")
@@ -70,19 +72,45 @@ def _load_optional(path: Path) -> Any | None:
     return _load(path) if path.exists() else None
 
 
+def exploratory_results(results: dict[str, Any]) -> dict[str, Any]:
+    """The v1 scorecard: one run per cell, before pre-registration.
+
+    In a v2 file it is kept verbatim under `retired` (excluded from v2 aggregates).
+    """
+    if not str(results.get("schema_version", "")).startswith("2."):
+        return results.get("missions", {})
+    for entry in results.get("retired", []):
+        if entry["retired_id"].startswith("eval_results_v1"):
+            return entry["payload"].get("missions", {})
+    return {}
+
+
+def mission_status(mid: str, manifest: dict[str, Any]) -> str:
+    spec = _load_optional(SPECS_DIR / f"{mid}.json") or manifest.get("mission_spec") or {}
+    return spec.get("status", "active")
+
+
 def load_data() -> dict[str, Any]:
     results = _load(EVAL_RESULTS)
+    v2 = (
+        results.get("missions", {})
+        if str(results.get("schema_version", "")).startswith("2.")
+        else {}
+    )
+    exploratory = exploratory_results(results)
     missions: dict[str, dict[str, Any]] = {}
     for mdir in sorted(p for p in MISSIONS_DIR.iterdir() if (p / "manifest.json").exists()):
         mid = mdir.name
         manifest = _load(mdir / "manifest.json")
         missions[mid] = {
             "manifest": manifest,
+            "status": mission_status(mid, manifest),
             "handoff": _load_optional(mdir / "handoff.json"),
             "snap": _load_optional(mdir / "snap.json"),
             "receipt": _load_optional(mdir / "replay_receipt.json"),
             "cross_exam": _load_optional(mdir / "cross_exam.json"),
-            "result": results.get("missions", {}).get(mid),
+            "result": exploratory.get(mid),
+            "prereg": v2.get(mid),
         }
     return {"results": results, "missions": missions}
 
@@ -136,7 +164,24 @@ def scored_missions(data: dict[str, Any]) -> list[str]:
 
 
 def pending_missions(data: dict[str, Any]) -> list[str]:
-    return [mid for mid, m in data["missions"].items() if not m["result"]]
+    """Active missions with no pre-registered result yet."""
+    return [
+        mid for mid, m in data["missions"].items() if m["status"] == "active" and not m["prereg"]
+    ]
+
+
+def prereg_missions(data: dict[str, Any]) -> list[str]:
+    return [mid for mid, m in data["missions"].items() if m["prereg"]]
+
+
+def retired_mission_ids(data: dict[str, Any]) -> list[str]:
+    ids = {mid for mid, m in data["missions"].items() if m["status"] == "retired"}
+    ids |= {
+        r["retired_id"]
+        for r in data["results"].get("retired", [])
+        if not r["retired_id"].startswith("eval_results_v")
+    }
+    return sorted(ids)
 
 
 def arm_scores(data: dict[str, Any]) -> dict[str, dict[str, int]]:
@@ -232,7 +277,14 @@ def block_scorecard(data: dict[str, Any]) -> str:
         "| Mission | Label | Truth | Condition | Verdict | Conf | Prompt tok | Cached tok | Latency | Est. cost |\n"
         "|---|---|---|---|---|---:|---:|---:|---:|---:|"
     )
-    rows = []
+    rows = [
+        "**Exploratory runs.** One run per cell, made before pre-registration, with prompts that "
+        "changed between missions. They are kept verbatim under `retired` in "
+        "[`data/public/eval_results.json`](data/public/eval_results.json) and excluded from the "
+        "pre-registered scorecard.",
+        "",
+        head,
+    ]
     for mid in scored_missions(data):
         m = data["missions"][mid]
         res = m["result"]
@@ -256,12 +308,13 @@ def block_scorecard(data: dict[str, Any]) -> str:
     scores = arm_scores(data)
     summary = " · ".join(f"{ARM_SHORT[a]} ({a}) **{score_text(scores[a])}**" for a in SCORED_ARMS)
     lines = [
-        head,
         *rows,
         "",
-        f"Correct verdicts on published missions: {summary}. "
+        f"Correct verdicts in these exploratory runs: {summary}. "
         f"L2 ablation (D) abstained on {score_text(scores['D'])}; ABSTAIN is a prompted option, "
         "so this is not a calibration result until E8 runs.",
+        "",
+        *prereg_lines(data),
     ]
     pending = pending_missions(data)
     if pending:
@@ -272,16 +325,41 @@ def block_scorecard(data: dict[str, Any]) -> str:
         )
         lines.append("")
         lines.append(f"Built and awaiting pre-registered runs: {items}.")
-    retired = data["results"].get("retired", [])
+    retired = retired_mission_ids(data)
     if retired:
-        ids = ", ".join(f"`{r['retired_id']}`" for r in retired)
+        ids = ", ".join(f"`{r}`" for r in retired)
         lines.append("")
         lines.append(
-            f"Retired: {ids}. Its numbers and the reason are in "
+            f"Retired missions: {ids}. Their numbers and the reasons are in "
             "[`data/public/eval_results.json`](data/public/eval_results.json) and "
             "[`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md)."
         )
     return "\n" + "\n".join(lines) + "\n"
+
+
+def prereg_lines(data: dict[str, Any]) -> list[str]:
+    """Pre-registered results (eval_results v2 aggregates), or a note that there are none yet."""
+    mids = prereg_missions(data)
+    if not mids:
+        return ["**Pre-registered runs:** none yet."]
+    out = [
+        "**Pre-registered runs.**",
+        "",
+        "| Mission | Arm | Correct | Accuracy | Mean conf | False SHIP | Abstain | Errors |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for mid in mids:
+        res = data["missions"][mid]["prereg"]
+        for arm, a in res["arms"].items():
+            g = a["aggregate"]
+            acc = "—" if g["accuracy"] is None else pct(g["accuracy"], 0)
+            conf = "—" if g["mean_confidence"] is None else f"{g['mean_confidence']:.2f}"
+            out.append(
+                f"| {mission_number(mid)} · {MISSION_TITLES.get(mid, mid)} | {arm} "
+                f"| {g['k_correct']}/{g['n_ok']} | {acc} | {conf} | {g['false_ship']} "
+                f"| {g['abstain']} | {g['n_error'] + g['n_aborted']} |"
+            )
+    return out
 
 
 def block_layers(data: dict[str, Any]) -> str:
@@ -374,10 +452,11 @@ def entry_blurb(data: dict[str, Any]) -> str:
     return (
         "Remand is a full-record release verifier and remand-writ CLI / GitHub Action on SubQ Snap 1.3 "
         f"+ Savant 1.4. On Pillow PR #5564's {tok / 1e6:.2f}M-token record, Snap 1.3 puts "
-        f"{pct(t['top2_mass'])} of its turn posterior on two turns in {secs(t['latency_ms'])}; Savant 1.4 "
-        f"is right on {score_text(s['C'])} published missions (96K+rg agent {score_text(s['B1'])}, "
-        f"BM25 RAG {score_text(s['B0'])}), with {pct(c['followup']['ratio'], 3)} prefix-cache reuse "
-        "and sealed Docker replay. Every run, including losses, is in the repo."
+        f"{pct(t['top2_mass'])} of its turn posterior on two turns in {secs(t['latency_ms'])}. "
+        f"Exploratory runs: Remand {score_text(s['C'])}, 96K+rg agent {score_text(s['B1'])}, "
+        f"BM25 RAG {score_text(s['B0'])}; pre-registered repeats pending. "
+        f"{pct(c['followup']['ratio'], 3)} prefix-cache reuse, sealed Docker replay. "
+        "Every run, including losses, is in the repo."
     )
 
 
@@ -404,9 +483,9 @@ def block_x_post(data: dict[str, Any]) -> str:
         f"- {n(man['unique_tokens_total'])} uncompacted o200k_base tokens (Pillow PR #5564)\n"
         f"- Snap 1.3 puts {pct(t['top2_mass'])} of its turn posterior on two turns in {secs(t['latency_ms'])}\n"
         f"- Savant 1.4: HOLD {m01c['confidence']:.2f} on the organic case, SHIP {m02c['confidence']:.2f} "
-        "when a synthetic RFC supersedes the rule\n"
-        f"- Correct on published missions: Remand {score_text(s['C'])}, 96K+rg agent "
-        f"{score_text(s['B1'])}, BM25 RAG {score_text(s['B0'])}\n"
+        "when a synthetic RFC supersedes the rule (exploratory runs)\n"
+        f"- Exploratory runs, correct: Remand {score_text(s['C'])}, 96K+rg agent "
+        f"{score_text(s['B1'])}, BM25 RAG {score_text(s['B0'])} (pre-registered repeats pending)\n"
         f"- {pct(c['followup']['ratio'], 3)} prefix-cache reuse on follow-up questions\n"
         "- Every run, including the ones we lost, in docs/EXPERIMENT_LEDGER.md\n\n"
         "Live simulator: https://remand-theta.vercel.app\n"
@@ -421,8 +500,11 @@ def web_claims(data: dict[str, Any]) -> dict[str, Any]:
     return {
         "_generated_by": "scripts/render_claims.py — do not edit by hand",
         "scores": {arm: {**s[arm], "text": score_text(s[arm])} for arm in ARM_ORDER},
+        "scores_basis": "exploratory",
         "scored_missions": scored_missions(data),
+        "prereg_missions": prereg_missions(data),
         "pending_missions": pending_missions(data),
+        "retired_missions": retired_mission_ids(data),
         "agent_pytest": agent_pytest(data),
         "snap_turns": snap_turns(data),
         "arm_c_breakdown": arm_c_breakdown(data),

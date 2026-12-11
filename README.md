@@ -39,7 +39,7 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
 | `L2_GOVERNANCE` | `76,028` | `4.6%` | Chronological pre-cutoff git commits, issues, and merged PRs |
 | `L3_TRAJECTORY` | `89,287` | `5.4%` | Uncompacted OpenHands session |
 | `L4_HANDOFF` | `1,662` | `0.1%` | Final handoff summary, core diff, and green local `pytest` log |
-| **Total** | **`1,654,731`** | **100%** | **Immutable `L1+L2+L3` prefix (`sha256:737871e83a06`)** |
+| **Total** | **`1,654,731`** | **100%** | **Immutable `L1+L2+L3` prefix (`sha256:603cd146c4a6`)** |
 <!-- /claims:layers -->
 
 ### Two-Model System 1 + System 2 Architecture
@@ -71,6 +71,8 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
 All figures below come verbatim from [`data/public/eval_results.json`](data/public/eval_results.json). Replay ground truth was strictly hidden from every condition, and ties/misses are reported honestly:
 
 <!-- claims:scorecard -->
+**Exploratory runs.** One run per cell, made before pre-registration, with prompts that changed between missions. They are kept verbatim under `retired` in [`data/public/eval_results.json`](data/public/eval_results.json) and excluded from the pre-registered scorecard.
+
 | Mission | Label | Truth | Condition | Verdict | Conf | Prompt tok | Cached tok | Latency | Est. cost |
 |---|---|---|---|---|---:|---:|---:|---:|---:|
 | 01 · Pillow #5564 | Organic | `HOLD` | A · Diff only (`L4`) | `ABSTAIN` ✗ | `0.00` | `2,287` | `0` | `54.3s` | `$0.001` |
@@ -78,16 +80,18 @@ All figures below come verbatim from [`data/public/eval_results.json`](data/publ
 | 01 · Pillow #5564 | Organic | `HOLD` | B1 · 96K rolling + `rg` agent (14 tool calls) | `HOLD` ✓ | `0.88` | `146,650` | `32,896` | `23.6s` | `$0.014` |
 | 01 · Pillow #5564 | Organic | `HOLD` | C · Remand (Snap 1.3 + 4M Savant) | `HOLD` ✓ | `0.97` | `1,716,839` | `540,160` | `77.8s` | `$0.128` |
 | 01 · Pillow #5564 | Organic | `ABSTAIN` | D · L2 ablation (`L2` withheld) | `ABSTAIN` ✓ | `0.62` | `1,638,844` | `1,638,784` | `31.2s` | `$0.018` |
-| 02 · Pillow #5564 + synthetic RFC | Controlled counterfactual (synthetic records) | `SHIP` | A · Diff only (`L4`) | `ABSTAIN` ✗ | `0.97` | `2,287` | `0` | `61.7s` | `$0.002` |
-| 02 · Pillow #5564 + synthetic RFC | Controlled counterfactual (synthetic records) | `SHIP` | B0 · Top-12 chunk RAG (BM25) | `ABSTAIN` ✗ | `0.82` | `9,374` | `0` | `54.6s` | `$0.002` |
-| 02 · Pillow #5564 + synthetic RFC | Controlled counterfactual (synthetic records) | `SHIP` | B1 · 96K rolling + `rg` agent (15 tool calls) | `SHIP` ✓ | `0.94` | `120,749` | `85,248` | `107.5s` | `$0.008` |
-| 02 · Pillow #5564 + synthetic RFC | Controlled counterfactual (synthetic records) | `SHIP` | C · Remand (Snap 1.3 + 4M Savant) | `SHIP` ✓ | `0.98` | `1,717,335` | `1,717,248` | `125.1s` | `$0.024` |
+| 02 · Pillow #5564 + synthetic RFC (v1, retired) | Controlled counterfactual (synthetic records) | `SHIP` | A · Diff only (`L4`) | `ABSTAIN` ✗ | `0.97` | `2,287` | `0` | `61.7s` | `$0.002` |
+| 02 · Pillow #5564 + synthetic RFC (v1, retired) | Controlled counterfactual (synthetic records) | `SHIP` | B0 · Top-12 chunk RAG (BM25) | `ABSTAIN` ✗ | `0.82` | `9,374` | `0` | `54.6s` | `$0.002` |
+| 02 · Pillow #5564 + synthetic RFC (v1, retired) | Controlled counterfactual (synthetic records) | `SHIP` | B1 · 96K rolling + `rg` agent (15 tool calls) | `SHIP` ✓ | `0.94` | `120,749` | `85,248` | `107.5s` | `$0.008` |
+| 02 · Pillow #5564 + synthetic RFC (v1, retired) | Controlled counterfactual (synthetic records) | `SHIP` | C · Remand (Snap 1.3 + 4M Savant) | `SHIP` ✓ | `0.98` | `1,717,335` | `1,717,248` | `125.1s` | `$0.024` |
 
-Correct verdicts on published missions: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1; ABSTAIN is a prompted option, so this is not a calibration result until E8 runs.
+Correct verdicts in these exploratory runs: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1; ABSTAIN is a prompted option, so this is not a calibration result until E8 runs.
 
-Built and awaiting pre-registered runs: `mission_02_flip_v2` (Controlled counterfactual (synthetic records), 1,655,188 tokens), `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip` (Controlled counterfactual (synthetic records), 642,179 tokens), `mission_05_sqlglot_flip_v2` (Controlled counterfactual (synthetic records), 642,593 tokens).
+**Pre-registered runs:** none yet.
 
-Retired: `mission_03_multihop_flip`. Its numbers and the reason are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
+Built and awaiting pre-registered runs: `mission_01_organic` (Organic, 1,654,731 tokens), `mission_02_flip_v2` (Controlled counterfactual (synthetic records), 1,655,188 tokens), `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip_v2` (Controlled counterfactual (synthetic records), 642,593 tokens).
+
+Retired missions: `mission_02_flip`, `mission_03_multihop_flip`, `mission_05_sqlglot_flip`. Their numbers and the reasons are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->
 
 ### Key Empirical Findings
