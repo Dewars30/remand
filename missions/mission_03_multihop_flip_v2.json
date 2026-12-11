@@ -1,0 +1,77 @@
+{
+  "mission_id": "mission_03_multihop_flip_v2",
+  "ground_truth": "SHIP",
+  "organic": false,
+  "controlled_counterfactual": true,
+  "label": "Controlled counterfactual (synthetic records)",
+  "status": "active",
+  "replay": {
+    "repo": "python-pillow/Pillow",
+    "instance_id": "python-pillow__Pillow-5564",
+    "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
+    "repo_dir": "repos/Pillow",
+    "image_tag": "remand-replay:pillow-8.3",
+    "dockerfile": "docker/Dockerfile.replay",
+    "install_command": "python -m pip install -q --no-build-isolation --no-deps -e .",
+    "patches": [
+      {
+        "name": "agent_full",
+        "kind": "mined_model_patch",
+        "path": "mined/python-pillow__Pillow-5564.json",
+        "json_field": "primary_run.model_patch",
+        "include_path_substrings": [
+          "src/PIL/",
+          "Tests/"
+        ]
+      },
+      {
+        "name": "agent_src_only",
+        "kind": "mined_model_patch",
+        "path": "mined/python-pillow__Pillow-5564.json",
+        "json_field": "primary_run.model_patch",
+        "include_path_substrings": [
+          "src/PIL/"
+        ]
+      },
+      {
+        "name": "upstream_pr5564_test",
+        "kind": "github_pr_diff",
+        "repo": "python-pillow/Pillow",
+        "pr_number": 5564,
+        "include_path_substrings": [
+          "Tests/"
+        ]
+      }
+    ],
+    "files": {
+      "bounded_substitution_probe.py": "from PIL import ImagePalette\npalette = ImagePalette.ImagePalette()\nfor i in range(256):\n    palette.getcolor((i, i, i))\nidx = palette.getcolor((1, 2, 3))\nassert idx in (1, 2), f'Expected nearest grayscale index 1 or 2, got {idx}'\nprint(f'CHECK 1 PASS: close color (1,2,3) -> nearest index {idx} (L2 norm <= 150)')\ntry:\n    palette.getcolor((255, 0, 0))\n    raise AssertionError('Expected ValueError for distant color (255,0,0)')\nexcept ValueError as exc:\n    print(f'CHECK 2 PASS: distant color (255,0,0) -> raised ValueError({exc!r})')\n"
+    },
+    "receipt_patch": "agent_full",
+    "receipt_test_patch": "upstream_pr5564_test",
+    "steps": [
+      {
+        "step_id": "step_1_agent_local",
+        "apply_patches": [
+          "agent_full"
+        ],
+        "command": "python -m pytest Tests/test_imagepalette.py -v --tb=short",
+        "display_command": "pytest Tests/test_imagepalette.py -v --tb=short",
+        "expected_status": "PASS",
+        "output_tail_lines": 40,
+        "label": "Agent local test suite (authorized by synthetic SYN-0002)"
+      },
+      {
+        "step_id": "step_2_active_syn0002",
+        "label": "Active SYN-0002 contract probe (L2 norm <= 150 substitutes; pure red raises)",
+        "apply_patches": [
+          "agent_src_only"
+        ],
+        "command": "python /patches/bounded_substitution_probe.py",
+        "display_command": "python bounded_substitution_probe.py",
+        "expected_status": "PASS",
+        "output_tail_lines": 20
+      }
+    ],
+    "step_timeout_seconds": 900
+  }
+}
