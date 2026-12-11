@@ -83,3 +83,12 @@ These are unchanged across all part-2 calls, and every checkpoint records them:
 - every mission's bundle prefix SHA-256.
 
 **The `+dirty` suffix.** It comes only from `data/public/eval_results.json`, which each `remand eval` pass rewrites when it finishes. No source, prompt or mission file is modified while a run is in flight.
+
+**E9 harness commit (`prereg3-E9`).** `f6856e7` is the merge of Lane B's `89fb0a9` (the Snap over-window rule) into this branch. `make verify` passes, including `test_committed_prompt_hashes_match_code`, and `prompts/v2.json` is unchanged. E9's first pass recorded `harness=f6856e7`.
+
+**prereg2 E4b and E8 start at this commit or a later docs-only commit.** [`experiments/request_hashes_snap_window.json`](../experiments/request_hashes_snap_window.json) shows their requests are byte-identical to those at the part-2 freeze: E4b 2/2 cells, E8 18/18 cells. E6 (108 cells) and prereg1 (55 cells) are identical too.
+
+**Snap over-window calls are rejected (found at launch).** The first SNAP_L234 call on an over-window bundle (`mission_01_organic_l2v2`) returned HTTP 400, "Input exceeds the token limit".
+- The rule budgets in `o200k_base`: a 367,586-token state plus about 6,000 tokens of questions.
+- Snap's own count runs higher: about 1.18× `o200k_base` on `e6_csvkit_1281`.
+- That error is not an infrastructure error, so it is not retried. E9's other arms, and SNAP_L234 on the five under-window bundles, are unaffected.
