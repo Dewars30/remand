@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import typer
 from rich.console import Console
@@ -91,68 +92,204 @@ def bundle() -> None:
         )
 
 
+def _mission_list(mission: str, *, need_replay: bool = False) -> list[str]:
+    from remand.eval.missions import list_mission_ids, load_mission_spec
+
+    if mission == "all":
+        ids = list_mission_ids()
+        return [m for m in ids if load_mission_spec(m).replay] if need_replay else ids
+    return [m.strip() for m in mission.split(",") if m.strip()]
+
+
 @app.command()
 def replay(
     mission: str = typer.Option(
         "all",
-        help="Mission slug ('all', 'mission_01_organic', 'mission_02_flip', 'mission_03_multihop_flip').",
+        help="Mission id, comma list, or 'all' (every active mission spec with a replay section).",
     ),
 ) -> None:
-    """Run deterministic Docker replay and emit SHA-256 verified receipts."""
-    from remand.replay.runner import run_pillow_replay
+    """Run deterministic Docker replay from each mission's replay spec; emit SHA-256 receipts."""
+    from remand.replay.runner import run_replay
 
-    receipts = run_pillow_replay()
-    for slug, r in receipts.items():
-        if mission != "all" and slug != mission:
-            continue
-        console.print(f"\n[bold]{slug}[/bold] (receipt sha256={r.receipt_sha256[:16]})")
-        for s in r.steps:
+    mismatches = 0
+    for slug in _mission_list(mission, need_replay=True):
+        receipt, outcomes = run_replay(slug)
+        console.print(f"\n[bold]{slug}[/bold] (receipt sha256={receipt.receipt_sha256[:16]})")
+        for o in outcomes:
+            s = o.result
             color = "green" if s.status == "PASS" else "red"
+            note = ""
+            if o.setup_failed:
+                note = " [yellow]SETUP FAILED (patch/install), not a test result[/yellow]"
+            elif not o.matches_expectation:
+                note = f" [yellow]UNEXPECTED (spec expects {o.expected_status})[/yellow]"
+            mismatches += int(o.setup_failed or not o.matches_expectation)
             console.print(
-                f"  [{color}]{s.status}[/{color}] {s.label} (exit={s.exit_code}, {s.duration_ms}ms)"
+                f"  [{color}]{s.status}[/{color}] {s.label} (exit={s.exit_code}, {s.duration_ms}ms){note}"
             )
+    if mismatches:
+        console.print(f"[red]{mismatches} step(s) did not match their replay spec.[/red]")
+        raise typer.Exit(code=1)
+
+
+def _print_results_table(results: Any) -> None:
+    from rich.table import Table
+
+    table = Table(title="REMAND eval_results.json v2 (ok runs; errors/aborts counted separately)")
+    for col in (
+        "Mission",
+        "Truth",
+        "Arm",
+        "k/n",
+        "Mean conf",
+        "False SHIP",
+        "Abstain",
+        "Err",
+        "Mean $",
+    ):
+        table.add_column(col)
+    for m_id, m in results.missions.items():
+        for arm, a in m.arms.items():
+            g = a.aggregate
+            table.add_row(
+                m_id + ("" if m.status == "active" else " (retired)"),
+                m.ground_truth,
+                arm,
+                f"{g.k_correct}/{g.n_ok}",
+                "-" if g.mean_confidence is None else f"{g.mean_confidence:.2f}",
+                str(g.false_ship),
+                str(g.abstain),
+                str(g.n_error + g.n_aborted),
+                "-" if g.mean_cost_usd is None else f"{g.mean_cost_usd:.4f}",
+            )
+    console.print(table)
+    for run_id, t in results.ledger.items():
+        console.print(
+            f"ledger {run_id}: calls={t.calls} prompt={t.prompt_tokens:,} cached={t.cached_tokens:,} "
+            f"out={t.completion_tokens:,} snap_in={t.snap_input_tokens:,} usd=${t.usd:.4f}"
+        )
+
+
+@app.command(name="eval")
+def eval_cmd(
+    mission: str = typer.Option("all", help="Mission id, comma list, or 'all' (active specs)."),
+    arms: str | None = typer.Option(
+        None,
+        help="Comma list of arms (default: each mission spec's default_arms). See --list-arms.",
+    ),
+    run_id: str | None = typer.Option(
+        None,
+        "--run-id",
+        help="Checkpoint namespace data/raw/eval_checkpoints/<run_id>/. Re-run the same id to resume.",
+    ),
+    repeat: int = typer.Option(1, "--repeat", min=1, help="Independent runs per mission x arm."),
+    max_calls: int | None = typer.Option(
+        None, "--max-calls", help="Stop cleanly before exceeding this many API calls (per run_id)."
+    ),
+    budget_usd: float = typer.Option(
+        5.00, "--budget-usd", help="Stop cleanly before list-price spend exceeds this (per run_id)."
+    ),
+    estimate: bool = typer.Option(
+        False, "--estimate", help="Print planned calls, tokens and cost; make no API calls."
+    ),
+    cache_probe: bool = typer.Option(
+        False, "--cache-probe", help="Add the prefix-cache follow-up probe to C on repeat 1."
+    ),
+    export_public: bool = typer.Option(
+        False, "--export-public", help="Write public evidence files from this run's repeat 1."
+    ),
+    list_arms: bool = typer.Option(False, "--list-arms", help="List arm ids and exit."),
+) -> None:
+    """Pre-registered eval: arms x missions x repeats, resumable, with a spend guard."""
+    from rich.table import Table
+
+    from remand.eval.benchmark import (
+        ARMS,
+        RunOptions,
+        estimate_benchmark,
+        run_benchmark,
+    )
+
+    if list_arms:
+        for arm_id, desc in ARMS.items():
+            console.print(f"[bold]{arm_id}[/bold]: {desc}")
+        return
+    if run_id is None:
+        if not estimate:
+            console.print("[red]--run-id is required (it is how a run resumes).[/red]")
+            raise typer.Exit(code=2)
+        run_id = "estimate"
+    targets = _mission_list(mission)
+    opts = RunOptions(
+        run_id=run_id,
+        repeat=repeat,
+        arms=tuple(a.strip() for a in arms.split(",") if a.strip()) if arms else None,
+        max_calls=max_calls,
+        budget_usd=budget_usd,
+        cache_probe=cache_probe,
+        export_public=export_public,
+    )
+
+    if estimate:
+        plan = estimate_benchmark(targets, opts)
+        table = Table(title=f"Estimate for run {run_id} (remaining calls only; no API calls made)")
+        for col in (
+            "Mission",
+            "Arm",
+            "r",
+            "Calls",
+            "Savant in",
+            "Out",
+            "Snap in",
+            "$ cold",
+            "$ warm",
+        ):
+            table.add_column(col)
+        for r in plan["rows"]:
+            table.add_row(
+                r["mission_id"],
+                r["arm"],
+                str(r["repeat"]),
+                str(r["calls"]),
+                f"{r['input_tokens']:,}",
+                f"{r['output_tokens']:,}",
+                f"{r['snap_input_tokens']:,}",
+                f"{r['usd_cold']:.4f}",
+                f"{r['usd_warm']:.4f}",
+            )
+        console.print(table)
+        t = plan["totals"]
+        spent = plan["already_spent"]
+        console.print(
+            f"TOTAL planned: calls={t['calls']} savant_in={t['input_tokens']:,} out={t['output_tokens']:,} "
+            f"snap_in={t['snap_input_tokens']:,} | ${t['usd_cold']:.4f} cold (upper bound, B1 at cap) / "
+            f"${t['usd_warm']:.4f} warm\n"
+            f"Already spent in this run_id: calls={spent['calls']} ${spent['usd']:.4f} | "
+            f"budget ${plan['budget_usd']:.2f}"
+            + ("" if plan["max_calls"] is None else f", max-calls {plan['max_calls']}")
+        )
+        if not plan["within_budget_cold"] or not plan["within_max_calls"]:
+            console.print(
+                "[yellow]The cold upper bound exceeds a limit: the run will stop cleanly at the "
+                "limit and can resume with a higher one.[/yellow]"
+            )
+        return
+
+    outcome = run_benchmark(targets, opts)
+    if outcome.results is not None:
+        _print_results_table(outcome.results)
+    if outcome.stopped_reason:
+        console.print(f"[yellow]Stopped at limit: {outcome.stopped_reason}[/yellow]")
+        console.print("Re-run the same command with a higher limit to resume.")
+        raise typer.Exit(code=4)
 
 
 @app.command()
-def eval(
-    mission: str = typer.Option(
-        "all",
-        help="Mission slug ('all', 'mission_01_organic', 'mission_02_flip', 'mission_03_multihop_flip').",
-    ),
-) -> None:
-    """Run Fair 4-Arm + L2-Ablation evaluation (Conditions A, B0, B1, C, D)."""
-    from rich.table import Table
+def results() -> None:
+    """Rebuild data/public/eval_results.json (v2) from every run's checkpoints. No API calls."""
+    from remand.eval.benchmark import write_eval_results_v2
 
-    from remand.eval.benchmark import run_full_benchmark
-
-    target = None if mission == "all" else [mission]
-    results = run_full_benchmark(missions=target)
-
-    table = Table(title="REMAND — Fair 4-Arm + L2-Ablation Evaluation")
-    table.add_column("Mission")
-    table.add_column("Truth")
-    table.add_column("Cond")
-    table.add_column("Verdict")
-    table.add_column("Conf", justify="right")
-    table.add_column("Prompt Tok", justify="right")
-    table.add_column("Cached Tok", justify="right")
-    table.add_column("Latency (s)", justify="right")
-
-    for m_id, m_data in results["missions"].items():
-        gt = m_data["ground_truth"]
-        for c_key, c_data in m_data["conditions"].items():
-            v = c_data["verdict"]
-            table.add_row(
-                m_id,
-                gt,
-                c_key,
-                v["verdict"],
-                f"{v['confidence']:.2f}",
-                f"{c_data['prompt_tokens']:,}",
-                f"{c_data['cached_tokens']:,}",
-                f"{c_data['latency_ms'] / 1000:.1f}s",
-            )
-    console.print(table)
+    _print_results_table(write_eval_results_v2())
 
 
 @app.command()

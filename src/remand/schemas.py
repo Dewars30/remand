@@ -121,8 +121,16 @@ class RemandVerdict(StrictModel):
     replay_target: ReplayTarget
 
 
+SnapVariant = Literal["trace_only", "l234"]
+
+
 class SnapAuditSummary(StrictModel):
-    """Serialized SubQ Snap 1.3 System 1 pre-flight artifact saved to data/public/."""
+    """Serialized SubQ Snap 1.3 System 1 pre-flight artifact saved to data/public/.
+
+    `variant="trace_only"` is the original Snap stage (L3+L4 only, 24 predicates). `variant="l234"`
+    sees L2+L3+L4 with a balanced question set, a choice over every L2 record, and a verdict choice.
+    The variant-specific fields default to empty so v1 checkpoints still validate.
+    """
 
     model: str
     latency_ms: float
@@ -136,6 +144,10 @@ class SnapAuditSummary(StrictModel):
     total_options_evaluated: int
     total_questions_evaluated: int
     escalate_to_savant: bool
+    variant: SnapVariant = "trace_only"
+    governing_record_top_k: list[dict[str, Any]] = Field(default_factory=list)
+    verdict_probabilities: dict[str, float] = Field(default_factory=dict)
+    top_verdict: str = ""
 
 
 class ReplayStepResult(StrictModel):
@@ -164,6 +176,194 @@ class ReplayReceipt(StrictModel):
     receipt_sha256: str
     reproduce_command: str
     steps: list[ReplayStepResult]
+
+
+# ---------------------------------------------------------------------------
+# Mission specs (ground truth + replay), read from the mission manifest
+# ---------------------------------------------------------------------------
+
+PatchKind = Literal["mined_model_patch", "github_pr_diff", "file", "inline"]
+
+
+class PatchSource(StrictModel):
+    """One patch materialized into `/patches/<name>.diff` inside the replay container.
+
+    - `mined_model_patch`: JSON file under data/raw (`path`), dotted `json_field` to the diff text.
+    - `github_pr_diff`: `gh api repos/<repo>/pulls/<pr_number>` diff (cached under data/raw).
+    - `file`: a diff file under data/raw (`path`).
+    - `inline`: the diff text itself (`text`).
+    Then only `diff --git` blocks whose header contains one of `include_path_substrings` are kept
+    (all blocks if empty), minus any whose header contains one of `exclude_path_substrings`.
+    """
+
+    name: str = Field(pattern=r"^[A-Za-z0-9_.-]+$")
+    kind: PatchKind
+    path: str = ""
+    json_field: str = "primary_run.model_patch"
+    repo: str = ""
+    pr_number: int = 0
+    text: str = ""
+    include_path_substrings: list[str] = Field(default_factory=list)
+    exclude_path_substrings: list[str] = Field(default_factory=list)
+
+
+class ReplayStepSpec(StrictModel):
+    """One isolated `docker run --network=none` step: fresh copy, apply patches, install, run."""
+
+    step_id: str
+    label: str
+    apply_patches: list[str] = Field(default_factory=list)
+    command: str
+    display_command: str = ""
+    expected_status: Literal["PASS", "FAIL"] | None = None
+    output_tail_lines: int = 40
+
+
+class ReplaySpec(StrictModel):
+    """Per-mission deterministic replay definition (no repo-specific code in the runner)."""
+
+    repo: str
+    instance_id: str
+    base_commit: str
+    repo_dir: str = Field(description="Checked-out repo path, relative to data/raw/.")
+    image_tag: str
+    dockerfile: str = Field(description="Dockerfile path, relative to the repository root.")
+    install_command: str = ""
+    patches: list[PatchSource] = Field(default_factory=list)
+    files: dict[str, str] = Field(
+        default_factory=dict, description="Extra files (e.g. probe scripts) written to /patches/."
+    )
+    receipt_patch: str = Field(description="Patch name hashed into receipt `patch_sha256`.")
+    receipt_test_patch: str = Field(
+        default="", description="Patch name hashed into receipt `test_patch_sha256`."
+    )
+    steps: list[ReplayStepSpec]
+    step_timeout_seconds: int = 900
+
+
+class MissionSpec(StrictModel):
+    """Pre-registrable mission definition: ground truth, labeling, arms, and replay."""
+
+    mission_id: str
+    ground_truth: VerdictLabel
+    organic: bool
+    controlled_counterfactual: bool
+    label: str = Field(
+        description='Public label, e.g. "Organic" or "Controlled counterfactual (synthetic records)".'
+    )
+    status: Literal["active", "retired"] = "active"
+    retired_reason: str = ""
+    default_arms: list[str] = Field(default_factory=list)
+    cache_probe_question: str = ""
+    replay: ReplaySpec | None = None
+
+
+# ---------------------------------------------------------------------------
+# eval_results.json v2
+# ---------------------------------------------------------------------------
+
+RunStatus = Literal["ok", "error", "aborted"]
+
+
+class EvalRun(StrictModel):
+    """One attempt of one arm on one mission (every attempt is reported, including failures)."""
+
+    run_id: str
+    repeat: int = Field(ge=1)
+    attempt: int = Field(ge=1)
+    mission_id: str
+    arm: str
+    status: RunStatus
+    verdict: VerdictLabel | None = None
+    confidence: float | None = None
+    correct: bool | None = None
+    prompt_tokens: int = 0
+    cached_tokens: int = 0
+    completion_tokens: int = 0
+    snap_input_tokens: int = 0
+    calls: int = Field(default=0, description="API calls actually made by this attempt.")
+    latency_ms: float = 0.0
+    cost_usd: float = Field(default=0.0, description="List-price cost of producing this verdict.")
+    started_at: str = ""
+    finished_at: str = ""
+    harness_commit: str = ""
+    checkpoint: str = ""
+    checkpoint_sha256: str = ""
+    error: str = ""
+
+
+class ArmAggregate(StrictModel):
+    """Aggregates over `ok` runs; `n_error`/`n_aborted` count failed attempts separately."""
+
+    n_ok: int = 0
+    n_error: int = 0
+    n_aborted: int = 0
+    k_correct: int = 0
+    accuracy: float | None = None
+    mean_confidence: float | None = None
+    false_ship: int = Field(default=0, description="SHIP when ground truth is HOLD.")
+    false_hold: int = Field(default=0, description="HOLD when ground truth is SHIP.")
+    abstain: int = 0
+    brier: float | None = Field(
+        default=None, description="Mean (confidence - correct)^2 over ok runs (analysis only)."
+    )
+    mean_cost_usd: float | None = None
+    mean_latency_ms: float | None = None
+
+
+class ArmResult(StrictModel):
+    runs: list[EvalRun] = Field(default_factory=list)
+    aggregate: ArmAggregate = Field(default_factory=ArmAggregate)
+    aggregate_by_run_id: dict[str, ArmAggregate] = Field(default_factory=dict)
+
+
+class MissionResultV2(StrictModel):
+    mission_id: str
+    ground_truth: VerdictLabel
+    organic: bool
+    controlled_counterfactual: bool
+    label: str
+    status: Literal["active", "retired"] = "active"
+    unique_tokens_total: int = 0
+    layer_unique_tokens: dict[str, int] = Field(default_factory=dict)
+    prefix_sha256: str = ""
+    arms: dict[str, ArmResult] = Field(default_factory=dict)
+
+
+class LedgerTotals(StrictModel):
+    """Actual spend for one run_id, summed from its call ledger."""
+
+    calls: int = 0
+    prompt_tokens: int = 0
+    cached_tokens: int = 0
+    completion_tokens: int = 0
+    snap_input_tokens: int = 0
+    usd: float = 0.0
+    harness_commit: str = ""
+
+
+class RetiredEntry(StrictModel):
+    """Results kept for the record but excluded from v2 aggregates."""
+
+    retired_id: str
+    source_schema_version: str
+    reason: str
+    retired_at: str
+    payload: dict[str, Any]
+
+
+class EvalResultsV2(StrictModel):
+    schema_version: Literal["2.0"] = "2.0"
+    generated_at: str
+    models: dict[str, str]
+    arms: dict[str, str] = Field(description="Arm id -> one-line description.")
+    missions: dict[str, MissionResultV2] = Field(default_factory=dict)
+    pooled: dict[str, dict[str, ArmAggregate]] = Field(
+        default_factory=dict,
+        description='"organic" and "all" (active missions only) -> arm -> aggregate.',
+    )
+    ledger: dict[str, LedgerTotals] = Field(default_factory=dict)
+    retired: list[RetiredEntry] = Field(default_factory=list)
 
 
 def _inline_refs(node: Any, defs: dict[str, Any]) -> Any:

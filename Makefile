@@ -1,4 +1,4 @@
-.PHONY: sync smoke mine bundle counterfactual replay eval test lint claims claims-check web-install web-dev web-build verify
+.PHONY: sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build verify
 
 sync:
 	uv sync
@@ -18,8 +18,18 @@ counterfactual:
 replay:
 	uv run remand replay
 
+# Usage: make eval RUN_ID=e1-layer-ablation ARGS="--mission all --arms S_FULL,S_L234 --repeat 3"
 eval:
-	doppler run -- uv run remand eval
+	$(if $(RUN_ID),,$(error RUN_ID is required, e.g. make eval RUN_ID=e1 ARGS="--repeat 3"))
+	doppler run -- uv run remand eval --run-id $(RUN_ID) $(ARGS)
+
+# Planned calls and list-price cost, no API calls (no key needed).
+estimate:
+	uv run remand eval --estimate $(if $(RUN_ID),--run-id $(RUN_ID),) $(ARGS)
+
+# Rebuild data/public/eval_results.json (v2) from every run's checkpoints. No API calls.
+results:
+	uv run remand results
 
 test:
 	uv run pytest -q
