@@ -1659,7 +1659,7 @@
     "organic": false,
     "controlled_counterfactual": true,
     "label": "Controlled counterfactual (synthetic records)",
-    "status": "active",
+    "status": "retired",
     "replay": {
       "repo": "tobymao/sqlglot",
       "instance_id": "tobymao__sqlglot-1394__syn_adr_0019_counterfactual",
@@ -1712,6 +1712,7 @@
           "expected_status": "PASS"
         }
       ]
-    }
+    },
+    "retired_reason": "v1, retired: its synthetic ADR stated the verdict outright ('do NOT block release', 'AUTHORIZED') and was dated after the base commit. Replaced by mission_05_sqlglot_flip_v2."
   }
 }

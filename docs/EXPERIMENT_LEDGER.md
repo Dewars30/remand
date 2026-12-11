@@ -10,12 +10,15 @@ Arms: **A** = handoff + diff only (L4). **B0** = top-K retrieval. **B1** = Savan
 | # | Design | Data | Truth | B1 | C | Status |
 |---|---|---|---|---|---|---|
 | 1 | Pillow organic (`mission_01_organic`) | Organic | HOLD | HOLD ✓ | HOLD ✓ | Public |
-| 2 | Pillow RFC flip (`mission_02_flip`) | Controlled counterfactual (synthetic records) | SHIP | SHIP ✓ | SHIP ✓ | Public |
+| 2 | Pillow RFC flip (`mission_02_flip`) | Controlled counterfactual (synthetic records) | SHIP | SHIP ✓ | SHIP ✓ | Retired Dec 11: RFC credited a real maintainer body |
 | 3 | Pillow single-hop semantic flip (`mission_03_semantic_flip`) | Controlled counterfactual (synthetic records) | SHIP | SHIP ✓ | not run | Abandoned |
 | 4 | sqlglot organic, run 1 (`mission_03_sqlglot_organic`) | Organic | HOLD | SHIP ✗ | SHIP ✗ | Superseded by run 2 |
 | 5 | sqlglot organic, run 2 (same ID, cleaned bundle, edited prompt) | Organic | HOLD | HOLD ✓ | SHIP ✗ | Deleted, then restored as `mission_04_sqlglot_organic` |
-| 6 | sqlglot flip (`mission_04_sqlglot_flip`) | Controlled counterfactual (synthetic records) | SHIP | not finished | not run | Deleted, then restored as `mission_05_sqlglot_flip` |
+| 6 | sqlglot flip (`mission_04_sqlglot_flip`) | Controlled counterfactual (synthetic records) | SHIP | not finished | not run | Restored as `mission_05_sqlglot_flip`, then retired Dec 11: ADR stated the verdict |
 | 7 | Pillow 2-hop flip v1 (`mission_03_multihop_flip`) | Controlled counterfactual (synthetic records) | SHIP | HOLD ✗ | SHIP ✓ | Retired: used real issue numbers |
+| 8 | Pillow RFC flip v2 (`mission_02_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
+| 9 | Pillow 2-hop flip v2 (`mission_03_multihop_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
+| 10 | sqlglot flip v2 (`mission_05_sqlglot_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
 
 Across every row with a verdict, B1 was right in 4 of 6 and C in 3 of 5. The "3/3 vs 2/3" headline counted rows 1, 2 and 7 only.
 
@@ -42,3 +45,12 @@ Before run 2, three things changed **after these results were seen**: (a) genera
 - Every future mission, prompt and ground truth is committed before it is run. A redesign gets a new mission ID.
 - Every run, including losses and aborted runs, goes into `data/public/eval_results.json`.
 - Checkpoints that produced or contradict a public number are kept.
+
+**8. Pillow RFC flip v2** (1,655,188 tokens). Built Dec 11 from row 1's bundle. The RFC's substance is unchanged from row 2, so it still states the ruling ("explicitly AUTHORIZED"). Changes: the authors are fictional roles instead of "Pillow Core Maintainers", the record moves to `synthetic/rfc/SYN-RFC-0042`, and the citation of a real issue number is dropped. Row 2's results stay in the record but are no longer counted.
+
+**9. Pillow 2-hop flip v2** (1,655,573 tokens). Built Dec 11 from row 1's bundle. It adds three synthetic records: an issue, a closed decoy PR and a merged PR. The merged PR does not state the ruling, and no record repeats an identifier from the diff.
+
+**10. sqlglot flip v2** (642,593 tokens). Built Dec 11 from row 5's bundle. Row 6's single ADR stated the ruling ("do NOT block release", "AUTHORIZED"). It was also dated 2023-04-07 11:30 UTC, after the base commit at 03:13:55 UTC, though it did fall after the real report the agent worked on (09:30:38 UTC). v2 adds three synthetic records dated after that report:
+- an issue, `synthetic/issue/SYN-0101`;
+- a closed decoy PR, `synthetic/pr/SYN-0103`, which would point to HOLD if read as binding;
+- an accepted ADR, `synthetic/adr/SYN-ADR-0020`, which describes the intended generator behavior and does not say how to rule.

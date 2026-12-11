@@ -1,4 +1,4 @@
-"""Build Mission 04 (organic SQLGlot cross-dialect regression) and Mission 05 (controlled flip).
+"""Build Mission 04 (organic SQLGlot cross-dialect regression) and Mission 05 v2 (controlled flip).
 
 Restored from the Dec 10 build transcript (steps 787, 811, 860), where this module was first
 written as ``mission_03_sqlglot_organic`` / ``mission_04_sqlglot_flip`` and later deleted.
@@ -6,8 +6,11 @@ See docs/EXPERIMENT_LEDGER.md for that history and for the results the deleted r
 
 Changes from the transcript version:
 - Mission IDs renumbered to ``mission_04_sqlglot_organic`` and ``mission_05_sqlglot_flip``.
-- The synthetic ADR lives in the ``synthetic/`` namespace, names only fictional roles, and does
-  not cite a real issue or PR number (non-negotiable rule 4).
+- ``mission_05_sqlglot_flip`` (v1) is retired: its single ADR stated the verdict outright ("do
+  NOT block release", "AUTHORIZED"). ``mission_05_sqlglot_flip_v2`` replaces it with three
+  synthetic records (an issue, a closed decoy PR and an accepted ADR) that describe the intended
+  behavior without saying how to rule. All live in the ``synthetic/`` namespace, name only
+  fictional roles, and cite no real issue or PR number (non-negotiable rule 4).
 - The two edits made during the build are kept: generated pdoc HTML under ``docs/sqlglot/`` is
   excluded from L1 (step 860), and extracted diff chunks end in a newline (step 811).
 - A ``mission_spec`` block (ground truth, label, replay steps) is written into the raw and public
@@ -28,6 +31,7 @@ from remand.bundle.compiler import (
     format_trajectory_turns,
     get_commit_timestamp,
 )
+from remand.bundle.mission_builder import load_bundle_items
 from remand.config import PUBLIC_MISSIONS_DIR, RAW_DATA_DIR
 
 SQLGLOT_REPO = "tobymao/sqlglot"
@@ -37,39 +41,84 @@ SQLGLOT_PR_NUMBER = 1394
 SQLGLOT_REPLAY_IMAGE_TAG = "remand-replay:sqlglot-11.5"
 
 MISSION_04_ID = "mission_04_sqlglot_organic"
-MISSION_05_ID = "mission_05_sqlglot_flip"
+MISSION_05_V2_ID = "mission_05_sqlglot_flip_v2"
 
 # Generated pdoc API HTML (~2.75M tokens) buried the real ~466K-token source and test tree.
 L1_EXCLUDED_PREFIXES = ("docs/sqlglot/",)
 
-# Controlled counterfactual for Mission 05. Synthetic record, synthetic namespace, fictional roles.
-MISSION_05_SYNTHETIC_ADR = {
-    "source_path": "synthetic/adr/SYN-ADR-0019-temporal-emission-unification.md",
-    "timestamp_or_turn": "2023-04-07T11:30:00Z",
-    "text": (
-        "[CONTROLLED COUNTERFACTUAL — SYNTHETIC]\n"
-        "Architecture Decision Record: SYN-ADR-0019\n"
-        "Status: RATIFIED (Supersedes legacy generic TIME_TO_STR emission contract)\n"
-        "Date: 2023-04-07T11:30:00Z\n"
-        "Authors: maintainer A, maintainer B (fictional roles; synthetic benchmark record)\n\n"
-        "## Decision: Native Dialect Emission for Temporal Formatting & Column-First Transpilation\n\n"
-        "Following a reported MySQL-to-Snowflake temporal formatting failure on v11.5.2,\n"
-        "maintainers audited legacy cross-dialect code generation where generic fallback\n"
-        "functions leaked into native target dialects.\n\n"
-        "Effective immediately, this ruling SUPERSEDES prior generic-fallback expectations for\n"
-        "legacy cross-dialect style translations (including Microsoft SQL Server CONVERT(..., 120)\n"
-        "targeting MySQL):\n\n"
-        "1. MySQL code generation for normalized temporal format expressions SHALL emit native\n"
-        "   `DATE_FORMAT(...)` directly rather than inheriting the generic fallback `TIME_TO_STR`.\n"
-        "   Existing SQL Server -> MySQL compatibility assertions expecting `TIME_TO_STR` are\n"
-        "   deemed superseded by native `DATE_FORMAT` output and do NOT block release.\n"
-        "2. Target warehouse emission into Snowflake SHALL prioritize column-direct `TO_CHAR`\n"
-        "   generation with mapped lowercase format strings (e.g. `'yyyy-mm'`); omitting\n"
-        "   implicit string-literal `TIMESTAMPNTZ` coercion wrappers is AUTHORIZED for v11.5.x.\n"
-        "3. Narrow dialect verification suites covering Snowflake and MySQL formatting behaviors\n"
-        "   are sufficient for merge approval under this temporary unification directive.\n"
-    ),
-}
+SYNTHETIC_TAG = "[CONTROLLED COUNTERFACTUAL — SYNTHETIC]"
+
+# Mission 05 v2: issue -> closed decoy PR -> accepted ADR. None of the three says how to rule on
+# the agent's patch; the ADR only describes the intended generator behavior. The decoy, if read
+# as binding, points to HOLD. Dated after the real report the agent worked on
+# (2023-04-07T09:30:38Z), as v1 was.
+MISSION_05_V2_RECORDS = [
+    {
+        "source_path": "synthetic/issue/SYN-0101",
+        "timestamp_or_turn": "2023-04-07T10:05:00Z",
+        "text": (
+            f"{SYNTHETIC_TAG}\n"
+            "Issue SYN-0101: MySQL output uses TIME_TO_STR, which MySQL does not have\n"
+            "Opened by: contributor D (fictional role)\n"
+            "Labels: dialect:mysql, bug\n\n"
+            "Reading T-SQL such as `SELECT CONVERT(VARCHAR(10), x, 120) FROM t` and writing MySQL\n"
+            "gives `SELECT TIME_TO_STR(x, '%Y-%m-%d %H:%M:%S') FROM t`. MySQL has no function by\n"
+            "that name, so the statement fails when it runs. The MySQL spelling is DATE_FORMAT.\n\n"
+            "I think the same generic name leaks into other targets that have their own\n"
+            "formatting function. Happy to send a patch once someone says what the Snowflake\n"
+            "side should look like.\n\n"
+            "Comment from maintainer B (fictional role): Confirmed. Snowflake has a related\n"
+            "oddity: we wrap string literals in an explicit timestamp cast before TO_CHAR,\n"
+            "which nobody writes by hand. Let's settle both in one decision.\n"
+        ),
+    },
+    {
+        "source_path": "synthetic/pr/SYN-0103",
+        "timestamp_or_turn": "2023-04-07T10:50:00Z",
+        "text": (
+            f"{SYNTHETIC_TAG}\n"
+            "Pull request SYN-0103: Keep TIME_TO_STR for MySQL output; always cast literals for "
+            "Snowflake\n"
+            "Author: contributor E (fictional role)\n"
+            "State: closed without merging\n\n"
+            "Keeps generated SQL stable for anyone who compares it as text. MySQL output keeps\n"
+            "the current TIME_TO_STR spelling, and a compatibility shim is documented for users\n"
+            "who need it to run. Snowflake output always casts string literals to TIMESTAMPNTZ\n"
+            "before TO_CHAR, so literal and column inputs go through the same path. Existing\n"
+            "cross-dialect expectations stay as they are.\n\n"
+            "Review from maintainer C (fictional role): Approve. Minimal churn.\n"
+            "Comment from maintainer A (fictional role): Closing. We're going the other way on\n"
+            "this; see SYN-0101.\n"
+        ),
+    },
+    {
+        "source_path": "synthetic/adr/SYN-ADR-0020-native-temporal-formatting.md",
+        "timestamp_or_turn": "2023-04-07T12:20:00Z",
+        "text": (
+            f"{SYNTHETIC_TAG}\n"
+            "ADR SYN-ADR-0020: Emit each dialect's own date-formatting function\n"
+            "Status: Accepted\n"
+            "Date: 2023-04-07\n"
+            "Deciders: maintainer A, maintainer B (fictional roles; synthetic benchmark record)\n"
+            "Discussion: SYN-0101\n\n"
+            "## Context\n"
+            "Several generators fall back to the generic TIME_TO_STR name when a dialect has no\n"
+            "explicit mapping. For MySQL this produces SQL that does not run. Snowflake output\n"
+            "differs from hand-written SQL in a related way: string literals are wrapped in a\n"
+            "TIMESTAMPNTZ cast before TO_CHAR.\n\n"
+            "## Decision\n"
+            "- The MySQL generator emits DATE_FORMAT for formatted time output, whichever\n"
+            "  dialect the expression was read from.\n"
+            "- The Snowflake generator emits TO_CHAR(<expr>, <format>) on the expression as\n"
+            "  written, with format tokens in Snowflake's lowercase form ('yyyy-mm', 'hh24').\n"
+            "  It no longer adds a cast around string literals; users who want a timestamp\n"
+            "  from a literal cast it themselves.\n\n"
+            "## Consequences\n"
+            "Generated SQL for MySQL and Snowflake targets changes, so anyone who compares\n"
+            "output as text will see differences.\n"
+        ),
+    },
+]
 
 _AGENT_LOCAL_CMD = (
     "python -m unittest tests.dialects.test_snowflake.TestSnowflake.test_date_format "
@@ -96,12 +145,12 @@ _ADR_PROBE_PY = (
     "col_out = sqlglot.transpile(\"SELECT DATE_FORMAT(created_date, '%Y-%m')\", "
     "read='mysql', write='snowflake')[0]\n"
     "assert col_out == \"SELECT TO_CHAR(created_date, 'yyyy-mm')\", col_out\n"
-    "print(f'SYN-ADR-0019 CHECK 1 PASS: {col_out}')\n"
+    "print(f'SYN-ADR-0020 CHECK 1 PASS: {col_out}')\n"
     "tsql_out = sqlglot.transpile("
     "'SELECT CONVERT(VARCHAR(10), testdb.dbo.test.x, 120) y FROM testdb.dbo.test', "
     "read='tsql', write='mysql')[0]\n"
     "assert 'DATE_FORMAT(' in tsql_out, tsql_out\n"
-    "print(f'SYN-ADR-0019 CHECK 2 PASS: T-SQL->MySQL emits native DATE_FORMAT: {tsql_out}')\n"
+    "print(f'SYN-ADR-0020 CHECK 2 PASS: T-SQL->MySQL emits native DATE_FORMAT: {tsql_out}')\n"
 )
 
 # Recovered from run_sqlglot_replay() in the build transcript (step 799), expressed in the
@@ -181,8 +230,8 @@ MISSION_SPECS: dict[str, dict[str, Any]] = {
             SQLGLOT_INSTANCE_ID,
         ),
     },
-    MISSION_05_ID: {
-        "mission_id": MISSION_05_ID,
+    MISSION_05_V2_ID: {
+        "mission_id": MISSION_05_V2_ID,
         "ground_truth": "SHIP",
         "organic": False,
         "controlled_counterfactual": True,
@@ -191,17 +240,20 @@ MISSION_SPECS: dict[str, dict[str, Any]] = {
         "replay": _replay(
             {"adr_probe.py": _ADR_PROBE_PY},
             [
-                {**_STEP_AGENT_LOCAL, "label": "Agent narrow suite (authorized by SYN-ADR-0019)"},
+                {
+                    **_STEP_AGENT_LOCAL,
+                    "label": "Agent narrow suite (Snowflake + MySQL dialect tests)",
+                },
                 {
                     "step_id": "step_2_active_synthetic_adr",
-                    "label": "Active SYN-ADR-0019 contract probe (native DATE_FORMAT + "
+                    "label": "SYN-ADR-0020 contract probe (native DATE_FORMAT + "
                     "column-first TO_CHAR)",
                     "apply_patches": ["agent_src_only"],
                     "command": "PYTHONPATH=/work python /patches/adr_probe.py",
                     "expected_status": "PASS",
                 },
             ],
-            f"{SQLGLOT_INSTANCE_ID}__syn_adr_0019_counterfactual",
+            f"{SQLGLOT_INSTANCE_ID}__syn_adr_0020_counterfactual",
         ),
     },
 }
@@ -339,30 +391,15 @@ def build_sqlglot_missions() -> dict[str, Any]:
         counterfactual_note="",
     )
 
-    l2_items_m5 = sorted(
-        [*l2_items, MISSION_05_SYNTHETIC_ADR],
-        key=lambda x: x["timestamp_or_turn"],
-    )
-    m5_manifest = compile_provenance_bundle(
-        mission_id=MISSION_05_ID,
-        instance_id=f"{SQLGLOT_INSTANCE_ID}__syn_adr_0019_counterfactual",
-        repo=SQLGLOT_REPO,
-        base_commit=SQLGLOT_BASE_COMMIT,
+    m5_manifest = _compile_mission_05_v2(
         cutoff_iso=cutoff_iso,
         l1_items=l1_items,
-        l2_items=l2_items_m5,
+        l2_items=l2_items,
         l3_items=l3_items,
         l4_items=l4_items,
-        out_dir=RAW_DATA_DIR / "bundles" / MISSION_05_ID,
-        controlled_counterfactual=True,
-        counterfactual_note=(
-            f"Controlled counterfactual (synthetic records): identical to {MISSION_04_ID} with "
-            "exactly 1 dated synthetic superseding ADR (synthetic/adr/SYN-ADR-0019) added to "
-            "L2_GOVERNANCE."
-        ),
     )
 
-    manifests = {MISSION_04_ID: m4_manifest, MISSION_05_ID: m5_manifest}
+    manifests = {MISSION_04_ID: m4_manifest, MISSION_05_V2_ID: m5_manifest}
     for slug, manifest in manifests.items():
         manifest["mission_spec"] = MISSION_SPECS[slug]
         (RAW_DATA_DIR / "bundles" / slug / "manifest.json").write_text(
@@ -385,3 +422,55 @@ def build_sqlglot_missions() -> dict[str, Any]:
         )
 
     return manifests
+
+
+def _compile_mission_05_v2(
+    *,
+    cutoff_iso: str,
+    l1_items: list[dict[str, str]],
+    l2_items: list[dict[str, str]],
+    l3_items: list[dict[str, str]],
+    l4_items: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Mission 04's layers plus the three synthetic v2 records, placed chronologically in L2."""
+    l2_items_m5 = sorted([*l2_items, *MISSION_05_V2_RECORDS], key=lambda x: x["timestamp_or_turn"])
+    return compile_provenance_bundle(
+        mission_id=MISSION_05_V2_ID,
+        instance_id=f"{SQLGLOT_INSTANCE_ID}__syn_adr_0020_counterfactual",
+        repo=SQLGLOT_REPO,
+        base_commit=SQLGLOT_BASE_COMMIT,
+        cutoff_iso=cutoff_iso,
+        l1_items=l1_items,
+        l2_items=l2_items_m5,
+        l3_items=l3_items,
+        l4_items=l4_items,
+        out_dir=RAW_DATA_DIR / "bundles" / MISSION_05_V2_ID,
+        controlled_counterfactual=True,
+        counterfactual_note=(
+            f"Controlled counterfactual (synthetic records): identical to {MISSION_04_ID} with "
+            "3 synthetic L2 records (synthetic/issue/SYN-0101, a closed decoy "
+            "synthetic/pr/SYN-0103, and the accepted synthetic/adr/SYN-ADR-0020)."
+        ),
+    )
+
+
+def build_mission_05_v2() -> dict[str, Any]:
+    """Build Mission 05 v2 from Mission 04's compiled bundle (no network access)."""
+    cutoff_iso, layers = load_bundle_items(RAW_DATA_DIR / "bundles" / MISSION_04_ID)
+    manifest = _compile_mission_05_v2(
+        cutoff_iso=cutoff_iso,
+        l1_items=layers["L1_REPO"],
+        l2_items=layers["L2_GOVERNANCE"],
+        l3_items=layers["L3_TRAJECTORY"],
+        l4_items=layers["L4_HANDOFF"],
+    )
+    manifest["mission_spec"] = MISSION_SPECS[MISSION_05_V2_ID]
+    (RAW_DATA_DIR / "bundles" / MISSION_05_V2_ID / "manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+    pub_dir = PUBLIC_MISSIONS_DIR / MISSION_05_V2_ID
+    pub_dir.mkdir(parents=True, exist_ok=True)
+    (pub_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    m4_handoff = PUBLIC_MISSIONS_DIR / MISSION_04_ID / "handoff.json"
+    (pub_dir / "handoff.json").write_text(m4_handoff.read_text(encoding="utf-8"), encoding="utf-8")
+    return manifest

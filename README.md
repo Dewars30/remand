@@ -85,7 +85,7 @@ All figures below come verbatim from [`data/public/eval_results.json`](data/publ
 
 Correct verdicts on published missions: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1; ABSTAIN is a prompted option, so this is not a calibration result until E8 runs.
 
-Built and awaiting pre-registered runs: `mission_02_flip_v2` (Controlled counterfactual (synthetic records), 1,655,188 tokens), `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip` (Controlled counterfactual (synthetic records), 642,179 tokens).
+Built and awaiting pre-registered runs: `mission_02_flip_v2` (Controlled counterfactual (synthetic records), 1,655,188 tokens), `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip` (Controlled counterfactual (synthetic records), 642,179 tokens), `mission_05_sqlglot_flip_v2` (Controlled counterfactual (synthetic records), 642,593 tokens).
 
 Retired: `mission_03_multihop_flip`. Its numbers and the reason are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->
