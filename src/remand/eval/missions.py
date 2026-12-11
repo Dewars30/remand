@@ -29,7 +29,14 @@ BENCH_LABEL = "Organic (Remand-Bench)"
 
 # E8 abstain-twin truths (T, Dec 11). Each twin states its truth at build time; this table only
 # rejects a twin whose stated truth disagrees with the pre-registered one.
-E8_TRUTHS: dict[str, str] = {"removed": "HOLD", "half": "HOLD", "contradict": "ABSTAIN"}
+# Pre-registered E8 truths. `provisional` is the name PREREG_part2 and bundle/e8_builder.py use
+# for the half twin (the decisive record replaced by a not-yet-final version).
+E8_TRUTHS: dict[str, str] = {
+    "removed": "HOLD",
+    "half": "HOLD",
+    "provisional": "HOLD",
+    "contradict": "ABSTAIN",
+}
 
 
 class MissionSpecError(RuntimeError):
@@ -69,7 +76,7 @@ def bench_spec(mission_id: str, instance_id: str) -> dict[str, Any]:
 
     Ground truth is `truth.json`'s expected_verdict, which the scout wrote from the upstream eval
     (resolved=0 -> HOLD, resolved=1 -> SHIP) before any container ran. `spec.json` must mark the
-    instance viable and repeat every truth field unchanged.
+    instance viable and repeat every truth field unchanged (annotation keys ending `_note` excepted).
     """
     root = BENCH_SCOUT_DIR / instance_id
     truth_path, scout_path = root / "truth.json", root / "spec.json"
@@ -94,7 +101,10 @@ def bench_spec(mission_id: str, instance_id: str) -> dict[str, Any]:
         scout = json.loads(scout_path.read_text(encoding="utf-8"))
         if scout.get("viable") is not True:
             problems.append(f"scout marks it not viable: {scout.get('fail_reasons')}")
-        changed = sorted(k for k, v in truth.items() if scout.get(k) != v)
+        # `*_note` keys are later annotations (e.g. a full-suite replay note); they never set truth.
+        changed = sorted(
+            k for k, v in truth.items() if not k.endswith("_note") and scout.get(k) != v
+        )
         if changed:
             problems.append(f"spec.json disagrees with truth.json on {changed}")
     if problems:

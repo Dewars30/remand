@@ -174,7 +174,12 @@ def test_unknown_selector_is_refused(bundles: Path) -> None:
 
 
 def test_e8_truths_are_required_and_preregistered(bundles: Path) -> None:
-    assert reg.E8_TRUTHS == {"removed": "HOLD", "half": "HOLD", "contradict": "ABSTAIN"}
+    assert reg.E8_TRUTHS == {
+        "removed": "HOLD",
+        "half": "HOLD",
+        "provisional": "HOLD",
+        "contradict": "ABSTAIN",
+    }
     with pytest.raises(PerturbError, match="state each twin's truth"):
         abstain.build_abstain_twins(PARENT, ["L2-0007"], {})
     with pytest.raises(PerturbError, match="pre-registered"):
@@ -185,18 +190,25 @@ def test_e8_truths_are_required_and_preregistered(bundles: Path) -> None:
     assert not (bundles / f"{PARENT}__e8_removed").exists()
 
 
-def test_variant_spec_without_a_stated_truth_is_refused(bundles: Path) -> None:
+def test_variant_truths_must_agree_and_match_the_preregistration(bundles: Path) -> None:
     (out,) = abstain.build_abstain_twins(PARENT, ["L2-0007"], {"half": "HOLD"})
     manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
+    manifest["mission_spec"]["perturbation"]["truth"] = "SHIP"
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(reg.MissionSpecError, match="perturbation truth 'SHIP' != ground_truth"):
+        reg.load_mission_spec(out.name)
+    # e8_builder twins state truth only as ground_truth; that still meets the pre-registration.
     del manifest["mission_spec"]["perturbation"]["truth"]
     manifest_path.write_text(json.dumps(manifest))
-    with pytest.raises(reg.MissionSpecError, match="no `truth`"):
-        reg.load_mission_spec(out.name)
-    manifest["mission_spec"]["perturbation"]["truth"] = "ABSTAIN"
+    assert reg.load_mission_spec(out.name).ground_truth == "HOLD"
     manifest["mission_spec"]["ground_truth"] = "ABSTAIN"
     manifest_path.write_text(json.dumps(manifest))
     with pytest.raises(reg.MissionSpecError, match="pre-registered truth is 'HOLD'"):
+        reg.load_mission_spec(out.name)
+    manifest["mission_spec"]["perturbation"]["kind"] = "e8_provisional"
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(reg.MissionSpecError, match="provisional twin has truth 'ABSTAIN'"):
         reg.load_mission_spec(out.name)
 
 

@@ -266,8 +266,18 @@ class MissionSpec(StrictModel):
 
     @model_validator(mode="after")
     def _perturbation_states_its_truth(self) -> MissionSpec:
-        if self.perturbation is None:
+        # Every variant states its truth: `ground_truth` is required in its own spec (never
+        # inherited). Twins built by `remand perturb` also echo it as `perturbation.truth`; the
+        # E8 twins built by bundle/e8_builder.py do not. When both are present they must agree.
+        if self.perturbation is None or "truth" not in self.perturbation:
             return self
+        truth = self.perturbation["truth"]
+        if truth != self.ground_truth:
+            raise ValueError(
+                f"{self.mission_id}: perturbation truth {truth!r} != ground_truth "
+                f"{self.ground_truth!r}."
+            )
+        return self
         truth = self.perturbation.get("truth")
         if truth is None:
             raise ValueError(
