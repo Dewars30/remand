@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -282,6 +283,21 @@ def eval_cmd(
         console.print(f"[yellow]Stopped at limit: {outcome.stopped_reason}[/yellow]")
         console.print("Re-run the same command with a higher limit to resume.")
         raise typer.Exit(code=4)
+
+
+@app.command()
+def prompts(
+    write: bool = typer.Option(False, "--write", help="Write prompts/<version>.json."),
+) -> None:
+    """Print the prompt version and hashes (component + per-arm rendered request). No API calls."""
+    from remand.eval.benchmark import PROMPT_HASHES_PATH, prompt_manifest
+
+    text = json.dumps(prompt_manifest(), indent=2, sort_keys=True) + "\n"
+    if write:
+        PROMPT_HASHES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        PROMPT_HASHES_PATH.write_text(text, encoding="utf-8")
+        console.print(f"wrote {PROMPT_HASHES_PATH}")
+    console.print(text)
 
 
 @app.command()
