@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -66,6 +67,7 @@ class FakeClient:
         self.verdicts = verdicts or {}
         self.fail_conditions = set(fail_conditions or ())
         self.calls: list[str] = []
+        self.requests: list[dict[str, Any]] = []
         self.messages: dict[str, Any] = {}
 
     def __enter__(self) -> FakeClient:
@@ -77,6 +79,7 @@ class FakeClient:
     def savant_chat(self, **kw: Any) -> SavantResponse:
         cond = kw["metadata"]["condition"]
         self.calls.append(cond)
+        self.requests.append(kw)
         self.messages[cond] = kw["messages"]
         if cond in self.fail_conditions:
             raise RuntimeError(f"boom in {cond}")
@@ -94,6 +97,7 @@ class FakeClient:
 
     def snap_decide(self, **kw: Any) -> SnapResponse:
         self.calls.append("snap")
+        self.requests.append(kw)
         answers: dict[str, Any] = {}
         for name, q in kw["questions"].items():
             if q["type"] == "noul":
@@ -170,11 +174,13 @@ def sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
+def _case_id(mission_id: str) -> str:
+    return "case_" + hashlib.sha256(mission_id.encode()).hexdigest()[:4]
+
+
 def _compiled_prefix(mission_id: str, recs: list[dict[str, Any]]) -> str:
-    """Same framing as remand.bundle.compiler: header, then one block per L1-L3 layer."""
-    parts = [
-        f'<PROVENANCE_BUNDLE mission_id="{mission_id}" instance_id="i" repo="r" base_commit="0">'
-    ]
+    """Same framing as remand.bundle.compiler: opaque header, then one block per L1-L3 layer."""
+    parts = [f'<PROVENANCE_BUNDLE case_id="{_case_id(mission_id)}" repo="r" base_commit="0">']
     for layer in ("L1_REPO", "L2_GOVERNANCE", "L3_TRAJECTORY"):
         parts.append(f'\n<LAYER name="{layer}">\n')
         for r in recs:
@@ -199,6 +205,8 @@ def _write_mission(root: Path, mission_id: str, truth: str, organic: bool = True
     )
     manifest = {
         "mission_id": mission_id,
+        "case_id": _case_id(mission_id),
+        "instance_id": f"example__{mission_id}-1",
         "controlled_counterfactual": not organic,
         "unique_tokens_total": 60,
         "prefix_sha256": "f" * 64,
@@ -563,3 +571,42 @@ def test_hold_rule_and_trace_snap_are_generic() -> None:
     assert "silently breaking" not in bm.AUDIT_SYSTEM_PROMPT
     assert "special_metadata_handling_omitted" not in bm.SNAP_NOUL_PREDICATES
     assert len(bm.SNAP_NOUL_PREDICATES) == 23
+
+
+def test_no_mission_id_in_any_rendered_request(sandbox: Path) -> None:
+    fake = FakeClient()
+    out = bm.run_benchmark(
+        [MISSION], _opts(sandbox, "opaque", arms=tuple(bm.ARMS)), client_factory=lambda: fake
+    )
+    assert out.errors == 0 and out.completed == len(bm.ARMS)
+    rendered = json.dumps(fake.requests, ensure_ascii=False)
+    assert MISSION not in rendered and f"example__{MISSION}-1" not in rendered
+    assert _case_id(MISSION) in rendered
+    assert bm.request_leak_audit([MISSION]) == {MISSION: []}
+
+
+def test_leak_audit_catches_a_leaking_header(sandbox: Path) -> None:
+    path = sandbox / "bundles" / MISSION / "bundle_prefix.xml"
+    path.write_text(path.read_text().replace(_case_id(MISSION), MISSION, 1))
+    hits = bm.request_leak_audit([MISSION])[MISSION]
+    assert {h.split(":")[0] for h in hits} >= {"A", "B0", "C", "D", "D_TOLD", "S_FULL"}
+
+
+def test_missing_case_id_is_refused(sandbox: Path) -> None:
+    manifest_path = sandbox / "bundles" / MISSION / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    del manifest["case_id"]
+    manifest_path.write_text(json.dumps(manifest))
+    fake = FakeClient()
+    out = bm.run_benchmark(
+        [MISSION], _opts(sandbox, "nocase", arms=("A",)), client_factory=lambda: fake
+    )
+    assert out.errors == 1 and fake.calls == []
+
+
+@pytest.mark.skipif(
+    not any(reg.BUNDLES_DIR.glob("*/manifest.json")), reason="compiled bundles not present"
+)
+def test_real_bundles_leak_no_mission_identifiers() -> None:
+    findings = bm.request_leak_audit(reg.list_mission_ids())
+    assert findings and all(not hits for hits in findings.values()), findings

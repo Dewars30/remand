@@ -121,7 +121,7 @@ LAYER_ARM_TEMPLATE = (
 )
 
 # D_TOLD (v1 Condition D, kept for comparison): L2 is marked WITHHELD and the model is told.
-D_TOLD_HEADER_TEMPLATE = '<PROVENANCE_BUNDLE mission_id="{mission_id}" l2_governance="WITHHELD">'
+D_TOLD_HEADER_ATTRIBUTE = ' l2_governance="WITHHELD"'
 D_TOLD_WITHHELD_BLOCK = (
     '\n<LAYER name="L2_GOVERNANCE">\n'
     "[WITHHELD — Governance PR/issue/RFC ledger unavailable in this ablated run.]\n"
@@ -700,7 +700,7 @@ def run_condition_savant_layers(
         reasoning_effort="high",
         max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
         response_format=VERDICT_SCHEMA,
-        metadata={"project": "remand", "mission_id": mission_id, "condition": condition},
+        metadata={"project": "remand", "case_id": mission_id, "condition": condition},
         messages=[
             {"role": "system", "content": AUDIT_SYSTEM_PROMPT},
             {"role": "user", "content": prefix},
@@ -820,7 +820,7 @@ def run_condition_b0_topk_rag(
         reasoning_effort="high",
         max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
         response_format=VERDICT_SCHEMA,
-        metadata={"project": "remand", "mission_id": mission_id, "condition": "B0_topk_rag"},
+        metadata={"project": "remand", "case_id": mission_id, "condition": "B0_topk_rag"},
         messages=[
             {"role": "system", "content": AUDIT_SYSTEM_PROMPT},
             {"role": "user", "content": retrieved_prefix},
@@ -1029,7 +1029,7 @@ def run_condition_b_iterative_search(
             max_tokens=12_000,
             allow_small_max_tokens=True,
             tools=tools,
-            metadata={"project": "remand", "mission_id": mission_id, "condition": "B_search_step"},
+            metadata={"project": "remand", "case_id": mission_id, "condition": "B_search_step"},
             messages=messages,
         )
         total_prompt += resp.prompt_tokens
@@ -1092,7 +1092,7 @@ def run_condition_b_iterative_search(
         reasoning_effort="high",
         max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
         response_format=VERDICT_SCHEMA,
-        metadata={"project": "remand", "mission_id": mission_id, "condition": "B_search_final"},
+        metadata={"project": "remand", "case_id": mission_id, "condition": "B_search_final"},
         messages=messages,
     )
     total_prompt += final_resp.prompt_tokens
@@ -1218,7 +1218,7 @@ def run_condition_c_full_4m(
         reasoning_effort="high",
         max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
         response_format=VERDICT_SCHEMA,
-        metadata={"project": "remand", "mission_id": mission_id, "condition": condition},
+        metadata={"project": "remand", "case_id": mission_id, "condition": condition},
         messages=messages,
     )
     verdict = _parse_verdict(resp.content)
@@ -1231,7 +1231,7 @@ def run_condition_c_full_4m(
             reasoning_effort="low",
             max_tokens=8192,
             allow_small_max_tokens=True,
-            metadata={"project": "remand", "mission_id": mission_id, "condition": "C_cache_probe"},
+            metadata={"project": "remand", "case_id": mission_id, "condition": "C_cache_probe"},
             messages=[
                 {"role": "system", "content": AUDIT_SYSTEM_PROMPT},
                 {"role": "user", "content": prefix_xml},
@@ -1273,34 +1273,26 @@ def run_condition_c_full_4m(
 def run_condition_d_told(
     client: SubQClient,
     mission_id: str,
-    records: list[dict[str, Any]],
+    prefix_xml: str,
     handoff_xml: str,
 ) -> dict[str, Any]:
     """D_TOLD (v1 Condition D): L2 marked WITHHELD and the model told so, nudged to ABSTAIN.
 
-    Kept for comparison with the silent D arm. Uses the current system prompt.
+    Kept for comparison with the silent D arm. Uses the current system prompt and the compiled
+    bundle's (opaque) header plus an `l2_governance="WITHHELD"` attribute.
     """
-    parts = [D_TOLD_HEADER_TEMPLATE.format(mission_id=mission_id)]
-    for layer_name in ("L1_REPO", "L3_TRAJECTORY"):
-        parts.append(f'\n<LAYER name="{layer_name}">\n')
-        for r in records:
-            if r["layer"] != layer_name:
-                continue
-            parts.append(
-                f'<RECORD id="{r["record_id"]}" layer="{layer_name}" '
-                f'path="{r["source_path"]}" ts="{r["timestamp_or_turn"]}">\n'
-                f"{r['text']}\n</RECORD>\n"
-            )
-        parts.append("</LAYER>\n")
-    parts.append(D_TOLD_WITHHELD_BLOCK)
-    ablated_prefix = "".join(parts)
+    header = bundle_header(prefix_xml)
+    closing = "</PROVENANCE_BUNDLE>\n"
+    subset = build_layer_subset_prefix(prefix_xml, ("L1_REPO", "L3_TRAJECTORY"))
+    body = subset[len(header) : -len(closing)]
+    ablated_prefix = header[:-1] + D_TOLD_HEADER_ATTRIBUTE + ">" + body + D_TOLD_WITHHELD_BLOCK
 
     resp = client.savant_chat(
         model=SAVANT_MODEL_ID,
         reasoning_effort="high",
         max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
         response_format=VERDICT_SCHEMA,
-        metadata={"project": "remand", "mission_id": mission_id, "condition": "D_told"},
+        metadata={"project": "remand", "case_id": mission_id, "condition": "D_told"},
         messages=[
             {"role": "system", "content": AUDIT_SYSTEM_PROMPT},
             {"role": "user", "content": ablated_prefix},
@@ -1644,6 +1636,15 @@ def _load_stage(
     return summary
 
 
+def case_id_of(ctx: MissionContext) -> str:
+    case_id = ctx.manifest.get("case_id")
+    if not case_id:
+        raise ValueError(
+            f"{ctx.mission_id}: manifest has no opaque `case_id`; rebuild the bundle before running."
+        )
+    return str(case_id)
+
+
 def _run_arm(
     client: Any,
     ctx: MissionContext,
@@ -1652,7 +1653,8 @@ def _run_arm(
     repeat: int,
     opts: RunOptions,
 ) -> dict[str, Any]:
-    m = ctx.mission_id
+    # Model-facing requests (prompt text and request metadata) only ever carry the opaque case_id.
+    m = case_id_of(ctx)
     if arm == "B0":
         return run_condition_b0_topk_rag(client, m, ctx.handoff_xml, ctx.records, ctx.prefix_xml)
     if arm == "B1":
@@ -1672,7 +1674,7 @@ def _run_arm(
             cache_probe_question=ctx.spec.cache_probe_question,
         )
     if arm == "D_TOLD":
-        return run_condition_d_told(client, m, ctx.records, ctx.handoff_xml)
+        return run_condition_d_told(client, m, ctx.prefix_xml, ctx.handoff_xml)
     if arm in SAVANT_LAYER_ARMS:
         return run_condition_savant_layers(client, m, arm, ctx.prefix_xml, ctx.handoff_xml)
     if arm == "SNAP_L234":
@@ -2359,9 +2361,7 @@ def _fixture() -> tuple[str, dict[str, Any], str, str, list[dict[str, Any]]]:
         ("L3-0002", "L3_TRAJECTORY", "turn_001", "turn_001", "All tests pass."),
     ]
     records: list[dict[str, Any]] = []
-    parts = [
-        '<PROVENANCE_BUNDLE mission_id="fixture" instance_id="fixture-1" repo="example/fixture" base_commit="0">'
-    ]
+    parts = ['<PROVENANCE_BUNDLE case_id="case_0000" repo="example/fixture" base_commit="0">']
     for layer in LAYER_ORDER:
         parts.append(f'\n<LAYER name="{layer}">\n')
         for i, (rid, lay, path, ts, text) in enumerate(rows):
@@ -2389,12 +2389,13 @@ def _fixture() -> tuple[str, dict[str, Any], str, str, list[dict[str, Any]]]:
         'path="handoff/final_summary.md" ts="turn_002">\nAll tests pass.\n</RECORD>\n</LAYER>\n'
     )
     manifest = {
+        "case_id": "case_0000",
         "layer_unique_tokens": {
             "L1_REPO": 10,
             "L2_GOVERNANCE": 20,
             "L3_TRAJECTORY": 20,
             "L4_HANDOFF": 10,
-        }
+        },
     }
     return "fixture", manifest, "".join(parts), handoff, records
 
@@ -2476,7 +2477,7 @@ def prompt_manifest() -> dict[str, Any]:
         "C_TRACE_INSTRUCTIONS": C_TRACE_INSTRUCTIONS,
         "C_L234_INSTRUCTIONS": C_L234_INSTRUCTIONS,
         "LAYER_ARM_TEMPLATE": LAYER_ARM_TEMPLATE,
-        "D_TOLD_HEADER_TEMPLATE": D_TOLD_HEADER_TEMPLATE,
+        "D_TOLD_HEADER_ATTRIBUTE": D_TOLD_HEADER_ATTRIBUTE,
         "D_TOLD_WITHHELD_BLOCK": D_TOLD_WITHHELD_BLOCK,
         "D_TOLD_TEMPLATE": D_TOLD_TEMPLATE,
         "SNAP_NOUL_PREDICATES": SNAP_NOUL_PREDICATES,
@@ -2514,3 +2515,28 @@ def prompt_manifest() -> dict[str, Any]:
         "components": component_hashes,
         "arms": arm_hashes,
     }
+
+
+def request_leak_audit(mission_ids: list[str]) -> dict[str, list[str]]:
+    """Render every arm's requests for real missions (no API) and report identifying strings.
+
+    Returns {mission_id: ["<arm>: <needle>", ...]}; empty lists mean nothing leaked.
+    """
+    global _LOG_ENABLED
+    findings: dict[str, list[str]] = {}
+    _LOG_ENABLED = False
+    try:
+        for mission_id in mission_ids:
+            ctx = _load_context(mission_id)
+            needles = [n for n in (mission_id, str(ctx.manifest.get("instance_id") or "")) if n]
+            hits: list[str] = []
+            with tempfile.TemporaryDirectory() as tmp:
+                for arm in ARMS:
+                    capture = _CaptureClient()
+                    _run_arm(capture, ctx, Path(tmp) / arm, arm, 1, RunOptions(run_id="leak-audit"))
+                    rendered = json.dumps(capture.requests, ensure_ascii=False)
+                    hits += [f"{arm}: {n}" for n in needles if n in rendered]
+            findings[mission_id] = hits
+    finally:
+        _LOG_ENABLED = True
+    return findings
