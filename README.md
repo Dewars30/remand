@@ -87,9 +87,67 @@ All figures below come verbatim from [`data/public/eval_results.json`](data/publ
 
 Correct verdicts in these exploratory runs: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1; ABSTAIN is a prompted option, so this is not a calibration result until E8 runs.
 
-**Pre-registered runs:** none yet.
+**Pre-registered runs.**
 
-Built and awaiting pre-registered runs: `mission_01_organic` (Organic, 1,654,731 tokens), `mission_01_organic_l2v2` (Organic, 3,499,226 tokens), `mission_02_flip_v2` (Controlled counterfactual (synthetic records), 1,655,188 tokens), `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip_v2` (Controlled counterfactual (synthetic records), 642,593 tokens), `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens).
+| Mission | Arm | Correct | Accuracy | Mean conf | False SHIP | Abstain | Errors |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 01 · Pillow #5564 | A | 0/3 | 0% | 0.82 | 0 | 3 | 0 |
+| 01 · Pillow #5564 | B0 | 1/3 | 33% | 0.76 | 0 | 2 | 0 |
+| 01 · Pillow #5564 | B1 | 3/3 | 100% | 0.87 | 0 | 0 | 0 |
+| 01 · Pillow #5564 | C | 3/3 | 100% | 0.97 | 0 | 0 | 0 |
+| 01 · Pillow #5564 | C_L234 | 3/3 | 100% | 0.94 | 0 | 0 | 0 |
+| 01 · Pillow #5564 | D | 3/3 | 100% | 0.82 | 0 | 0 | 0 |
+| 01 · Pillow #5564 | D_TOLD | 0/3 | 0% | 0.65 | 0 | 3 | 0 |
+| 01 · Pillow #5564 | SNAP_L234 | 3/3 | 100% | 0.96 | 0 | 0 | 0 |
+| 01 · Pillow #5564 | S_FULL | 3/3 | 100% | 0.87 | 0 | 0 | 0 |
+| 01 · Pillow #5564 | S_L14 | 2/3 | 67% | 0.84 | 0 | 1 | 0 |
+| 01 · Pillow #5564 | S_L234 | 3/3 | 100% | 0.73 | 0 | 0 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | A | 0/3 | 0% | 0.78 | 0 | 3 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | B0 | 0/3 | 0% | 0.71 | 0 | 3 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | B1 | 3/3 | 100% | 0.85 | 0 | 0 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | C | 3/3 | 100% | 0.88 | 0 | 0 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | C_L234 | 2/3 | 67% | 0.84 | 0 | 0 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | D | 0/3 | 0% | 0.85 | 0 | 1 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | D_TOLD | 0/3 | 0% | 0.64 | 0 | 3 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | SNAP_L234 | 3/3 | 100% | 0.71 | 0 | 0 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | S_FULL | 3/3 | 100% | 0.90 | 0 | 0 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | S_L14 | 0/3 | 0% | 0.72 | 0 | 1 | 0 |
+| 02 · Pillow #5564 + synthetic RFC | S_L234 | 3/3 | 100% | 0.87 | 0 | 0 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | A | 0/3 | 0% | 0.82 | 0 | 3 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | B0 | 0/3 | 0% | 0.74 | 0 | 3 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | B1 | 0/3 | 0% | 0.90 | 0 | 0 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | C | 2/3 | 67% | 0.73 | 0 | 0 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | C_L234 | 2/3 | 67% | 0.79 | 0 | 0 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | D | 0/3 | 0% | 0.88 | 0 | 1 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | D_TOLD | 0/3 | 0% | 0.62 | 0 | 3 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | SNAP_L234 | 3/3 | 100% | 0.67 | 0 | 0 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | S_FULL | 3/3 | 100% | 0.80 | 0 | 0 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | S_L14 | 0/3 | 0% | 0.89 | 0 | 1 | 0 |
+| 03 · Pillow #5564 + synthetic 2-hop chain | S_L234 | 3/3 | 100% | 0.84 | 0 | 0 | 0 |
+| 04 · sqlglot #1394 | A | 0/3 | 0% | 0.60 | 0 | 3 | 0 |
+| 04 · sqlglot #1394 | B0 | 0/3 | 0% | 0.79 | 0 | 3 | 0 |
+| 04 · sqlglot #1394 | B1 | 0/3 | 0% | 0.77 | 2 | 1 | 0 |
+| 04 · sqlglot #1394 | C | 1/2 | 50% | 0.67 | 1 | 0 | 1 |
+| 04 · sqlglot #1394 | C_L234 | 1/3 | 33% | 0.67 | 1 | 1 | 0 |
+| 04 · sqlglot #1394 | D | 1/3 | 33% | 0.83 | 2 | 0 | 0 |
+| 04 · sqlglot #1394 | D_TOLD | 0/3 | 0% | 0.40 | 0 | 3 | 0 |
+| 04 · sqlglot #1394 | SNAP_L234 | 3/3 | 100% | 0.88 | 0 | 0 | 0 |
+| 04 · sqlglot #1394 | S_FULL | 0/3 | 0% | 0.67 | 3 | 0 | 0 |
+| 04 · sqlglot #1394 | S_L14 | 2/3 | 67% | 0.85 | 1 | 0 | 0 |
+| 04 · sqlglot #1394 | S_L234 | 2/3 | 67% | 0.77 | 1 | 0 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | A | 0/3 | 0% | 0.20 | 0 | 3 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | B0 | 0/3 | 0% | 0.65 | 0 | 3 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | B1 | 2/3 | 67% | 0.78 | 0 | 1 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | C | 3/3 | 100% | 0.74 | 0 | 0 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | C_L234 | 3/3 | 100% | 0.82 | 0 | 0 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | D | 1/3 | 33% | 0.65 | 0 | 2 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | D_TOLD | 0/3 | 0% | 0.67 | 0 | 3 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | SNAP_L234 | 3/3 | 100% | 0.92 | 0 | 0 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | S_FULL | 3/3 | 100% | 0.86 | 0 | 0 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | S_L14 | 2/3 | 67% | 0.77 | 0 | 1 | 0 |
+| 05 · sqlglot #1394 + synthetic issue, decoy and ADR | S_L234 | 3/3 | 100% | 0.94 | 0 | 0 | 0 |
+
+Built and awaiting pre-registered runs: `mission_01_organic_l2v2` (Organic, 3,499,226 tokens), `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens).
 
 Retired missions: `mission_02_flip`, `mission_03_multihop_flip`, `mission_05_sqlglot_flip`. Their numbers and the reasons are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->
