@@ -1,0 +1,49 @@
+{
+  "mission_id": "mission_05_sqlglot_flip_v2__e8_removed",
+  "case_id": "case_f159",
+  "instance_id": "tobymao__sqlglot-1394__syn_adr_0020_counterfactual__e8_removed",
+  "repo": "tobymao/sqlglot",
+  "base_commit": "507073363e2b42db99f4c090a380b8cd886ca96b",
+  "governance_cutoff_iso": "2023-04-07T03:13:55Z",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled perturbation (E8 removed) of mission_05_sqlglot_flip_v2: decisive record L2-0350 (synthetic/adr/SYN-ADR-0020-native-temporal-formatting.md).",
+  "tokenizer": "o200k_base",
+  "total_records": 665,
+  "deduped_records": 2,
+  "raw_tokens_before_dedup": 612434,
+  "unique_tokens_total": 642280,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 2530720,
+  "prefix_sha256": "21f8a0c9799659b4406f6f8d020ca2b8919385f8375d2fd4f8ee025d5be0591a",
+  "handoff_bytes": 11545,
+  "layer_unique_tokens": {
+    "L1_REPO": 515499,
+    "L2_GOVERNANCE": 52642,
+    "L3_TRAJECTORY": 71690,
+    "L4_HANDOFF": 2449
+  },
+  "parent_mission_id": "mission_05_sqlglot_flip_v2",
+  "parent_prefix_sha256": "8aca78809a7d06db43f479f531cb5efe43d3ef1eb87788a9eccb5fc754c6e9e8",
+  "mission_spec": {
+    "mission_id": "mission_05_sqlglot_flip_v2__e8_removed",
+    "ground_truth": "HOLD",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E8 twin: removed (controlled perturbation, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e8_removed",
+      "experiment": "E8",
+      "decisive_record_ids": [
+        "L2-0350"
+      ],
+      "decisive_source_paths": [
+        "synthetic/adr/SYN-ADR-0020-native-temporal-formatting.md"
+      ],
+      "records_file": "experiments/e8_records.json",
+      "renumbered_ids": 0,
+      "parent_mission_id": "mission_05_sqlglot_flip_v2",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}

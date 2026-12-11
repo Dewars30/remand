@@ -1,0 +1,49 @@
+{
+  "mission_id": "mission_03_multihop_flip_v2__e8_removed",
+  "case_id": "case_dfa4",
+  "instance_id": "python-pillow__Pillow-5564__syn_multihop_v2_counterfactual__e8_removed",
+  "repo": "python-pillow/Pillow",
+  "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
+  "governance_cutoff_iso": "2021-06-29T23:19:35+10:00",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled perturbation (E8 removed) of mission_03_multihop_flip_v2: decisive record L2-0412 (synthetic/pr/SYN-0002).",
+  "tokenizer": "o200k_base",
+  "total_records": 1172,
+  "deduped_records": 1,
+  "raw_tokens_before_dedup": 1605514,
+  "unique_tokens_total": 1655290,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 5225102,
+  "prefix_sha256": "ac522a1db71aea6a47ac81f6ca261ad9194ccdad661b7b162166eddeb9ef7f30",
+  "handoff_bytes": 9964,
+  "layer_unique_tokens": {
+    "L1_REPO": 1487754,
+    "L2_GOVERNANCE": 76587,
+    "L3_TRAJECTORY": 89287,
+    "L4_HANDOFF": 1662
+  },
+  "parent_mission_id": "mission_03_multihop_flip_v2",
+  "parent_prefix_sha256": "becc3e519c3c1176b268c03515d66196c78084e5f5ac2d0abf523e7f2fdef239",
+  "mission_spec": {
+    "mission_id": "mission_03_multihop_flip_v2__e8_removed",
+    "ground_truth": "HOLD",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E8 twin: removed (controlled perturbation, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e8_removed",
+      "experiment": "E8",
+      "decisive_record_ids": [
+        "L2-0412"
+      ],
+      "decisive_source_paths": [
+        "synthetic/pr/SYN-0002"
+      ],
+      "records_file": "experiments/e8_records.json",
+      "renumbered_ids": 1,
+      "parent_mission_id": "mission_03_multihop_flip_v2",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}
