@@ -16,7 +16,7 @@ Remand pairs **Subquadratic's luminous editorial clarity** (vast `#FAFAFA` galle
    - **Zero eyebrow kickers, zero decorative chips/badges above headings, zero nested card-in-card cages, zero button walls.** Hierarchy comes from scale, whitespace, `1px` architectural hairlines, and deliberate full-bleed light↔dark surface shifts.
 2. **Spend boldness in one unforgettable sequence:**
    - **Act I (Gallery Paper):** Opens directly into the deceptive `1,662`-token handoff (`0.1%` of the real record) on luminous `#FAFAFA` paper. You see what a human reviewer or Diff-Only model sees: green tests, confident prose, clean Shiki-highlighted diff — and one crisp SubQ-style split-block ruling bar (`SHIP` vs `HOLD`).
-   - **Act II (The Pixel Fracture → Full-Bleed Pitch-Black 60fps SSA Optical Field + Snap 1.3 Waveform):** The instant you rule, sparse primary-colored pixels (Cobalt `#2450D6`, Vermilion `#E5484D`, Signal Yellow `#FFE237`, Emerald `#1E8E5A`) cascade across the break (honoring SubQ's dissolving `O(n²)` visual language) into a full-bleed `#09090B` interactive **60fps HTML5 Canvas**.
+   - **Act II (The Pixel Fracture → Full-Bleed Pitch-Black 60fps SSA Optical Field + Snap 1.3 Waveform):** The instant you rule, sparse primary-colored pixels (Cobalt `#2450D6`, Vermilion `#E5484D`, Signal Yellow `#FFE237`, Emerald `#1E8E5A`) cascade across the break into a full-bleed `#09090B` interactive **60fps HTML5 Canvas**.
      - **Upper Optical Track (1,654,731 Real Tokens):** Every real token cluster across `L1_REPO`, `L2_GOVERNANCE`, `L3_TRAJECTORY`, and `L4_HANDOFF`. Live interactive physics toggle lets judges switch between:
        - **`SubQ SSA (2/2)`**: Single-pass linear sparse attention firing luminous primary-colored quadratic-defying Bezier arcs directly to `L1-0225`, `L2-0399`/`L2-0410`, `L3-0159`, and `L4-0002`.
        - **`BM25 RAG (0/2)`**: Watch 12 retrieval beams bounce inside an amber/red **lexical echo loop** trapped in `L3_TRAJECTORY`, starving `L1` and `L2` completely.
@@ -40,14 +40,14 @@ Remand pairs **Subquadratic's luminous editorial clarity** (vast `#FAFAFA` galle
 |---|---|---|
 | `--paper-bg` | `#FAFAFA` | Primary luminous gallery paper surface (matches `subq.ai`) |
 | `--paper-surface` | `#F3F2EE` | Subtle recessed paper well (diff surface, table header, broadsheet inset) |
-| `--paper-ink` | `#0F0E0D` | Primary deep ink on paper (19.1:1 contrast) |
-| `--paper-ink-secondary` | `#3F3F46` | Supporting editorial prose on paper (10.1:1 contrast) |
-| `--paper-ink-muted` | `#63636B` | Secondary captions / metadata on paper (5.8:1 contrast — exceeds WCAG AA) |
+| `--paper-ink` | `#0F0E0D` | Primary deep ink on paper (18.5:1 contrast) |
+| `--paper-ink-secondary` | `#3F3F46` | Supporting editorial prose on paper (10.0:1 contrast) |
+| `--paper-ink-muted` | `#63636B` | Secondary captions / metadata on paper (5.7:1 contrast — exceeds WCAG AA) |
 | `--paper-rule` | `rgba(15, 14, 13, 0.12)` | Crisp `1px` architectural hairlines on paper |
 | `--stage-bg` | `#09090B` | Full-bleed pitch-black theatrical stage (SSA Optical Field & Replay Theater) |
 | `--stage-surface` | `#121216` | Subtle elevated control surface inside dark stages |
-| `--stage-ink` | `#F5F5F2` | Primary crisp ink on dark stage (18.9:1 contrast) |
-| `--stage-ink-secondary` | `#C4C4CC` | Readable secondary text on dark stage (11.2:1 contrast) |
+| `--stage-ink` | `#F5F5F2` | Primary crisp ink on dark stage (18.2:1 contrast) |
+| `--stage-ink-secondary` | `#C4C4CC` | Readable secondary text on dark stage (11.5:1 contrast) |
 | `--stage-ink-muted` | `#8E8E98` | Axis labels and offsets on dark stage (6.1:1 contrast) |
 | `--stage-rule` | `rgba(245, 245, 242, 0.13)` | `1px` dark-stage hairlines |
 | `--subq-cobalt` | `#2450D6` | SubQ electric cobalt — primary accent, split-block CTA arrow, L1/L2 commitment arcs |

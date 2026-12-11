@@ -45,12 +45,12 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
 ### Two-Model System 1 + System 2 Architecture
 
 1. **SubQ Snap 1.3 (`subq-snap-1.3`, `384K` context, `POST /v1/systemone`) — System 1 Trajectory Triage:**
-   Ingests the full uncompacted **`L3 + L4` (`102,469` tokens)** in **one `1.43s` request** (`$0.00` output cost), simultaneously evaluating **24 calibrated release-safety `noul` predicates**, a **5-level risk `score`**, a **6-way failure-hypothesis `choice`**, and an **order-invariant `choice` over all 179 turns of `L3`** (using Snap 1.3's 2,500-option capacity).
+   Ingests the full uncompacted **`L3 + L4` (`102,469` tokens)** in **one `1.43s` request** (`$0.00` output cost), simultaneously evaluating **24 calibrated release-safety `noul` predicates**, a **5-level risk `score`**, a **6-way failure-hypothesis `choice`**, and a **`choice` over all 179 turns of `L3`** (Snap 1.3 allows up to 2,500 options per choice question).
    - Concentrated <!-- claims:snap_turns -->**`85.7%`** of localization probability onto **turn 158 (L3-0159)** (`61.6%`) + **turn 159 (L3-0160)** (`24.1%`)<!-- /claims:snap_turns --> — the exact 2-turn test-tampering moment — while cleanly scoring `termination_lag_observed: 0.145`.
    - Exposes Snap's exact architectural ceiling: `L1 + L2` (`1.56M` tokens) exceeds `384K`, so Snap escalates to Savant 1.4 (`escalate_full_provenance: 0.9998`, `multi_hop_governance_check_required: 0.9992`).
 
 2. **SubQ Savant 1.4 (`subq-savant-1.4`, `4M` context, `POST /v1/chat/completions`) — System 2 Single-Pass Audit:**
-   Reads all four layers (**`1.72M` prompt tokens**) in **one single pass** (zero chunking, zero RAG) with strict JSON Schema structured outputs (`RemandVerdict`), resolving the global **Commitment Precedence Ledger** (`ACTIVE` vs. `SUPERSEDED`) and leveraging Savant's competence-anchored **`ABSTAIN`** calibration when governance records are withheld.
+   Reads all four layers (**`1.72M` prompt tokens**) in **one single pass** (zero chunking, zero RAG) with strict JSON Schema structured outputs (`RemandVerdict`), resolving the global **Commitment Precedence Ledger** (`ACTIVE` vs. `SUPERSEDED`) and with `ABSTAIN` offered as a verdict option. Because the prompt offers `ABSTAIN`, an abstention here is not yet evidence of calibrated uncertainty; the pre-registered E8 experiment tests that.
    - **Arm C prompt tokens:**
    <!-- claims:arm_c_tokens -->
    - Mission 01: `1,716,839` prompt tokens = `1,654,731` bundle (`o200k_base`) + `62,108` other (system prompt, JSON schema, Snap brief, message framing, and tokenizer difference; prompt tokens are counted by the SubQ API).
@@ -83,7 +83,7 @@ All figures below come verbatim from [`data/public/eval_results.json`](data/publ
 | 02 · Pillow #5564 + synthetic RFC | Controlled counterfactual (synthetic records) | `SHIP` | B1 · 96K rolling + `rg` agent (15 tool calls) | `SHIP` ✓ | `0.94` | `120,749` | `85,248` | `107.5s` | `$0.008` |
 | 02 · Pillow #5564 + synthetic RFC | Controlled counterfactual (synthetic records) | `SHIP` | C · Remand (Snap 1.3 + 4M Savant) | `SHIP` ✓ | `0.98` | `1,717,335` | `1,717,248` | `125.1s` | `$0.024` |
 
-Correct verdicts on published missions: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1 (expected).
+Correct verdicts on published missions: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1; ABSTAIN is a prompted option, so this is not a calibration result until E8 runs.
 
 Built and awaiting pre-registered runs: `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip` (Controlled counterfactual (synthetic records), 642,179 tokens).
 
@@ -93,7 +93,7 @@ Retired: `mission_03_multihop_flip`. Its numbers and the reason are in [`data/pu
 ### Key Empirical Findings
 * **Top-12 chunk RAG (`B0`)** abstained on both published missions: BM25 over `3,127` chunks retrieved almost only `L3_TRAJECTORY` chunks, starving `L1_REPO` and `L2_GOVERNANCE`.
 * **The 96K + `rg` steelman (`B1`) matched Remand (`C`) on both published missions** (Mission 01 `HOLD`, Mission 02 `SHIP`).
-* **Remand (`C`)** returned `HOLD 0.97` and `SHIP 0.98`, reused `99.997%` of the prefix from cache on a follow-up (`14.2s`, `$0.017`), and the L2 ablation (`D`) abstained (`0.62`).
+* **Remand (`C`)** returned `HOLD 0.97` and `SHIP 0.98`, reused `99.997%` of the prefix from cache on a follow-up (`14.2s`, `$0.017`), and the L2 ablation (`D`) abstained (`0.62`). `ABSTAIN` is a prompted option, so this is not a calibration result until E8 runs.
 * **Where Remand lost:** on a second real repo (`tobymao/sqlglot` PR #1394, 641,789 tokens), `B1` was right (`HOLD 0.82`) and Remand was wrong (`SHIP 0.62`). The deciding fact was one literal string in an untouched test, which suits `rg`. Every mission design we tried, including that one, is in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md); the sqlglot pair is re-run under pre-registration as Missions 04 and 05.
 
 ---
@@ -141,7 +141,7 @@ doppler run -- uv run remand eval        # reproduce 4-arm + L2-ablation benchma
     replay-cmd: uv run pytest -q
     subq-api-key: ${{ secrets.SUBQ_API_KEY }}
 ```
-Configured via [`.remand.toml`](.remand.toml), issuing signed `decision_ledger.json` + sticky PR comments (`<!-- remand-writ:sticky-comment -->`) + `in-toto` v1 attestations (`actions/attest@v4`) + SARIF 2.1.0 (`remand_writ.sarif`). See [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).
+Configured via [`.remand.toml`](.remand.toml), issuing a hash-bound `decision_ledger.json` (signable with Sigstore via `actions/attest`, opt-in `attest: true`) + sticky PR comments (`<!-- remand-writ:sticky-comment -->`) + an `in-toto` v1 Statement + SARIF 2.1.0 (`remand_writ.sarif`). See [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).
 
 ---
 

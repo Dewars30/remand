@@ -1,4 +1,4 @@
-"""Remand Writ — drop-in release-verification instrument outputting a signed Decision Ledger."""
+"""Remand Writ — drop-in release-verification instrument outputting a hash-bound Decision Ledger."""
 
 from __future__ import annotations
 
@@ -422,7 +422,7 @@ def run_writ(
     write_step_summary: bool = False,
     fail_on: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Execute Remand Writ verification and emit a SHA-256 signed Decision Ledger."""
+    """Execute Remand Writ verification and emit a SHA-256 hash-bound Decision Ledger."""
     repo_dir = repo_path.resolve()
     policy = load_writ_policy(repo_dir, config_path=config_path)
 

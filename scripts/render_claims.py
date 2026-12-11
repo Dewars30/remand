@@ -260,7 +260,8 @@ def block_scorecard(data: dict[str, Any]) -> str:
         *rows,
         "",
         f"Correct verdicts on published missions: {summary}. "
-        f"L2 ablation (D) abstained on {score_text(scores['D'])} (expected).",
+        f"L2 ablation (D) abstained on {score_text(scores['D'])}; ABSTAIN is a prompted option, "
+        "so this is not a calibration result until E8 runs.",
     ]
     pending = pending_missions(data)
     if pending:

@@ -42,7 +42,7 @@ const ROWS: RowSpec[] = [
   {
     key: "D",
     label: "Condition D · L2-Ablation",
-    architecture: "Full repo + trace with L2 Governance withheld (calibration proof)",
+    architecture: "Full repo + trace with L2 Governance withheld (ABSTAIN is a prompted option)",
   },
 ];
 
@@ -94,7 +94,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
     >
       <div className="max-w-[840px]">
         <h1 className="font-display text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.98] text-[var(--paper-ink)]">
-          Full context wins where chunking and grep collapse.
+          Full record, chunks and grep, scored side by side.
         </h1>
         <p className="mt-5 max-w-[68ch] text-[17px] leading-[1.65] text-[var(--paper-ink-secondary)]">
           Every figure below comes directly from live{" "}
@@ -278,11 +278,11 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             SAVANT 1.4 · COMPETENCE ABSTENTION
           </div>
           <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
-            Refuses to hallucinate when L2 is withheld
+            Abstains when L2 is withheld
           </h3>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
-            Condition D removes L2 Governance and proves Savant’s competence-anchored abstention
-            (ABSTAIN 62% on Pillow PR #5564; 100% on SQLGlot PR #1394).
+            Condition D withholds L2 Governance: ABSTAIN 62% on Pillow PR #5564 and 100% on SQLGlot
+            PR #1394. The prompt offers ABSTAIN, so calibration is tested separately (E8, pending).
           </p>
         </div>
 
@@ -291,7 +291,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             REMAND WRIT · DROP-IN MERGE BOUNDARY
           </div>
           <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
-            Signed Decision Ledger + Sealed Replay
+            Hash-Bound Decision Ledger + Sealed Replay
           </h3>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
             Run <code className="font-mono-tabular text-[13px]">remand-writ</code> via{" "}
