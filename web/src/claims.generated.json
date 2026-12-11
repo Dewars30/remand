@@ -35,10 +35,12 @@
   "prereg_missions": [],
   "pending_missions": [
     "mission_01_organic",
+    "mission_01_organic_l2v2",
     "mission_02_flip_v2",
     "mission_03_multihop_flip_v2",
     "mission_04_sqlglot_organic",
-    "mission_05_sqlglot_flip_v2"
+    "mission_05_sqlglot_flip_v2",
+    "mission_06_revoked"
   ],
   "retired_missions": [
     "mission_02_flip",

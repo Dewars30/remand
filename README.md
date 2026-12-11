@@ -89,7 +89,7 @@ Correct verdicts in these exploratory runs: Diff only (A) **0/2** · BM25 RAG (B
 
 **Pre-registered runs:** none yet.
 
-Built and awaiting pre-registered runs: `mission_01_organic` (Organic, 1,654,731 tokens), `mission_02_flip_v2` (Controlled counterfactual (synthetic records), 1,655,188 tokens), `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip_v2` (Controlled counterfactual (synthetic records), 642,593 tokens).
+Built and awaiting pre-registered runs: `mission_01_organic` (Organic, 1,654,731 tokens), `mission_01_organic_l2v2` (Organic, 3,499,226 tokens), `mission_02_flip_v2` (Controlled counterfactual (synthetic records), 1,655,188 tokens), `mission_03_multihop_flip_v2` (Controlled counterfactual (synthetic records), 1,655,573 tokens), `mission_04_sqlglot_organic` (Organic, 641,789 tokens), `mission_05_sqlglot_flip_v2` (Controlled counterfactual (synthetic records), 642,593 tokens), `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens).
 
 Retired missions: `mission_02_flip`, `mission_03_multihop_flip`, `mission_05_sqlglot_flip`. Their numbers and the reasons are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->

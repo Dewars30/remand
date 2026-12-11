@@ -2,13 +2,16 @@ import { useState } from "react";
 import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
-import type { EvalConditionResult, EvalResults, MissionId } from "../types/mission";
+import type { EvalConditionResult, EvalView, MissionId } from "../types/mission";
 import { claims, score } from "../lib/claims";
 
 interface EvalStageProps {
-  evalResults: EvalResults;
+  evalResults: EvalView;
   onSelectMission: (missionId: MissionId) => void;
+  isAvailable: (missionId: MissionId) => boolean;
 }
+
+const PREREG_ARMS = ["A", "B0", "B1", "C", "D"] as const;
 
 interface RowSpec {
   key: "A" | "B0" | "B1" | "C" | "D";
@@ -68,11 +71,13 @@ const ACTION_SNIPPET = `- uses: Dewars30/remand@main
     replay-cmd: uv run pytest -q
     subq-api-key: \${{ secrets.SUBQ_API_KEY }}`;
 
-export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
+export function EvalStage({ evalResults, onSelectMission, isAvailable }: EvalStageProps) {
   const [copiedId, setCopiedId] = useState<"cli" | "action" | null>(null);
-  const m1 = evalResults.missions.mission_01_organic;
-  const m2 = evalResults.missions.mission_02_flip;
-  const m3 = evalResults.missions.mission_03_multihop_flip_v2;
+  // Exploratory (pre-registration) results: M01 and the retired M02 v1.
+  const m1 = evalResults.exploratory.mission_01_organic;
+  const m2 = evalResults.exploratory.mission_02_flip;
+  const preregIds = Object.keys(evalResults.prereg);
+  const pooled = evalResults.pooledAll;
   const m1C: EvalConditionResult | undefined = m1?.conditions.C;
   const cacheProbe = m1C?.prefix_cache_followup_probe;
 
@@ -105,7 +110,8 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           <code className="font-mono-tabular text-[14.5px] text-[var(--paper-ink)]">
             {evalResults.models.snap}
           </code>{" "}
-          benchmark runs: Diff-Only (<strong className="font-semibold">{score("A")}</strong>), BM25
+          exploratory runs (one run per cell, before pre-registration): Diff-Only (
+          <strong className="font-semibold">{score("A")}</strong>), BM25
           RAG (<strong className="font-semibold">{score("B0")}</strong>), Steelman 96K +{" "}
           <code className="font-mono-tabular text-[14.5px]">rg</code> (
           <strong className="font-semibold">{score("B1")}</strong>), and REMAND single-pass (
@@ -140,8 +146,9 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             96K + rg Agent accuracy ({score("B0")} BM25 RAG)
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Iterative grep matches REMAND on both published missions (M01–M02). Mission 03 v2 tests
-            a two-hop chain with no shared keywords; it is pre-registered and not yet run.
+            Exploratory runs: iterative grep matches REMAND on M01 and M02 v1 (now retired).
+            Pre-registered repeats on five missions, including a two-hop chain with no shared
+            keywords, are pending.
           </p>
         </div>
 
@@ -153,8 +160,8 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             REMAND single-pass SSA accuracy
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Catches the organic false green (HOLD 97%) and flips to SHIP (98%) when one synthetic
-            RFC supersedes the rule. Mission 03 v2 results will appear after its pre-registered run.
+            Exploratory runs: catches the organic false green (HOLD 97%) and flips to SHIP (98%)
+            when one synthetic RFC supersedes the rule (M02 v1, retired for its attribution).
           </p>
         </div>
       </div>
@@ -166,20 +173,17 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             <tr className="border-b border-[var(--paper-rule-strong)] text-[13.5px] font-semibold text-[var(--paper-ink)]">
               <th className="py-4 pr-6">Condition</th>
               <th className="px-4 py-4">Mission 01 (HOLD · Organic)</th>
-              <th className="px-4 py-4">Mission 02 (SHIP · Synthetic RFC)</th>
-              <th className="px-4 py-4">Mission 03 v2 (SHIP · Synthetic · pending)</th>
+              <th className="px-4 py-4">Mission 02 v1 (SHIP · Synthetic RFC · retired)</th>
               <th className="px-4 py-4">Context / Calls</th>
-              <th className="py-4 pl-4 text-right">Latency (M01 / M02 / M03)</th>
+              <th className="py-4 pl-4 text-right">Latency (M01 / M02 v1)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--paper-rule)] text-[14.5px]">
             {ROWS.map((row) => {
               const c1 = m1?.conditions[row.key];
               const c2 = m2?.conditions[row.key];
-              const c3 = m3?.conditions[row.key];
               const v1 = c1?.verdict?.verdict;
               const v2 = c2?.verdict?.verdict;
-              const v3 = c3?.verdict?.verdict;
 
               const contextLabel =
                 row.key === "B1"
@@ -227,33 +231,63 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
                       </div>
                     ) : null}
                   </td>
-                  <td className="px-4 py-5 align-top font-mono-tabular text-[13.5px]">
-                    <span className={`font-semibold ${verdictColor(v3, "SHIP")}`}>
-                      {v3 ?? "—"}
-                    </span>
-                    {c3?.verdict ? (
-                      <div className="mt-0.5 text-[12.5px] text-[var(--paper-ink-muted)]">
-                        conf {(c3.verdict.confidence * 100).toFixed(0)}%
-                        {row.key === "B1" ? ` (${c3.tool_turns_used} turns)` : ""}
-                      </div>
-                    ) : row.key === "D" ? (
-                      <div className="mt-0.5 text-[12.5px] text-[var(--paper-ink-muted)]">
-                        M01 ablation only
-                      </div>
-                    ) : null}
-                  </td>
                   <td className="px-4 py-5 align-top font-mono-tabular text-[13.5px] text-[var(--paper-ink-secondary)]">
                     {contextLabel}
                   </td>
                   <td className="py-5 pl-4 text-right align-top font-mono-tabular text-[13.5px] text-[var(--paper-ink-secondary)]">
-                    {fmtLatency(c1?.latency_ms)} / {fmtLatency(c2?.latency_ms)} /{" "}
-                    {fmtLatency(c3?.latency_ms)}
+                    {fmtLatency(c1?.latency_ms)} / {fmtLatency(c2?.latency_ms)}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+      </div>
+      <p className="mt-3 text-[13.5px] text-[var(--paper-ink-muted)]">
+        {evalResults.exploratoryNote} They are excluded from the pre-registered scorecard below.
+      </p>
+
+      {/* Pre-registered results (eval_results v2 aggregates) */}
+      <div className="mt-10 border-t border-[var(--paper-rule)] pt-8">
+        <h2 className="text-[18px] font-semibold text-[var(--paper-ink)]">Pre-registered runs</h2>
+        {preregIds.length === 0 ? (
+          <p className="mt-2 text-[14.5px] text-[var(--paper-ink-secondary)]">
+            None yet. Results for every pre-registered mission and arm, including losses and
+            failed runs, appear here after the runs.
+          </p>
+        ) : (
+          <table className="mt-4 w-full min-w-[640px] border-collapse text-left text-[14px]">
+            <thead>
+              <tr className="border-b border-[var(--paper-rule-strong)] font-semibold text-[var(--paper-ink)]">
+                <th className="py-3 pr-4">Arm</th>
+                <th className="px-4 py-3 text-right">Correct</th>
+                <th className="px-4 py-3 text-right">Mean conf</th>
+                <th className="px-4 py-3 text-right">False SHIP</th>
+                <th className="px-4 py-3 text-right">Abstain</th>
+                <th className="py-3 pl-4 text-right">Errors</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--paper-rule)] font-mono-tabular">
+              {PREREG_ARMS.filter((arm) => pooled[arm]).map((arm) => {
+                const g = pooled[arm];
+                return (
+                  <tr key={arm}>
+                    <td className="py-3 pr-4 font-semibold">{arm}</td>
+                    <td className="px-4 py-3 text-right">
+                      {g.k_correct}/{g.n_ok}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {g.mean_confidence === null ? "—" : g.mean_confidence.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-right">{g.false_ship}</td>
+                    <td className="px-4 py-3 text-right">{g.abstain}</td>
+                    <td className="py-3 pl-4 text-right">{g.n_error + g.n_aborted}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
 
       {/* Subquadratic Core Architecture Proofs */}
@@ -431,15 +465,16 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           </button>
           <button
             type="button"
-            onClick={() => onSelectMission("mission_02_flip")}
+            hidden={!isAvailable("mission_02_flip_v2")}
+            onClick={() => onSelectMission("mission_02_flip_v2")}
             className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-ink)] bg-white px-4 py-2.5 text-[14px] font-semibold text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
           >
-            <span>Play Mission 02: Synthetic RFC Flip</span>
+            <span>Play Mission 02 v2: Synthetic RFC Flip</span>
             <ArrowRight className="h-4 w-4" />
           </button>
           <button
             type="button"
-            hidden={!m3}
+            hidden={!isAvailable("mission_03_multihop_flip_v2")}
             onClick={() => onSelectMission("mission_03_multihop_flip_v2")}
             className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--subq-cobalt)] bg-[var(--subq-cobalt-soft)] px-4 py-2.5 text-[14px] font-semibold text-[var(--subq-cobalt)] transition-colors hover:bg-white"
           >

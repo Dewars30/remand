@@ -1,5 +1,5 @@
 export type LayerName = "L1_REPO" | "L2_GOVERNANCE" | "L3_TRAJECTORY" | "L4_HANDOFF";
-export type MissionId = "mission_01_organic" | "mission_02_flip" | "mission_03_multihop_flip_v2";
+export type MissionId = "mission_01_organic" | "mission_02_flip_v2" | "mission_03_multihop_flip_v2";
 export type VerdictLabel = "SHIP" | "HOLD" | "ABSTAIN";
 export type EvidenceSlot =
   | "ORIGINAL_COMMITMENT"
@@ -243,20 +243,75 @@ export interface EvalConditionResult {
   } | null;
 }
 
-export interface EvalResults {
+/** One mission in the v1 scorecard (exploratory runs, before pre-registration). */
+export interface EvalMissionV1 {
+  ground_truth: VerdictLabel;
+  controlled_counterfactual: boolean;
+  unique_tokens_total: number;
+  layer_unique_tokens: Record<LayerName, number>;
+  prefix_sha256: string;
+  conditions: Record<string, EvalConditionResult>;
+}
+
+export interface EvalResultsV1 {
   schema_version: string;
   models: { savant: string; snap: string };
-  missions: Record<
-    string,
-    {
-      ground_truth: VerdictLabel;
-      controlled_counterfactual: boolean;
-      unique_tokens_total: number;
-      layer_unique_tokens: Record<LayerName, number>;
-      prefix_sha256: string;
-      conditions: Record<string, EvalConditionResult>;
-    }
-  >;
+  missions: Record<string, EvalMissionV1>;
+}
+
+/** Pre-registered aggregate for one arm (eval_results v2, `ArmAggregate`). */
+export interface ArmAggregate {
+  n_ok: number;
+  n_error: number;
+  n_aborted: number;
+  k_correct: number;
+  accuracy: number | null;
+  mean_confidence: number | null;
+  false_ship: number;
+  false_hold: number;
+  abstain: number;
+  brier: number | null;
+  mean_cost_usd: number | null;
+  mean_latency_ms: number | null;
+}
+
+export interface MissionResultV2 {
+  mission_id: string;
+  ground_truth: VerdictLabel;
+  organic: boolean;
+  controlled_counterfactual: boolean;
+  label: string;
+  status: "active" | "retired";
+  unique_tokens_total: number;
+  arms: Record<string, { aggregate: ArmAggregate }>;
+}
+
+export interface RetiredEntry {
+  retired_id: string;
+  source_schema_version: string;
+  reason: string;
+  retired_at: string;
+  payload: Record<string, unknown>;
+}
+
+export interface EvalResultsV2 {
+  schema_version: string;
+  generated_at: string;
+  models: { savant: string; snap: string };
+  arms: Record<string, string>;
+  missions: Record<string, MissionResultV2>;
+  pooled: Partial<Record<"all" | "organic", Record<string, ArmAggregate>>>;
+  retired: RetiredEntry[];
+}
+
+/** What the site renders: exploratory (v1) and pre-registered (v2) results, kept apart. */
+export interface EvalView {
+  models: { savant: string; snap: string };
+  exploratory: Record<string, EvalMissionV1>;
+  exploratoryNote: string;
+  prereg: Record<string, MissionResultV2>;
+  pooledAll: Record<string, ArmAggregate>;
+  retiredIds: string[];
 }
 
 export type SimulatorPhase = "preflight" | "sweeping" | "revealed";
