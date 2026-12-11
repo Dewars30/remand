@@ -72,3 +72,14 @@ The three later records share no identifier with the diff, so a keyword search f
 - **Size cap:** if the bundle would exceed 3.5M `o200k_base` tokens, the oldest L2 items are dropped first. The count is recorded in the manifest's `l2_policy` block.
 - **Fetching:** `gh api`, paged and cached under `data/raw/github_cache`.
 - **Code:** `src/remand/bundle/l2_policy_v2.py`.
+
+## Run provenance notes
+
+**Part 2 harness commits (`prereg2-E6`, `prereg2-E4b`, `prereg2-E8`).** [PREREG part 2](../experiments/PREREG_part2.md) froze the harness at `f3f875d` and was committed at `f0ca647`. The part-2 chain runs one `remand eval` process per pass and per run, and each records `git rev-parse HEAD` when it starts. Later commits on this branch add only builders, bundle manifests and docs: the E6 `_l2v2` builder (`cf925c7`), this note, and part 3. So **the recorded harness commit can differ between part-2 calls.**
+
+These are unchanged across all part-2 calls, and every checkpoint records them:
+- the prompt bundle, `v2`, `2dc24498…`;
+- the C_NEEDLE extension, `c_needle_v1`, `096d066f…`;
+- every mission's bundle prefix SHA-256.
+
+**The `+dirty` suffix.** It comes only from `data/public/eval_results.json`, which each `remand eval` pass rewrites when it finishes. No source, prompt or mission file is modified while a run is in flight.
