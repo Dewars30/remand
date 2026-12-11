@@ -1,0 +1,327 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "bc1e95d6da3a73cb65a22b71155c08bf06fe761861350a2d91848ce10c441d4b",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg1-E1-E5",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 180,
+    "analysis_version": "1"
+  },
+  "data": [
+    {
+      "arm": "SNAP_L234",
+      "label": "SNAP_L234",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 15,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.7961,
+        1.0
+      ],
+      "false_ship": 0,
+      "false_hold": 0,
+      "abstain": 0,
+      "brier": 0.0429,
+      "mean_confidence": 0.8277,
+      "mean_input_tokens": 176946,
+      "mean_cost_usd": 0.007078
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "label": "ENSEMBLE_HOLD*",
+      "exploratory": true,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 14,
+      "accuracy": 0.9333,
+      "accuracy_ci95": [
+        0.7018,
+        0.9881
+      ],
+      "false_ship": 0,
+      "false_hold": 1,
+      "abstain": 0,
+      "brier": 0.086,
+      "mean_confidence": 0.7929,
+      "mean_input_tokens": 1576190,
+      "mean_cost_usd": 0.141927
+    },
+    {
+      "arm": "S_L234",
+      "label": "S_L234",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 14,
+      "accuracy": 0.9333,
+      "accuracy_ci95": [
+        0.7018,
+        0.9881
+      ],
+      "false_ship": 1,
+      "false_hold": 0,
+      "abstain": 0,
+      "brier": 0.0798,
+      "mean_confidence": 0.8313,
+      "mean_input_tokens": 157794,
+      "mean_cost_usd": 0.02013
+    },
+    {
+      "arm": "C",
+      "label": "C",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 13,
+      "accuracy": 0.8667,
+      "accuracy_ci95": [
+        0.6212,
+        0.9626
+      ],
+      "false_ship": 1,
+      "false_hold": 1,
+      "abstain": 0,
+      "brier": 0.1088,
+      "mean_confidence": 0.8067,
+      "mean_input_tokens": 1399244,
+      "mean_cost_usd": 0.134849
+    },
+    {
+      "arm": "S_FULL",
+      "label": "S_FULL",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 12,
+      "accuracy": 0.8,
+      "accuracy_ci95": [
+        0.5481,
+        0.9295
+      ],
+      "false_ship": 3,
+      "false_hold": 0,
+      "abstain": 0,
+      "brier": 0.1113,
+      "mean_confidence": 0.8187,
+      "mean_input_tokens": 1302717,
+      "mean_cost_usd": 0.12166
+    },
+    {
+      "arm": "C_L234",
+      "label": "C_L234",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 11,
+      "accuracy": 0.7333,
+      "accuracy_ci95": [
+        0.4805,
+        0.891
+      ],
+      "false_ship": 1,
+      "false_hold": 2,
+      "abstain": 1,
+      "brier": 0.1802,
+      "mean_confidence": 0.814,
+      "mean_input_tokens": 1480628,
+      "mean_cost_usd": 0.041968
+    },
+    {
+      "arm": "B1",
+      "label": "B1",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 8,
+      "accuracy": 0.5333,
+      "accuracy_ci95": [
+        0.3012,
+        0.7519
+      ],
+      "false_ship": 2,
+      "false_hold": 3,
+      "abstain": 2,
+      "brier": 0.3119,
+      "mean_confidence": 0.834,
+      "mean_input_tokens": 156605,
+      "mean_cost_usd": 0.011203
+    },
+    {
+      "arm": "S_L14",
+      "label": "S_L14",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 6,
+      "accuracy": 0.4,
+      "accuracy_ci95": [
+        0.1982,
+        0.6425
+      ],
+      "false_ship": 1,
+      "false_hold": 4,
+      "abstain": 4,
+      "brier": 0.4043,
+      "mean_confidence": 0.8153,
+      "mean_input_tokens": 1147572,
+      "mean_cost_usd": 0.108969
+    },
+    {
+      "arm": "D",
+      "label": "D",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 5,
+      "accuracy": 0.3333,
+      "accuracy_ci95": [
+        0.1518,
+        0.5829
+      ],
+      "false_ship": 2,
+      "false_hold": 4,
+      "abstain": 4,
+      "brier": 0.4595,
+      "mean_confidence": 0.806,
+      "mean_input_tokens": 1234452,
+      "mean_cost_usd": 0.117478
+    },
+    {
+      "arm": "B0",
+      "label": "B0",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 1,
+      "accuracy": 0.0667,
+      "accuracy_ci95": [
+        0.0119,
+        0.2982
+      ],
+      "false_ship": 0,
+      "false_hold": 0,
+      "abstain": 14,
+      "brier": 0.5184,
+      "mean_confidence": 0.7307,
+      "mean_input_tokens": 8696,
+      "mean_cost_usd": 0.003725
+    },
+    {
+      "arm": "A",
+      "label": "A",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 0,
+      "accuracy": 0.0,
+      "accuracy_ci95": [
+        0.0,
+        0.2039
+      ],
+      "false_ship": 0,
+      "false_hold": 0,
+      "abstain": 15,
+      "brier": 0.5334,
+      "mean_confidence": 0.6453,
+      "mean_input_tokens": 2648,
+      "mean_cost_usd": 0.001926
+    },
+    {
+      "arm": "D_TOLD",
+      "label": "D_TOLD",
+      "exploratory": false,
+      "n": 15,
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "k_correct": 0,
+      "accuracy": 0.0,
+      "accuracy_ci95": [
+        0.0,
+        0.2039
+      ],
+      "false_ship": 0,
+      "false_hold": 0,
+      "abstain": 15,
+      "brier": 0.4418,
+      "mean_confidence": 0.5947,
+      "mean_input_tokens": 1234567,
+      "mean_cost_usd": 0.12539
+    }
+  ]
+}

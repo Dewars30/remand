@@ -1,0 +1,87 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "bc1e95d6da3a73cb65a22b71155c08bf06fe761861350a2d91848ce10c441d4b",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg1-E1-E5",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 180,
+    "analysis_version": "1"
+  },
+  "data": [
+    {
+      "arm": "SNAP_L234",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.0429
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "exploratory": true,
+      "n": 15,
+      "brier": 0.086
+    },
+    {
+      "arm": "S_L234",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.0798
+    },
+    {
+      "arm": "C",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.1088
+    },
+    {
+      "arm": "S_FULL",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.1113
+    },
+    {
+      "arm": "C_L234",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.1802
+    },
+    {
+      "arm": "B1",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.3119
+    },
+    {
+      "arm": "S_L14",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.4043
+    },
+    {
+      "arm": "D",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.4595
+    },
+    {
+      "arm": "B0",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.5184
+    },
+    {
+      "arm": "A",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.5334
+    },
+    {
+      "arm": "D_TOLD",
+      "exploratory": false,
+      "n": 15,
+      "brier": 0.4418
+    }
+  ]
+}

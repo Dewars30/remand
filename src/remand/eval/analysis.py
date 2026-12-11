@@ -526,7 +526,7 @@ def plot_context_length(rows: list[dict[str, Any]], path: Path) -> None:
         )
     ax.set_xscale("log")
     ax.set_ylim(-0.05, 1.25)
-    ax.set_xlim(right=max(max(1, r["mean_input_tokens"]) for r in rows) * 3)
+    ax.set_xlim(right=max(max(1, r["mean_input_tokens"]) for r in rows) * 5)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0%", "25%", "50%", "75%", "100%"])
     ax.set_xlabel("mean input tokens (Savant + Snap)", fontsize=9, color=INK_2)
     _save(fig, path)
