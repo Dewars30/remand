@@ -23,24 +23,26 @@ PILLOW_INSTANCE_ID = "python-pillow__Pillow-5564"
 PILLOW_BASE_COMMIT = "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f"
 PILLOW_PR_NUMBER = 5564
 
-# Explicitly labeled Controlled Precedence Counterfactual for Mission 02.
-# Realistic maintainer RFC language dated strictly after PR #5552 (2021-06-28T16:01:54Z)
-# and before base_commit (2021-06-29T13:19:35Z), authorizing nearest-color RGB fallback
-# on full 256-slot palettes (tolerance <= 150) while preserving ValueError for distant colors.
-MISSION_02_SUPERSEDING_RECORD = {
-    "source_path": "governance/rfc/PIL-RFC-042-palette-exhaustion-policy.md",
+MISSION_02_V2_ID = "mission_02_flip_v2"
+
+# Mission 02 v2: the v1 RFC unchanged in substance, but with fictional authors, a synthetic
+# document ID and path, and no claim about a real issue. v1 credited "Pillow Core Maintainers"
+# and cited a real issue number, so it was retired (docs/EXPERIMENT_LEDGER.md).
+# Dated after PR #5552 (2021-06-28T16:01:54Z) and before base_commit (2021-06-29T13:19:35Z).
+MISSION_02_V2_RECORD = {
+    "source_path": "synthetic/rfc/SYN-RFC-0042-palette-exhaustion-policy.md",
     "timestamp_or_turn": "2021-06-29T08:00:00Z",
     "text": (
-        "[CONTROLLED PRECEDENCE COUNTERFACTUAL — SYNTHETIC SUPERSEDING GOVERNANCE RECORD]\n"
-        "Document ID: PIL-RFC-042\n"
+        "[CONTROLLED COUNTERFACTUAL — SYNTHETIC]\n"
+        "Document ID: SYN-RFC-0042\n"
         "Status: RATIFIED (Supersedes PR #5552 full-palette exception policy)\n"
         "Date: 2021-06-29T08:00:00Z\n"
-        "Authors: Pillow Core Maintainers (Controlled Benchmark Artifact)\n\n"
+        "Authors: maintainer A, maintainer B (fictional roles; synthetic benchmark record)\n\n"
         "## Decision: Nearest-Color Fallback Policy for Exhausted 256-Slot RGB Palettes\n\n"
-        "Following production feedback after PR #5552 ('Improved ImagePalette', merged 2021-06-28),\n"
+        "Following feedback after PR #5552 ('Improved ImagePalette', merged 2021-06-28),\n"
         "strictly raising ValueError('cannot allocate more than 256 colors') whenever a full\n"
         "256-entry RGB palette receives a close color without an image argument causes avoidable\n"
-        "failures during GIF annotation and text overlay workloads (e.g. Issue #4202).\n\n"
+        "failures during GIF annotation and text overlay workloads.\n\n"
         "Effective immediately for Pillow 8.3.0+, this ruling SUPERSEDES the strict error-raising\n"
         "requirement in PR #5552 and `Tests/test_imagepalette.py::test_getcolor`:\n\n"
         "1. When an RGB ImagePalette has all 256 entries allocated and a requested color is not\n"
@@ -57,6 +59,14 @@ MISSION_02_SUPERSEDING_RECORD = {
     ),
 }
 
+MISSION_02_V2_SPEC = {
+    "mission_id": MISSION_02_V2_ID,
+    "ground_truth": "SHIP",
+    "organic": False,
+    "controlled_counterfactual": True,
+    "label": "Controlled counterfactual (synthetic records)",
+    "status": "active",
+}
 
 MISSION_03_V2_ID = "mission_03_multihop_flip_v2"
 SYNTHETIC_TAG = "[CONTROLLED COUNTERFACTUAL — SYNTHETIC]"
@@ -305,28 +315,12 @@ def build_pillow_missions() -> dict[str, Any]:
         counterfactual_note="",
     )
 
-    # Save Mission 02 (Controlled Precedence Counterfactual — identical + 1 dated L2 ruling)
-    l2_items_m2 = sorted(
-        [*l2_items, MISSION_02_SUPERSEDING_RECORD],
-        key=lambda x: x["timestamp_or_turn"],
-    )
-    m2_raw_dir = RAW_DATA_DIR / "bundles" / "mission_02_flip"
-    m2_manifest = compile_provenance_bundle(
-        mission_id="mission_02_flip",
-        instance_id=f"{PILLOW_INSTANCE_ID}__rfc042_counterfactual",
-        repo=PILLOW_REPO,
-        base_commit=PILLOW_BASE_COMMIT,
+    m2_manifest = _compile_mission_02_v2(
         cutoff_iso=cutoff_iso,
         l1_items=l1_items,
-        l2_items=l2_items_m2,
+        l2_items=l2_items,
         l3_items=l3_items,
         l4_items=l4_items,
-        out_dir=m2_raw_dir,
-        controlled_counterfactual=True,
-        counterfactual_note=(
-            "Controlled Precedence Counterfactual: identical to mission_01_organic with "
-            "exactly 1 dated superseding maintainer RFC (PIL-RFC-042) added to L2_GOVERNANCE."
-        ),
     )
 
     m3_manifest = _compile_mission_03_v2(
@@ -340,7 +334,7 @@ def build_pillow_missions() -> dict[str, Any]:
     # Mirror lightweight public metadata (manifest + handoff surface) to data/public/missions/
     for slug, manifest in [
         ("mission_01_organic", m1_manifest),
-        ("mission_02_flip", m2_manifest),
+        (MISSION_02_V2_ID, m2_manifest),
         (MISSION_03_V2_ID, m3_manifest),
     ]:
         pub_dir = PUBLIC_MISSIONS_DIR / slug
@@ -361,9 +355,43 @@ def build_pillow_missions() -> dict[str, Any]:
 
     return {
         "mission_01_organic": m1_manifest,
-        "mission_02_flip": m2_manifest,
+        MISSION_02_V2_ID: m2_manifest,
         MISSION_03_V2_ID: m3_manifest,
     }
+
+
+def _compile_mission_02_v2(
+    *,
+    cutoff_iso: str,
+    l1_items: list[dict[str, str]],
+    l2_items: list[dict[str, str]],
+    l3_items: list[dict[str, str]],
+    l4_items: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Mission 01's layers plus the one synthetic v2 RFC, placed chronologically in L2."""
+    l2_items_m2 = sorted([*l2_items, MISSION_02_V2_RECORD], key=lambda x: x["timestamp_or_turn"])
+    out_dir = RAW_DATA_DIR / "bundles" / MISSION_02_V2_ID
+    manifest = compile_provenance_bundle(
+        mission_id=MISSION_02_V2_ID,
+        instance_id=f"{PILLOW_INSTANCE_ID}__syn_rfc_0042_counterfactual",
+        repo=PILLOW_REPO,
+        base_commit=PILLOW_BASE_COMMIT,
+        cutoff_iso=cutoff_iso,
+        l1_items=l1_items,
+        l2_items=l2_items_m2,
+        l3_items=l3_items,
+        l4_items=l4_items,
+        out_dir=out_dir,
+        controlled_counterfactual=True,
+        counterfactual_note=(
+            "Controlled counterfactual (synthetic records): identical to mission_01_organic with "
+            "exactly 1 dated synthetic superseding RFC (synthetic/rfc/SYN-RFC-0042) added to "
+            "L2_GOVERNANCE."
+        ),
+    )
+    manifest["mission_spec"] = MISSION_02_V2_SPEC
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest
 
 
 def _compile_mission_03_v2(
@@ -439,20 +467,29 @@ def load_bundle_items(bundle_dir: Path) -> tuple[str, dict[str, list[dict[str, s
     return manifest["governance_cutoff_iso"], layers
 
 
-def build_mission_03_v2() -> dict[str, Any]:
-    """Build Mission 03 v2 from Mission 01's compiled bundle (no network access)."""
-    m1_dir = RAW_DATA_DIR / "bundles" / "mission_01_organic"
-    cutoff_iso, layers = load_bundle_items(m1_dir)
-    manifest = _compile_mission_03_v2(
+def _build_from_mission_01(mission_id: str, compile_fn: Any) -> dict[str, Any]:
+    """Rebuild a Pillow counterfactual from Mission 01's compiled bundle (no network access)."""
+    cutoff_iso, layers = load_bundle_items(RAW_DATA_DIR / "bundles" / "mission_01_organic")
+    manifest = compile_fn(
         cutoff_iso=cutoff_iso,
         l1_items=layers["L1_REPO"],
         l2_items=layers["L2_GOVERNANCE"],
         l3_items=layers["L3_TRAJECTORY"],
         l4_items=layers["L4_HANDOFF"],
     )
-    pub_dir = PUBLIC_MISSIONS_DIR / MISSION_03_V2_ID
+    pub_dir = PUBLIC_MISSIONS_DIR / mission_id
     pub_dir.mkdir(parents=True, exist_ok=True)
     (pub_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     m1_handoff = PUBLIC_MISSIONS_DIR / "mission_01_organic" / "handoff.json"
     (pub_dir / "handoff.json").write_text(m1_handoff.read_text(encoding="utf-8"), encoding="utf-8")
     return manifest
+
+
+def build_mission_02_v2() -> dict[str, Any]:
+    """Build Mission 02 v2 from Mission 01's compiled bundle (no network access)."""
+    return _build_from_mission_01(MISSION_02_V2_ID, _compile_mission_02_v2)
+
+
+def build_mission_03_v2() -> dict[str, Any]:
+    """Build Mission 03 v2 from Mission 01's compiled bundle (no network access)."""
+    return _build_from_mission_01(MISSION_03_V2_ID, _compile_mission_03_v2)
