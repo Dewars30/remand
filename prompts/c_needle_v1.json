@@ -1,0 +1,14 @@
+{
+  "arms": {
+    "C_NEEDLE": "ce05eef1ae81585ce8add81eccb649753aee5497b3b50c9884d3714427a51a34"
+  },
+  "bundle_sha256": "096d066fd0fa6f3c66a9357d8d4e29d14798a1adbe9a3c5733cae951d7c11117",
+  "components": {
+    "C_NEEDLE_INSTRUCTIONS": "52d8a66fdb51ec875da2c02b46df06058ccffaeb882358ccb2a4723a6fa3f414",
+    "GREP_PARAMS": "75d75982eeac3a239db03886062b35a148ceb9f644f870becb22fff0198854f5",
+    "SNAP_FOCUS_INSTRUCTIONS": "54c3e03ba86ccf5288cfa0fb0c7016d3e46c046df3a9c35be29ce2a158d1226d",
+    "SNAP_STATE_HEADER": "6c24094edfacb2d2ce2ace80cb8a3f454458c86a6f4313f91159a51a8d9fb75e"
+  },
+  "extends": "v2",
+  "prompt_version": "c_needle_v1"
+}

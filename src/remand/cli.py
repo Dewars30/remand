@@ -290,14 +290,23 @@ def prompts(
     write: bool = typer.Option(False, "--write", help="Write prompts/<version>.json."),
 ) -> None:
     """Print the prompt version and hashes (component + per-arm rendered request). No API calls."""
-    from remand.eval.benchmark import PROMPT_HASHES_PATH, prompt_manifest
+    from remand.eval.benchmark import (
+        NEEDLE_PROMPT_HASHES_PATH,
+        PROMPT_HASHES_PATH,
+        needle_prompt_manifest,
+        prompt_manifest,
+    )
 
-    text = json.dumps(prompt_manifest(), indent=2, sort_keys=True) + "\n"
-    if write:
-        PROMPT_HASHES_PATH.parent.mkdir(parents=True, exist_ok=True)
-        PROMPT_HASHES_PATH.write_text(text, encoding="utf-8")
-        console.print(f"wrote {PROMPT_HASHES_PATH}")
-    console.print(text)
+    for path, manifest in (
+        (PROMPT_HASHES_PATH, prompt_manifest()),
+        (NEEDLE_PROMPT_HASHES_PATH, needle_prompt_manifest()),
+    ):
+        text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        if write:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            console.print(f"wrote {path}")
+        console.print(text)
 
 
 @app.command()
