@@ -34,9 +34,22 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --frozen
-      - run: uv run ruff check src tests
-      - run: uv run ruff format --check src tests
+      - run: uv run ruff check src tests scripts
+      - run: uv run ruff format --check src tests scripts
       - run: uv run pytest -q
+
+  claims-check:
+    name: Public Numbers Match Data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Re-render claims from data/public and fail on any drift
+        run: |
+          make claims
+          git diff --exit-code -- README.md docs/SUBMISSION.md web/src/claims.generated.json
 
   web:
     name: Web Typecheck & Build

@@ -28,6 +28,7 @@ import type {
   SimulatorPhase,
   SnapAuditSummary,
 } from "./types/mission";
+import { score } from "./lib/claims";
 
 type ActiveTab = MissionId | "eval";
 
@@ -461,8 +462,9 @@ export function App() {
                           Inspect all five verified evaluation conditions side by side.
                         </h3>
                         <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
-                          Compare Diff-Only (0/3), BM25 RAG (0/3), 96K + rg Agent (2/3), REMAND
-                          single-pass (3/3 + 99.997% cache reuse), and our L2 governance ablation.
+                          Compare Diff-Only ({score("A")}), BM25 RAG ({score("B0")}), 96K + rg Agent (
+                          {score("B1")}), REMAND single-pass ({score("C")}), and our L2 governance
+                          ablation.
                         </p>
                       </div>
                       <button
@@ -492,7 +494,7 @@ export function App() {
             <span>REMAND · Built for The Contextmaxxing Competition on SubQ Snap 1.3 &amp; Savant 1.4</span>
           </div>
           <div className="font-mono-tabular text-[13px]">
-            1,654,731 real tokens · 3/3 vs 2/3 96K+rg vs 0/3 BM25
+            REMAND {score("C")} · 96K+rg {score("B1")} · BM25 {score("B0")} on published missions
           </div>
         </div>
       </footer>

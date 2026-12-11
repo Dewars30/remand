@@ -172,7 +172,7 @@ export function PreFlightPaper({
           <div>
             <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--subq-emerald)]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>{handoff.checks_summary} · 13 passed in 0.07s</span>
+              <span>{handoff.checks_summary}</span>
             </div>
 
             <h2 className="font-display mt-3 text-[34px] leading-[1.08] text-[var(--paper-ink)]">

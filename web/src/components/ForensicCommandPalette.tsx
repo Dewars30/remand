@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import type { MissionBundle, MissionId, RetrievalOverlayMode } from "../types/mission";
+import { score } from "../lib/claims";
 
 interface ForensicCommandPaletteProps {
   open: boolean;
@@ -138,23 +139,23 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Optical Field: SubQ SSA single-pass sparse routing (3/3)</span>
+                  <span>Optical Field: SubQ SSA single-pass sparse routing ({score("C")})</span>
                 </Command.Item>
                 <Command.Item
-                  value="physics bm25 rag lexical echo failure 0/3"
+                  value="physics bm25 rag lexical echo failure"
                   onSelect={() => runAndClose(() => onSetPhysicsMode("b0_rag"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--subq-yellow-ink)]" />
-                  <span>Optical Field: BM25 Top-12 RAG lexical echo trap (0/3)</span>
+                  <span>Optical Field: BM25 Top-12 RAG lexical echo trap ({score("B0")})</span>
                 </Command.Item>
                 <Command.Item
-                  value="physics b1 96k rolling grep agent iterative 2/3"
+                  value="physics b1 96k rolling grep agent iterative"
                   onSelect={() => runAndClose(() => onSetPhysicsMode("b1_agent"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--paper-ink-secondary)]" />
-                  <span>Optical Field: 96K Rolling + rg Agent (2/3 — fails 2-hop gap)</span>
+                  <span>Optical Field: 96K Rolling + rg Agent ({score("B1")})</span>
                 </Command.Item>
                 <Command.Item
                   value="mission 01 organic false green pillow pr 5564"

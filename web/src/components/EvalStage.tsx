@@ -3,6 +3,7 @@ import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
 import type { EvalConditionResult, EvalResults, MissionId } from "../types/mission";
+import { claims, score } from "../lib/claims";
 
 interface EvalStageProps {
   evalResults: EvalResults;
@@ -104,11 +105,12 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           <code className="font-mono-tabular text-[14.5px] text-[var(--paper-ink)]">
             {evalResults.models.snap}
           </code>{" "}
-          benchmark runs: Diff-Only (<strong className="font-semibold">0/3</strong>), BM25 RAG (
-          <strong className="font-semibold">0/3</strong>), Steelman 96K +{" "}
+          benchmark runs: Diff-Only (<strong className="font-semibold">{score("A")}</strong>), BM25
+          RAG (<strong className="font-semibold">{score("B0")}</strong>), Steelman 96K +{" "}
           <code className="font-mono-tabular text-[14.5px]">rg</code> (
-          <strong className="font-semibold">2/3</strong> — fails Mission 03’s 2-hop vocabulary gap),
-          and REMAND single-pass (<strong className="font-semibold">3/3</strong>).
+          <strong className="font-semibold">{score("B1")}</strong>), and REMAND single-pass (
+          <strong className="font-semibold">{score("C")}</strong>). Every mission design we tried,
+          including losses, is in docs/EXPERIMENT_LEDGER.md.
         </p>
       </div>
 
@@ -132,10 +134,10 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
 
         <div>
           <div className="font-display text-[56px] leading-none text-[var(--subq-vermilion)]">
-            2 / 3
+            {score("B1")}
           </div>
           <div className="mt-2.5 text-[16px] font-semibold text-[var(--paper-ink)]">
-            96K + rg Agent accuracy (0 / 3 BM25 RAG)
+            96K + rg Agent accuracy ({score("B0")} BM25 RAG)
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
             Iterative grep matches REMAND on both published missions (M01–M02). Mission 03 v2 tests
@@ -145,7 +147,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
 
         <div>
           <div className="font-display text-[56px] leading-none text-[var(--subq-emerald)]">
-            3 / 3
+            {score("C")}
           </div>
           <div className="mt-2.5 text-[16px] font-semibold text-[var(--paper-ink)]">
             REMAND single-pass SSA accuracy
@@ -265,7 +267,9 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           </h3>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
             Snap 1.3 scores 27 structured predicates and 185 choice options in one call, placing
-            rank-1 on Turn 158 (61.6%) and rank-2 on Turn 159 (24.1%) before escalating cleanly.
+            rank-1 on {claims.snap_turns.top1.ref} ({(claims.snap_turns.top1.p * 100).toFixed(1)}%)
+            and rank-2 on {claims.snap_turns.top2.ref} (
+            {(claims.snap_turns.top2.p * 100).toFixed(1)}%) before escalating.
           </p>
         </div>
 

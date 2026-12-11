@@ -11,6 +11,7 @@ import type {
   SimulatorPhase,
   SnapAuditSummary,
 } from "../types/mission";
+import { score, turnRef } from "../lib/claims";
 
 interface SparseOpticalFieldProps {
   manifest: MissionManifest;
@@ -413,7 +414,7 @@ export function SparseOpticalField({
         ctx.font = '600 13px "Manrope", sans-serif';
         ctx.fillStyle = "#F5C518";
         ctx.fillText(
-          "BM25 Lexical Echo Trap: 0 chunks retrieved from L1 Repository or L2 Governance -> ABSTAIN (0/3)",
+          `BM25 Lexical Echo Trap: 0 chunks retrieved from L1 Repository or L2 Governance -> ABSTAIN (${score("B0")} overall)`,
           padX + 8,
           44,
         );
@@ -440,7 +441,7 @@ export function SparseOpticalField({
         ctx.font = '600 13px "Manrope", sans-serif';
         ctx.fillStyle = "#C4C4CC";
         ctx.fillText(
-          `96K Rolling + rg Agent: ${overlay.b1_iterative_agent.tool_turns_used} tool calls · ${overlay.b1_iterative_agent.verdict} (2/3 overall — fails 2-hop vocabulary gap)`,
+          `96K Rolling + rg Agent: ${overlay.b1_iterative_agent.tool_turns_used} tool calls · ${overlay.b1_iterative_agent.verdict} (${score("B1")} overall)`,
           padX + 8,
           44,
         );
@@ -606,11 +607,16 @@ export function SparseOpticalField({
       }
       ctx.globalAlpha = 1;
 
-      // Label the dominant Turn 158 peak cleanly
-      const peakX = padX + (158 / (totalTurns - 1)) * plotW;
+      // Label the two highest-probability turns from this mission's Snap posterior
+      const [top1, top2] = snap.turn_localization_top_k;
+      const peakTurn = top1 ? Number(top1.record_id.split("-")[1]) - 1 : 0;
+      const peakX = padX + (peakTurn / (totalTurns - 1)) * plotW;
       ctx.font = '500 12px "Roboto Mono", monospace';
       ctx.fillStyle = "#F5F5F2";
-      const labelText = "Turn 158 (L3-0159) · 61.6%  |  Turn 159 · 24.1%";
+      const labelText = [top1, top2]
+        .filter(Boolean)
+        .map((t) => `${turnRef(t.record_id)} · ${(t.probability * 100).toFixed(1)}%`)
+        .join("  |  ");
       const textW = ctx.measureText(labelText).width;
       ctx.fillText(labelText, Math.max(padX, Math.min(width - padX - textW, peakX - textW + 14)), 16);
 
@@ -762,9 +768,9 @@ export function SparseOpticalField({
           >
             {(
               [
-                ["none", "SubQ SSA (3/3)"],
-                ["b0_rag", "BM25 RAG (0/3)"],
-                ["b1_agent", "96K + rg (2/3)"],
+                ["none", `SubQ SSA (${score("C")})`],
+                ["b0_rag", `BM25 RAG (${score("B0")})`],
+                ["b1_agent", `96K + rg (${score("B1")})`],
               ] as [RetrievalOverlayMode, string][]
             ).map(([mode, label]) => {
               const active = physicsMode === mode;

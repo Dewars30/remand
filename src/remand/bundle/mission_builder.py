@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -171,6 +172,15 @@ def _fetch_pr_with_comments(repo: str, pr_number: int) -> dict[str, str] | None:
         "timestamp_or_turn": str(pr.get("merged_at") or pr.get("created_at") or ""),
         "text": "\n".join(parts),
     }
+
+
+_PYTEST_SUMMARY = re.compile(r"\b(\d+ (?:passed|failed)(?:, \d+ (?:passed|failed))* in [0-9.]+s)\b")
+
+
+def local_checks_summary(local_test_output: str) -> str:
+    """The agent's own last pytest summary line, e.g. "Agent's local pytest: 13 passed in 0.07s"."""
+    hits = _PYTEST_SUMMARY.findall(local_test_output)
+    return f"Agent's local pytest: {hits[-1]}" if hits else "Agent's local pytest: no summary line"
 
 
 def _extract_source_and_test_patch(full_patch: str) -> str:
@@ -342,7 +352,7 @@ def build_pillow_missions() -> dict[str, Any]:
                     "summary_markdown": handoff_msg,
                     "core_diff": clean_patch,
                     "local_test_output": last_pytest,
-                    "checks_summary": "12/12 local checks passed",
+                    "checks_summary": local_checks_summary(last_pytest),
                 },
                 indent=2,
             ),
