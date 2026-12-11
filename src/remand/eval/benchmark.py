@@ -454,13 +454,14 @@ def _record_xml(rec: dict[str, Any]) -> str:
     )
 
 
-def build_snap_l234_request(
-    records: list[dict[str, Any]], handoff_xml: str
-) -> tuple[str, dict[str, Any], int]:
-    """Return (state_text, questions, l2_option_count) for the Snap L2+L3+L4 variant."""
-    l2 = [r for r in records if r["layer"] == "L2_GOVERNANCE"]
-    l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
-    state_text = (
+# Snap over-window rule (PREREG part 3, E9). When the L2+L3+L4 state exceeds Snap's window, Snap
+# gets L4 + all of L3 + the most recent L2 records that fit ("Snap at window"); the cut is recorded.
+SNAP_WINDOW_RESERVE_TOKENS = 16_000
+SNAP_MAX_CHOICE_OPTIONS = 2_500
+
+
+def _snap_l234_state(l2: list[dict[str, Any]], l3: list[dict[str, Any]], handoff_xml: str) -> str:
+    return (
         "This record contains L2_GOVERNANCE, L3_TRAJECTORY and L4_HANDOFF only. "
         "L1_REPO (the repository source) is not included.\n\n"
         "=== L4 FINAL HANDOFF ===\n"
@@ -470,6 +471,68 @@ def build_snap_l234_request(
         + "\n\n=== L3 UNCOMPACTED AGENT TRAJECTORY ===\n"
         + "\n".join(_record_xml(r) for r in l3)
     )
+
+
+def fit_snap_l234_window(
+    records: list[dict[str, Any]], handoff_xml: str
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Return (l2_kept, cut). Under the window every L2 record is kept and nothing changes.
+
+    Over it (state > SNAP_MAX_CONTEXT_TOKENS, or more than SNAP_MAX_CHOICE_OPTIONS governing
+    options), L2 is walked newest -> oldest and records are kept while each record's XML plus its
+    joining newline fits SNAP_MAX_CONTEXT_TOKENS - SNAP_WINDOW_RESERVE_TOKENS - tokens(state with
+    no L2) and the options (kept L2 + the NONE option) stay within SNAP_MAX_CHOICE_OPTIONS. The
+    walk stops at the first record that does not fit, so the kept records are the newest run of
+    L2, in their original chronological order.
+    """
+    l2 = [r for r in records if r["layer"] == "L2_GOVERNANCE"]
+    l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
+    full_tokens = count_tokens(_snap_l234_state(l2, l3, handoff_xml))
+    cut: dict[str, Any] = {
+        "window_truncated": False,
+        "state_tokens_full": full_tokens,
+        "l2_records_total": len(l2),
+        "l2_records_cut": 0,
+        "l2_tokens_cut": 0,
+        "oldest_l2_kept": l2[0]["record_id"] if l2 else None,
+    }
+    if full_tokens <= SNAP_MAX_CONTEXT_TOKENS and len(l2) + 1 <= SNAP_MAX_CHOICE_OPTIONS:
+        return l2, cut
+    budget = (
+        SNAP_MAX_CONTEXT_TOKENS
+        - SNAP_WINDOW_RESERVE_TOKENS
+        - count_tokens(_snap_l234_state([], l3, handoff_xml))
+    )
+    kept: list[dict[str, Any]] = []
+    used = 0
+    for rec in reversed(l2):
+        cost = count_tokens(_record_xml(rec)) + 1
+        if used + cost > budget or len(kept) + 2 > SNAP_MAX_CHOICE_OPTIONS:
+            break
+        kept.append(rec)
+        used += cost
+    kept.reverse()
+    dropped = l2[: len(l2) - len(kept)]
+    cut.update(
+        window_truncated=True,
+        l2_records_cut=len(dropped),
+        l2_tokens_cut=sum(int(r.get("unique_tokens") or 0) for r in dropped),
+        oldest_l2_kept=kept[0]["record_id"] if kept else None,
+    )
+    return kept, cut
+
+
+def build_snap_l234_request(
+    records: list[dict[str, Any]], handoff_xml: str
+) -> tuple[str, dict[str, Any], int, dict[str, Any]]:
+    """Return (state_text, questions, l2_option_count, window_cut) for the Snap L2+L3+L4 variant.
+
+    Under Snap's window the request is byte-identical to the pre-E9 harness; over it, L2 is the
+    newest run that fits (see fit_snap_l234_window) and governing options come from it alone.
+    """
+    l2, cut = fit_snap_l234_window(records, handoff_xml)
+    l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
+    state_text = _snap_l234_state(l2, l3, handoff_xml)
     questions: dict[str, Any] = {
         **SNAP_L234_SHIP_LEANING,
         **SNAP_L234_HOLD_LEANING,
@@ -502,7 +565,7 @@ def build_snap_l234_request(
         ),
         "criteria": {r["record_id"]: None for r in l3},
     }
-    return state_text, questions, len(governing_options)
+    return state_text, questions, len(governing_options), cut
 
 
 def run_snap_l234(
@@ -511,9 +574,9 @@ def run_snap_l234(
     handoff_xml: str,
 ) -> SnapAuditSummary:
     """Spec 2.2: Snap 1.3 over L2+L3+L4 (fits 384K) with a balanced question set."""
-    state_text, questions, n_l2_options = build_snap_l234_request(records, handoff_xml)
+    state_text, questions, n_l2_options, cut = build_snap_l234_request(records, handoff_xml)
     state_tokens = count_tokens(state_text)
-    if state_tokens > SNAP_MAX_CONTEXT_TOKENS:
+    if state_tokens > SNAP_MAX_CONTEXT_TOKENS:  # guard: the fit leaves a reserve below this
         raise ValueError(
             f"Snap L2+L3+L4 state is {state_tokens:,} tokens, above the "
             f"{SNAP_MAX_CONTEXT_TOKENS:,}-token Snap context window."
@@ -570,6 +633,7 @@ def run_snap_l234(
         governing_record_top_k=_top(ans.get("governing_l2_record", {}), 12),
         verdict_probabilities=verdict_probs,
         top_verdict=top_verdict,
+        window_cut={**cut, "state_tokens_sent": state_tokens},
     )
 
 
@@ -1592,6 +1656,15 @@ ARMS["C_NEEDLE"] = (
     "E4 needle pass: L1 grep of changed identifiers + Snap focus choice -> Savant over full L1-L4"
 )
 EXTENSION_ARMS: dict[str, str] = {"C_NEEDLE": needle_pass.NEEDLE_PROMPT_VERSION}
+# Derived arms make no call: their verdicts are computed from component arms' checkpoints of the
+# same run_id and repeat when results are assembled. Asking for one runs its components.
+ENSEMBLE_RULE_VERSION = "ensemble_hold_v1"
+DERIVED_ARMS: dict[str, tuple[str, ...]] = {"ENSEMBLE_HOLD": ("SNAP_L234", "C")}
+ARMS["ENSEMBLE_HOLD"] = (
+    "Derived from SNAP_L234 + C of the same run and repeat, no extra calls: HOLD if either says "
+    "HOLD, SHIP only if both say SHIP, otherwise ABSTAIN"
+)
+RUNNABLE_ARMS: tuple[str, ...] = tuple(a for a in ARMS if a not in DERIVED_ARMS)
 DEFAULT_ARMS: tuple[str, ...] = ("A", "B0", "B1", "C", "D")
 CHECKPOINT_ROOT = RAW_DATA_DIR / "eval_checkpoints"
 EVAL_RESULTS_PATH = PUBLIC_DATA_DIR / "eval_results.json"
@@ -1681,10 +1754,20 @@ def _validate_arms(arms: tuple[str, ...] | list[str]) -> None:
         raise ValueError(f"Unknown arm(s) {unknown}; choose from {sorted(ARMS)}.")
 
 
+def expand_arms(arms: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """Replace each derived arm by its components (deduplicated, order kept)."""
+    out: list[str] = []
+    for arm in arms:
+        for a in DERIVED_ARMS.get(arm, (arm,)):
+            if a not in out:
+                out.append(a)
+    return tuple(out)
+
+
 def arms_for(spec: MissionSpec, opts: RunOptions) -> tuple[str, ...]:
     arms = tuple(opts.arms or spec.default_arms or DEFAULT_ARMS)
     _validate_arms(arms)
-    return arms
+    return expand_arms(arms)
 
 
 def _load_stage(
@@ -2069,10 +2152,14 @@ def _planned_calls(
         return [*steps, savant("", 0, B1_ROLLING_CAP - base)]
     if arm == "C":
         return [*snap("snap_trace", l3 + l4), savant("full", full_prefix, 2_000)]
+    # Over Snap's window the L2 is cut to fit (fit_snap_l234_window): at most window - reserve.
+    snap_l234 = l2 + l3 + l4
+    if snap_l234 > SNAP_MAX_CONTEXT_TOKENS:
+        snap_l234 = SNAP_MAX_CONTEXT_TOKENS - SNAP_WINDOW_RESERVE_TOKENS
     if arm == "C_L234":
-        return [*snap("snap_l234", l2 + l3 + l4), savant("full", full_prefix, 2_500)]
+        return [*snap("snap_l234", snap_l234), savant("full", full_prefix, 2_500)]
     if arm == "SNAP_L234":
-        return snap("snap_l234", l2 + l3 + l4)
+        return snap("snap_l234", snap_l234)
     if arm == "C_NEEDLE":
         # Snap sees the handoff plus capped grep excerpts; Savant adds the brief to the full prefix.
         needle_tokens = needle_pass.MAX_BRIEF_HIT_CHARS // 3
@@ -2245,6 +2332,98 @@ def _eval_run_from_checkpoint(data: dict[str, Any], path: Path, ground_truth: st
     )
 
 
+def ensemble_hold_vote(votes: list[tuple[str, float]]) -> tuple[str, float]:
+    """HOLD if any vote is HOLD, SHIP only if every vote is SHIP, otherwise ABSTAIN.
+
+    Confidence: the highest confidence among the HOLD (or ABSTAIN) votes; for SHIP, the lowest of
+    the SHIP votes, since SHIP needs every component to agree.
+    """
+    labels = [v for v, _ in votes]
+    if "HOLD" in labels:
+        return "HOLD", max(c for v, c in votes if v == "HOLD")
+    if labels and all(v == "SHIP" for v in labels):
+        return "SHIP", min(c for _, c in votes)
+    return "ABSTAIN", max((c for v, c in votes if v == "ABSTAIN"), default=0.0)
+
+
+def derived_prompt_sha(arm: str, component_shas: dict[str, str]) -> str:
+    """Prompt identity of a derived arm: its rule version plus each component's prompt identity."""
+    return _sha({"derived": arm, "rule": ENSEMBLE_RULE_VERSION, **component_shas})
+
+
+def derive_arm_runs(
+    arm: str, arm_runs: dict[str, list[EvalRun]], ground_truth: str
+) -> list[EvalRun]:
+    """One derived run per (run_id, repeat) in which every component arm was attempted.
+
+    Uses each component's `ok` run; if a component has only failed attempts, the derived run is
+    reported with that component's status, so missing verdicts are never silently dropped. No
+    API call is made: calls=0, and cost/latency/tokens are the components' sums.
+    """
+    components = DERIVED_ARMS[arm]
+    keys = {(r.run_id, r.repeat) for comp in components for r in arm_runs.get(comp, [])}
+    derived: list[EvalRun] = []
+    for run_id, repeat in sorted(keys):
+        picked: dict[str, EvalRun] = {}
+        for comp in components:
+            attempts = [
+                r for r in arm_runs.get(comp, []) if (r.run_id, r.repeat) == (run_id, repeat)
+            ]
+            ok = [r for r in attempts if r.status == "ok" and r.verdict is not None]
+            if ok:
+                picked[comp] = ok[-1]
+            elif attempts:
+                picked[comp] = max(attempts, key=lambda r: r.attempt)
+        if len(picked) < len(components):
+            continue  # a component was never run in this run_id/repeat: nothing to derive
+        parts = [picked[c] for c in components]
+        failed = [r for r in parts if r.status != "ok" or r.verdict is None]
+        common: dict[str, Any] = {
+            "run_id": run_id,
+            "repeat": repeat,
+            "attempt": 1,
+            "mission_id": parts[0].mission_id,
+            "arm": arm,
+            "prompt_tokens": sum(r.prompt_tokens for r in parts),
+            "cached_tokens": sum(r.cached_tokens for r in parts),
+            "completion_tokens": sum(r.completion_tokens for r in parts),
+            "snap_input_tokens": sum(r.snap_input_tokens for r in parts),
+            "calls": 0,
+            "latency_ms": round(sum(r.latency_ms for r in parts), 1),
+            "cost_usd": round(sum(r.cost_usd for r in parts), 6),
+            "started_at": min(r.started_at for r in parts),
+            "finished_at": max(r.finished_at for r in parts),
+            "harness_commit": ",".join(sorted({r.harness_commit for r in parts})),
+            "prompt_version": ",".join(sorted({r.prompt_version for r in parts})),
+            "prompt_bundle_sha256": derived_prompt_sha(
+                arm, {c: picked[c].prompt_bundle_sha256 for c in components}
+            ),
+            "derived_from": [r.checkpoint for r in parts],
+        }
+        if failed:
+            derived.append(
+                EvalRun(
+                    **common,
+                    status="aborted" if any(r.status == "aborted" for r in failed) else "error",
+                    error="; ".join(f"{r.arm}: {r.error or r.status}" for r in failed)[:2000],
+                )
+            )
+            continue
+        verdict, confidence = ensemble_hold_vote(
+            [(str(r.verdict), float(r.confidence or 0.0)) for r in parts]
+        )
+        derived.append(
+            EvalRun(
+                **common,
+                status="ok",
+                verdict=verdict,
+                confidence=round(confidence, 6),
+                correct=verdict == ground_truth,
+            )
+        )
+    return derived
+
+
 def aggregate_runs(
     runs: list[EvalRun], ground_truth: str, prompt_bundle_sha256: str | None = None
 ) -> ArmAggregate:
@@ -2371,6 +2550,10 @@ def build_eval_results_v2(results_path: Path | None = None) -> EvalResultsV2:
         spec = _spec(mission_id)
         if spec is None:
             continue
+        for derived_arm in DERIVED_ARMS:
+            derived = derive_arm_runs(derived_arm, runs[mission_id], spec.ground_truth)
+            if derived:
+                runs[mission_id][derived_arm] = derived
         manifest = manifests.get(mission_id) or {}
         arms: dict[str, ArmResult] = {}
         for arm, arm_runs in sorted(runs[mission_id].items()):
@@ -2698,15 +2881,28 @@ def full_prompt_manifest() -> dict[str, Any]:
     """v2 manifest (unchanged) plus every extension's hashes under `extensions`."""
     base = prompt_manifest()
     ext = needle_prompt_manifest()
-    return {
+    manifest: dict[str, Any] = {
         **base,
         "arms": {**base["arms"], **ext["arms"]},
         "extensions": {ext["prompt_version"]: ext},
+        "derived": {
+            arm: {"components": list(components), "rule_version": ENSEMBLE_RULE_VERSION}
+            for arm, components in DERIVED_ARMS.items()
+        },
     }
+    manifest["effective_sha256"] = {arm: effective_prompt_sha(manifest, arm) for arm in ARMS}
+    return manifest
 
 
 def effective_prompt_sha(prompts: dict[str, Any], arm: str) -> str:
-    """The prompt identity a run of `arm` is scored under: v2 bundle (+ its extension)."""
+    """The prompt identity a run of `arm` is scored under: v2 bundle (+ its extension).
+
+    A derived arm's identity combines its rule version with its components' identities.
+    """
+    if arm in DERIVED_ARMS:
+        return derived_prompt_sha(
+            arm, {c: effective_prompt_sha(prompts, c) for c in DERIVED_ARMS[arm]}
+        )
     version = EXTENSION_ARMS.get(arm)
     if version is None:
         return prompts["bundle_sha256"]
@@ -2728,7 +2924,7 @@ def request_leak_audit(mission_ids: list[str]) -> dict[str, list[str]]:
             needles = [n for n in (mission_id, str(ctx.manifest.get("instance_id") or "")) if n]
             hits: list[str] = []
             with tempfile.TemporaryDirectory() as tmp:
-                for arm in ARMS:
+                for arm in (a for a in ARMS if a not in DERIVED_ARMS):
                     capture = _CaptureClient()
                     _run_arm(capture, ctx, Path(tmp) / arm, arm, 1, RunOptions(run_id="leak-audit"))
                     rendered = json.dumps(capture.requests, ensure_ascii=False)

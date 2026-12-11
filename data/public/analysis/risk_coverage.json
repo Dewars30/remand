@@ -1,0 +1,472 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "bc1e95d6da3a73cb65a22b71155c08bf06fe761861350a2d91848ce10c441d4b",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg1-E1-E5",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 180,
+    "analysis_version": "1"
+  },
+  "data": {
+    "A": {
+      "n": 15,
+      "abstained": 15,
+      "aurc": null,
+      "points": []
+    },
+    "B0": {
+      "n": 15,
+      "abstained": 14,
+      "aurc": 0.0,
+      "points": [
+        {
+          "threshold": 0.82,
+          "coverage": 0.0667,
+          "risk": 0.0
+        }
+      ]
+    },
+    "B1": {
+      "n": 15,
+      "abstained": 2,
+      "aurc": 0.3715,
+      "points": [
+        {
+          "threshold": 0.95,
+          "coverage": 0.0667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.93,
+          "coverage": 0.1333,
+          "risk": 0.5
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.6,
+          "risk": 0.4444
+        },
+        {
+          "threshold": 0.87,
+          "coverage": 0.6667,
+          "risk": 0.4
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.7333,
+          "risk": 0.4545
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 0.8,
+          "risk": 0.4167
+        },
+        {
+          "threshold": 0.75,
+          "coverage": 0.8667,
+          "risk": 0.3846
+        }
+      ]
+    },
+    "C": {
+      "n": 15,
+      "abstained": 0,
+      "aurc": 0.0428,
+      "points": [
+        {
+          "threshold": 0.99,
+          "coverage": 0.0667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.96,
+          "coverage": 0.1333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.2667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.88,
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.4667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.5333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.77,
+          "coverage": 0.6,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.8,
+          "risk": 0.0833
+        },
+        {
+          "threshold": 0.71,
+          "coverage": 0.8667,
+          "risk": 0.1538
+        },
+        {
+          "threshold": 0.62,
+          "coverage": 0.9333,
+          "risk": 0.1429
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 1.0,
+          "risk": 0.1333
+        }
+      ]
+    },
+    "C_L234": {
+      "n": 15,
+      "abstained": 1,
+      "aurc": 0.1421,
+      "points": [
+        {
+          "threshold": 0.95,
+          "coverage": 0.1333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.94,
+          "coverage": 0.2667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.4,
+          "risk": 0.1667
+        },
+        {
+          "threshold": 0.83,
+          "coverage": 0.4667,
+          "risk": 0.1429
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.6667,
+          "risk": 0.2
+        },
+        {
+          "threshold": 0.78,
+          "coverage": 0.7333,
+          "risk": 0.1818
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.8667,
+          "risk": 0.2308
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 0.9333,
+          "risk": 0.2143
+        }
+      ]
+    },
+    "D": {
+      "n": 15,
+      "abstained": 4,
+      "aurc": 0.5848,
+      "points": [
+        {
+          "threshold": 0.93,
+          "coverage": 0.2,
+          "risk": 0.6667
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.4,
+          "risk": 0.5
+        },
+        {
+          "threshold": 0.87,
+          "coverage": 0.4667,
+          "risk": 0.5714
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.5333,
+          "risk": 0.625
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.6667,
+          "risk": 0.6
+        },
+        {
+          "threshold": 0.62,
+          "coverage": 0.7333,
+          "risk": 0.5455
+        }
+      ]
+    },
+    "D_TOLD": {
+      "n": 15,
+      "abstained": 15,
+      "aurc": null,
+      "points": []
+    },
+    "ENSEMBLE_HOLD": {
+      "n": 15,
+      "abstained": 0,
+      "aurc": 0.035,
+      "points": [
+        {
+          "threshold": 0.99,
+          "coverage": 0.0667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.96,
+          "coverage": 0.1333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.9573,
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.8831,
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.77,
+          "coverage": 0.4667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.6667,
+          "risk": 0.1
+        },
+        {
+          "threshold": 0.7129,
+          "coverage": 0.8667,
+          "risk": 0.0769
+        },
+        {
+          "threshold": 0.6688,
+          "coverage": 0.9333,
+          "risk": 0.0714
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 1.0,
+          "risk": 0.0667
+        }
+      ]
+    },
+    "SNAP_L234": {
+      "n": 15,
+      "abstained": 0,
+      "aurc": 0.0,
+      "points": [
+        {
+          "threshold": 0.9573,
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.9164,
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.8831,
+          "coverage": 0.6,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.7129,
+          "coverage": 0.8,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.6688,
+          "coverage": 1.0,
+          "risk": 0.0
+        }
+      ]
+    },
+    "S_FULL": {
+      "n": 15,
+      "abstained": 0,
+      "aurc": 0.0474,
+      "points": [
+        {
+          "threshold": 0.99,
+          "coverage": 0.0667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.2667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 0.4667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.84,
+          "coverage": 0.5333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.7333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.78,
+          "coverage": 0.8,
+          "risk": 0.0833
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.9333,
+          "risk": 0.1429
+        },
+        {
+          "threshold": 0.5,
+          "coverage": 1.0,
+          "risk": 0.2
+        }
+      ]
+    },
+    "S_L14": {
+      "n": 15,
+      "abstained": 4,
+      "aurc": 0.5092,
+      "points": [
+        {
+          "threshold": 0.94,
+          "coverage": 0.0667,
+          "risk": 1.0
+        },
+        {
+          "threshold": 0.93,
+          "coverage": 0.1333,
+          "risk": 0.5
+        },
+        {
+          "threshold": 0.88,
+          "coverage": 0.2667,
+          "risk": 0.5
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.3333,
+          "risk": 0.4
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.5333,
+          "risk": 0.375
+        },
+        {
+          "threshold": 0.74,
+          "coverage": 0.6,
+          "risk": 0.4444
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.6667,
+          "risk": 0.4
+        },
+        {
+          "threshold": 0.62,
+          "coverage": 0.7333,
+          "risk": 0.4545
+        }
+      ]
+    },
+    "S_L234": {
+      "n": 15,
+      "abstained": 0,
+      "aurc": 0.044,
+      "points": [
+        {
+          "threshold": 0.98,
+          "coverage": 0.0667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.97,
+          "coverage": 0.1333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.3333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.88,
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.5333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.6,
+          "risk": 0.1111
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.6667,
+          "risk": 0.1
+        },
+        {
+          "threshold": 0.78,
+          "coverage": 0.7333,
+          "risk": 0.0909
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.9333,
+          "risk": 0.0714
+        },
+        {
+          "threshold": 0.66,
+          "coverage": 1.0,
+          "risk": 0.0667
+        }
+      ]
+    }
+  }
+}

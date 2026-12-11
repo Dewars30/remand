@@ -10,7 +10,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 LayerName = Literal["L1_REPO", "L2_GOVERNANCE", "L3_TRAJECTORY", "L4_HANDOFF"]
 VerdictLabel = Literal["SHIP", "HOLD", "ABSTAIN"]
@@ -148,6 +148,14 @@ class SnapAuditSummary(StrictModel):
     governing_record_top_k: list[dict[str, Any]] = Field(default_factory=list)
     verdict_probabilities: dict[str, float] = Field(default_factory=dict)
     top_verdict: str = ""
+    window_cut: dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "l234 only: how the L2+L3+L4 state was fitted to Snap's window (window_truncated, "
+            "state_tokens_full, state_tokens_sent, l2_records_total, l2_records_cut, "
+            "l2_tokens_cut, oldest_l2_kept). Empty on checkpoints from before the E9 rule."
+        ),
+    )
 
 
 class ReplayStepResult(StrictModel):
@@ -255,11 +263,40 @@ class MissionSpec(StrictModel):
     retired_reason: str = ""
     perturbation: dict[str, Any] | None = Field(
         default=None,
-        description="Set on E7/E8 variants built from a parent mission; variants are never pooled.",
+        description=(
+            "Set on E7/E8 variants built from a parent mission; variants are never pooled. "
+            "Must carry `truth` (stated per twin at build time), equal to ground_truth."
+        ),
     )
     default_arms: list[str] = Field(default_factory=list)
     cache_probe_question: str = ""
     replay: ReplaySpec | None = None
+
+    @model_validator(mode="after")
+    def _perturbation_states_its_truth(self) -> MissionSpec:
+        # Every variant states its truth: `ground_truth` is required in its own spec (never
+        # inherited). Twins built by `remand perturb` also echo it as `perturbation.truth`; the
+        # E8 twins built by bundle/e8_builder.py do not. When both are present they must agree.
+        if self.perturbation is None or "truth" not in self.perturbation:
+            return self
+        truth = self.perturbation["truth"]
+        if truth != self.ground_truth:
+            raise ValueError(
+                f"{self.mission_id}: perturbation truth {truth!r} != ground_truth "
+                f"{self.ground_truth!r}."
+            )
+        return self
+        truth = self.perturbation.get("truth")
+        if truth is None:
+            raise ValueError(
+                f"{self.mission_id}: perturbation has no `truth`; every variant states its own."
+            )
+        if truth != self.ground_truth:
+            raise ValueError(
+                f"{self.mission_id}: perturbation truth {truth!r} != ground_truth "
+                f"{self.ground_truth!r}."
+            )
+        return self
 
 
 # ---------------------------------------------------------------------------
@@ -295,6 +332,10 @@ class EvalRun(StrictModel):
     prompt_bundle_sha256: str = ""
     checkpoint: str = ""
     checkpoint_sha256: str = ""
+    derived_from: list[str] = Field(
+        default_factory=list,
+        description="Derived arms only: the component checkpoints this verdict was computed from.",
+    )
     error: str = ""
 
 

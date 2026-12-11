@@ -22,8 +22,18 @@ def main() -> None:
     parser.add_argument(
         "--run-id", default=None, help="Only runs from this run_id (e.g. a PREREG run)."
     )
+    parser.add_argument(
+        "--exploratory",
+        default=None,
+        help="Comma list of arms to mark exploratory (default: the results file's derived arms).",
+    )
     args = parser.parse_args()
-    index = analyze(args.results, args.out, run_id=args.run_id)
+    exploratory = (
+        [a.strip() for a in args.exploratory.split(",") if a.strip()]
+        if args.exploratory is not None
+        else None
+    )
+    index = analyze(args.results, args.out, run_id=args.run_id, exploratory=exploratory)
     print(json.dumps(index, indent=2))
 
 

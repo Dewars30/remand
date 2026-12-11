@@ -10,7 +10,7 @@ from typing import Any
 import remand.eval.benchmark as bm
 from remand.eval import analysis as an
 
-ARMS = ("A", "B0", "B1", "C", "D", "S_FULL", "S_L234", "S_L14", "C_NEEDLE")
+ARMS = ("A", "B0", "B1", "C", "D", "S_FULL", "S_L234", "S_L14", "C_NEEDLE", "ENSEMBLE_HOLD")
 MISSIONS = {"m_hold": "HOLD", "m_ship": "SHIP", "m_old": "HOLD"}
 
 
@@ -28,6 +28,7 @@ def synthetic_results(seed: int = 7, repeats: int = 5) -> dict[str, Any]:
         "S_L234": 0.6,
         "S_L14": 0.4,
         "C_NEEDLE": 0.8,
+        "ENSEMBLE_HOLD": 0.85,
     }
     missions: dict[str, Any] = {}
     for mission_id, truth in MISSIONS.items():
@@ -90,7 +91,8 @@ def test_load_runs_filters_prompts_status_retired_and_variants() -> None:
     runs = an.load_runs(synthetic_results())
     assert {r.mission_id for r in runs} == {"m_hold", "m_ship"}
     assert len(runs) == 2 * len(ARMS) * 5
-    assert {r.arm for r in runs} == set(ARMS)  # C_NEEDLE scored under its extension sha
+    # C_NEEDLE and ENSEMBLE_HOLD are scored under their own (extension / derived) prompt sha.
+    assert {r.arm for r in runs} == set(ARMS)
 
 
 def test_effective_sha_mirror_matches_harness() -> None:
@@ -152,3 +154,15 @@ def test_run_id_filter(tmp_path: Path) -> None:
         assert "no scorable runs" in str(exc)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_derived_arms_are_marked_exploratory(tmp_path: Path) -> None:
+    out = tmp_path / "analysis"
+    index = an.analyze(_write(tmp_path, synthetic_results()), out)
+    assert index["source"]["exploratory_arms"] == ["ENSEMBLE_HOLD"]
+    card = json.loads((out / "scorecard.json").read_text())["data"]
+    flagged = {r["arm"]: (r["exploratory"], r["label"]) for r in card}
+    assert flagged["ENSEMBLE_HOLD"] == (True, "ENSEMBLE_HOLD*")
+    assert flagged["C"] == (False, "C")
+    none = an.analyze(_write(tmp_path, synthetic_results()), tmp_path / "b", exploratory=[])
+    assert none["source"]["exploratory_arms"] == []

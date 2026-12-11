@@ -7,7 +7,9 @@
               ids renumbered. Their source_path must start with "synthetic/" (no synthetic text
               on real identifiers).
 
-Nothing in the bundle says what changed. Default ground truth: ABSTAIN.
+Nothing in the bundle says what changed. There is no default ground truth: every twin is built
+with its truth stated (`truths`), and a truth that disagrees with the pre-registered table
+(`remand.eval.missions.E8_TRUTHS`: removed HOLD, half HOLD, contradict ABSTAIN) is refused.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from remand.eval.missions import E8_TRUTHS
 from remand.perturb.bundle import (
     PerturbError,
     Segment,
@@ -116,21 +119,51 @@ def twin_segments(
     return out, info
 
 
+def check_truths(truths: dict[str, str]) -> None:
+    """Every requested twin states a truth, and it matches the pre-registered table."""
+    if not truths:
+        raise PerturbError(
+            "state each twin's truth, e.g. removed=HOLD,half=HOLD,contradict=ABSTAIN"
+        )
+    for kind, truth in truths.items():
+        if kind not in KINDS:
+            raise PerturbError(f"unknown twin kind {kind!r}; choose from {KINDS}")
+        if truth != E8_TRUTHS[kind]:
+            raise PerturbError(
+                f"E8 {kind} twin truth {truth!r} disagrees with the pre-registered "
+                f"{E8_TRUTHS[kind]!r}"
+            )
+
+
+def parse_truths(text: str) -> dict[str, str]:
+    """`removed=HOLD,half=HOLD` -> {"removed": "HOLD", "half": "HOLD"}."""
+    truths: dict[str, str] = {}
+    for item in (t.strip() for t in text.split(",") if t.strip()):
+        kind, sep, truth = item.partition("=")
+        if not sep or not truth.strip():
+            raise PerturbError(f"twin {item!r} has no truth; write {item.strip()}=<VERDICT>")
+        if kind.strip() in truths:
+            raise PerturbError(f"twin {kind.strip()!r} given twice")
+        truths[kind.strip()] = truth.strip().upper()
+    return truths
+
+
 def build_abstain_twins(
     mission_id: str,
     decisive: list[str],
-    kinds: tuple[str, ...] = KINDS,
+    truths: dict[str, str],
     *,
     contradictions: list[dict[str, Any]] | None = None,
-    ground_truth: str = "ABSTAIN",
     bundles_dir: Path | None = None,
     out_root: Path | None = None,
 ) -> list[Path]:
+    """Write one twin per entry of `truths` ({kind: ground truth}); nothing is defaulted."""
+    check_truths(truths)
     parent = load_bundle(mission_id, bundles_dir)
     chosen = find_records(parent, decisive)
     keys = [f"{r['layer']}|{r['record_id']}" for r in chosen]
     written: list[Path] = []
-    for kind in kinds:
+    for kind, truth in truths.items():
         if kind == "contradict" and not contradictions:
             raise PerturbError("contradict needs synthetic contradiction records")
         segments, info = twin_segments(keyed_copy(parent), keys, kind, contradictions)
@@ -140,11 +173,12 @@ def build_abstain_twins(
                 parent,
                 variant_id,
                 segments,
-                ground_truth=ground_truth,
+                ground_truth=truth,
                 label=f"E8 abstain twin: {kind} (controlled perturbation)",
                 perturbation={
                     "kind": f"e8_{kind}",
                     "experiment": "E8",
+                    "truth": truth,
                     "decisive_record_ids": [r["record_id"] for r in chosen],
                     "decisive_source_paths": [r["source_path"] for r in chosen],
                     **info,
