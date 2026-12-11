@@ -429,7 +429,7 @@ def test_ablation_arms_omit_layers_silently(sandbox: Path) -> None:
     fake = FakeClient()
     bm.run_benchmark(
         [MISSION],
-        _opts(sandbox, "silent", arms=("S_FULL", "S_L234", "S_L14", "D", "D_TOLD")),
+        _opts(sandbox, "silent", arms=("A", "B0", "S_FULL", "S_L234", "S_L14", "D", "D_TOLD")),
         client_factory=lambda: fake,
     )
     full = fake.messages["S_FULL"]
@@ -444,21 +444,29 @@ def test_ablation_arms_omit_layers_silently(sandbox: Path) -> None:
         "S_L14": ("f must raise", "edit test"),
         "D_l2_ablation": ("f must raise",),
     }
-    for cond in ("S_L234", "S_L14", "D_l2_ablation"):
+    for cond in ("A_diff_only", "B0_topk_rag", "S_L234", "S_L14", "D_l2_ablation"):
         msgs = fake.messages[cond]
         request = json.dumps(msgs).lower()
-        assert (
-            "withheld" not in request
-            and "cannot verify" not in request
-            and "omitted" not in request
-        )
+        for told in (
+            "withheld",
+            "cannot verify",
+            "omitted",
+            "do not have",
+            "retrieved",
+            "top-",
+            "bm25",
+        ):
+            assert told not in request, (cond, told)
         assert msgs[0] == full[0], "same system prompt as the full arm"
         assert msgs[2] == full[2], "same user message as the full arm"
-        assert msgs[1]["content"].split("\n", 1)[0] == header, "same bundle header"
-        for text in expected_present[cond]:
+        assert msgs[1]["content"].startswith(header), "same bundle header"
+        for text in expected_present.get(cond, ()):
             assert text in msgs[1]["content"]
-        for text in expected_absent[cond]:
+        for text in expected_absent.get(cond, ()):
             assert text not in msgs[1]["content"]
+    assert fake.messages["A_diff_only"][1]["content"] == header + "</PROVENANCE_BUNDLE>\n"
+    b0_prefix = fake.messages["B0_topk_rag"][1]["content"]
+    assert b0_prefix.startswith(header) and "<RECORD id=" in b0_prefix
     told = json.dumps(fake.messages["D_told"])
     assert "WITHHELD" in told and "cannot verify" in told, "D_TOLD keeps the v1 told variant"
 
@@ -548,3 +556,9 @@ def test_spend_ledger_persists_across_instances(tmp_path: Path) -> None:
     led2.record({"label": "y", "usd": 0.1})
     with pytest.raises(BudgetExceeded, match="max-calls"):
         led2.check(0.0, "third")
+
+
+def test_hold_rule_and_trace_snap_are_generic() -> None:
+    assert "silently breaking" not in bm.AUDIT_SYSTEM_PROMPT
+    assert "special_metadata_handling_omitted" not in bm.SNAP_NOUL_PREDICATES
+    assert len(bm.SNAP_NOUL_PREDICATES) == 23
