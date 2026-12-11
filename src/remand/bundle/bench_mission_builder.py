@@ -31,7 +31,15 @@ from remand.bundle.compiler import (
     format_trajectory_turns,
     get_commit_timestamp,
 )
-from remand.bundle.l2_policy_v2 import _ref_pattern, leak_check
+from remand.bundle.l2_policy_v2 import (
+    MAX_BUNDLE_TOKENS,
+    _ref_pattern,
+    collect_l2_policy_v2,
+    fit_to_budget,
+    leak_check,
+)
+from remand.bundle.l2_policy_v2 import POLICY_ID as L2V2_POLICY_ID
+from remand.bundle.mission_builder import load_bundle_items
 from remand.config import RAW_DATA_DIR
 from remand.writ import _is_generated_doc
 from remand.writ_policy import DEFAULT_EXCLUDE_GLOBS, path_matches_any
@@ -211,4 +219,66 @@ def build_e6_mission(instance_id: str) -> dict[str, Any]:
         ),
         encoding="utf-8",
     )
+    return manifest
+
+
+def build_e6_l2v2(instance_id: str) -> dict[str, Any]:
+    """E6 mission with L2_POLICY_V2 (full pre-cutoff history) as L2; L1, L3, L4 are E6's.
+
+    Built under a new mission ID (``<e6 id>_l2v2``) for the E9 context curve. The frozen E6
+    bundle is only read.
+    """
+    parent_id = e6_mission_id(instance_id)
+    parent_dir = RAW_DATA_DIR / "bundles" / parent_id
+    parent = json.loads((parent_dir / "manifest.json").read_text(encoding="utf-8"))
+    repo, base_commit, fix_pr = parent["repo"], parent["base_commit"], fix_pr_number(instance_id)
+    cutoff, layers = load_bundle_items(parent_dir)
+    l2, stats = collect_l2_policy_v2(
+        repo,
+        cutoff,
+        repo_dir=RAW_DATA_DIR / "repos" / instance_id.rsplit("-", 1)[0],
+        base_commit=base_commit,
+        exclude_pr=fix_pr,
+    )
+    other = sum(t for k, t in parent["layer_unique_tokens"].items() if k != "L2_GOVERNANCE")
+    mission_id = f"{parent_id}_l2v2"
+    out_dir = RAW_DATA_DIR / "bundles" / mission_id
+    kept, dropped = fit_to_budget(l2, other)
+    while True:
+        leak_check(kept, cutoff, repo, fix_pr)
+        manifest = compile_provenance_bundle(
+            mission_id=mission_id,
+            instance_id=f"{instance_id}__l2_policy_v2",
+            repo=repo,
+            base_commit=base_commit,
+            cutoff_iso=cutoff,
+            l1_items=layers["L1_REPO"],
+            l2_items=kept,
+            l3_items=layers["L3_TRAJECTORY"],
+            l4_items=layers["L4_HANDOFF"],
+            out_dir=out_dir,
+        )
+        if manifest["unique_tokens_total"] <= MAX_BUNDLE_TOKENS:
+            break
+        n = max(1, len(kept) // 200)
+        kept, dropped = kept[n:], dropped + n
+    manifest["l2_policy"] = {
+        "id": L2V2_POLICY_ID,
+        "max_bundle_tokens": MAX_BUNDLE_TOKENS,
+        "items_collected": len(l2),
+        "items_kept": len(kept),
+        "oldest_items_dropped": dropped,
+        "oldest_kept": kept[0]["timestamp_or_turn"] if kept else None,
+        "excluded_fix_pr": fix_pr,
+        **stats,
+    }
+    manifest["e6"] = parent["e6"]
+    manifest["parent_mission_id"] = parent_id
+    manifest["mission_spec"] = {**parent["mission_spec"], "mission_id": mission_id}
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    pub_dir = PUBLIC_MISSIONS_DIR / mission_id
+    pub_dir.mkdir(parents=True, exist_ok=True)
+    (pub_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    parent_handoff = PUBLIC_MISSIONS_DIR / parent_id / "handoff.json"
+    (pub_dir / "handoff.json").write_text(parent_handoff.read_text(encoding="utf-8"), "utf-8")
     return manifest
