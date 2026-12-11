@@ -12,11 +12,14 @@ import { ReplayTheater } from "./components/ReplayTheater";
 import { SparseOpticalField } from "./components/SparseOpticalField";
 import { SubqMark } from "./components/SubqMark";
 import { VaulRecordSheet } from "./components/VaulRecordSheet";
+import { toEvalView } from "./lib/evalResults";
 import { soundEngine } from "./lib/sound";
 import type {
   ConditionBOverlay,
   CrossExamArtifact,
-  EvalResults,
+  EvalResultsV1,
+  EvalResultsV2,
+  EvalView,
   HandoffArtifact,
   MissionBundle,
   MissionId,
@@ -71,12 +74,12 @@ async function loadMissionBundle(missionId: MissionId): Promise<MissionBundle> {
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("mission_01_organic");
   const [missions, setMissions] = useState<Partial<Record<MissionId, MissionBundle>>>({});
-  const [evalResults, setEvalResults] = useState<EvalResults | null>(null);
+  const [evalResults, setEvalResults] = useState<EvalView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [phaseByMission, setPhaseByMission] = useState<Record<MissionId, SimulatorPhase>>({
     mission_01_organic: "preflight",
-    mission_02_flip: "preflight",
+    mission_02_flip_v2: "preflight",
     mission_03_multihop_flip_v2: "preflight",
   });
   const [rulingByMission, setRulingByMission] = useState<
@@ -95,19 +98,19 @@ export function App() {
     let alive = true;
     Promise.all([
       loadMissionBundle("mission_01_organic"),
-      loadMissionBundle("mission_02_flip"),
-      // Mission 03 v2 is pre-registered; its tab appears once its run artifacts are published.
+      // Missions 02 v2 and 03 v2 are pre-registered; their tabs appear once run artifacts exist.
+      loadMissionBundle("mission_02_flip_v2").catch(() => undefined),
       loadMissionBundle("mission_03_multihop_flip_v2").catch(() => undefined),
-      fetchJson<EvalResults>("/eval_results.json"),
+      fetchJson<EvalResultsV1 | EvalResultsV2>("/eval_results.json"),
     ])
       .then(([m1, m2, m3, ev]) => {
         if (!alive) return;
         setMissions({
           mission_01_organic: m1,
-          mission_02_flip: m2,
+          mission_02_flip_v2: m2,
           mission_03_multihop_flip_v2: m3,
         });
-        setEvalResults(ev);
+        setEvalResults(toEvalView(ev));
       })
       .catch((err: unknown) => {
         if (!alive) return;
@@ -173,7 +176,7 @@ export function App() {
   }, []);
 
   const isAvailable = useCallback(
-    (tab: ActiveTab) => tab === "eval" || tab !== "mission_03_multihop_flip_v2" || Boolean(missions[tab]),
+    (tab: ActiveTab) => tab === "eval" || Boolean(missions[tab]),
     [missions],
   );
 
@@ -200,7 +203,7 @@ export function App() {
 
       const k = e.key.toLowerCase();
       if (k === "1") handleSwitchView("mission_01_organic");
-      else if (k === "2") handleSwitchView("mission_02_flip");
+      else if (k === "2") handleSwitchView("mission_02_flip_v2");
       else if (k === "3") handleSwitchView("mission_03_multihop_flip_v2");
       else if (k === "4") handleSwitchView("eval");
       else if (activeTab !== "eval" && currentPhase === "preflight") {
@@ -235,7 +238,7 @@ export function App() {
               {(
                 [
                   ["mission_01_organic", "Mission 01 · Organic"],
-                  ["mission_02_flip", "Mission 02 · Synthetic RFC Flip"],
+                  ["mission_02_flip_v2", "Mission 02 v2 · Synthetic RFC Flip"],
                   ["mission_03_multihop_flip_v2", "Mission 03 v2 · Synthetic 2-Hop"],
                   ["eval", "Eval Ledger"],
                 ] as [ActiveTab, string][]
@@ -303,7 +306,7 @@ export function App() {
           {(
             [
               ["mission_01_organic", "M01"],
-              ["mission_02_flip", "M02"],
+              ["mission_02_flip_v2", "M02"],
               ["mission_03_multihop_flip_v2", "M03"],
               ["eval", "Eval Ledger"],
             ] as [ActiveTab, string][]
@@ -347,7 +350,11 @@ export function App() {
         )}
 
         {currentBundle && activeTab === "eval" && evalResults && (
-          <EvalStage evalResults={evalResults} onSelectMission={handleSwitchView} />
+          <EvalStage
+            evalResults={evalResults}
+            onSelectMission={handleSwitchView}
+            isAvailable={isAvailable}
+          />
         )}
 
         {currentBundle && activeTab !== "eval" && currentPhase === "preflight" && (
@@ -422,7 +429,8 @@ export function App() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleSwitchView("mission_02_flip")}
+                        hidden={!isAvailable("mission_02_flip_v2")}
+                        onClick={() => handleSwitchView("mission_02_flip_v2")}
                         className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-[1px]"
                       >
                         <span className="px-5 py-3">Advance to Mission 02: Synthetic RFC Flip</span>
@@ -431,7 +439,7 @@ export function App() {
                         </span>
                       </button>
                     </>
-                  ) : currentMissionId === "mission_02_flip" ? (
+                  ) : currentMissionId === "mission_02_flip_v2" ? (
                     <>
                       <div className="max-w-[60ch]">
                         <h3 className="font-display text-[30px] leading-[1.08] text-[var(--paper-ink)]">

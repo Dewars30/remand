@@ -167,7 +167,7 @@ export function ForensicCommandPalette({
                 </Command.Item>
                 <Command.Item
                   value="mission 02 precedence flip pil-rfc-042 counterfactual ship"
-                  onSelect={() => runAndClose(() => onSwitchView("mission_02_flip"))}
+                  onSelect={() => runAndClose(() => onSwitchView("mission_02_flip_v2"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-emerald)]" />
