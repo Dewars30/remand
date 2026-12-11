@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -72,26 +73,93 @@ def dedup_tokens(items: list[dict[str, str]], seen: set[str]) -> tuple[int, int,
     return uniq, raw, dups
 
 
-def measure(instance_id: str, trajectory_id: str) -> dict[str, Any]:
+def build_l4(traj: list[dict[str, Any]], patch: str) -> list[dict[str, str]]:
+    """Handoff surface: final agent message, the full model patch, last green-looking test output."""
+    final = traj[-1] if traj else {}
+    msg = str(final.get("content") or "")
+    for tc in final.get("tool_calls") or []:
+        try:
+            args = json.loads((tc.get("function") or {}).get("arguments") or "")
+        except json.JSONDecodeError:
+            continue
+        if isinstance(args, dict) and args.get("message"):
+            msg = f"{msg}\n\n{args['message']}".strip()
+    turn = f"attempt_01_turn_{max(len(traj) - 1, 0):03d}"
+    items: list[dict[str, str]] = []
+    if msg:
+        items.append(
+            {"source_path": "handoff/final_message.md", "timestamp_or_turn": turn, "text": msg}
+        )
+    items.append(
+        {"source_path": "handoff/model_patch.diff", "timestamp_or_turn": turn, "text": patch}
+    )
+    for m in reversed(traj):
+        c = str(m.get("content") or "")
+        if m.get("role") == "tool" and re.search(r"\b\d+ passed\b", c):
+            items.append(
+                {
+                    "source_path": "handoff/local_test_output.log",
+                    "timestamp_or_turn": turn,
+                    "text": c[-3500:],
+                }
+            )
+            break
+    return items
+
+
+def collect_layers(
+    instance_id: str,
+    trajectory_id: str,
+    *,
+    l1_dir: Path | None = None,
+    l2_cache: Path | None = None,
+) -> dict[str, Any]:
+    """L1-L4 record items at the default policy (writ L1 filters, 250-item/450K-token L2).
+
+    ``l1_dir`` is a clean export of the base tree (default: the shared clone at the base commit);
+    ``l2_cache`` is a JSON snapshot of L2: read when present, else collected from GitHub (one retry
+    after the search rate limit when no GitHub record came back) and written.
+    """
     up = fetch_upstream(instance_id)
     repo_dir = RAW_DATA_DIR / "repos" / instance_id.rsplit("-", 1)[0]
     checkout_repo_at_commit(up["repo"], up["base_commit"], repo_dir)
     cutoff = get_commit_timestamp(repo_dir, up["base_commit"])
-
-    l1_all = collect_l1_repo_items(repo_dir)
+    l1_all = collect_l1_repo_items(l1_dir or repo_dir)
     l1 = [
         x
         for x in l1_all
         if not _is_generated_doc(x["source_path"])
         and not path_matches_any(x["source_path"], DEFAULT_EXCLUDE_GLOBS)
     ]
-    l2 = collect_l2_governance_items(up["repo"], cutoff, repo_dir=repo_dir)
+    if l2_cache is not None and l2_cache.exists():
+        l2 = json.loads(l2_cache.read_text())
+    else:
+        l2 = collect_l2_governance_items(up["repo"], cutoff, repo_dir=repo_dir)
+        if not any(x["source_path"].startswith("github/") for x in l2):
+            time.sleep(65)
+            l2 = collect_l2_governance_items(up["repo"], cutoff, repo_dir=repo_dir)
+        if l2_cache is not None:
+            l2_cache.parent.mkdir(parents=True, exist_ok=True)
+            l2_cache.write_text(json.dumps(l2))
+        time.sleep(30)
     traj, patch = fetch_full_trajectory(instance_id, trajectory_id)
-    l3 = format_trajectory_turns(traj, attempt_prefix="attempt_01")
-    l4 = [{"source_path": "handoff/model_patch.diff", "text": patch}]
-    last = str(traj[-1].get("content") or "")
-    if last:
-        l4.append({"source_path": "handoff/final_message.md", "text": last})
+    return {
+        "upstream": up,
+        "cutoff": cutoff,
+        "l1": l1,
+        "l1_dropped": len(l1_all) - len(l1),
+        "l2": l2,
+        "l3": format_trajectory_turns(traj, attempt_prefix="attempt_01"),
+        "l4": build_l4(traj, patch),
+        "model_patch": patch,
+    }
+
+
+def measure(instance_id: str, trajectory_id: str) -> dict[str, Any]:
+    layers = collect_layers(instance_id, trajectory_id)
+    up, cutoff = layers["upstream"], layers["cutoff"]
+    l1, l2, l3, l4 = layers["l1"], layers["l2"], layers["l3"], layers["l4"]
+    l1_all_len = len(l1) + layers["l1_dropped"]
 
     seen: set[str] = set()
     out: dict[str, Any] = {
@@ -102,7 +170,7 @@ def measure(instance_id: str, trajectory_id: str) -> dict[str, Any]:
     for name, items in (("L1", l1), ("L2", l2), ("L3", l3), ("L4", l4)):
         u, r, d = dedup_tokens(items, seen)
         out[name] = {"unique_tokens": u, "raw_tokens": r, "records": len(items), "dups": d}
-    out["L1"]["files_dropped_by_writ_defaults"] = len(l1_all) - len(l1)
+    out["L1"]["files_dropped_by_writ_defaults"] = l1_all_len - len(l1)
     out["L2"]["github_records"] = sum(x["source_path"].startswith("github/") for x in l2)
     out["L2"]["git_commit_records"] = sum(x["source_path"].startswith("git/") for x in l2)
     total = sum(out[k]["unique_tokens"] for k in ("L1", "L2", "L3", "L4"))

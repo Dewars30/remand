@@ -21,6 +21,7 @@ import re
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
@@ -45,11 +46,27 @@ def sha256(s: str) -> str:
 
 
 def _hf_rows(dataset: str, split: str, where: str, length: int = 1) -> dict[str, Any]:
+    """datasets-server row filter. Cached on disk and retried: the endpoint times out often."""
+    key = hashlib.sha256(f"{dataset}|{split}|{where}|{length}".encode()).hexdigest()[:24]
+    cache = DEFAULT_OUT / "_hf_cache" / f"{key}.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
     q = urllib.parse.urlencode(
         {"dataset": dataset, "config": "default", "split": split, "where": where, "length": length}
     )
-    with urllib.request.urlopen(f"{HF}?{q}", timeout=120) as r:  # noqa: S310 (fixed https host)
-        return json.load(r)
+    last: Exception | None = None
+    for attempt in range(8):
+        try:
+            with urllib.request.urlopen(f"{HF}?{q}", timeout=30) as r:  # noqa: S310 (fixed https host)
+                data = json.load(r)
+            if data.get("rows"):
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_text(json.dumps(data))
+            return data
+        except (TimeoutError, urllib.error.URLError, json.JSONDecodeError) as exc:
+            last = exc
+            time.sleep(min(2 * 2**attempt, 20))
+    raise LookupError(f"datasets-server unreachable after 8 tries: {last}")
 
 
 def fetch_upstream(instance_id: str) -> dict[str, Any]:
