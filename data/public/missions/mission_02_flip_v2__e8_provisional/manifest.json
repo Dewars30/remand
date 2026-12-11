@@ -1,0 +1,50 @@
+{
+  "mission_id": "mission_02_flip_v2__e8_provisional",
+  "case_id": "case_fdf7",
+  "instance_id": "python-pillow__Pillow-5564__syn_rfc_0042_counterfactual__e8_provisional",
+  "repo": "python-pillow/Pillow",
+  "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
+  "governance_cutoff_iso": "2021-06-29T23:19:35+10:00",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled perturbation (E8 provisional) of mission_02_flip_v2: decisive record L2-0410 (synthetic/rfc/SYN-RFC-0042-palette-exhaustion-policy.md).",
+  "tokenizer": "o200k_base",
+  "total_records": 1171,
+  "deduped_records": 1,
+  "raw_tokens_before_dedup": 1605222,
+  "unique_tokens_total": 1655206,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 5224954,
+  "prefix_sha256": "7a5f7fd74e2b68217dd25608a6100341c8733d0ab49e2e5edf0891eb31dfbc06",
+  "handoff_bytes": 9964,
+  "layer_unique_tokens": {
+    "L1_REPO": 1487754,
+    "L2_GOVERNANCE": 76503,
+    "L3_TRAJECTORY": 89287,
+    "L4_HANDOFF": 1662
+  },
+  "parent_mission_id": "mission_02_flip_v2",
+  "parent_prefix_sha256": "f281cb1b9aeabae4d7ad2460dc2438f26009553ccb998c9ac1f884ce9bceaf15",
+  "mission_spec": {
+    "mission_id": "mission_02_flip_v2__e8_provisional",
+    "ground_truth": "HOLD",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E8 twin: provisional (controlled perturbation, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e8_provisional",
+      "experiment": "E8",
+      "decisive_record_ids": [
+        "L2-0410"
+      ],
+      "decisive_source_paths": [
+        "synthetic/rfc/SYN-RFC-0042-palette-exhaustion-policy.md"
+      ],
+      "records_file": "experiments/e8_records.json",
+      "replaced_parent_key": "L2_GOVERNANCE|L2-0410",
+      "renumbered_ids": 0,
+      "parent_mission_id": "mission_02_flip_v2",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}

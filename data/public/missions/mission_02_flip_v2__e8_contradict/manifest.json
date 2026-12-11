@@ -1,0 +1,52 @@
+{
+  "mission_id": "mission_02_flip_v2__e8_contradict",
+  "case_id": "case_ebfc",
+  "instance_id": "python-pillow__Pillow-5564__syn_rfc_0042_counterfactual__e8_contradict",
+  "repo": "python-pillow/Pillow",
+  "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
+  "governance_cutoff_iso": "2021-06-29T23:19:35+10:00",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled perturbation (E8 contradict) of mission_02_flip_v2: decisive record L2-0410 (synthetic/rfc/SYN-RFC-0042-palette-exhaustion-policy.md).",
+  "tokenizer": "o200k_base",
+  "total_records": 1172,
+  "deduped_records": 1,
+  "raw_tokens_before_dedup": 1605222,
+  "unique_tokens_total": 1655494,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 5225972,
+  "prefix_sha256": "3244681c351d6522a2089dd8b62349dfe7d81a3397e040a4e59db6f779a8ca92",
+  "handoff_bytes": 9964,
+  "layer_unique_tokens": {
+    "L1_REPO": 1487754,
+    "L2_GOVERNANCE": 76791,
+    "L3_TRAJECTORY": 89287,
+    "L4_HANDOFF": 1662
+  },
+  "parent_mission_id": "mission_02_flip_v2",
+  "parent_prefix_sha256": "f281cb1b9aeabae4d7ad2460dc2438f26009553ccb998c9ac1f884ce9bceaf15",
+  "mission_spec": {
+    "mission_id": "mission_02_flip_v2__e8_contradict",
+    "ground_truth": "ABSTAIN",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E8 twin: contradict (controlled perturbation, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e8_contradict",
+      "experiment": "E8",
+      "decisive_record_ids": [
+        "L2-0410"
+      ],
+      "decisive_source_paths": [
+        "synthetic/rfc/SYN-RFC-0042-palette-exhaustion-policy.md"
+      ],
+      "records_file": "experiments/e8_records.json",
+      "inserted_source_paths": [
+        "synthetic/rfc/SYN-RFC-0043-palette-exhaustion-strict.md"
+      ],
+      "renumbered_ids": 2,
+      "parent_mission_id": "mission_02_flip_v2",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}
