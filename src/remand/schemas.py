@@ -148,6 +148,14 @@ class SnapAuditSummary(StrictModel):
     governing_record_top_k: list[dict[str, Any]] = Field(default_factory=list)
     verdict_probabilities: dict[str, float] = Field(default_factory=dict)
     top_verdict: str = ""
+    window_cut: dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "l234 only: how the L2+L3+L4 state was fitted to Snap's window (window_truncated, "
+            "state_tokens_full, state_tokens_sent, l2_records_total, l2_records_cut, "
+            "l2_tokens_cut, oldest_l2_kept). Empty on checkpoints from before the E9 rule."
+        ),
+    )
 
 
 class ReplayStepResult(StrictModel):

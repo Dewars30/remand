@@ -354,7 +354,7 @@ def test_v2_aggregates_false_ship_and_retires_v1(sandbox: Path) -> None:
 
 def test_snap_l234_is_balanced_generic_and_covers_every_l2_record() -> None:
     recs = _records()
-    state, questions, n_opts = bm.build_snap_l234_request(recs, "<handoff/>")
+    state, questions, n_opts, cut = bm.build_snap_l234_request(recs, "<handoff/>")
     assert len(bm.SNAP_L234_SHIP_LEANING) == len(bm.SNAP_L234_HOLD_LEANING)
     gov = questions["governing_l2_record"]["criteria"]
     assert set(gov) == {"L2-0001", "L2-0002", bm.SNAP_L234_NONE_OPTION} and n_opts == 3
@@ -363,6 +363,87 @@ def test_snap_l234_is_balanced_generic_and_covers_every_l2_record() -> None:
     text = json.dumps({k: v for k, v in questions.items() if k != "suspicious_divergence_turn"})
     for repo_specific in ("Pillow", "PIL", "ImagePalette", "getcolor"):
         assert repo_specific not in text
+
+
+def _many_l2(n: int) -> list[dict[str, Any]]:
+    """_records() with n L2 records (oldest first), each ~40 tokens."""
+    base = [r for r in _records() if r["layer"] != "L2_GOVERNANCE"]
+    l2 = [
+        {
+            **base[0],
+            "record_id": f"L2-{i:04d}",
+            "layer": "L2_GOVERNANCE",
+            "source_path": f"github/issue/{i}",
+            "timestamp_or_turn": f"2021-01-{i:02d}",
+            "unique_tokens": 40,
+            "text": f"governance note {i}: " + "word " * 30,
+        }
+        for i in range(1, n + 1)
+    ]
+    return [base[0], *l2, *base[1:]]
+
+
+def test_snap_l234_under_window_keeps_every_l2_record() -> None:
+    recs = _many_l2(20)
+    kept, cut = bm.fit_snap_l234_window(recs, "<handoff/>")
+    assert [r["record_id"] for r in kept] == [f"L2-{i:04d}" for i in range(1, 21)]
+    assert cut["window_truncated"] is False and cut["l2_records_cut"] == 0
+    assert cut["oldest_l2_kept"] == "L2-0001"
+
+
+def test_snap_l234_over_window_keeps_newest_l2_and_records_the_cut(
+    sandbox: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recs = _many_l2(30)
+    handoff = (sandbox / "bundles" / MISSION / "handoff.xml").read_text(encoding="utf-8")
+    no_l2 = bm.count_tokens(
+        bm._snap_l234_state([], [r for r in recs if r["layer"] == "L3_TRAJECTORY"], handoff)
+    )
+    per_record = bm.count_tokens(bm._record_xml(recs[1])) + 1
+    # Window: the state with no L2, the reserve, and room for exactly 10 L2 records.
+    monkeypatch.setattr(bm, "SNAP_WINDOW_RESERVE_TOKENS", 50)
+    monkeypatch.setattr(bm, "SNAP_MAX_CONTEXT_TOKENS", no_l2 + 50 + 10 * per_record + 5)
+
+    state, questions, n_opts, cut = bm.build_snap_l234_request(recs, handoff)
+    newest = [f"L2-{i:04d}" for i in range(21, 31)]
+    gov = questions["governing_l2_record"]["criteria"]
+    assert list(gov) == [*newest, bm.SNAP_L234_NONE_OPTION] and n_opts == 11
+    assert "L2-0020" not in state and 'id="L2-0021"' in state and 'id="L2-0030"' in state
+    assert state.index('id="L2-0021"') < state.index('id="L2-0030"'), "kept L2 stays chronological"
+    assert cut == {
+        "window_truncated": True,
+        "state_tokens_full": cut["state_tokens_full"],
+        "l2_records_total": 30,
+        "l2_records_cut": 20,
+        "l2_tokens_cut": 20 * 40,
+        "oldest_l2_kept": "L2-0021",
+    }
+    assert cut["state_tokens_full"] > bm.SNAP_MAX_CONTEXT_TOKENS
+
+    # End to end: the cut is recorded on the Snap summary in the stage file and the arm result.
+    d = sandbox / "bundles" / MISSION
+    (d / "records.jsonl").write_text("\n".join(json.dumps(r) for r in recs), encoding="utf-8")
+    fake = FakeClient()
+    bm.run_benchmark(
+        [MISSION], _opts(sandbox, "window", arms=("SNAP_L234",)), client_factory=lambda: fake
+    )
+    assert fake.calls == ["snap"]
+    assert bm.count_tokens(fake.requests[0]["state"]) <= bm.SNAP_MAX_CONTEXT_TOKENS
+    run_dir = sandbox / "eval_checkpoints" / "window"
+    arm = json.loads((run_dir / f"{MISSION}__SNAP_L234__r1.json").read_text())["result"]
+    stage = json.loads(bm.stage_path(run_dir, MISSION, "snap_l234", 1).read_text())["result"]
+    window_cut = arm["snap_triage"]["window_cut"]
+    assert window_cut == stage["window_cut"]
+    assert window_cut["window_truncated"] is True and window_cut["l2_records_cut"] == 20
+    assert window_cut["oldest_l2_kept"] == "L2-0021"
+    assert window_cut["state_tokens_sent"] == bm.count_tokens(fake.requests[0]["state"])
+
+
+def test_snap_l234_option_cap_also_cuts_oldest_l2(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bm, "SNAP_MAX_CHOICE_OPTIONS", 6)
+    kept, cut = bm.fit_snap_l234_window(_many_l2(8), "<handoff/>")
+    assert [r["record_id"] for r in kept] == [f"L2-{i:04d}" for i in range(4, 9)]
+    assert cut["window_truncated"] is True and cut["l2_records_cut"] == 3
 
 
 def test_snap_verdict_arm_and_c_l234_brief(sandbox: Path) -> None:
