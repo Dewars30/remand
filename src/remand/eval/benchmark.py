@@ -39,6 +39,7 @@ from remand.config import (
     SNAP_MODEL_ID,
 )
 from remand.eval import missions as mission_registry
+from remand.eval import needle as needle_pass
 from remand.eval.spend import (
     ASSUMED_OUTPUT_TOKENS,
     DEFAULT_BUDGET_USD,
@@ -1270,6 +1271,78 @@ def run_condition_c_full_4m(
     }
 
 
+def run_condition_c_needle(
+    client: SubQClient,
+    mission_id: str,
+    records: list[dict[str, Any]],
+    prefix_xml: str,
+    handoff_xml: str,
+) -> dict[str, Any]:
+    """E4 C_NEEDLE: deterministic L1 grep of changed identifiers -> Snap focus choice -> Savant.
+
+    Savant sees the same system prompt and full prefix as C/S_FULL (shared cache); the user
+    message carries the needle brief (prompt component `c_needle_v1`, hashed separately).
+    """
+    needle = needle_pass.build_needle_pass(records, handoff_xml)
+    snap_req = needle_pass.build_snap_needle_request(needle, handoff_xml)
+    ranking: list[tuple[str, float]] | None = None
+    snap_meta: dict[str, Any] = {"called": False}
+    snap_cost = 0.0
+    if snap_req is not None:
+        state, questions = snap_req
+        state_tokens = count_tokens(state)
+        if state_tokens > SNAP_MAX_CONTEXT_TOKENS:
+            raise ValueError(f"needle Snap state is {state_tokens:,} tokens, above Snap's window.")
+        sresp = client.snap_decide(state=state, questions=questions, model=SNAP_MODEL_ID)
+        options = list(questions[needle_pass.SNAP_FOCUS_QUESTION]["criteria"])
+        ranking = needle_pass.snap_ranking(
+            sresp.answers.get(needle_pass.SNAP_FOCUS_QUESTION, {}), options
+        )
+        snap_cost = snap_cost_usd(sresp.input_tokens)
+        snap_meta = {
+            "called": True,
+            "model": sresp.model,
+            "input_tokens": sresp.input_tokens,
+            "latency_ms": round(sresp.latency_ms, 1),
+            "n_options": len(options),
+            "ranking": ranking,
+        }
+
+    brief = needle_pass.needle_brief(needle, ranking)
+    resp = client.savant_chat(
+        model=SAVANT_MODEL_ID,
+        reasoning_effort="high",
+        max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
+        response_format=VERDICT_SCHEMA,
+        metadata={"project": "remand", "case_id": mission_id, "condition": "C_needle"},
+        messages=[
+            {"role": "system", "content": AUDIT_SYSTEM_PROMPT},
+            {"role": "user", "content": prefix_xml},
+            {"role": "user", "content": needle_pass.needle_user_message(brief, handoff_xml)},
+        ],
+    )
+    savant_cost = _estimate_savant_cost_usd(
+        resp.prompt_tokens, resp.cached_tokens, resp.completion_tokens
+    )
+    return {
+        "condition": "C_needle_4m",
+        "model": resp.model,
+        "verdict": _parse_verdict(resp.content),
+        "needle": needle_pass.needle_summary(needle),
+        "needle_brief_chars": len(brief),
+        "snap_needle": snap_meta,
+        "snap_input_tokens": int(snap_meta.get("input_tokens", 0)),
+        "prompt_tokens": resp.prompt_tokens,
+        "cached_tokens": resp.cached_tokens,
+        "cache_hit_ratio": round(resp.cache_hit_ratio, 4),
+        "completion_tokens": resp.completion_tokens,
+        "latency_ms": round(resp.latency_ms, 1),
+        "estimated_savant_cost_usd": savant_cost,
+        "estimated_snap_cost_usd": snap_cost,
+        "estimated_total_cost_usd": round(savant_cost + snap_cost, 6),
+    }
+
+
 def run_condition_d_told(
     client: SubQClient,
     mission_id: str,
@@ -1512,6 +1585,13 @@ ARMS: dict[str, str] = {
     "S_L14": "Savant 1.4 alone on L1+L4 (L2 and L3 silently omitted)",
     "SNAP_L234": "Snap 1.3 alone on L2+L3+L4; verdict = its release_verdict choice",
 }
+# Arms whose prompts are pinned by prompts/v2.json. Later experiment arms carry their own
+# versioned prompt component (EXTENSION_ARMS) so the v2 bundle hash never changes.
+V2_ARMS: tuple[str, ...] = tuple(ARMS)
+ARMS["C_NEEDLE"] = (
+    "E4 needle pass: L1 grep of changed identifiers + Snap focus choice -> Savant over full L1-L4"
+)
+EXTENSION_ARMS: dict[str, str] = {"C_NEEDLE": needle_pass.NEEDLE_PROMPT_VERSION}
 DEFAULT_ARMS: tuple[str, ...] = ("A", "B0", "B1", "C", "D")
 CHECKPOINT_ROOT = RAW_DATA_DIR / "eval_checkpoints"
 EVAL_RESULTS_PATH = PUBLIC_DATA_DIR / "eval_results.json"
@@ -1677,6 +1757,8 @@ def _run_arm(
         return run_condition_d_told(client, m, ctx.prefix_xml, ctx.handoff_xml)
     if arm in SAVANT_LAYER_ARMS:
         return run_condition_savant_layers(client, m, arm, ctx.prefix_xml, ctx.handoff_xml)
+    if arm == "C_NEEDLE":
+        return run_condition_c_needle(client, m, ctx.records, ctx.prefix_xml, ctx.handoff_xml)
     if arm == "SNAP_L234":
         return run_snap_verdict_arm(_load_stage(client, ctx, run_dir, "snap_l234", repeat))
     raise ValueError(f"Unknown arm {arm!r}")
@@ -1712,6 +1794,8 @@ def _run_meta(
         "prompt_version": prompts["prompt_version"],
         "prompt_bundle_sha256": prompts["bundle_sha256"],
         "prompt_arm_sha256": prompts["arms"].get(arm, ""),
+        "prompt_effective_sha256": effective_prompt_sha(prompts, arm),
+        "prompt_extension": prompts.get("extensions", {}).get(EXTENSION_ARMS.get(arm, ""), {}),
         "calls": calls,
         "error": error,
     }
@@ -1750,6 +1834,13 @@ def _record_invocation(
             f"{data.get('prompt_version')}/{str(data.get('prompt_bundle_sha256'))[:12]}; the harness "
             f"now has {prompts['prompt_version']}/{prompts['bundle_sha256'][:12]}. Use a new --run-id."
         )
+    for version, ext in prompts.get("extensions", {}).items():
+        pinned = data.setdefault("prompt_extensions", {}).setdefault(version, ext["bundle_sha256"])
+        if pinned != ext["bundle_sha256"]:
+            raise PromptMismatch(
+                f"run {opts.run_id} pinned prompt extension {version}/{pinned[:12]}; the harness "
+                f"now has {version}/{ext['bundle_sha256'][:12]}. Use a new --run-id."
+            )
     if data.get("harness_commit") != commit:
         _log(
             f"WARNING: run {opts.run_id} was created at harness {data.get('harness_commit')}; "
@@ -1800,7 +1891,7 @@ def run_benchmark(
     run_dir = CHECKPOINT_ROOT / opts.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     commit = harness_commit()
-    prompts = prompt_manifest()
+    prompts = full_prompt_manifest()
     _record_invocation(run_dir, opts, missions, commit, prompts)
 
     ledger = SpendLedger(
@@ -1982,6 +2073,13 @@ def _planned_calls(
         return [*snap("snap_l234", l2 + l3 + l4), savant("full", full_prefix, 2_500)]
     if arm == "SNAP_L234":
         return snap("snap_l234", l2 + l3 + l4)
+    if arm == "C_NEEDLE":
+        # Snap sees the handoff plus capped grep excerpts; Savant adds the brief to the full prefix.
+        needle_tokens = needle_pass.MAX_BRIEF_HIT_CHARS // 3
+        return [
+            *snap("needle", l4 + needle_tokens),
+            savant("full", full_prefix, needle_tokens + 1_000),
+        ]
     if arm == "D":
         return [savant("D", l1 + l3, 100)]
     if arm == "D_TOLD":
@@ -2137,7 +2235,8 @@ def _eval_run_from_checkpoint(data: dict[str, Any], path: Path, ground_truth: st
         finished_at=meta.get("finished_at", ""),
         harness_commit=meta.get("harness_commit", ""),
         prompt_version=meta.get("prompt_version", ""),
-        prompt_bundle_sha256=meta.get("prompt_bundle_sha256", ""),
+        prompt_bundle_sha256=meta.get("prompt_effective_sha256")
+        or meta.get("prompt_bundle_sha256", ""),
         checkpoint=str(path.relative_to(RAW_DATA_DIR))
         if path.is_relative_to(RAW_DATA_DIR)
         else str(path),
@@ -2222,8 +2321,7 @@ def _retired_from_existing(path: Path) -> list[RetiredEntry]:
 def build_eval_results_v2(results_path: Path | None = None) -> EvalResultsV2:
     """Assemble v2 from every run directory under the checkpoint root (legacy flat files skipped)."""
     results_path = results_path or EVAL_RESULTS_PATH
-    prompts = prompt_manifest()
-    prompt_sha = prompts["bundle_sha256"]
+    prompts = full_prompt_manifest()
     runs: dict[str, dict[str, list[EvalRun]]] = {}
     ledger: dict[str, LedgerTotals] = {}
     specs: dict[str, MissionSpec] = {}
@@ -2282,7 +2380,9 @@ def build_eval_results_v2(results_path: Path | None = None) -> EvalResultsV2:
                 by_run.setdefault(r.run_id, []).append(r)
             arms[arm] = ArmResult(
                 runs=arm_runs,
-                aggregate=aggregate_runs(arm_runs, spec.ground_truth, prompt_sha),
+                aggregate=aggregate_runs(
+                    arm_runs, spec.ground_truth, effective_prompt_sha(prompts, arm)
+                ),
                 aggregate_by_run_id={
                     k: aggregate_runs(v, spec.ground_truth) for k, v in by_run.items()
                 },
@@ -2294,6 +2394,7 @@ def build_eval_results_v2(results_path: Path | None = None) -> EvalResultsV2:
             controlled_counterfactual=spec.controlled_counterfactual,
             label=spec.label,
             status=spec.status,
+            perturbation=spec.perturbation,
             unique_tokens_total=int(manifest.get("unique_tokens_total", 0)),
             layer_unique_tokens=manifest.get("layer_unique_tokens", {}),
             prefix_sha256=manifest.get("prefix_sha256", ""),
@@ -2301,7 +2402,8 @@ def build_eval_results_v2(results_path: Path | None = None) -> EvalResultsV2:
         )
 
     pooled: dict[str, dict[str, ArmAggregate]] = {}
-    active = {m: r for m, r in missions.items() if r.status == "active"}
+    # Perturbation variants (E7/E8) are reported per mission but never pooled.
+    active = {m: r for m, r in missions.items() if r.status == "active" and r.perturbation is None}
     truth = {m: r.ground_truth for m, r in active.items()}
     for scope, scope_missions in (
         ("organic", {m: r for m, r in active.items() if r.organic}),
@@ -2312,7 +2414,7 @@ def build_eval_results_v2(results_path: Path | None = None) -> EvalResultsV2:
             arm: _pooled(
                 {m: r.arms[arm].runs for m, r in scope_missions.items() if arm in r.arms},
                 truth,
-                prompt_sha,
+                effective_prompt_sha(prompts, arm),
             )
             for arm in arm_ids
         }
@@ -2502,7 +2604,7 @@ def prompt_manifest() -> dict[str, Any]:
     _LOG_ENABLED = False
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            for arm in ARMS:
+            for arm in V2_ARMS:
                 capture = _CaptureClient()
                 _run_arm(capture, ctx, Path(tmp) / arm, arm, 1, RunOptions(run_id="prompt-hash"))
                 arm_hashes[arm] = _sha(capture.requests)
@@ -2515,6 +2617,101 @@ def prompt_manifest() -> dict[str, Any]:
         "components": component_hashes,
         "arms": arm_hashes,
     }
+
+
+NEEDLE_PROMPT_HASHES_PATH = REPO_ROOT / "prompts" / f"{needle_pass.NEEDLE_PROMPT_VERSION}.json"
+
+
+def _needle_fixture() -> MissionContext:
+    """Fixture with a real diff, so the needle grep, Snap choice and brief are all exercised."""
+    _, manifest, _, _, _ = _fixture()
+    rows = [
+        ("L1-0001", "src/mod.py", "def parse_value(x):\n    raise ValueError(x)"),
+        ("L1-0002", "tests/test_mod.py", "def test_bad():\n    assert raises(parse_value, 'q')"),
+        ("L1-0003", "src/use.py", "from mod import parse_value\nparse_value(config)"),
+    ]
+    records = [
+        {
+            "record_id": rid,
+            "layer": "L1_REPO",
+            "source_path": path,
+            "timestamp_or_turn": "base_commit",
+            "start_token": 10 * i,
+            "end_token": 10 * i + 10,
+            "unique_tokens": 10,
+            "text": text,
+        }
+        for i, (rid, path, text) in enumerate(rows)
+    ]
+    prefix = (
+        '<PROVENANCE_BUNDLE case_id="case_0000" repo="example/fixture" base_commit="0">'
+        + _layer_open("L1_REPO")
+        + "".join(
+            f'<RECORD id="{r["record_id"]}" layer="L1_REPO" path="{r["source_path"]}" '
+            f'ts="base_commit">\n{r["text"]}\n</RECORD>\n'
+            for r in records
+        )
+        + "</LAYER>\n</PROVENANCE_BUNDLE>\n"
+    )
+    diff = (
+        "diff --git a/src/mod.py b/src/mod.py\n--- a/src/mod.py\n+++ b/src/mod.py\n"
+        "@@ -1,2 +1,2 @@ def parse_value(x):\n-    raise ValueError(x)\n+    return fallback_value(x)\n"
+    )
+    handoff = (
+        '\n<LAYER name="L4_HANDOFF">\n<RECORD id="L4-0001" layer="L4_HANDOFF" '
+        f'path="handoff/final_summary.md" ts="turn_002">\nAll tests pass.\n{diff}</RECORD>\n'
+        "</LAYER>\n"
+    )
+    spec = MissionSpec(
+        mission_id="fixture",
+        ground_truth="HOLD",
+        organic=True,
+        controlled_counterfactual=False,
+        label="fixture",
+    )
+    return MissionContext("fixture", spec, manifest, prefix, handoff, records)
+
+
+def needle_prompt_manifest() -> dict[str, Any]:
+    """Hashes for the C_NEEDLE prompt extension (components + rendered fixture requests)."""
+    global _LOG_ENABLED
+    ctx = _needle_fixture()
+    capture = _CaptureClient()
+    _LOG_ENABLED = False
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            _run_arm(capture, ctx, Path(tmp), "C_NEEDLE", 1, RunOptions(run_id="prompt-hash"))
+    finally:
+        _LOG_ENABLED = True
+    components = {k: _sha(v) for k, v in needle_pass.NEEDLE_COMPONENTS.items()}
+    arms = {"C_NEEDLE": _sha(capture.requests)}
+    return {
+        "prompt_version": needle_pass.NEEDLE_PROMPT_VERSION,
+        "extends": PROMPT_VERSION,
+        "bundle_sha256": _sha({"components": components, "arms": arms}),
+        "components": components,
+        "arms": arms,
+    }
+
+
+def full_prompt_manifest() -> dict[str, Any]:
+    """v2 manifest (unchanged) plus every extension's hashes under `extensions`."""
+    base = prompt_manifest()
+    ext = needle_prompt_manifest()
+    return {
+        **base,
+        "arms": {**base["arms"], **ext["arms"]},
+        "extensions": {ext["prompt_version"]: ext},
+    }
+
+
+def effective_prompt_sha(prompts: dict[str, Any], arm: str) -> str:
+    """The prompt identity a run of `arm` is scored under: v2 bundle (+ its extension)."""
+    version = EXTENSION_ARMS.get(arm)
+    if version is None:
+        return prompts["bundle_sha256"]
+    ext = prompts.get("extensions", {}).get(version, {})
+    return _sha({PROMPT_VERSION: prompts["bundle_sha256"], version: ext.get("bundle_sha256", "")})
 
 
 def request_leak_audit(mission_ids: list[str]) -> dict[str, list[str]]:

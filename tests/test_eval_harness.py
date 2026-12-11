@@ -494,7 +494,48 @@ def test_committed_prompt_hashes_match_code() -> None:
     assert committed == bm.prompt_manifest(), (
         "prompts changed: bump PROMPT_VERSION, run `remand prompts --write`"
     )
-    assert set(committed["arms"]) == set(bm.ARMS)
+    assert set(committed["arms"]) == set(bm.V2_ARMS)
+    assert set(bm.ARMS) - set(bm.V2_ARMS) == set(bm.EXTENSION_ARMS)
+
+
+def test_committed_needle_prompt_hashes_match_code() -> None:
+    committed = json.loads(bm.NEEDLE_PROMPT_HASHES_PATH.read_text(encoding="utf-8"))
+    assert committed == bm.needle_prompt_manifest(), "run `remand prompts --write`"
+    assert committed["extends"] == bm.PROMPT_VERSION
+
+
+def test_c_needle_arm_end_to_end(sandbox: Path) -> None:
+    fake = FakeClient()
+    out = bm.run_benchmark(
+        [MISSION],
+        _opts(sandbox, "needle", arms=("C_NEEDLE", "S_FULL")),
+        client_factory=lambda: fake,
+    )
+    assert out.errors == 0 and out.completed == 2
+    needle_msgs = fake.messages["C_needle"]
+    full_msgs = fake.messages["S_FULL"]
+    assert needle_msgs[0] == full_msgs[0] and needle_msgs[1] == full_msgs[1], "shared prefix/cache"
+    assert "=== NEEDLE PASS ===" in needle_msgs[2]["content"]
+    ck = json.loads((bm.CHECKPOINT_ROOT / "needle" / f"{MISSION}__C_NEEDLE__r1.json").read_text())
+    meta = ck["meta"]
+    assert meta["prompt_extension"]["prompt_version"] == "c_needle_v1"
+    assert meta["prompt_bundle_sha256"] == bm.prompt_manifest()["bundle_sha256"]
+    assert meta["prompt_effective_sha256"] != meta["prompt_bundle_sha256"]
+    run = json.loads((bm.CHECKPOINT_ROOT / "needle" / "run.json").read_text())
+    assert "c_needle_v1" in run["prompt_extensions"]
+
+
+def test_needle_extension_change_refuses_resume(
+    sandbox: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake = FakeClient()
+    bm.run_benchmark([MISSION], _opts(sandbox, "pin", arms=("A",)), client_factory=lambda: fake)
+    monkeypatch.setattr(
+        bm.needle_pass, "C_NEEDLE_INSTRUCTIONS", bm.needle_pass.C_NEEDLE_INSTRUCTIONS + "x"
+    )
+    monkeypatch.setitem(bm.needle_pass.NEEDLE_COMPONENTS, "C_NEEDLE_INSTRUCTIONS", "changed")
+    with pytest.raises(bm.PromptMismatch):
+        bm.run_benchmark([MISSION], _opts(sandbox, "pin", arms=("A",)), client_factory=lambda: fake)
 
 
 def test_resume_refuses_a_different_prompt_bundle(

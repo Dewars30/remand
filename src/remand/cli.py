@@ -11,6 +11,8 @@ from rich.console import Console
 from rich.syntax import Syntax
 
 from remand import __version__
+from remand.perturb import abstain as perturb_abstain
+from remand.perturb import depth as perturb_depth
 from remand.subq_client import SubQClient, pretty_json
 
 app = typer.Typer(
@@ -19,6 +21,11 @@ app = typer.Typer(
     no_args_is_help=True,
 )
 console = Console()
+perturb_app = typer.Typer(
+    help="Build E7/E8 perturbation bundles from a compiled mission (no API calls).",
+    no_args_is_help=True,
+)
+app.add_typer(perturb_app, name="perturb")
 
 
 @app.command()
@@ -290,14 +297,23 @@ def prompts(
     write: bool = typer.Option(False, "--write", help="Write prompts/<version>.json."),
 ) -> None:
     """Print the prompt version and hashes (component + per-arm rendered request). No API calls."""
-    from remand.eval.benchmark import PROMPT_HASHES_PATH, prompt_manifest
+    from remand.eval.benchmark import (
+        NEEDLE_PROMPT_HASHES_PATH,
+        PROMPT_HASHES_PATH,
+        needle_prompt_manifest,
+        prompt_manifest,
+    )
 
-    text = json.dumps(prompt_manifest(), indent=2, sort_keys=True) + "\n"
-    if write:
-        PROMPT_HASHES_PATH.parent.mkdir(parents=True, exist_ok=True)
-        PROMPT_HASHES_PATH.write_text(text, encoding="utf-8")
-        console.print(f"wrote {PROMPT_HASHES_PATH}")
-    console.print(text)
+    for path, manifest in (
+        (PROMPT_HASHES_PATH, prompt_manifest()),
+        (NEEDLE_PROMPT_HASHES_PATH, needle_prompt_manifest()),
+    ):
+        text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        if write:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            console.print(f"wrote {path}")
+        console.print(text)
 
 
 @app.command()
@@ -408,3 +424,51 @@ def writ_main() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+def _csv(value: str) -> list[str]:
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
+@perturb_app.command("depth")
+def perturb_depth_cmd(
+    mission: str = typer.Option(..., help="Parent mission id (compiled bundle)."),
+    decisive: str = typer.Option(..., help="Decisive record ids or source paths, comma list."),
+    depths: str = typer.Option("0,25,50,75,100", help="Target depths in percent, comma list."),
+    out_root: str = typer.Option("", help="Output root (default data/raw/bundles)."),
+) -> None:
+    """E7: write <mission>__e7_depthNNN bundles with the decisive record(s) at each depth."""
+    paths = perturb_depth.build_depth_variants(
+        mission,
+        _csv(decisive),
+        tuple(float(d) for d in _csv(depths)),
+        out_root=Path(out_root) if out_root else None,
+    )
+    for path in paths:
+        console.print(f"wrote {path}")
+
+
+@perturb_app.command("abstain")
+def perturb_abstain_cmd(
+    mission: str = typer.Option(..., help="Parent mission id (compiled bundle)."),
+    decisive: str = typer.Option(..., help="Decisive record ids or source paths, comma list."),
+    kinds: str = typer.Option("removed,half", help="Twins to build: removed, half, contradict."),
+    contradictions: str = typer.Option(
+        "", help="JSON list of synthetic records (source_path under synthetic/) for contradict."
+    ),
+    ground_truth: str = typer.Option("ABSTAIN", help="Ground truth for the twins."),
+    out_root: str = typer.Option("", help="Output root (default data/raw/bundles)."),
+) -> None:
+    """E8: write <mission>__e8_<kind> abstain twins with the decisive evidence degraded."""
+    paths = perturb_abstain.build_abstain_twins(
+        mission,
+        _csv(decisive),
+        tuple(_csv(kinds)),
+        contradictions=perturb_abstain.load_contradictions(Path(contradictions))
+        if contradictions
+        else None,
+        ground_truth=ground_truth,
+        out_root=Path(out_root) if out_root else None,
+    )
+    for path in paths:
+        console.print(f"wrote {path}")

@@ -76,8 +76,12 @@ def load_mission_spec(mission_id: str, manifest: dict[str, Any] | None = None) -
     return spec
 
 
-def list_mission_ids(*, include_retired: bool = False) -> list[str]:
-    """Mission ids with a committed spec or a manifest-embedded `mission_spec`."""
+def list_mission_ids(*, include_retired: bool = False, include_variants: bool = False) -> list[str]:
+    """Mission ids with a committed spec or a manifest-embedded `mission_spec`.
+
+    E7/E8 perturbation variants (spec.perturbation set) are listed only with include_variants,
+    so `--mission all` and pooled scores never pick them up.
+    """
     candidates: set[str] = set()
     if MISSIONS_SPEC_DIR.exists():
         candidates.update(p.stem for p in MISSIONS_SPEC_DIR.glob("*.json"))
@@ -88,6 +92,8 @@ def list_mission_ids(*, include_retired: bool = False) -> list[str]:
     ids = []
     for mission_id in sorted(candidates):
         spec = load_mission_spec(mission_id)
+        if spec.perturbation is not None and not include_variants:
+            continue
         if include_retired or spec.status == "active":
             ids.append(mission_id)
     return ids

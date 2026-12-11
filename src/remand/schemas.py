@@ -253,6 +253,10 @@ class MissionSpec(StrictModel):
     )
     status: Literal["active", "retired"] = "active"
     retired_reason: str = ""
+    perturbation: dict[str, Any] | None = Field(
+        default=None,
+        description="Set on E7/E8 variants built from a parent mission; variants are never pooled.",
+    )
     default_arms: list[str] = Field(default_factory=list)
     cache_probe_question: str = ""
     replay: ReplaySpec | None = None
@@ -329,6 +333,7 @@ class MissionResultV2(StrictModel):
     controlled_counterfactual: bool
     label: str
     status: Literal["active", "retired"] = "active"
+    perturbation: dict[str, Any] | None = None
     unique_tokens_total: int = 0
     layer_unique_tokens: dict[str, int] = Field(default_factory=dict)
     prefix_sha256: str = ""
