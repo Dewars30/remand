@@ -1,5 +1,6 @@
 {
   "mission_id": "mission_03_multihop_flip_v2",
+  "case_id": "case_59d4",
   "instance_id": "python-pillow__Pillow-5564__syn_multihop_v2_counterfactual",
   "repo": "python-pillow/Pillow",
   "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
@@ -12,8 +13,8 @@
   "raw_tokens_before_dedup": 1605514,
   "unique_tokens_total": 1655573,
   "dedup_savings_pct": 0.0,
-  "prefix_bytes": 5226234,
-  "prefix_sha256": "127cf7c389eb87aa09a95492c9d1c12dc63a8ec77eca4ddf60a3c2b22087e18f",
+  "prefix_bytes": 5226140,
+  "prefix_sha256": "becc3e519c3c1176b268c03515d66196c78084e5f5ac2d0abf523e7f2fdef239",
   "handoff_bytes": 9964,
   "layer_unique_tokens": {
     "L1_REPO": 1487754,

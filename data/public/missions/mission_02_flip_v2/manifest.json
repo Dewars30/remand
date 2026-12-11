@@ -1,5 +1,6 @@
 {
   "mission_id": "mission_02_flip_v2",
+  "case_id": "case_1d69",
   "instance_id": "python-pillow__Pillow-5564__syn_rfc_0042_counterfactual",
   "repo": "python-pillow/Pillow",
   "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
@@ -12,8 +13,8 @@
   "raw_tokens_before_dedup": 1605222,
   "unique_tokens_total": 1655188,
   "dedup_savings_pct": 0.0,
-  "prefix_bytes": 5224965,
-  "prefix_sha256": "1c91907dc6c5384ca9e52b5f20300978c89e71ac6dcaa7528d1c0ddd7936bfad",
+  "prefix_bytes": 5224883,
+  "prefix_sha256": "f281cb1b9aeabae4d7ad2460dc2438f26009553ccb998c9ac1f884ce9bceaf15",
   "handoff_bytes": 9964,
   "layer_unique_tokens": {
     "L1_REPO": 1487754,

@@ -1,5 +1,6 @@
 {
   "mission_id": "mission_05_sqlglot_flip_v2",
+  "case_id": "case_352b",
   "instance_id": "tobymao__sqlglot-1394__syn_adr_0020_counterfactual",
   "repo": "tobymao/sqlglot",
   "base_commit": "507073363e2b42db99f4c090a380b8cd886ca96b",
@@ -12,8 +13,8 @@
   "raw_tokens_before_dedup": 612434,
   "unique_tokens_total": 642593,
   "dedup_savings_pct": 0.0,
-  "prefix_bytes": 2532026,
-  "prefix_sha256": "b45c5bf02a35da47d781c8da90173c8512ff7fff119121cacd7bb3fe0f76ca37",
+  "prefix_bytes": 2531941,
+  "prefix_sha256": "8aca78809a7d06db43f479f531cb5efe43d3ef1eb87788a9eccb5fc754c6e9e8",
   "handoff_bytes": 11545,
   "layer_unique_tokens": {
     "L1_REPO": 515499,

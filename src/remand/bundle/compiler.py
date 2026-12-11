@@ -487,6 +487,14 @@ def build_matrix_1600(
     }
 
 
+def opaque_case_id(mission_id: str) -> str:
+    """Hash-derived case ID for bundle headers, so the text a model reads never names the mission.
+
+    The mission_id -> case_id mapping lives only in the manifest.
+    """
+    return "case_" + hashlib.sha256(f"remand-case:{mission_id}".encode()).hexdigest()[:4]
+
+
 def compile_provenance_bundle(
     *,
     mission_id: str,
@@ -519,8 +527,11 @@ def compile_provenance_bundle(
         ("L4_HANDOFF", "L4", l4_items),
     ]
 
+    # The header names an opaque case only: mission_id and instance_id (which carries the
+    # counterfactual variant) stay in the manifest.
+    case_id = opaque_case_id(mission_id)
     prefix_xml_parts: list[str] = [
-        f'<PROVENANCE_BUNDLE mission_id="{mission_id}" instance_id="{instance_id}" repo="{repo}" base_commit="{base_commit}">'
+        f'<PROVENANCE_BUNDLE case_id="{case_id}" repo="{repo}" base_commit="{base_commit}">'
     ]
     handoff_xml_parts: list[str] = []
 
@@ -614,6 +625,7 @@ def compile_provenance_bundle(
 
     manifest = {
         "mission_id": mission_id,
+        "case_id": case_id,
         "instance_id": instance_id,
         "repo": repo,
         "base_commit": base_commit,

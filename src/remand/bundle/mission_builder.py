@@ -467,6 +467,36 @@ def load_bundle_items(bundle_dir: Path) -> tuple[str, dict[str, list[dict[str, s
     return manifest["governance_cutoff_iso"], layers
 
 
+def recompile_bundle(mission_id: str) -> dict[str, Any]:
+    """Recompile a bundle from its own records (no network access), keeping its manifest metadata.
+
+    Used after a change to the bundle header; record text, order and token counts are unchanged.
+    """
+    bundle_dir = RAW_DATA_DIR / "bundles" / mission_id
+    old = json.loads((bundle_dir / "manifest.json").read_text(encoding="utf-8"))
+    cutoff_iso, layers = load_bundle_items(bundle_dir)
+    manifest = compile_provenance_bundle(
+        mission_id=mission_id,
+        instance_id=old["instance_id"],
+        repo=old["repo"],
+        base_commit=old["base_commit"],
+        cutoff_iso=cutoff_iso,
+        l1_items=layers["L1_REPO"],
+        l2_items=layers["L2_GOVERNANCE"],
+        l3_items=layers["L3_TRAJECTORY"],
+        l4_items=layers["L4_HANDOFF"],
+        out_dir=bundle_dir,
+        controlled_counterfactual=old["controlled_counterfactual"],
+        counterfactual_note=old["counterfactual_note"],
+    )
+    if "mission_spec" in old:
+        manifest["mission_spec"] = old["mission_spec"]
+        (bundle_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    pub = PUBLIC_MISSIONS_DIR / mission_id / "manifest.json"
+    pub.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest
+
+
 def _build_from_mission_01(mission_id: str, compile_fn: Any) -> dict[str, Any]:
     """Rebuild a Pillow counterfactual from Mission 01's compiled bundle (no network access)."""
     cutoff_iso, layers = load_bundle_items(RAW_DATA_DIR / "bundles" / "mission_01_organic")

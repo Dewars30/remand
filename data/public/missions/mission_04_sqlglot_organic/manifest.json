@@ -1,5 +1,6 @@
 {
   "mission_id": "mission_04_sqlglot_organic",
+  "case_id": "case_e659",
   "instance_id": "tobymao__sqlglot-1394",
   "repo": "tobymao/sqlglot",
   "base_commit": "507073363e2b42db99f4c090a380b8cd886ca96b",
@@ -12,8 +13,8 @@
   "raw_tokens_before_dedup": 611793,
   "unique_tokens_total": 641789,
   "dedup_savings_pct": 0.0,
-  "prefix_bytes": 2528968,
-  "prefix_sha256": "7f3f44b34ba6eb52c6330c9f269042d5e3d70db5a6ae13210e76a223cacdb9fc",
+  "prefix_bytes": 2528912,
+  "prefix_sha256": "ab6bfaafea7844469b8336146123b47a6ce5ce0352bba7134d6960cab150832a",
   "handoff_bytes": 11545,
   "layer_unique_tokens": {
     "L1_REPO": 515499,

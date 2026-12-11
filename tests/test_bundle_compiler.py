@@ -58,6 +58,9 @@ def test_bundle_compiler_dedup_and_matrix_invariants(tmp_path: Path) -> None:
     )
 
     assert manifest["deduped_records"] == 1
+    header = (tmp_path / "bundle_prefix.xml").read_text(encoding="utf-8").splitlines()[0]
+    assert manifest["case_id"] in header and manifest["case_id"].startswith("case_")
+    assert "test_mission" not in header and "org__repo-1" not in header
     assert manifest["unique_tokens_total"] > 0
     assert manifest["total_records"] == 6
 
