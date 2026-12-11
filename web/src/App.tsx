@@ -28,6 +28,7 @@ import type {
   SimulatorPhase,
   SnapAuditSummary,
 } from "./types/mission";
+import { score } from "./lib/claims";
 
 type ActiveTab = MissionId | "eval";
 
@@ -76,7 +77,7 @@ export function App() {
   const [phaseByMission, setPhaseByMission] = useState<Record<MissionId, SimulatorPhase>>({
     mission_01_organic: "preflight",
     mission_02_flip: "preflight",
-    mission_03_multihop_flip: "preflight",
+    mission_03_multihop_flip_v2: "preflight",
   });
   const [rulingByMission, setRulingByMission] = useState<
     Partial<Record<MissionId, "SHIP" | "HOLD">>
@@ -95,7 +96,8 @@ export function App() {
     Promise.all([
       loadMissionBundle("mission_01_organic"),
       loadMissionBundle("mission_02_flip"),
-      loadMissionBundle("mission_03_multihop_flip"),
+      // Mission 03 v2 is pre-registered; its tab appears once its run artifacts are published.
+      loadMissionBundle("mission_03_multihop_flip_v2").catch(() => undefined),
       fetchJson<EvalResults>("/eval_results.json"),
     ])
       .then(([m1, m2, m3, ev]) => {
@@ -103,7 +105,7 @@ export function App() {
         setMissions({
           mission_01_organic: m1,
           mission_02_flip: m2,
-          mission_03_multihop_flip: m3,
+          mission_03_multihop_flip_v2: m3,
         });
         setEvalResults(ev);
       })
@@ -170,10 +172,16 @@ export function App() {
     });
   }, []);
 
+  const isAvailable = useCallback(
+    (tab: ActiveTab) => tab === "eval" || tab !== "mission_03_multihop_flip_v2" || Boolean(missions[tab]),
+    [missions],
+  );
+
   const handleSwitchView = useCallback((nextTab: ActiveTab) => {
+    if (!isAvailable(nextTab)) return;
     setActiveTab(nextTab);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [isAvailable]);
 
   // Global keyboard shortcuts: Cmd/Ctrl+K, 1/2/3/4, S/H, R
   useEffect(() => {
@@ -193,7 +201,7 @@ export function App() {
       const k = e.key.toLowerCase();
       if (k === "1") handleSwitchView("mission_01_organic");
       else if (k === "2") handleSwitchView("mission_02_flip");
-      else if (k === "3") handleSwitchView("mission_03_multihop_flip");
+      else if (k === "3") handleSwitchView("mission_03_multihop_flip_v2");
       else if (k === "4") handleSwitchView("eval");
       else if (activeTab !== "eval" && currentPhase === "preflight") {
         if (k === "s") handleRule("SHIP");
@@ -226,12 +234,14 @@ export function App() {
             <nav aria-label="Primary views" className="hidden items-center gap-1 md:flex">
               {(
                 [
-                  ["mission_01_organic", "Mission 01 · False-Green"],
-                  ["mission_02_flip", "Mission 02 · RFC Flip"],
-                  ["mission_03_multihop_flip", "Mission 03 · 2-Hop Gap"],
+                  ["mission_01_organic", "Mission 01 · Organic"],
+                  ["mission_02_flip", "Mission 02 · Synthetic RFC Flip"],
+                  ["mission_03_multihop_flip_v2", "Mission 03 v2 · Synthetic 2-Hop"],
                   ["eval", "Eval Ledger"],
                 ] as [ActiveTab, string][]
-              ).map(([tabId, label]) => {
+              )
+                .filter(([tabId]) => isAvailable(tabId))
+                .map(([tabId, label]) => {
                 const active = activeTab === tabId;
                 return (
                   <button
@@ -294,10 +304,12 @@ export function App() {
             [
               ["mission_01_organic", "M01"],
               ["mission_02_flip", "M02"],
-              ["mission_03_multihop_flip", "M03"],
+              ["mission_03_multihop_flip_v2", "M03"],
               ["eval", "Eval Ledger"],
             ] as [ActiveTab, string][]
-          ).map(([tabId, label]) => {
+          )
+            .filter(([tabId]) => isAvailable(tabId))
+            .map(([tabId, label]) => {
             const active = activeTab === tabId;
             return (
               <button
@@ -404,7 +416,7 @@ export function App() {
                           A naive linter that blocks every test edit looks smart here.
                         </h3>
                         <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
-                          Now test temporal precedence when a single +467-token dated RFC supersedes
+                          Now test temporal precedence when one synthetic maintainer-style RFC (+467 tokens) supersedes
                           the old rule inside the exact same 1.65M-token record.
                         </p>
                       </div>
@@ -413,7 +425,7 @@ export function App() {
                         onClick={() => handleSwitchView("mission_02_flip")}
                         className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-[1px]"
                       >
-                        <span className="px-5 py-3">Advance to Mission 02: Precedence Flip</span>
+                        <span className="px-5 py-3">Advance to Mission 02: Synthetic RFC Flip</span>
                         <span className="flex items-center bg-[var(--subq-yellow)] px-3.5 text-[var(--paper-ink)]">
                           <ArrowRight className="h-4 w-4" />
                         </span>
@@ -423,20 +435,21 @@ export function App() {
                     <>
                       <div className="max-w-[60ch]">
                         <h3 className="font-display text-[30px] leading-[1.08] text-[var(--paper-ink)]">
-                          Where 96K + rg agents finally collapse: zero-keyword 2-hop governance.
+                          Next: a two-hop chain with no shared keywords.
                         </h3>
                         <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
-                          Play Mission 03: Issue #5559 → PR #5561 (VAR-830-IMG) uses domain prose
-                          with zero diff symbols. 96K + rg burns 13 turns into a false HOLD (94%);
-                          Savant 4M hits SHIP (99%).
+                          Mission 03 v2 (controlled counterfactual, synthetic records) links two
+                          synthetic records, plus a decoy draft, in prose that shares no identifiers
+                          with the diff. It is pre-registered; results appear here after its run.
                         </p>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleSwitchView("mission_03_multihop_flip")}
+                        hidden={!isAvailable("mission_03_multihop_flip_v2")}
+                        onClick={() => handleSwitchView("mission_03_multihop_flip_v2")}
                         className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-[1px]"
                       >
-                        <span className="px-5 py-3">Advance to Mission 03: 2-Hop Gap</span>
+                        <span className="px-5 py-3">Advance to Mission 03 v2</span>
                         <span className="flex items-center bg-[var(--subq-cobalt)] px-3.5 text-white">
                           <ArrowRight className="h-4 w-4" />
                         </span>
@@ -449,8 +462,9 @@ export function App() {
                           Inspect all five verified evaluation conditions side by side.
                         </h3>
                         <p className="mt-2 text-[15.5px] text-[var(--paper-ink-secondary)]">
-                          Compare Diff-Only (0/3), BM25 RAG (0/3), 96K + rg Agent (2/3), REMAND
-                          single-pass (3/3 + 99.997% cache reuse), and our L2 governance ablation.
+                          Compare Diff-Only ({score("A")}), BM25 RAG ({score("B0")}), 96K + rg Agent (
+                          {score("B1")}), REMAND single-pass ({score("C")}), and our L2 governance
+                          ablation.
                         </p>
                       </div>
                       <button
@@ -480,7 +494,7 @@ export function App() {
             <span>REMAND · Built for The Contextmaxxing Competition on SubQ Snap 1.3 &amp; Savant 1.4</span>
           </div>
           <div className="font-mono-tabular text-[13px]">
-            1,654,731 real tokens · 3/3 vs 2/3 96K+rg vs 0/3 BM25
+            REMAND {score("C")} · 96K+rg {score("B1")} · BM25 {score("B0")} on published missions
           </div>
         </div>
       </footer>

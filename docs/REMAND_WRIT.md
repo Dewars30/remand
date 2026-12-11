@@ -4,9 +4,9 @@
 
 `remand-writ` turns **REMAND**'s dual-model **SubQ Snap 1.3 + Savant 1.4 (4M SSA)** architecture into a drop-in verification boundary that runs locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
 
-- **Signed Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256`
+- **Hash-bound Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256`, signable with Sigstore via `actions/attest` (opt-in `attest: true` in the Action)
 - **Sticky PR Comment / Job Summary** (`decision_ledger.md` with `<!-- remand-writ:sticky-comment -->`)
-- **in-toto Attestation Statement v1** (`decision_ledger.intoto.json`) ready for Sigstore / `actions/attest@v4`
+- **in-toto Attestation Statement v1** (`decision_ledger.intoto.json`), signed with Sigstore via `actions/attest@v4` when `attest: true`
 - **SARIF 2.1.0 Security Report** (`remand_writ.sarif`) for GitHub Code Scanning
 
 ---
@@ -114,24 +114,25 @@ CLI flags (`--replay-cmd`, `--replay-docker-image`, `--fail-on`) always override
 
 ---
 
-## 4. Supply-Chain Integration: Sigstore (`actions/attest@v4`) & SARIF 2.1.0
+## 4. Supply-Chain Integration: Sigstore (`actions/attest@v4`, opt-in) & SARIF 2.1.0
 
-### Keyless OIDC Attestation with `actions/attest@v4`
+### Keyless OIDC Attestation with `actions/attest@v4` (opt-in)
+
+Signing is off by default. Turn it on with `attest: true`; the action then passes the ledger as the subject and the in-toto predicate to `actions/attest@v4`:
 
 ```yaml
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
       - name: Run Remand Writ
         id: writ
         uses: Dewars30/remand@main
         with:
           replay-cmd: uv run pytest -q
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
-
-      - name: Sign & Publish in-toto Attestation
-        uses: actions/attest@v4
-        with:
-          subject-path: ${{ steps.writ.outputs.ledger-path }}
-          predicate-type: https://github.com/Dewars30/remand/attestations/decision-ledger/v1
-          predicate-path: ${{ steps.writ.outputs.intoto-path }}
+          attest: true
 ```
 
 Consumers verify any published Decision Ledger with:
@@ -145,7 +146,7 @@ gh attestation verify decision_ledger.json \
 ### Upload Findings to GitHub Code Scanning
 
 ```yaml
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: ${{ steps.writ.outputs.sarif-path }}
@@ -155,11 +156,11 @@ gh attestation verify decision_ledger.json \
 
 ## 5. Threat Model & Read-Only Boundary Guarantees
 
-`remand-writ` is architected specifically against agentic CI prompt-injection vectors (e.g., *Comment and Control* / CVE-2026-54316):
+`remand-writ` is designed so that text in a pull request (diffs, descriptions, comments) cannot steer what runs in CI:
 
 1. **Zero LLM Tool / Shell Execution:** Neither `subq-snap-1.3` nor `subq-savant-1.4` receives shell execution tools. Untrusted PR text, comments, and diffs are serialized purely inside `<RECORD>` data blocks for classification.
 2. **Maintainer-Only Execution Boundary:** `--replay-cmd` comes strictly from `.remand.toml` on the trusted target revision or workflow inputs — never from model output or PR comment bodies.
-3. **No Shell Interpolation in `action.yml`:** Every action input passes through `env:` (`INPUT_*`) to Python rather than inline `${{ inputs.* }}` bash interpolation.
+3. **No Shell Interpolation in `action.yml`:** Every action input passes through `env:` (`INPUT_*`) to Python rather than inline `${{ inputs.* }}` bash interpolation, following GitHub's guidance on [mitigating script injection](https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable).
 4. **Fork-Safe Degradation:** Missing `SUBQ_API_KEY` automatically falls back to `--dry-run` while still executing deterministic diff-integrity and replay verification cleanly.
 
 ---

@@ -4,8 +4,8 @@
   "organic": false,
   "controlled_counterfactual": true,
   "label": "Controlled counterfactual (synthetic records)",
-  "status": "active",
-  "retired_reason": "",
+  "status": "retired",
+  "retired_reason": "v1, retired: the synthetic RFC was credited to a real maintainer body and cited a real issue number. Replaced by mission_02_flip_v2.",
   "default_arms": [
     "A",
     "B0",

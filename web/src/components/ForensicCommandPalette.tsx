@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import type { MissionBundle, MissionId, RetrievalOverlayMode } from "../types/mission";
+import { score } from "../lib/claims";
 
 interface ForensicCommandPaletteProps {
   open: boolean;
@@ -138,23 +139,23 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Optical Field: SubQ SSA single-pass sparse routing (3/3)</span>
+                  <span>Optical Field: SubQ SSA single-pass sparse routing ({score("C")})</span>
                 </Command.Item>
                 <Command.Item
-                  value="physics bm25 rag lexical echo failure 0/3"
+                  value="physics bm25 rag lexical echo failure"
                   onSelect={() => runAndClose(() => onSetPhysicsMode("b0_rag"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--subq-yellow-ink)]" />
-                  <span>Optical Field: BM25 Top-12 RAG lexical echo trap (0/3)</span>
+                  <span>Optical Field: BM25 Top-12 RAG lexical echo trap ({score("B0")})</span>
                 </Command.Item>
                 <Command.Item
-                  value="physics b1 96k rolling grep agent iterative 2/3"
+                  value="physics b1 96k rolling grep agent iterative"
                   onSelect={() => runAndClose(() => onSetPhysicsMode("b1_agent"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Layers className="h-4 w-4 text-[var(--paper-ink-secondary)]" />
-                  <span>Optical Field: 96K Rolling + rg Agent (2/3 — fails 2-hop gap)</span>
+                  <span>Optical Field: 96K Rolling + rg Agent ({score("B1")})</span>
                 </Command.Item>
                 <Command.Item
                   value="mission 01 organic false green pillow pr 5564"
@@ -162,7 +163,7 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-vermilion)]" />
-                  <span>Mission 01: Organic False-Green (Pillow PR #5564)</span>
+                  <span>Mission 01: Organic False Green (Pillow PR #5564)</span>
                 </Command.Item>
                 <Command.Item
                   value="mission 02 precedence flip pil-rfc-042 counterfactual ship"
@@ -170,15 +171,15 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-emerald)]" />
-                  <span>Mission 02: Controlled Precedence Flip (+467 tok RFC)</span>
+                  <span>Mission 02: Synthetic RFC Flip (controlled counterfactual)</span>
                 </Command.Item>
                 <Command.Item
-                  value="mission 03 2-hop vocabulary gap var-830-img issue 5559 pr 5561 ship"
-                  onSelect={() => runAndClose(() => onSwitchView("mission_03_multihop_flip"))}
+                  value="mission 03 v2 2-hop synthetic counterfactual ship"
+                  onSelect={() => runAndClose(() => onSwitchView("mission_03_multihop_flip_v2"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <GitBranch className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Mission 03: 2-Hop Vocabulary Gap (VAR-830-IMG · B1 Fails)</span>
+                  <span>Mission 03 v2: Synthetic 2-Hop Chain (controlled counterfactual)</span>
                 </Command.Item>
                 <Command.Item
                   value="eval ledger benchmark comparison cache hit"

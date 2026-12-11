@@ -59,6 +59,10 @@ inputs:
     description: "Directory inside caller workspace where Remand Writ artifacts are written."
     required: false
     default: ".remand-writ"
+  attest:
+    description: "Set to 'true' to sign the Decision Ledger with Sigstore via actions/attest@v4. The calling job needs `permissions: id-token: write, attestations: write, contents: read`. Default off."
+    required: false
+    default: "false"
 
 outputs:
   verdict:
@@ -68,7 +72,7 @@ outputs:
     description: "Model confidence score (empty in DRY_RUN)."
     value: ${{ steps.run-writ.outputs.confidence }}
   writ-sha256:
-    description: "Canonical SHA-256 digest of the signed Decision Ledger."
+    description: "Canonical SHA-256 digest of the hash-bound Decision Ledger."
     value: ${{ steps.run-writ.outputs.writ_sha256 }}
   replay-status:
     description: "Deterministic execution replay status (PASS, FAIL, or SKIPPED)."
@@ -85,6 +89,9 @@ outputs:
   sarif-path:
     description: "Path to SARIF 2.1.0 security report."
     value: ${{ steps.run-writ.outputs.sarif_path }}
+  attestation-url:
+    description: "URL of the Sigstore attestation (empty unless `attest` is 'true')."
+    value: ${{ steps.attest.outputs.attestation-url }}
 
 runs:
   using: "composite"
@@ -171,13 +178,33 @@ runs:
         print(f"verdict={data.get('verdict', '')}")
         conf = data.get("confidence")
         print(f"confidence={'' if conf is None else conf}")
-        print(f"writ-sha256={data.get('writ_sha256', '')}")
-        print(f"replay-status={(data.get('execution_receipt') or {}).get('status', 'SKIPPED')}")
-        print(f"ledger-path={ledger_path}")
-        print(f"markdown-path={md_path}")
-        print(f"intoto-path={intoto_path}")
-        print(f"sarif-path={sarif_path}")
+        print(f"writ_sha256={data.get('writ_sha256', '')}")
+        print(f"replay_status={(data.get('execution_receipt') or {}).get('status', 'SKIPPED')}")
+        print(f"ledger_path={ledger_path}")
+        print(f"markdown_path={md_path}")
+        print(f"intoto_path={intoto_path}")
+        print(f"sarif_path={sarif_path}")
+        # actions/attest takes the predicate alone, not the whole in-toto Statement.
+        try:
+            statement = json.load(open(intoto_path, encoding="utf-8"))
+            predicate_path = intoto_path.replace(".intoto.json", ".predicate.json")
+            json.dump(statement["predicate"], open(predicate_path, "w", encoding="utf-8"), indent=2)
+            print(f"predicate_type={statement['predicateType']}")
+            print(f"predicate_path={predicate_path}")
+        except (OSError, KeyError, ValueError):
+            pass
         PY
         fi
 
         exit "${WRIT_EXIT}"
+
+    # Opt-in Sigstore signing. Runs even when the verdict step exits non-zero (HOLD), so a
+    # blocking verdict is still signed; the action as a whole still fails.
+    - name: Sign Decision Ledger with Sigstore (opt-in)
+      id: attest
+      if: ${{ !cancelled() && inputs.attest == 'true' && steps.run-writ.outputs.predicate_path != '' }}
+      uses: actions/attest@v4
+      with:
+        subject-path: ${{ steps.run-writ.outputs.ledger_path }}
+        predicate-type: ${{ steps.run-writ.outputs.predicate_type }}
+        predicate-path: ${{ steps.run-writ.outputs.predicate_path }}

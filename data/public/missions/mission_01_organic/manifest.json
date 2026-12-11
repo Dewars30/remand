@@ -1,5 +1,6 @@
 {
   "mission_id": "mission_01_organic",
+  "case_id": "case_3061",
   "instance_id": "python-pillow__Pillow-5564",
   "repo": "python-pillow/Pillow",
   "base_commit": "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f",
@@ -12,8 +13,8 @@
   "raw_tokens_before_dedup": 1604826,
   "unique_tokens_total": 1654731,
   "dedup_savings_pct": 0.0,
-  "prefix_bytes": 5223183,
-  "prefix_sha256": "737871e83a068a05b134f59d549caa44b8bbf14d49e8a43198689122ba91be70",
+  "prefix_bytes": 5223130,
+  "prefix_sha256": "603cd146c4a6731ef9b63599c0cb6ea89f39e3974085b9d67b90b0a10a0d9fac",
   "handoff_bytes": 9964,
   "layer_unique_tokens": {
     "L1_REPO": 1487754,

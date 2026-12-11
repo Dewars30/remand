@@ -1,0 +1,80 @@
+{
+  "_generated_by": "scripts/render_claims.py — do not edit by hand",
+  "scores": {
+    "A": {
+      "right": 0,
+      "total": 2,
+      "text": "0/2"
+    },
+    "B0": {
+      "right": 0,
+      "total": 2,
+      "text": "0/2"
+    },
+    "B1": {
+      "right": 2,
+      "total": 2,
+      "text": "2/2"
+    },
+    "C": {
+      "right": 2,
+      "total": 2,
+      "text": "2/2"
+    },
+    "D": {
+      "right": 1,
+      "total": 1,
+      "text": "1/1"
+    }
+  },
+  "scores_basis": "exploratory",
+  "scored_missions": [
+    "mission_01_organic",
+    "mission_02_flip"
+  ],
+  "prereg_missions": [],
+  "pending_missions": [
+    "mission_01_organic",
+    "mission_02_flip_v2",
+    "mission_03_multihop_flip_v2",
+    "mission_04_sqlglot_organic",
+    "mission_05_sqlglot_flip_v2"
+  ],
+  "retired_missions": [
+    "mission_02_flip",
+    "mission_03_multihop_flip",
+    "mission_05_sqlglot_flip"
+  ],
+  "agent_pytest": {
+    "agent_log": "13 passed in 0.07s",
+    "replay": "12 passed in 0.09s",
+    "replay_command": "pytest Tests/test_imagepalette.py -v --tb=short"
+  },
+  "snap_turns": {
+    "top1": {
+      "ref": "turn 158 (L3-0159)",
+      "p": 0.6164
+    },
+    "top2": {
+      "ref": "turn 159 (L3-0160)",
+      "p": 0.2405
+    },
+    "top2_mass": 0.8569,
+    "latency_ms": 1428.4,
+    "input_tokens": 102469
+  },
+  "arm_c_breakdown": [
+    {
+      "mission_id": "mission_01_organic",
+      "prompt_tokens": 1716839,
+      "bundle_tokens": 1654731,
+      "other_tokens": 62108
+    },
+    {
+      "mission_id": "mission_02_flip",
+      "prompt_tokens": 1717335,
+      "bundle_tokens": 1655198,
+      "other_tokens": 62137
+    }
+  ]
+}

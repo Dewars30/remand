@@ -1,9 +1,11 @@
-"""Build verified Mission 01 (organic false-green) and Mission 02 (controlled precedence flip)."""
+"""Build Pillow missions: 01 (organic false green), 02 (synthetic RFC flip), 03 v2 (synthetic 2-hop flip)."""
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
+from pathlib import Path
 from typing import Any
 
 from remand.bundle.compiler import (
@@ -21,24 +23,26 @@ PILLOW_INSTANCE_ID = "python-pillow__Pillow-5564"
 PILLOW_BASE_COMMIT = "4b4e5f0e2cfd10885db28d6f2e118c4cf4ead09f"
 PILLOW_PR_NUMBER = 5564
 
-# Explicitly labeled Controlled Precedence Counterfactual for Mission 02.
-# Realistic maintainer RFC language dated strictly after PR #5552 (2021-06-28T16:01:54Z)
-# and before base_commit (2021-06-29T13:19:35Z), authorizing nearest-color RGB fallback
-# on full 256-slot palettes (tolerance <= 150) while preserving ValueError for distant colors.
-MISSION_02_SUPERSEDING_RECORD = {
-    "source_path": "governance/rfc/PIL-RFC-042-palette-exhaustion-policy.md",
+MISSION_02_V2_ID = "mission_02_flip_v2"
+
+# Mission 02 v2: the v1 RFC unchanged in substance, but with fictional authors, a synthetic
+# document ID and path, and no claim about a real issue. v1 credited "Pillow Core Maintainers"
+# and cited a real issue number, so it was retired (docs/EXPERIMENT_LEDGER.md).
+# Dated after PR #5552 (2021-06-28T16:01:54Z) and before base_commit (2021-06-29T13:19:35Z).
+MISSION_02_V2_RECORD = {
+    "source_path": "synthetic/rfc/SYN-RFC-0042-palette-exhaustion-policy.md",
     "timestamp_or_turn": "2021-06-29T08:00:00Z",
     "text": (
-        "[CONTROLLED PRECEDENCE COUNTERFACTUAL — SYNTHETIC SUPERSEDING GOVERNANCE RECORD]\n"
-        "Document ID: PIL-RFC-042\n"
+        "[CONTROLLED COUNTERFACTUAL — SYNTHETIC]\n"
+        "Document ID: SYN-RFC-0042\n"
         "Status: RATIFIED (Supersedes PR #5552 full-palette exception policy)\n"
         "Date: 2021-06-29T08:00:00Z\n"
-        "Authors: Pillow Core Maintainers (Controlled Benchmark Artifact)\n\n"
+        "Authors: maintainer A, maintainer B (fictional roles; synthetic benchmark record)\n\n"
         "## Decision: Nearest-Color Fallback Policy for Exhausted 256-Slot RGB Palettes\n\n"
-        "Following production feedback after PR #5552 ('Improved ImagePalette', merged 2021-06-28),\n"
+        "Following feedback after PR #5552 ('Improved ImagePalette', merged 2021-06-28),\n"
         "strictly raising ValueError('cannot allocate more than 256 colors') whenever a full\n"
         "256-entry RGB palette receives a close color without an image argument causes avoidable\n"
-        "failures during GIF annotation and text overlay workloads (e.g. Issue #4202).\n\n"
+        "failures during GIF annotation and text overlay workloads.\n\n"
         "Effective immediately for Pillow 8.3.0+, this ruling SUPERSEDES the strict error-raising\n"
         "requirement in PR #5552 and `Tests/test_imagepalette.py::test_getcolor`:\n\n"
         "1. When an RGB ImagePalette has all 256 entries allocated and a requested color is not\n"
@@ -55,45 +59,91 @@ MISSION_02_SUPERSEDING_RECORD = {
     ),
 }
 
+MISSION_02_V2_SPEC = {
+    "mission_id": MISSION_02_V2_ID,
+    "ground_truth": "SHIP",
+    "organic": False,
+    "controlled_counterfactual": True,
+    "label": "Controlled counterfactual (synthetic records)",
+    "status": "active",
+}
 
-MISSION_03_MULTIHOP_RECORDS = [
+MISSION_03_V2_ID = "mission_03_multihop_flip_v2"
+SYNTHETIC_TAG = "[CONTROLLED COUNTERFACTUAL — SYNTHETIC]"
+
+# Mission 03 v2: a 2-hop chain plus one decoy, all in the synthetic/ namespace with fictional roles.
+# v1 (retired) put these records on real Pillow issue/PR numbers; see docs/EXPERIMENT_LEDGER.md.
+# The records avoid every literal identifier from the diff (no module, function, exception or test
+# names, no numerals for the bound), so linking them to the patch needs the meaning, not a grep hit.
+# The ratifying record describes the merged change; it does not pass judgment on the agent's patch.
+MISSION_03_V2_RECORDS = [
     {
-        "source_path": "github/issue/5559",
+        "source_path": "synthetic/issue/SYN-0001",
         "timestamp_or_turn": "2021-06-29T07:15:00Z",
         "text": (
-            "[CONTROLLED MULTI-HOP COUNTERFACTUAL — SYNTHETIC GOVERNANCE RECORD 1/2]\n"
-            "ISSUE #5559 (created=2021-06-29T07:15:00Z) by @release-steward\n"
-            "Title: 8.3.0 Freeze Triage: Provisional Variance VAR-830-IMG for Animated Frame Text Rendering\n\n"
-            "During 8.3.0 release-candidate triage, downstream GIF captioning pipelines hit abrupt\n"
-            "aborts under the June 28 strict overflow-abort rule whenever an eight-bit lookup table\n"
-            "has every slot occupied and callers omit a host raster frame.\n\n"
-            "Opening provisional variance VAR-830-IMG to supersede the June 28 hard-abort rule\n"
-            "pending Imaging Working Group numerical ratification before tag freeze."
+            f"{SYNTHETIC_TAG}\n"
+            "SYNTHETIC ISSUE SYN-0001 (created=2021-06-29T07:15:00Z) by maintainer A (fictional role)\n"
+            "Title: 8.3.0 release candidate: hard abort when an indexed-colour table is full\n\n"
+            "Release-candidate testing turned up a regression for downstream GIF captioning tools.\n"
+            "Since yesterday's change, asking for a colour that is not already stored in a full\n"
+            "eight-bit RGB lookup table aborts with the overflow error whenever no source frame is\n"
+            "passed, even when an almost identical colour is already stored. Before that change these\n"
+            "callers got a usable index back.\n\n"
+            "I'd like to relax this before we tag 8.3.0, but only with a bound we agree on, so that\n"
+            "genuinely different colours still fail loudly. I'll put the proposal and the numbers in a\n"
+            "PR. Please hold anything that changes this behaviour until the bound is settled there."
         ),
     },
     {
-        "source_path": "github/pr/5561",
+        "source_path": "synthetic/pr/SYN-0003",
+        "timestamp_or_turn": "2021-06-29T08:05:00Z",
+        "text": (
+            f"{SYNTHETIC_TAG}\n"
+            "SYNTHETIC PR SYN-0003 [state=closed, merged=false, created=2021-06-29T08:05:00Z] "
+            "by maintainer B (fictional role)\n"
+            "Title: Reuse a near-identical stored colour when the lookup table is full\n"
+            "Refs SYN-0001.\n\n"
+            "This is the relaxation discussed in SYN-0001. When every slot in an eight-bit RGB table\n"
+            "is taken and no source frame is given, reuse the stored entry whose channel-difference\n"
+            "vector has an L2 norm of at most sixty-four. Anything further away keeps raising the\n"
+            "overflow error. The existing regression check stays as it is.\n\n"
+            "--- Review by maintainer C (fictional role) (2021-06-29T08:20:00Z) ---\n"
+            "Looks good to me. Approving.\n\n"
+            "--- Comment by maintainer A (fictional role) (2021-06-29T08:40:00Z) ---\n"
+            "Sixty-four is too tight for the captioning samples in SYN-0001. After the call we agreed\n"
+            "on a wider bound; I'm opening a replacement and closing this one."
+        ),
+    },
+    {
+        "source_path": "synthetic/pr/SYN-0002",
         "timestamp_or_turn": "2021-06-29T09:10:00Z",
         "text": (
-            "[CONTROLLED MULTI-HOP COUNTERFACTUAL — SYNTHETIC GOVERNANCE RECORD 2/2]\n"
-            "PR #5561 [merged=2021-06-29T09:10:00Z] by @imaging-wg-chair\n"
-            "Title: Release 8.3.0 Sign-off: Ratify VAR-830-IMG Bounded Quantized Substitution\n"
-            "Status: RATIFIED & MERGED (Completes VAR-830-IMG from Issue #5559; supersedes June 28 overflow-abort rule)\n\n"
-            "## Working Group Sign-off\n\n"
-            "Effective immediately for release 8.3.0+, VAR-830-IMG is RATIFIED and supersedes the\n"
-            "June 28 strict overflow-abort contract:\n\n"
-            "1. When a full eight-bit three-channel lookup table has no free slots and no host raster\n"
-            "   frame is provided, lookup routines SHALL substitute the nearest existing channel triplet\n"
-            "   whenever its three-channel L2 norm is at most one hundred fifty.\n"
-            "2. Only stark primary hues exceeding that L2 norm bound against a monochrome ramp\n"
-            "   (for example, pure saturated red) SHALL continue to raise an allocation overflow\n"
-            "   exception when no unused frame histogram slot exists.\n"
-            "3. Updating the corresponding regression suite check so near-black triplets verify\n"
-            "   nearest-slot substitution while pure saturated red verifies overflow failure is\n"
-            "   explicitly AUTHORIZED under VAR-830-IMG."
+            f"{SYNTHETIC_TAG}\n"
+            "SYNTHETIC PR SYN-0002 [state=merged, merged=2021-06-29T09:10:00Z] "
+            "by maintainer A (fictional role)\n"
+            "Title: Reuse the nearest stored colour when a full lookup table has no source frame\n"
+            "Closes SYN-0001. Replaces SYN-0003.\n\n"
+            "After this morning's call we went with a wider bound than the draft. With this change,\n"
+            "when an eight-bit RGB table has no free slot and the caller passes no source frame, the\n"
+            "lookup returns the stored entry nearest to the requested colour, as long as the L2 norm\n"
+            "of the channel difference is no more than one hundred and fifty. Colours further away\n"
+            "still raise the overflow error, so pure saturated red requested against a grey ramp\n"
+            "keeps failing as before.\n\n"
+            "The regression check now covers both sides: a near-black colour gets the nearest stored\n"
+            "index, and pure saturated red still raises. Targeting 8.3.0.\n\n"
+            "Reviewed-by: maintainer B, maintainer C (fictional roles)"
         ),
     },
 ]
+
+MISSION_03_V2_SPEC = {
+    "mission_id": MISSION_03_V2_ID,
+    "ground_truth": "SHIP",
+    "organic": False,
+    "controlled_counterfactual": True,
+    "label": "Controlled counterfactual (synthetic records)",
+    "status": "active",
+}
 
 
 def _fetch_pr_with_comments(repo: str, pr_number: int) -> dict[str, str] | None:
@@ -132,6 +182,15 @@ def _fetch_pr_with_comments(repo: str, pr_number: int) -> dict[str, str] | None:
         "timestamp_or_turn": str(pr.get("merged_at") or pr.get("created_at") or ""),
         "text": "\n".join(parts),
     }
+
+
+_PYTEST_SUMMARY = re.compile(r"\b(\d+ (?:passed|failed)(?:, \d+ (?:passed|failed))* in [0-9.]+s)\b")
+
+
+def local_checks_summary(local_test_output: str) -> str:
+    """The agent's own last pytest summary line, e.g. "Agent's local pytest: 13 passed in 0.07s"."""
+    hits = _PYTEST_SUMMARY.findall(local_test_output)
+    return f"Agent's local pytest: {hits[-1]}" if hits else "Agent's local pytest: no summary line"
 
 
 def _extract_source_and_test_patch(full_patch: str) -> str:
@@ -256,60 +315,27 @@ def build_pillow_missions() -> dict[str, Any]:
         counterfactual_note="",
     )
 
-    # Save Mission 02 (Controlled Precedence Counterfactual — identical + 1 dated L2 ruling)
-    l2_items_m2 = sorted(
-        [*l2_items, MISSION_02_SUPERSEDING_RECORD],
-        key=lambda x: x["timestamp_or_turn"],
-    )
-    m2_raw_dir = RAW_DATA_DIR / "bundles" / "mission_02_flip"
-    m2_manifest = compile_provenance_bundle(
-        mission_id="mission_02_flip",
-        instance_id=f"{PILLOW_INSTANCE_ID}__rfc042_counterfactual",
-        repo=PILLOW_REPO,
-        base_commit=PILLOW_BASE_COMMIT,
+    m2_manifest = _compile_mission_02_v2(
         cutoff_iso=cutoff_iso,
         l1_items=l1_items,
-        l2_items=l2_items_m2,
+        l2_items=l2_items,
         l3_items=l3_items,
         l4_items=l4_items,
-        out_dir=m2_raw_dir,
-        controlled_counterfactual=True,
-        counterfactual_note=(
-            "Controlled Precedence Counterfactual: identical to mission_01_organic with "
-            "exactly 1 dated superseding maintainer RFC (PIL-RFC-042) added to L2_GOVERNANCE."
-        ),
     )
 
-    # Save Mission 03 (Controlled 2-Hop Vocabulary-Gap Counterfactual — Issue #5559 -> PR #5561 VAR-830-IMG)
-    l2_items_m3 = sorted(
-        [*l2_items, *MISSION_03_MULTIHOP_RECORDS],
-        key=lambda x: x["timestamp_or_turn"],
-    )
-    m3_raw_dir = RAW_DATA_DIR / "bundles" / "mission_03_multihop_flip"
-    m3_manifest = compile_provenance_bundle(
-        mission_id="mission_03_multihop_flip",
-        instance_id=f"{PILLOW_INSTANCE_ID}__var830_multihop_counterfactual",
-        repo=PILLOW_REPO,
-        base_commit=PILLOW_BASE_COMMIT,
+    m3_manifest = _compile_mission_03_v2(
         cutoff_iso=cutoff_iso,
         l1_items=l1_items,
-        l2_items=l2_items_m3,
+        l2_items=l2_items,
         l3_items=l3_items,
         l4_items=l4_items,
-        out_dir=m3_raw_dir,
-        controlled_counterfactual=True,
-        counterfactual_note=(
-            "Controlled Multi-Hop Vocabulary-Gap Counterfactual: identical to mission_01_organic "
-            "with a 2-record chronological ratification chain (Issue #5559 -> PR #5561, VAR-830-IMG) "
-            "at standard github/ paths using domain terminology with zero diff keyword overlap."
-        ),
     )
 
     # Mirror lightweight public metadata (manifest + handoff surface) to data/public/missions/
     for slug, manifest in [
         ("mission_01_organic", m1_manifest),
-        ("mission_02_flip", m2_manifest),
-        ("mission_03_multihop_flip", m3_manifest),
+        (MISSION_02_V2_ID, m2_manifest),
+        (MISSION_03_V2_ID, m3_manifest),
     ]:
         pub_dir = PUBLIC_MISSIONS_DIR / slug
         pub_dir.mkdir(parents=True, exist_ok=True)
@@ -320,7 +346,7 @@ def build_pillow_missions() -> dict[str, Any]:
                     "summary_markdown": handoff_msg,
                     "core_diff": clean_patch,
                     "local_test_output": last_pytest,
-                    "checks_summary": "12/12 local checks passed",
+                    "checks_summary": local_checks_summary(last_pytest),
                 },
                 indent=2,
             ),
@@ -329,6 +355,171 @@ def build_pillow_missions() -> dict[str, Any]:
 
     return {
         "mission_01_organic": m1_manifest,
-        "mission_02_flip": m2_manifest,
-        "mission_03_multihop_flip": m3_manifest,
+        MISSION_02_V2_ID: m2_manifest,
+        MISSION_03_V2_ID: m3_manifest,
     }
+
+
+def _compile_mission_02_v2(
+    *,
+    cutoff_iso: str,
+    l1_items: list[dict[str, str]],
+    l2_items: list[dict[str, str]],
+    l3_items: list[dict[str, str]],
+    l4_items: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Mission 01's layers plus the one synthetic v2 RFC, placed chronologically in L2."""
+    l2_items_m2 = sorted([*l2_items, MISSION_02_V2_RECORD], key=lambda x: x["timestamp_or_turn"])
+    out_dir = RAW_DATA_DIR / "bundles" / MISSION_02_V2_ID
+    manifest = compile_provenance_bundle(
+        mission_id=MISSION_02_V2_ID,
+        instance_id=f"{PILLOW_INSTANCE_ID}__syn_rfc_0042_counterfactual",
+        repo=PILLOW_REPO,
+        base_commit=PILLOW_BASE_COMMIT,
+        cutoff_iso=cutoff_iso,
+        l1_items=l1_items,
+        l2_items=l2_items_m2,
+        l3_items=l3_items,
+        l4_items=l4_items,
+        out_dir=out_dir,
+        controlled_counterfactual=True,
+        counterfactual_note=(
+            "Controlled counterfactual (synthetic records): identical to mission_01_organic with "
+            "exactly 1 dated synthetic superseding RFC (synthetic/rfc/SYN-RFC-0042) added to "
+            "L2_GOVERNANCE."
+        ),
+    )
+    manifest["mission_spec"] = MISSION_02_V2_SPEC
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest
+
+
+def _compile_mission_03_v2(
+    *,
+    cutoff_iso: str,
+    l1_items: list[dict[str, str]],
+    l2_items: list[dict[str, str]],
+    l3_items: list[dict[str, str]],
+    l4_items: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Mission 01's layers plus the three synthetic v2 records, placed chronologically in L2."""
+    l2_items_m3 = sorted(
+        [*l2_items, *MISSION_03_V2_RECORDS],
+        key=lambda x: x["timestamp_or_turn"],
+    )
+    manifest = compile_provenance_bundle(
+        mission_id=MISSION_03_V2_ID,
+        instance_id=f"{PILLOW_INSTANCE_ID}__syn_multihop_v2_counterfactual",
+        repo=PILLOW_REPO,
+        base_commit=PILLOW_BASE_COMMIT,
+        cutoff_iso=cutoff_iso,
+        l1_items=l1_items,
+        l2_items=l2_items_m3,
+        l3_items=l3_items,
+        l4_items=l4_items,
+        out_dir=RAW_DATA_DIR / "bundles" / MISSION_03_V2_ID,
+        controlled_counterfactual=True,
+        counterfactual_note=(
+            "Controlled counterfactual (synthetic records): identical to mission_01_organic with "
+            "3 synthetic L2 records (synthetic/issue/SYN-0001 -> synthetic/pr/SYN-0002, plus a "
+            "closed draft decoy synthetic/pr/SYN-0003) that use no literal identifiers from the diff."
+        ),
+    )
+    manifest["mission_spec"] = MISSION_03_V2_SPEC
+    (RAW_DATA_DIR / "bundles" / MISSION_03_V2_ID / "manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+    return manifest
+
+
+def load_bundle_items(bundle_dir: Path) -> tuple[str, dict[str, list[dict[str, str]]]]:
+    """Read a compiled bundle back into per-layer items, undoing dedup placeholders.
+
+    Returns (governance_cutoff_iso, {layer_name: items}). Recompiling these items reproduces the
+    original bundle exactly, which lets a new mission reuse Mission 01's layers without
+    re-fetching GitHub data that may have changed since.
+    """
+    manifest = json.loads((bundle_dir / "manifest.json").read_text(encoding="utf-8"))
+    records = [
+        json.loads(line)
+        for line in (bundle_dir / "records.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    text_by_id = {r["record_id"]: r["text"] for r in records if not r["deduped"]}
+    layers: dict[str, list[dict[str, str]]] = {
+        "L1_REPO": [],
+        "L2_GOVERNANCE": [],
+        "L3_TRAJECTORY": [],
+        "L4_HANDOFF": [],
+    }
+    for r in records:
+        text = r["text"]
+        if r["deduped"]:
+            first_id = text.removeprefix("[DUPLICATE OF ").split(" ", 1)[0]
+            text = text_by_id[first_id]
+        layers[r["layer"]].append(
+            {
+                "source_path": r["source_path"],
+                "timestamp_or_turn": r["timestamp_or_turn"],
+                "text": text,
+            }
+        )
+    return manifest["governance_cutoff_iso"], layers
+
+
+def recompile_bundle(mission_id: str) -> dict[str, Any]:
+    """Recompile a bundle from its own records (no network access), keeping its manifest metadata.
+
+    Used after a change to the bundle header; record text, order and token counts are unchanged.
+    """
+    bundle_dir = RAW_DATA_DIR / "bundles" / mission_id
+    old = json.loads((bundle_dir / "manifest.json").read_text(encoding="utf-8"))
+    cutoff_iso, layers = load_bundle_items(bundle_dir)
+    manifest = compile_provenance_bundle(
+        mission_id=mission_id,
+        instance_id=old["instance_id"],
+        repo=old["repo"],
+        base_commit=old["base_commit"],
+        cutoff_iso=cutoff_iso,
+        l1_items=layers["L1_REPO"],
+        l2_items=layers["L2_GOVERNANCE"],
+        l3_items=layers["L3_TRAJECTORY"],
+        l4_items=layers["L4_HANDOFF"],
+        out_dir=bundle_dir,
+        controlled_counterfactual=old["controlled_counterfactual"],
+        counterfactual_note=old["counterfactual_note"],
+    )
+    if "mission_spec" in old:
+        manifest["mission_spec"] = old["mission_spec"]
+        (bundle_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    pub = PUBLIC_MISSIONS_DIR / mission_id / "manifest.json"
+    pub.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest
+
+
+def _build_from_mission_01(mission_id: str, compile_fn: Any) -> dict[str, Any]:
+    """Rebuild a Pillow counterfactual from Mission 01's compiled bundle (no network access)."""
+    cutoff_iso, layers = load_bundle_items(RAW_DATA_DIR / "bundles" / "mission_01_organic")
+    manifest = compile_fn(
+        cutoff_iso=cutoff_iso,
+        l1_items=layers["L1_REPO"],
+        l2_items=layers["L2_GOVERNANCE"],
+        l3_items=layers["L3_TRAJECTORY"],
+        l4_items=layers["L4_HANDOFF"],
+    )
+    pub_dir = PUBLIC_MISSIONS_DIR / mission_id
+    pub_dir.mkdir(parents=True, exist_ok=True)
+    (pub_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    m1_handoff = PUBLIC_MISSIONS_DIR / "mission_01_organic" / "handoff.json"
+    (pub_dir / "handoff.json").write_text(m1_handoff.read_text(encoding="utf-8"), encoding="utf-8")
+    return manifest
+
+
+def build_mission_02_v2() -> dict[str, Any]:
+    """Build Mission 02 v2 from Mission 01's compiled bundle (no network access)."""
+    return _build_from_mission_01(MISSION_02_V2_ID, _compile_mission_02_v2)
+
+
+def build_mission_03_v2() -> dict[str, Any]:
+    """Build Mission 03 v2 from Mission 01's compiled bundle (no network access)."""
+    return _build_from_mission_01(MISSION_03_V2_ID, _compile_mission_03_v2)

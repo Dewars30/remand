@@ -41,7 +41,7 @@ jobs:
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
           output-dir: .remand-writ
 
-      - name: Upload signed Decision Ledger, in-toto Statement, and SARIF
+      - name: Upload hash-bound Decision Ledger, in-toto Statement, and SARIF
         uses: actions/upload-artifact@v4
         if: always()
         with:

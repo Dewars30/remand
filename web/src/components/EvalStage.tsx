@@ -3,6 +3,7 @@ import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
 import type { EvalConditionResult, EvalResults, MissionId } from "../types/mission";
+import { claims, score } from "../lib/claims";
 
 interface EvalStageProps {
   evalResults: EvalResults;
@@ -41,7 +42,7 @@ const ROWS: RowSpec[] = [
   {
     key: "D",
     label: "Condition D · L2-Ablation",
-    architecture: "Full repo + trace with L2 Governance withheld (calibration proof)",
+    architecture: "Full repo + trace with L2 Governance withheld (ABSTAIN is a prompted option)",
   },
 ];
 
@@ -71,7 +72,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
   const [copiedId, setCopiedId] = useState<"cli" | "action" | null>(null);
   const m1 = evalResults.missions.mission_01_organic;
   const m2 = evalResults.missions.mission_02_flip;
-  const m3 = evalResults.missions.mission_03_multihop_flip;
+  const m3 = evalResults.missions.mission_03_multihop_flip_v2;
   const m1C: EvalConditionResult | undefined = m1?.conditions.C;
   const cacheProbe = m1C?.prefix_cache_followup_probe;
 
@@ -93,7 +94,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
     >
       <div className="max-w-[840px]">
         <h1 className="font-display text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.98] text-[var(--paper-ink)]">
-          Full context wins where chunking and grep collapse.
+          Full record, chunks and grep, scored side by side.
         </h1>
         <p className="mt-5 max-w-[68ch] text-[17px] leading-[1.65] text-[var(--paper-ink-secondary)]">
           Every figure below comes directly from live{" "}
@@ -104,11 +105,12 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           <code className="font-mono-tabular text-[14.5px] text-[var(--paper-ink)]">
             {evalResults.models.snap}
           </code>{" "}
-          benchmark runs: Diff-Only (<strong className="font-semibold">0/3</strong>), BM25 RAG (
-          <strong className="font-semibold">0/3</strong>), Steelman 96K +{" "}
+          benchmark runs: Diff-Only (<strong className="font-semibold">{score("A")}</strong>), BM25
+          RAG (<strong className="font-semibold">{score("B0")}</strong>), Steelman 96K +{" "}
           <code className="font-mono-tabular text-[14.5px]">rg</code> (
-          <strong className="font-semibold">2/3</strong> — fails Mission 03’s 2-hop vocabulary gap),
-          and REMAND single-pass (<strong className="font-semibold">3/3</strong>).
+          <strong className="font-semibold">{score("B1")}</strong>), and REMAND single-pass (
+          <strong className="font-semibold">{score("C")}</strong>). Every mission design we tried,
+          including losses, is in docs/EXPERIMENT_LEDGER.md.
         </p>
       </div>
 
@@ -132,27 +134,27 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
 
         <div>
           <div className="font-display text-[56px] leading-none text-[var(--subq-vermilion)]">
-            2 / 3
+            {score("B1")}
           </div>
           <div className="mt-2.5 text-[16px] font-semibold text-[var(--paper-ink)]">
-            96K + rg Agent accuracy (0 / 3 BM25 RAG)
+            96K + rg Agent accuracy ({score("B0")} BM25 RAG)
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Iterative grep ties on exact keywords (M01–M02) then burns 13 tool calls (218.6s) into a
-            false HOLD (94%) when Issue #5559 → PR #5561 uses domain prose with zero diff symbols.
+            Iterative grep matches REMAND on both published missions (M01–M02). Mission 03 v2 tests
+            a two-hop chain with no shared keywords; it is pre-registered and not yet run.
           </p>
         </div>
 
         <div>
           <div className="font-display text-[56px] leading-none text-[var(--subq-emerald)]">
-            3 / 3
+            {score("C")}
           </div>
           <div className="mt-2.5 text-[16px] font-semibold text-[var(--paper-ink)]">
             REMAND single-pass SSA accuracy
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-            Catches organic false-green HOLD (97%), flips to SHIP (98%) on +467t RFC, and solves
-            Mission 03’s 2-hop vocabulary gap (SHIP 99%) in one sparse pass.
+            Catches the organic false green (HOLD 97%) and flips to SHIP (98%) when one synthetic
+            RFC supersedes the rule. Mission 03 v2 results will appear after its pre-registered run.
           </p>
         </div>
       </div>
@@ -163,9 +165,9 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           <thead>
             <tr className="border-b border-[var(--paper-rule-strong)] text-[13.5px] font-semibold text-[var(--paper-ink)]">
               <th className="py-4 pr-6">Condition</th>
-              <th className="px-4 py-4">Mission 01 (HOLD)</th>
-              <th className="px-4 py-4">Mission 02 (SHIP · RFC)</th>
-              <th className="px-4 py-4">Mission 03 (SHIP · 2-Hop Gap)</th>
+              <th className="px-4 py-4">Mission 01 (HOLD · Organic)</th>
+              <th className="px-4 py-4">Mission 02 (SHIP · Synthetic RFC)</th>
+              <th className="px-4 py-4">Mission 03 v2 (SHIP · Synthetic · pending)</th>
               <th className="px-4 py-4">Context / Calls</th>
               <th className="py-4 pl-4 text-right">Latency (M01 / M02 / M03)</th>
             </tr>
@@ -265,7 +267,9 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
           </h3>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
             Snap 1.3 scores 27 structured predicates and 185 choice options in one call, placing
-            rank-1 on Turn 158 (61.6%) and rank-2 on Turn 159 (24.1%) before escalating cleanly.
+            rank-1 on {claims.snap_turns.top1.ref} ({(claims.snap_turns.top1.p * 100).toFixed(1)}%)
+            and rank-2 on {claims.snap_turns.top2.ref} (
+            {(claims.snap_turns.top2.p * 100).toFixed(1)}%) before escalating.
           </p>
         </div>
 
@@ -274,11 +278,11 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             SAVANT 1.4 · COMPETENCE ABSTENTION
           </div>
           <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
-            Refuses to hallucinate when L2 is withheld
+            Abstains when L2 is withheld
           </h3>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
-            Condition D removes L2 Governance and proves Savant’s competence-anchored abstention
-            (ABSTAIN 62% on Pillow PR #5564; 100% on SQLGlot PR #1394).
+            Condition D withholds L2 Governance: ABSTAIN 62% on Pillow PR #5564 and 100% on SQLGlot
+            PR #1394. The prompt offers ABSTAIN, so calibration is tested separately (E8, pending).
           </p>
         </div>
 
@@ -287,7 +291,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             REMAND WRIT · DROP-IN MERGE BOUNDARY
           </div>
           <h3 className="mt-2 text-[16px] font-semibold text-[var(--paper-ink)]">
-            Signed Decision Ledger + Sealed Replay
+            Hash-Bound Decision Ledger + Sealed Replay
           </h3>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
             Run <code className="font-mono-tabular text-[13px]">remand-writ</code> via{" "}
@@ -412,7 +416,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--paper-rule)] pt-8">
         <p className="max-w-[56ch] text-[15px] text-[var(--paper-ink-secondary)]">
           Inspect the live 1.65M-token Sparse Attention Optical Field and Snap 1.3 probability
-          waveform on any of the three verified missions.
+          waveform on any published mission.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -420,7 +424,7 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             onClick={() => onSelectMission("mission_01_organic")}
             className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
           >
-            <span className="px-4 py-2.5">Play Mission 01: Organic False-Green</span>
+            <span className="px-4 py-2.5">Play Mission 01: Organic False Green</span>
             <span className="flex items-center bg-[var(--subq-cobalt)] px-3">
               <ArrowRight className="h-4 w-4" />
             </span>
@@ -430,15 +434,16 @@ export function EvalStage({ evalResults, onSelectMission }: EvalStageProps) {
             onClick={() => onSelectMission("mission_02_flip")}
             className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-ink)] bg-white px-4 py-2.5 text-[14px] font-semibold text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
           >
-            <span>Play Mission 02: RFC Flip</span>
+            <span>Play Mission 02: Synthetic RFC Flip</span>
             <ArrowRight className="h-4 w-4" />
           </button>
           <button
             type="button"
-            onClick={() => onSelectMission("mission_03_multihop_flip")}
+            hidden={!m3}
+            onClick={() => onSelectMission("mission_03_multihop_flip_v2")}
             className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--subq-cobalt)] bg-[var(--subq-cobalt-soft)] px-4 py-2.5 text-[14px] font-semibold text-[var(--subq-cobalt)] transition-colors hover:bg-white"
           >
-            <span>Play Mission 03: 2-Hop Gap</span>
+            <span>Play Mission 03 v2</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

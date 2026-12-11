@@ -1,0 +1,17 @@
+# Minimal deterministic replay container for tobymao/sqlglot (pure Python, networkless).
+FROM python:3.10-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+    git \
+    patch \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install -q python-dateutil
+
+WORKDIR /workspace
+CMD ["python", "--version"]
+
