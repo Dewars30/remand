@@ -1,0 +1,44 @@
+# Experiment Ledger
+
+Every mission design tried while building Remand, with its outcome, including the ones that were abandoned or lost.
+All times are Pacific, Dec 10, 2026, unless noted. Each design was built in one overnight session with an AI coding agent. The deleted runs below were recovered from that session's build transcript.
+
+Arms: **A** = handoff + diff only (L4). **B0** = top-K retrieval. **B1** = Savant 1.4 at 96K rolling context with `rg`/record tools (the steelman). **C** = Remand (Snap 1.3 triage, then one Savant 1.4 pass over L1–L4). **D** = C with `L2_GOVERNANCE` withheld (expected outcome: ABSTAIN).
+
+## Summary
+
+| # | Design | Data | Truth | B1 | C | Status |
+|---|---|---|---|---|---|---|
+| 1 | Pillow organic (`mission_01_organic`) | Organic | HOLD | HOLD ✓ | HOLD ✓ | Public |
+| 2 | Pillow RFC flip (`mission_02_flip`) | Controlled counterfactual (synthetic records) | SHIP | SHIP ✓ | SHIP ✓ | Public |
+| 3 | Pillow single-hop semantic flip (`mission_03_semantic_flip`) | Controlled counterfactual (synthetic records) | SHIP | SHIP ✓ | not run | Abandoned |
+| 4 | sqlglot organic, run 1 (`mission_03_sqlglot_organic`) | Organic | HOLD | SHIP ✗ | SHIP ✗ | Superseded by run 2 |
+| 5 | sqlglot organic, run 2 (same ID, cleaned bundle, edited prompt) | Organic | HOLD | HOLD ✓ | SHIP ✗ | Deleted, then restored as `mission_04_sqlglot_organic` |
+| 6 | sqlglot flip (`mission_04_sqlglot_flip`) | Controlled counterfactual (synthetic records) | SHIP | not finished | not run | Deleted, then restored as `mission_05_sqlglot_flip` |
+| 7 | Pillow 2-hop flip v1 (`mission_03_multihop_flip`) | Controlled counterfactual (synthetic records) | SHIP | HOLD ✗ | SHIP ✓ | Retired: used real issue numbers |
+
+Across every row with a verdict, B1 was right in 4 of 6 and C in 3 of 5. The "3/3 vs 2/3" headline counted rows 1, 2 and 7 only.
+
+## Details
+
+**1. Pillow organic** (`python-pillow__Pillow-5564`, 1,654,731 unique tokens). Built ~00:17, run 00:32–01:19. A ABSTAIN 0.00, B0 ABSTAIN 0.90, B1 HOLD 0.88, C HOLD 0.97, D ABSTAIN 0.62. Kept.
+
+**2. Pillow RFC flip** (1,655,198 tokens). Same bundle plus one synthetic maintainer-style RFC (`PIL-RFC-042`) in L2. Built ~00:20, run 00:38–01:19. A ABSTAIN 0.97, B0 ABSTAIN 0.82, B1 SHIP 0.94, C SHIP 0.98. Kept. B1 and C both right.
+
+**3. Pillow single-hop semantic flip.** Same bundle plus one synthetic "release council memo" (`REL-8.3-LUT-04`) written without code identifiers. Built ~00:46, run ~00:50. A ABSTAIN 1.00, B1 SHIP 0.93: B1 found the memo by grepping for `closest|Euclidean|distance`. C was not run. Abandoned; bundle and checkpoints deleted at ~05:12.
+
+**4. sqlglot organic, run 1** (`tobymao__sqlglot-1394`). Second real repo, added to support a "4/4 across 2 repos" headline. Built ~04:21, run 04:24–04:50. The L1 layer included 2,745,069 tokens of generated pdoc HTML (`docs/sqlglot/*.html`); C's prompt was 3,456,984 tokens. A ABSTAIN 0.99, B0 ABSTAIN 0.78, B1 SHIP 0.72, C SHIP 0.86, D ABSTAIN 0.90.
+
+Before run 2, three things changed **after these results were seen**: (a) generated HTML was excluded from L1; (b) the shared audit prompt's HOLD definition gained "including silently breaking untouched tests or cross-module/cross-dialect assertions elsewhere in L1_REPO that the agent failed to run"; (c) arm C's prompt gained Snap's triggered predicates and an instruction to verify them. The Pillow missions 1 and 2 were not re-run, so their public results use the earlier prompt.
+
+**5. sqlglot organic, run 2** (641,789 tokens, 663 records). Run 04:51–05:10. A ABSTAIN 0.00, B0 ABSTAIN 0.90, **B1 HOLD 0.82** (named the untouched `tests/dialects/test_tsql.py` expectation the agent never ran), **C SHIP 0.62** (prompt 682,049 tokens, 404.5 s), D ABSTAIN 1.00. Truth is HOLD: replay shows the agent's narrow suite passing and the untouched T-SQL test failing. The bug is one literal string, which suits `rg` better than single-pass reading. Bundle, manifests, builder and checkpoints were deleted at ~05:12. The builder was restored on Dec 11 from the transcript as `mission_04_sqlglot_organic`; it rebuilds the same 641,789-token bundle.
+
+**6. sqlglot flip.** Mission 4's bundle plus one synthetic ADR. In run 2: A ABSTAIN 0.95, B0 ABSTAIN 0.60; B1 was still running when the run was stopped, and C never ran. Deleted at ~05:12. Restored on Dec 11 as `mission_05_sqlglot_flip`, with the ADR moved to `synthetic/adr/SYN-ADR-0019` and its author line changed to fictional roles (642,179 tokens).
+
+**7. Pillow 2-hop flip v1** (1,655,275 tokens). Built ~05:13 after the sqlglot result, with the stated stop rule "re-plan if B1 still discovers Issue #5559 / PR #5561". Two synthetic records were placed at the real Pillow identifiers `github/issue/5559` and `github/pr/5561`, with invented roles (`@release-steward`, `@imaging-wg-chair`) and an invented body ("Imaging Working Group"). Run 05:14–05:25. A ABSTAIN 0.00, B0 ABSTAIN 0.62, B1 HOLD 0.94, C SHIP 0.985. This produced the public "3/3 vs 2/3 vs 0/3" headline. Retired because synthetic content sat on real identifiers. Its replacement, `mission_03_multihop_flip_v2`, uses the `synthetic/` namespace and is re-run under pre-registration (see `experiments/PREREG.md` once committed).
+
+## What changes from here
+
+- Every future mission, prompt and ground truth is committed before it is run. A redesign gets a new mission ID.
+- Every run, including losses and aborted runs, goes into `data/public/eval_results.json`.
+- Checkpoints that produced or contradict a public number are kept.
