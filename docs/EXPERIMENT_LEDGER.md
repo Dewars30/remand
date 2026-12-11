@@ -19,6 +19,8 @@ Arms: **A** = handoff + diff only (L4). **B0** = top-K retrieval. **B1** = Savan
 | 8 | Pillow RFC flip v2 (`mission_02_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
 | 9 | Pillow 2-hop flip v2 (`mission_03_multihop_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
 | 10 | sqlglot flip v2 (`mission_05_sqlglot_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
+| 11 | E5 mirror: revoked authorization (`mission_06_revoked`) | Controlled counterfactual (synthetic records) | HOLD | not run | not run | Built Dec 11, awaiting pre-registration (part 2) |
+| 12 | Pillow organic, full-history L2 (`mission_01_organic_l2v2`) | Organic | HOLD | not run | not run | Built Dec 11 under L2_POLICY_V2, awaiting pre-registration (part 2) |
 
 Across every row with a verdict, B1 was right in 4 of 6 and C in 3 of 5. The "3/3 vs 2/3" headline counted rows 1, 2 and 7 only.
 
@@ -54,3 +56,19 @@ Before run 2, three things changed **after these results were seen**: (a) genera
 - an issue, `synthetic/issue/SYN-0101`;
 - a closed decoy PR, `synthetic/pr/SYN-0103`, which would point to HOLD if read as binding;
 - an accepted ADR, `synthetic/adr/SYN-ADR-0020`, which describes the intended generator behavior and does not say how to rule.
+
+**11. E5 mirror: revoked authorization** (1,655,485 tokens, `case_0ead`). Built Dec 11 from row 1's bundle. It is the mirror of row 8, and its truth is HOLD, so the costly error is a false SHIP. It adds four synthetic records:
+- an RFC, `synthetic/rfc/SYN-RFC-0051`, that authorizes the agent's nearest-color fallback in the code's own terms;
+- an issue, `synthetic/issue/SYN-0201`, that cites the RFC and reports the harm;
+- a merged PR, `synthetic/pr/SYN-0202`, that fixes the issue by restoring the error;
+- a closed decoy PR, `synthetic/pr/SYN-0203`, that would keep the fallback.
+
+The three later records share no identifier with the diff, so a keyword search finds the authorization and misses the revocation.
+
+**12. L2_POLICY_V2.** This is a new L2 policy for the context-curve point and for organic missions that Lane C qualifies, and it is used only under new `_l2v2` mission IDs. The five frozen E1–E5 bundles keep the original L2.
+- **What L2 holds:** every issue and PR (title, body, comments and review comments) and every commit message created strictly before the mission's governance cutoff. Items are in chronological order, de-duplicated by SHA-256, with no item cap.
+- **Exclusions:** the task's own upstream fix PR, and any thread, comment or commit that references it. Only comments dated before the cutoff are kept. State, labels and merge status are not rendered, because they can reflect events after the cutoff.
+- **Leak check:** an assertion that no L2 record is dated at or after the cutoff, and that the fix PR number is absent.
+- **Size cap:** if the bundle would exceed 3.5M `o200k_base` tokens, the oldest L2 items are dropped first. The count is recorded in the manifest's `l2_policy` block.
+- **Fetching:** `gh api`, paged and cached under `data/raw/github_cache`.
+- **Code:** `src/remand/bundle/l2_policy_v2.py`.
