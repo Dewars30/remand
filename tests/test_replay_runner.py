@@ -141,8 +141,8 @@ def test_runner_has_no_repo_specific_hardcoding() -> None:
 
 
 def test_committed_replay_specs_reference_known_patches() -> None:
-    for mission_id in reg.list_mission_ids():
-        spec = reg.load_mission_spec(mission_id)
+    for path in sorted(reg.MISSIONS_SPEC_DIR.glob("*.json")):
+        spec = MissionSpec.model_validate_json(path.read_text(encoding="utf-8"))
         assert spec.replay is not None
         names = {p.name for p in spec.replay.patches}
         for step in spec.replay.steps:

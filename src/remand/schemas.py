@@ -287,6 +287,8 @@ class EvalRun(StrictModel):
     started_at: str = ""
     finished_at: str = ""
     harness_commit: str = ""
+    prompt_version: str = ""
+    prompt_bundle_sha256: str = ""
     checkpoint: str = ""
     checkpoint_sha256: str = ""
     error: str = ""
@@ -298,6 +300,9 @@ class ArmAggregate(StrictModel):
     n_ok: int = 0
     n_error: int = 0
     n_aborted: int = 0
+    n_excluded_other_prompts: int = Field(
+        default=0, description="Runs under a different prompt bundle; listed, never aggregated."
+    )
     k_correct: int = 0
     accuracy: float | None = None
     mean_confidence: float | None = None
@@ -357,6 +362,10 @@ class EvalResultsV2(StrictModel):
     generated_at: str
     models: dict[str, str]
     arms: dict[str, str] = Field(description="Arm id -> one-line description.")
+    prompts: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Prompt version, bundle hash, component and per-arm hashes aggregated here.",
+    )
     missions: dict[str, MissionResultV2] = Field(default_factory=dict)
     pooled: dict[str, dict[str, ArmAggregate]] = Field(
         default_factory=dict,
