@@ -92,13 +92,19 @@ def _effective_sha(prompts: dict[str, Any], arm: str) -> str:
     return prompts.get("bundle_sha256", "")
 
 
-def load_runs(results: dict[str, Any], run_id: str | None = None) -> list[Run]:
+def load_runs(
+    results: dict[str, Any], run_id: str | None = None, *, include_variants: bool = False
+) -> list[Run]:
+    """Scorable runs. Perturbation variants (E8 twins) are skipped unless `include_variants`:
+    they are reported per variant and never pooled with the organic missions."""
     if results.get("schema_version") != "2.0":
         raise ValueError(f"need eval_results v2.0, got {results.get('schema_version')!r}")
     prompts = results.get("prompts") or {}
     runs: list[Run] = []
     for mission_id, mission in sorted(results.get("missions", {}).items()):
-        if mission.get("status") != "active" or mission.get("perturbation"):
+        if mission.get("status") != "active" or (
+            mission.get("perturbation") and not include_variants
+        ):
             continue
         truth = mission["ground_truth"]
         for arm, arm_result in sorted(mission.get("arms", {}).items()):
@@ -126,12 +132,16 @@ def load_runs(results: dict[str, Any], run_id: str | None = None) -> list[Run]:
     return runs
 
 
-def load_attempts(results: dict[str, Any], run_id: str | None = None) -> dict[str, list[dict]]:
+def load_attempts(
+    results: dict[str, Any], run_id: str | None = None, *, include_variants: bool = False
+) -> dict[str, list[dict]]:
     """Every attempt (ok, error, aborted) per arm, under the same filter as `load_runs`."""
     prompts = results.get("prompts") or {}
     out: dict[str, list[dict[str, Any]]] = {}
     for mission in results.get("missions", {}).values():
-        if mission.get("status") != "active" or mission.get("perturbation"):
+        if mission.get("status") != "active" or (
+            mission.get("perturbation") and not include_variants
+        ):
             continue
         for arm, arm_result in mission.get("arms", {}).items():
             want = _effective_sha(prompts, arm)
@@ -646,6 +656,7 @@ def analyze(
     run_id: str | None = None,
     exploratory: Iterable[str] | None = None,
     error_tags_path: Path | None = None,
+    include_variants: bool = False,
 ) -> dict[str, Any]:
     """Write every figure. `exploratory` defaults to the results file's derived arms;
     `error_tags_path` to error_tags.json beside the results file (failed attempts with no tag
@@ -655,7 +666,7 @@ def analyze(
     tags_raw = tags_path.read_bytes() if tags_path.exists() else b""
     tags = json.loads(tags_raw).get("attempts", {}) if tags_raw else {}
     results = json.loads(raw)
-    runs = load_runs(results, run_id)
+    runs = load_runs(results, run_id, include_variants=include_variants)
     if not runs:
         raise ValueError("no scorable runs (current prompts, active non-variant missions)")
     explo = frozenset(
@@ -663,7 +674,11 @@ def analyze(
         if exploratory is not None
         else ((results.get("prompts") or {}).get("derived") or {})
     )
-    card = scorecard(runs, explo, error_rows(load_attempts(results, run_id), tags))
+    card = scorecard(
+        runs,
+        explo,
+        error_rows(load_attempts(results, run_id, include_variants=include_variants), tags),
+    )
     rel = reliability(runs)
     figures: dict[str, Any] = {
         "scorecard": card,
@@ -692,6 +707,8 @@ def analyze(
         "error_tags_sha256": hashlib.sha256(tags_raw).hexdigest() if tags_raw else None,
         "analysis_version": ANALYSIS_VERSION,
     }
+    if include_variants:  # absent otherwise, so earlier analyses keep their hashes
+        source["include_variants"] = True
     for name, data in figures.items():
         (out_dir / f"{name}.json").write_text(
             json.dumps({"source": source, "data": data}, indent=2) + "\n", encoding="utf-8"

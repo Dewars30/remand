@@ -1,0 +1,137 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg2-E6",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 359,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d",
+    "analysis_version": "2"
+  },
+  "data": [
+    {
+      "arm": "A",
+      "label": "A",
+      "exploratory": false,
+      "mean_input_tokens": 5126,
+      "accuracy": 0.0,
+      "accuracy_ci95": [
+        0.0,
+        0.0964
+      ],
+      "n": 36
+    },
+    {
+      "arm": "B0",
+      "label": "B0",
+      "exploratory": false,
+      "mean_input_tokens": 12056,
+      "accuracy": 0.1111,
+      "accuracy_ci95": [
+        0.0441,
+        0.2531
+      ],
+      "n": 36
+    },
+    {
+      "arm": "S_L234",
+      "label": "S_L234",
+      "exploratory": false,
+      "mean_input_tokens": 153039,
+      "accuracy": 0.6667,
+      "accuracy_ci95": [
+        0.5033,
+        0.7979
+      ],
+      "n": 36
+    },
+    {
+      "arm": "SNAP_L234",
+      "label": "SNAP_L234",
+      "exploratory": false,
+      "mean_input_tokens": 167910,
+      "accuracy": 0.5,
+      "accuracy_ci95": [
+        0.3447,
+        0.6553
+      ],
+      "n": 36
+    },
+    {
+      "arm": "B1",
+      "label": "B1",
+      "exploratory": false,
+      "mean_input_tokens": 228196,
+      "accuracy": 0.5556,
+      "accuracy_ci95": [
+        0.3958,
+        0.7046
+      ],
+      "n": 36
+    },
+    {
+      "arm": "S_FULL",
+      "label": "S_FULL",
+      "exploratory": false,
+      "mean_input_tokens": 520588,
+      "accuracy": 0.6667,
+      "accuracy_ci95": [
+        0.5033,
+        0.7979
+      ],
+      "n": 36
+    },
+    {
+      "arm": "C_NEEDLE",
+      "label": "C_NEEDLE",
+      "exploratory": false,
+      "mean_input_tokens": 542828,
+      "accuracy": 0.5833,
+      "accuracy_ci95": [
+        0.422,
+        0.7286
+      ],
+      "n": 36
+    },
+    {
+      "arm": "C",
+      "label": "C",
+      "exploratory": false,
+      "mean_input_tokens": 593927,
+      "accuracy": 0.7222,
+      "accuracy_ci95": [
+        0.5601,
+        0.8415
+      ],
+      "n": 36
+    },
+    {
+      "arm": "C_L234",
+      "label": "C_L234",
+      "exploratory": false,
+      "mean_input_tokens": 705832,
+      "accuracy": 0.6857,
+      "accuracy_ci95": [
+        0.5202,
+        0.8145
+      ],
+      "n": 35
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "label": "ENSEMBLE_HOLD*",
+      "exploratory": true,
+      "mean_input_tokens": 761838,
+      "accuracy": 0.5,
+      "accuracy_ci95": [
+        0.3447,
+        0.6553
+      ],
+      "n": 36
+    }
+  ]
+}

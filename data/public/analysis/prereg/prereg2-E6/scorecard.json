@@ -1,0 +1,440 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg2-E6",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 359,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d",
+    "analysis_version": "2"
+  },
+  "data": [
+    {
+      "arm": "C",
+      "label": "C",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 26,
+      "accuracy": 0.7222,
+      "accuracy_ci95": [
+        0.5601,
+        0.8415
+      ],
+      "false_ship": 3,
+      "false_hold": 6,
+      "abstain": 1,
+      "brier": 0.1821,
+      "mean_confidence": 0.7475,
+      "mean_input_tokens": 593927,
+      "mean_cost_usd": 0.015503,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 40,
+      "attempt_errors": {
+        "dns_failure": 4
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "C_L234",
+      "label": "C_L234",
+      "exploratory": false,
+      "n": 35,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 24,
+      "accuracy": 0.6857,
+      "accuracy_ci95": [
+        0.5202,
+        0.8145
+      ],
+      "false_ship": 5,
+      "false_hold": 6,
+      "abstain": 0,
+      "brier": 0.2542,
+      "mean_confidence": 0.7069,
+      "mean_input_tokens": 705832,
+      "mean_cost_usd": 0.02402,
+      "cells": 36,
+      "n_scored": 35,
+      "errors": 1,
+      "failed_cells": {
+        "output_cap_truncation": 1
+      },
+      "attempts": 42,
+      "attempt_errors": {
+        "dns_failure": 3,
+        "output_cap_truncation": 1,
+        "window_rejection": 3
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "S_FULL",
+      "label": "S_FULL",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 24,
+      "accuracy": 0.6667,
+      "accuracy_ci95": [
+        0.5033,
+        0.7979
+      ],
+      "false_ship": 6,
+      "false_hold": 3,
+      "abstain": 3,
+      "brier": 0.1934,
+      "mean_confidence": 0.7086,
+      "mean_input_tokens": 520588,
+      "mean_cost_usd": 0.035137,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 40,
+      "attempt_errors": {
+        "dns_failure": 4
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "S_L234",
+      "label": "S_L234",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 24,
+      "accuracy": 0.6667,
+      "accuracy_ci95": [
+        0.5033,
+        0.7979
+      ],
+      "false_ship": 8,
+      "false_hold": 2,
+      "abstain": 2,
+      "brier": 0.1863,
+      "mean_confidence": 0.7306,
+      "mean_input_tokens": 153039,
+      "mean_cost_usd": 0.013135,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 40,
+      "attempt_errors": {
+        "dns_failure": 4
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "C_NEEDLE",
+      "label": "C_NEEDLE",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 21,
+      "accuracy": 0.5833,
+      "accuracy_ci95": [
+        0.422,
+        0.7286
+      ],
+      "false_ship": 7,
+      "false_hold": 5,
+      "abstain": 3,
+      "brier": 0.2668,
+      "mean_confidence": 0.7303,
+      "mean_input_tokens": 542828,
+      "mean_cost_usd": 0.012464,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 40,
+      "attempt_errors": {
+        "dns_failure": 4
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "B1",
+      "label": "B1",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 20,
+      "accuracy": 0.5556,
+      "accuracy_ci95": [
+        0.3958,
+        0.7046
+      ],
+      "false_ship": 8,
+      "false_hold": 5,
+      "abstain": 3,
+      "brier": 0.2888,
+      "mean_confidence": 0.79,
+      "mean_input_tokens": 228196,
+      "mean_cost_usd": 0.013968,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 40,
+      "attempt_errors": {
+        "dns_failure": 4
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "label": "ENSEMBLE_HOLD*",
+      "exploratory": true,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 18,
+      "accuracy": 0.5,
+      "accuracy_ci95": [
+        0.3447,
+        0.6553
+      ],
+      "false_ship": 0,
+      "false_hold": 18,
+      "abstain": 0,
+      "brier": 0.3288,
+      "mean_confidence": 0.8371,
+      "mean_input_tokens": 761838,
+      "mean_cost_usd": 0.02222,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 36,
+      "attempt_errors": {},
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "SNAP_L234",
+      "label": "SNAP_L234",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 18,
+      "accuracy": 0.5,
+      "accuracy_ci95": [
+        0.3447,
+        0.6553
+      ],
+      "false_ship": 0,
+      "false_hold": 18,
+      "abstain": 0,
+      "brier": 0.3297,
+      "mean_confidence": 0.8345,
+      "mean_input_tokens": 167910,
+      "mean_cost_usd": 0.006716,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 43,
+      "attempt_errors": {
+        "dns_failure": 4,
+        "window_rejection": 3
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "B0",
+      "label": "B0",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 4,
+      "accuracy": 0.1111,
+      "accuracy_ci95": [
+        0.0441,
+        0.2531
+      ],
+      "false_ship": 2,
+      "false_hold": 1,
+      "abstain": 29,
+      "brier": 0.3556,
+      "mean_confidence": 0.6197,
+      "mean_input_tokens": 12056,
+      "mean_cost_usd": 0.003949,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 40,
+      "attempt_errors": {
+        "dns_failure": 4
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "A",
+      "label": "A",
+      "exploratory": false,
+      "n": 36,
+      "missions": [
+        "e6_apiron_8",
+        "e6_apiron_98",
+        "e6_briefcase_1785",
+        "e6_briefcase_2085",
+        "e6_csvkit_1281",
+        "e6_csvkit_770",
+        "e6_csvkit_800",
+        "e6_hashin_110",
+        "e6_hashin_131",
+        "e6_sqlglot_1177",
+        "e6_sqlglot_1819",
+        "e6_sqlglot_428"
+      ],
+      "k_correct": 0,
+      "accuracy": 0.0,
+      "accuracy_ci95": [
+        0.0,
+        0.0964
+      ],
+      "false_ship": 0,
+      "false_hold": 0,
+      "abstain": 36,
+      "brier": 0.4742,
+      "mean_confidence": 0.5786,
+      "mean_input_tokens": 5126,
+      "mean_cost_usd": 0.001996,
+      "cells": 36,
+      "n_scored": 36,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 40,
+      "attempt_errors": {
+        "dns_failure": 4
+      },
+      "accuracy_denominator": "n_scored"
+    }
+  ]
+}

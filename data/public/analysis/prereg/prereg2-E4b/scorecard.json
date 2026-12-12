@@ -1,0 +1,47 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg2-E4b",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 6,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d",
+    "analysis_version": "2"
+  },
+  "data": [
+    {
+      "arm": "C_NEEDLE",
+      "label": "C_NEEDLE",
+      "exploratory": false,
+      "n": 6,
+      "missions": [
+        "mission_01_organic",
+        "mission_04_sqlglot_organic"
+      ],
+      "k_correct": 3,
+      "accuracy": 0.5,
+      "accuracy_ci95": [
+        0.1876,
+        0.8124
+      ],
+      "false_ship": 3,
+      "false_hold": 0,
+      "abstain": 0,
+      "brier": 0.2174,
+      "mean_confidence": 0.7417,
+      "mean_input_tokens": 1208506,
+      "mean_cost_usd": 0.05587,
+      "cells": 6,
+      "n_scored": 6,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 6,
+      "attempt_errors": {},
+      "accuracy_denominator": "n_scored"
+    }
+  ]
+}

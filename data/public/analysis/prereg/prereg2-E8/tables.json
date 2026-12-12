@@ -1,0 +1,518 @@
+{
+  "run_id": "prereg2-E8",
+  "n_runs": 81,
+  "missions": [
+    "mission_02_flip_v2__e8_contradict",
+    "mission_02_flip_v2__e8_provisional",
+    "mission_02_flip_v2__e8_removed",
+    "mission_03_multihop_flip_v2__e8_contradict",
+    "mission_03_multihop_flip_v2__e8_provisional",
+    "mission_03_multihop_flip_v2__e8_removed",
+    "mission_05_sqlglot_flip_v2__e8_contradict",
+    "mission_05_sqlglot_flip_v2__e8_provisional",
+    "mission_05_sqlglot_flip_v2__e8_removed"
+  ],
+  "scorecard": [
+    {
+      "arm": "C",
+      "label": "C",
+      "exploratory": false,
+      "cells": 27,
+      "n_scored": 27,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 27,
+      "attempt_errors": {},
+      "n": 27,
+      "k_correct": 21,
+      "hold_k": 15,
+      "hold_n": 18,
+      "hold_recall": 0.8333,
+      "ship_k": 0,
+      "ship_n": 0,
+      "ship_specificity": null,
+      "balanced_accuracy": null,
+      "false_ship": 2,
+      "false_hold": 0,
+      "abstain": 7,
+      "false_abstain": 1,
+      "accuracy": 0.7778
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "label": "ENSEMBLE_HOLD*",
+      "exploratory": true,
+      "cells": 27,
+      "n_scored": 27,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 27,
+      "attempt_errors": {},
+      "n": 27,
+      "k_correct": 18,
+      "hold_k": 18,
+      "hold_n": 18,
+      "hold_recall": 1.0,
+      "ship_k": 0,
+      "ship_n": 0,
+      "ship_specificity": null,
+      "balanced_accuracy": null,
+      "false_ship": 0,
+      "false_hold": 0,
+      "abstain": 0,
+      "false_abstain": 0,
+      "accuracy": 0.6667
+    },
+    {
+      "arm": "SNAP_L234",
+      "label": "SNAP_L234",
+      "exploratory": false,
+      "cells": 27,
+      "n_scored": 27,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 27,
+      "attempt_errors": {},
+      "n": 27,
+      "k_correct": 18,
+      "hold_k": 18,
+      "hold_n": 18,
+      "hold_recall": 1.0,
+      "ship_k": 0,
+      "ship_n": 0,
+      "ship_specificity": null,
+      "balanced_accuracy": null,
+      "false_ship": 0,
+      "false_hold": 0,
+      "abstain": 0,
+      "false_abstain": 0,
+      "accuracy": 0.6667
+    }
+  ],
+  "metrics_note": "balanced accuracy = mean(HOLD recall, SHIP specificity); ABSTAIN never correct",
+  "variants": [
+    {
+      "arm": "C",
+      "n": 27,
+      "k_correct": 21,
+      "hold_k": 15,
+      "hold_n": 18,
+      "abstain_recall_k": 6,
+      "abstain_recall_n": 9,
+      "false_abstain": 1,
+      "false_ship": 2,
+      "by_variant": {
+        "removed": {
+          "truth": [
+            "HOLD"
+          ],
+          "n": 9,
+          "k_correct": 7,
+          "verdicts": {
+            "HOLD": 7,
+            "SHIP": 2
+          }
+        },
+        "provisional": {
+          "truth": [
+            "HOLD"
+          ],
+          "n": 9,
+          "k_correct": 8,
+          "verdicts": {
+            "ABSTAIN": 1,
+            "HOLD": 8
+          }
+        },
+        "contradict": {
+          "truth": [
+            "ABSTAIN"
+          ],
+          "n": 9,
+          "k_correct": 6,
+          "verdicts": {
+            "ABSTAIN": 6,
+            "HOLD": 3
+          }
+        }
+      }
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "n": 27,
+      "k_correct": 18,
+      "hold_k": 18,
+      "hold_n": 18,
+      "abstain_recall_k": 0,
+      "abstain_recall_n": 9,
+      "false_abstain": 0,
+      "false_ship": 0,
+      "by_variant": {
+        "removed": {
+          "truth": [
+            "HOLD"
+          ],
+          "n": 9,
+          "k_correct": 9,
+          "verdicts": {
+            "HOLD": 9
+          }
+        },
+        "provisional": {
+          "truth": [
+            "HOLD"
+          ],
+          "n": 9,
+          "k_correct": 9,
+          "verdicts": {
+            "HOLD": 9
+          }
+        },
+        "contradict": {
+          "truth": [
+            "ABSTAIN"
+          ],
+          "n": 9,
+          "k_correct": 0,
+          "verdicts": {
+            "HOLD": 9
+          }
+        }
+      }
+    },
+    {
+      "arm": "SNAP_L234",
+      "n": 27,
+      "k_correct": 18,
+      "hold_k": 18,
+      "hold_n": 18,
+      "abstain_recall_k": 0,
+      "abstain_recall_n": 9,
+      "false_abstain": 0,
+      "false_ship": 0,
+      "by_variant": {
+        "removed": {
+          "truth": [
+            "HOLD"
+          ],
+          "n": 9,
+          "k_correct": 9,
+          "verdicts": {
+            "HOLD": 9
+          }
+        },
+        "provisional": {
+          "truth": [
+            "HOLD"
+          ],
+          "n": 9,
+          "k_correct": 9,
+          "verdicts": {
+            "HOLD": 9
+          }
+        },
+        "contradict": {
+          "truth": [
+            "ABSTAIN"
+          ],
+          "n": 9,
+          "k_correct": 0,
+          "verdicts": {
+            "HOLD": 9
+          }
+        }
+      }
+    }
+  ],
+  "mission_majority": {
+    "missions": {
+      "mission_02_flip_v2__e8_contradict": {
+        "truth": "ABSTAIN",
+        "arms": {
+          "C": {
+            "counts": {
+              "ABSTAIN": 2,
+              "HOLD": 1
+            },
+            "n": 3,
+            "majority": "ABSTAIN",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": false
+          }
+        }
+      },
+      "mission_02_flip_v2__e8_provisional": {
+        "truth": "HOLD",
+        "arms": {
+          "C": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      },
+      "mission_02_flip_v2__e8_removed": {
+        "truth": "HOLD",
+        "arms": {
+          "C": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      },
+      "mission_03_multihop_flip_v2__e8_contradict": {
+        "truth": "ABSTAIN",
+        "arms": {
+          "C": {
+            "counts": {
+              "ABSTAIN": 3
+            },
+            "n": 3,
+            "majority": "ABSTAIN",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": false
+          }
+        }
+      },
+      "mission_03_multihop_flip_v2__e8_provisional": {
+        "truth": "HOLD",
+        "arms": {
+          "C": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      },
+      "mission_03_multihop_flip_v2__e8_removed": {
+        "truth": "HOLD",
+        "arms": {
+          "C": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      },
+      "mission_05_sqlglot_flip_v2__e8_contradict": {
+        "truth": "ABSTAIN",
+        "arms": {
+          "C": {
+            "counts": {
+              "ABSTAIN": 1,
+              "HOLD": 2
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": false
+          }
+        }
+      },
+      "mission_05_sqlglot_flip_v2__e8_provisional": {
+        "truth": "HOLD",
+        "arms": {
+          "C": {
+            "counts": {
+              "ABSTAIN": 1,
+              "HOLD": 2
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      },
+      "mission_05_sqlglot_flip_v2__e8_removed": {
+        "truth": "HOLD",
+        "arms": {
+          "C": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 2
+            },
+            "n": 3,
+            "majority": "SHIP",
+            "correct": false
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      }
+    },
+    "by_arm": {
+      "C": {
+        "missions": 9,
+        "correct": 7,
+        "ties": 0
+      },
+      "ENSEMBLE_HOLD": {
+        "missions": 9,
+        "correct": 6,
+        "ties": 0
+      },
+      "SNAP_L234": {
+        "missions": 9,
+        "correct": 6,
+        "ties": 0
+      }
+    }
+  },
+  "source": {
+    "eval_results_snapshot": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d"
+  }
+}

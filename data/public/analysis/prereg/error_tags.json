@@ -1,0 +1,801 @@
+{
+ "tags": [
+  "window_rejection",
+  "dns_failure",
+  "infrastructure",
+  "output_cap_truncation",
+  "response_parse_error",
+  "budget_abort",
+  "other"
+ ],
+ "attempts": {
+  "eval_checkpoints/prereg1-E1-E5/attempts/mission_04_sqlglot_organic__C__r3__a1.json": {
+   "run_id": "prereg1-E1-E5",
+   "mission_id": "mission_04_sqlglot_organic",
+   "arm": "C",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "infrastructure",
+   "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_8__C_L234__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_8",
+   "arm": "C_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "output_cap_truncation",
+   "error": "JSONDecodeError: Unterminated string starting at: line 2622 column 7 (char 76806)",
+   "evidence": {
+    "completion_tokens": 32768,
+    "cap": 32768
+   }
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__A__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "A",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__B0__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "B0",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__B1__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "B1",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__C_L234__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "C_L234",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__C_NEEDLE__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "C_NEEDLE",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__C_NEEDLE__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "C_NEEDLE",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__C__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "C",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__SNAP_L234__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "SNAP_L234",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__S_FULL__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "S_FULL",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_apiron_98__S_L234__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_apiron_98",
+   "arm": "S_L234",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__A__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "A",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__A__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "A",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__A__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "A",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__B0__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "B0",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__B0__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "B0",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__B0__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "B0",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__B1__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "B1",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__B1__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "B1",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__B1__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "B1",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__C_L234__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "C_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__C_L234__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "C_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__C_NEEDLE__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "C_NEEDLE",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__C_NEEDLE__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "C_NEEDLE",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__C__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "C",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__C__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "C",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__C__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "C",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__SNAP_L234__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "SNAP_L234",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__S_FULL__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "S_FULL",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__S_FULL__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "S_FULL",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__S_FULL__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "S_FULL",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__S_L234__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "S_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__S_L234__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "S_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_1785__S_L234__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_1785",
+   "arm": "S_L234",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "dns_failure",
+   "error": "SubQAPIError: SubQ API HTTP 0: Transport error: [Errno 8] nodename nor servname provided, or not known"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_2085__C_L234__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_2085",
+   "arm": "C_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_2085__C_L234__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_2085",
+   "arm": "C_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_2085__C_L234__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_2085",
+   "arm": "C_L234",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_2085__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_2085",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_2085__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_2085",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg2-E6/attempts/e6_briefcase_2085__SNAP_L234__r3__a1.json": {
+   "run_id": "prereg2-E6",
+   "mission_id": "e6_briefcase_2085",
+   "arm": "SNAP_L234",
+   "repeat": 3,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_briefcase_1785_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_briefcase_1785_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_briefcase_1785_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_briefcase_1785_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_briefcase_2085_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_briefcase_2085_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_briefcase_2085_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_briefcase_2085_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_csvkit_1281_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_csvkit_1281_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_csvkit_1281_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_csvkit_1281_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_csvkit_770_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_csvkit_770_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_csvkit_770_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_csvkit_770_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_csvkit_800_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_csvkit_800_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_csvkit_800_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_csvkit_800_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_sqlglot_1177_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_sqlglot_1177_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_sqlglot_1177_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_sqlglot_1177_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_sqlglot_1819_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_sqlglot_1819_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_sqlglot_1819_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_sqlglot_1819_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_sqlglot_428_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_sqlglot_428_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/e6_sqlglot_428_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "e6_sqlglot_428_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/mission_01_organic_l2v2__SNAP_L234__r1__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "mission_01_organic_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 1,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg3-E9/attempts/mission_01_organic_l2v2__SNAP_L234__r2__a1.json": {
+   "run_id": "prereg3-E9",
+   "mission_id": "mission_01_organic_l2v2",
+   "arm": "SNAP_L234",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "window_rejection",
+   "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  }
+ },
+ "summary": {
+  "prereg1-E1-E5": {
+   "A": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "B0": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "B1": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "C": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 16,
+    "attempt_errors": {
+     "infrastructure": 1
+    }
+   },
+   "C_L234": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "D": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "D_TOLD": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "SNAP_L234": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "S_FULL": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "S_L14": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   },
+   "S_L234": {
+    "cells": 15,
+    "n_scored": 15,
+    "failed_cells": {},
+    "attempts": 15,
+    "attempt_errors": {}
+   }
+  },
+  "prereg2-E4b": {
+   "C_NEEDLE": {
+    "cells": 6,
+    "n_scored": 6,
+    "failed_cells": {},
+    "attempts": 6,
+    "attempt_errors": {}
+   }
+  },
+  "prereg2-E6": {
+   "A": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 40,
+    "attempt_errors": {
+     "dns_failure": 4
+    }
+   },
+   "B0": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 40,
+    "attempt_errors": {
+     "dns_failure": 4
+    }
+   },
+   "B1": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 40,
+    "attempt_errors": {
+     "dns_failure": 4
+    }
+   },
+   "C": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 40,
+    "attempt_errors": {
+     "dns_failure": 4
+    }
+   },
+   "C_L234": {
+    "cells": 36,
+    "n_scored": 35,
+    "failed_cells": {
+     "output_cap_truncation": 1
+    },
+    "attempts": 42,
+    "attempt_errors": {
+     "dns_failure": 3,
+     "output_cap_truncation": 1,
+     "window_rejection": 3
+    }
+   },
+   "C_NEEDLE": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 40,
+    "attempt_errors": {
+     "dns_failure": 4
+    }
+   },
+   "SNAP_L234": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 43,
+    "attempt_errors": {
+     "dns_failure": 4,
+     "window_rejection": 3
+    }
+   },
+   "S_FULL": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 40,
+    "attempt_errors": {
+     "dns_failure": 4
+    }
+   },
+   "S_L234": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 40,
+    "attempt_errors": {
+     "dns_failure": 4
+    }
+   }
+  },
+  "prereg2-E8": {
+   "C": {
+    "cells": 27,
+    "n_scored": 27,
+    "failed_cells": {},
+    "attempts": 27,
+    "attempt_errors": {}
+   },
+   "SNAP_L234": {
+    "cells": 27,
+    "n_scored": 27,
+    "failed_cells": {},
+    "attempts": 27,
+    "attempt_errors": {}
+   }
+  },
+  "prereg3-E9": {
+   "B1": {
+    "cells": 26,
+    "n_scored": 26,
+    "failed_cells": {},
+    "attempts": 26,
+    "attempt_errors": {}
+   },
+   "C": {
+    "cells": 26,
+    "n_scored": 26,
+    "failed_cells": {},
+    "attempts": 26,
+    "attempt_errors": {}
+   },
+   "SNAP_L234": {
+    "cells": 26,
+    "n_scored": 26,
+    "failed_cells": {},
+    "attempts": 44,
+    "attempt_errors": {
+     "window_rejection": 18
+    }
+   },
+   "S_FULL": {
+    "cells": 26,
+    "n_scored": 26,
+    "failed_cells": {},
+    "attempts": 26,
+    "attempt_errors": {}
+   },
+   "S_L234": {
+    "cells": 26,
+    "n_scored": 26,
+    "failed_cells": {},
+    "attempts": 26,
+    "attempt_errors": {}
+   }
+  }
+ }
+}

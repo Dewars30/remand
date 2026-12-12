@@ -1,0 +1,53 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg3-E9",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 156,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d",
+    "analysis_version": "2"
+  },
+  "data": [
+    {
+      "arm": "C",
+      "exploratory": false,
+      "n": 26,
+      "brier": 0.1837
+    },
+    {
+      "arm": "B1",
+      "exploratory": false,
+      "n": 26,
+      "brier": 0.2437
+    },
+    {
+      "arm": "S_FULL",
+      "exploratory": false,
+      "n": 26,
+      "brier": 0.181
+    },
+    {
+      "arm": "S_L234",
+      "exploratory": false,
+      "n": 26,
+      "brier": 0.2333
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "exploratory": true,
+      "n": 26,
+      "brier": 0.3561
+    },
+    {
+      "arm": "SNAP_L234",
+      "exploratory": false,
+      "n": 26,
+      "brier": 0.3542
+    }
+  ]
+}

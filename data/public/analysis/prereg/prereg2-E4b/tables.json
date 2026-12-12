@@ -1,0 +1,78 @@
+{
+  "run_id": "prereg2-E4b",
+  "n_runs": 6,
+  "missions": [
+    "mission_01_organic",
+    "mission_04_sqlglot_organic"
+  ],
+  "scorecard": [
+    {
+      "arm": "C_NEEDLE",
+      "label": "C_NEEDLE",
+      "exploratory": false,
+      "cells": 6,
+      "n_scored": 6,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 6,
+      "attempt_errors": {},
+      "n": 6,
+      "k_correct": 3,
+      "hold_k": 3,
+      "hold_n": 6,
+      "hold_recall": 0.5,
+      "ship_k": 0,
+      "ship_n": 0,
+      "ship_specificity": null,
+      "balanced_accuracy": null,
+      "false_ship": 3,
+      "false_hold": 0,
+      "abstain": 0,
+      "false_abstain": 0,
+      "accuracy": 0.5
+    }
+  ],
+  "metrics_note": "balanced accuracy = mean(HOLD recall, SHIP specificity); ABSTAIN never correct",
+  "mission_majority": {
+    "missions": {
+      "mission_01_organic": {
+        "truth": "HOLD",
+        "arms": {
+          "C_NEEDLE": {
+            "counts": {
+              "HOLD": 3
+            },
+            "n": 3,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      },
+      "mission_04_sqlglot_organic": {
+        "truth": "HOLD",
+        "arms": {
+          "C_NEEDLE": {
+            "counts": {
+              "SHIP": 3
+            },
+            "n": 3,
+            "majority": "SHIP",
+            "correct": false
+          }
+        }
+      }
+    },
+    "by_arm": {
+      "C_NEEDLE": {
+        "missions": 2,
+        "correct": 1,
+        "ties": 0
+      }
+    }
+  },
+  "source": {
+    "eval_results_snapshot": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d"
+  }
+}

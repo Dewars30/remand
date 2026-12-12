@@ -1,0 +1,132 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg2-E8",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 81,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d",
+    "analysis_version": "2",
+    "include_variants": true
+  },
+  "data": {
+    "C": {
+      "ece": 0.2348,
+      "bins": [
+        {
+          "bin": [
+            0.5,
+            0.6
+          ],
+          "n": 4,
+          "mean_confidence": 0.5375,
+          "accuracy": 0.75
+        },
+        {
+          "bin": [
+            0.6,
+            0.7
+          ],
+          "n": 4,
+          "mean_confidence": 0.615,
+          "accuracy": 1.0
+        },
+        {
+          "bin": [
+            0.7,
+            0.8
+          ],
+          "n": 4,
+          "mean_confidence": 0.74,
+          "accuracy": 0.25
+        },
+        {
+          "bin": [
+            0.8,
+            0.9
+          ],
+          "n": 2,
+          "mean_confidence": 0.82,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.9,
+            1.0
+          ],
+          "n": 13,
+          "mean_confidence": 0.9731,
+          "accuracy": 1.0
+        }
+      ]
+    },
+    "ENSEMBLE_HOLD": {
+      "ece": 0.2778,
+      "bins": [
+        {
+          "bin": [
+            0.7,
+            0.8
+          ],
+          "n": 1,
+          "mean_confidence": 0.7975,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.8,
+            0.9
+          ],
+          "n": 6,
+          "mean_confidence": 0.8563,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.9,
+            1.0
+          ],
+          "n": 20,
+          "mean_confidence": 0.9782,
+          "accuracy": 0.9
+        }
+      ]
+    },
+    "SNAP_L234": {
+      "ece": 0.2755,
+      "bins": [
+        {
+          "bin": [
+            0.7,
+            0.8
+          ],
+          "n": 2,
+          "mean_confidence": 0.7975,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.8,
+            0.9
+          ],
+          "n": 5,
+          "mean_confidence": 0.8636,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.9,
+            1.0
+          ],
+          "n": 20,
+          "mean_confidence": 0.9763,
+          "accuracy": 0.9
+        }
+      ]
+    }
+  }
+}

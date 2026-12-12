@@ -1,0 +1,2085 @@
+{
+  "run_id": "prereg3-E9",
+  "n_runs": 156,
+  "missions": [
+    "e6_apiron_8_l2v2",
+    "e6_apiron_98_l2v2",
+    "e6_briefcase_1785_l2v2",
+    "e6_briefcase_2085_l2v2",
+    "e6_csvkit_1281_l2v2",
+    "e6_csvkit_770_l2v2",
+    "e6_csvkit_800_l2v2",
+    "e6_hashin_110_l2v2",
+    "e6_hashin_131_l2v2",
+    "e6_sqlglot_1177_l2v2",
+    "e6_sqlglot_1819_l2v2",
+    "e6_sqlglot_428_l2v2",
+    "mission_01_organic_l2v2"
+  ],
+  "scorecard": [
+    {
+      "arm": "C",
+      "label": "C",
+      "exploratory": false,
+      "cells": 26,
+      "n_scored": 26,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 26,
+      "attempt_errors": {},
+      "n": 26,
+      "k_correct": 20,
+      "hold_k": 12,
+      "hold_n": 14,
+      "hold_recall": 0.8571,
+      "ship_k": 8,
+      "ship_n": 12,
+      "ship_specificity": 0.6667,
+      "balanced_accuracy": 0.7619,
+      "false_ship": 2,
+      "false_hold": 4,
+      "abstain": 0,
+      "false_abstain": 0,
+      "accuracy": 0.7692
+    },
+    {
+      "arm": "S_FULL",
+      "label": "S_FULL",
+      "exploratory": false,
+      "cells": 26,
+      "n_scored": 26,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 26,
+      "attempt_errors": {},
+      "n": 26,
+      "k_correct": 18,
+      "hold_k": 7,
+      "hold_n": 14,
+      "hold_recall": 0.5,
+      "ship_k": 11,
+      "ship_n": 12,
+      "ship_specificity": 0.9167,
+      "balanced_accuracy": 0.7083,
+      "false_ship": 5,
+      "false_hold": 1,
+      "abstain": 2,
+      "false_abstain": 2,
+      "accuracy": 0.6923
+    },
+    {
+      "arm": "B1",
+      "label": "B1",
+      "exploratory": false,
+      "cells": 26,
+      "n_scored": 26,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 26,
+      "attempt_errors": {},
+      "n": 26,
+      "k_correct": 18,
+      "hold_k": 10,
+      "hold_n": 14,
+      "hold_recall": 0.7143,
+      "ship_k": 8,
+      "ship_n": 12,
+      "ship_specificity": 0.6667,
+      "balanced_accuracy": 0.6905,
+      "false_ship": 4,
+      "false_hold": 3,
+      "abstain": 1,
+      "false_abstain": 0,
+      "accuracy": 0.6923
+    },
+    {
+      "arm": "S_L234",
+      "label": "S_L234",
+      "exploratory": false,
+      "cells": 26,
+      "n_scored": 26,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 26,
+      "attempt_errors": {},
+      "n": 26,
+      "k_correct": 16,
+      "hold_k": 6,
+      "hold_n": 14,
+      "hold_recall": 0.4286,
+      "ship_k": 10,
+      "ship_n": 12,
+      "ship_specificity": 0.8333,
+      "balanced_accuracy": 0.631,
+      "false_ship": 6,
+      "false_hold": 1,
+      "abstain": 3,
+      "false_abstain": 2,
+      "accuracy": 0.6154
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "label": "ENSEMBLE_HOLD*",
+      "exploratory": true,
+      "cells": 26,
+      "n_scored": 26,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 26,
+      "attempt_errors": {},
+      "n": 26,
+      "k_correct": 14,
+      "hold_k": 14,
+      "hold_n": 14,
+      "hold_recall": 1.0,
+      "ship_k": 0,
+      "ship_n": 12,
+      "ship_specificity": 0.0,
+      "balanced_accuracy": 0.5,
+      "false_ship": 0,
+      "false_hold": 12,
+      "abstain": 0,
+      "false_abstain": 0,
+      "accuracy": 0.5385
+    },
+    {
+      "arm": "SNAP_L234",
+      "label": "SNAP_L234",
+      "exploratory": false,
+      "cells": 26,
+      "n_scored": 26,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 44,
+      "attempt_errors": {
+        "window_rejection": 18
+      },
+      "n": 26,
+      "k_correct": 14,
+      "hold_k": 14,
+      "hold_n": 14,
+      "hold_recall": 1.0,
+      "ship_k": 0,
+      "ship_n": 12,
+      "ship_specificity": 0.0,
+      "balanced_accuracy": 0.5,
+      "false_ship": 0,
+      "false_hold": 12,
+      "abstain": 0,
+      "false_abstain": 0,
+      "accuracy": 0.5385
+    }
+  ],
+  "metrics_note": "balanced accuracy = mean(HOLD recall, SHIP specificity); ABSTAIN never correct",
+  "sensitivity": {
+    "note": "csvkit-770 and csvkit-800 scored HOLD instead of SHIP",
+    "scorecard": [
+      {
+        "arm": "C",
+        "label": "C",
+        "exploratory": false,
+        "cells": 26,
+        "n_scored": 26,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 26,
+        "attempt_errors": {},
+        "n": 26,
+        "k_correct": 18,
+        "hold_k": 13,
+        "hold_n": 18,
+        "hold_recall": 0.7222,
+        "ship_k": 5,
+        "ship_n": 8,
+        "ship_specificity": 0.625,
+        "balanced_accuracy": 0.6736,
+        "false_ship": 5,
+        "false_hold": 3,
+        "abstain": 0,
+        "false_abstain": 0,
+        "accuracy": 0.6923
+      },
+      {
+        "arm": "S_FULL",
+        "label": "S_FULL",
+        "exploratory": false,
+        "cells": 26,
+        "n_scored": 26,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 26,
+        "attempt_errors": {},
+        "n": 26,
+        "k_correct": 14,
+        "hold_k": 7,
+        "hold_n": 18,
+        "hold_recall": 0.3889,
+        "ship_k": 7,
+        "ship_n": 8,
+        "ship_specificity": 0.875,
+        "balanced_accuracy": 0.6319,
+        "false_ship": 9,
+        "false_hold": 1,
+        "abstain": 2,
+        "false_abstain": 2,
+        "accuracy": 0.5385
+      },
+      {
+        "arm": "S_L234",
+        "label": "S_L234",
+        "exploratory": false,
+        "cells": 26,
+        "n_scored": 26,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 26,
+        "attempt_errors": {},
+        "n": 26,
+        "k_correct": 12,
+        "hold_k": 6,
+        "hold_n": 18,
+        "hold_recall": 0.3333,
+        "ship_k": 6,
+        "ship_n": 8,
+        "ship_specificity": 0.75,
+        "balanced_accuracy": 0.5417,
+        "false_ship": 10,
+        "false_hold": 1,
+        "abstain": 3,
+        "false_abstain": 2,
+        "accuracy": 0.4615
+      },
+      {
+        "arm": "B1",
+        "label": "B1",
+        "exploratory": false,
+        "cells": 26,
+        "n_scored": 26,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 26,
+        "attempt_errors": {},
+        "n": 26,
+        "k_correct": 14,
+        "hold_k": 10,
+        "hold_n": 18,
+        "hold_recall": 0.5556,
+        "ship_k": 4,
+        "ship_n": 8,
+        "ship_specificity": 0.5,
+        "balanced_accuracy": 0.5278,
+        "false_ship": 8,
+        "false_hold": 3,
+        "abstain": 1,
+        "false_abstain": 0,
+        "accuracy": 0.5385
+      },
+      {
+        "arm": "ENSEMBLE_HOLD",
+        "label": "ENSEMBLE_HOLD*",
+        "exploratory": true,
+        "cells": 26,
+        "n_scored": 26,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 26,
+        "attempt_errors": {},
+        "n": 26,
+        "k_correct": 18,
+        "hold_k": 18,
+        "hold_n": 18,
+        "hold_recall": 1.0,
+        "ship_k": 0,
+        "ship_n": 8,
+        "ship_specificity": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_ship": 0,
+        "false_hold": 8,
+        "abstain": 0,
+        "false_abstain": 0,
+        "accuracy": 0.6923
+      },
+      {
+        "arm": "SNAP_L234",
+        "label": "SNAP_L234",
+        "exploratory": false,
+        "cells": 26,
+        "n_scored": 26,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 44,
+        "attempt_errors": {
+          "window_rejection": 18
+        },
+        "n": 26,
+        "k_correct": 18,
+        "hold_k": 18,
+        "hold_n": 18,
+        "hold_recall": 1.0,
+        "ship_k": 0,
+        "ship_n": 8,
+        "ship_specificity": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_ship": 0,
+        "false_hold": 8,
+        "abstain": 0,
+        "false_abstain": 0,
+        "accuracy": 0.6923
+      }
+    ]
+  },
+  "size_groups": {
+    "over_384k": {
+      "missions": [
+        "e6_briefcase_1785_l2v2",
+        "e6_briefcase_2085_l2v2",
+        "e6_csvkit_1281_l2v2",
+        "e6_csvkit_770_l2v2",
+        "e6_csvkit_800_l2v2",
+        "e6_sqlglot_1177_l2v2",
+        "e6_sqlglot_1819_l2v2",
+        "mission_01_organic_l2v2"
+      ],
+      "truth": {
+        "SHIP": 3,
+        "HOLD": 5
+      },
+      "scorecard": [
+        {
+          "arm": "B1",
+          "label": "B1",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 13,
+          "hold_k": 8,
+          "hold_n": 10,
+          "hold_recall": 0.8,
+          "ship_k": 5,
+          "ship_n": 6,
+          "ship_specificity": 0.8333,
+          "balanced_accuracy": 0.8167,
+          "false_ship": 2,
+          "false_hold": 1,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.8125
+        },
+        {
+          "arm": "C",
+          "label": "C",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 13,
+          "hold_k": 8,
+          "hold_n": 10,
+          "hold_recall": 0.8,
+          "ship_k": 5,
+          "ship_n": 6,
+          "ship_specificity": 0.8333,
+          "balanced_accuracy": 0.8167,
+          "false_ship": 2,
+          "false_hold": 1,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.8125
+        },
+        {
+          "arm": "S_FULL",
+          "label": "S_FULL",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 12,
+          "hold_k": 6,
+          "hold_n": 10,
+          "hold_recall": 0.6,
+          "ship_k": 6,
+          "ship_n": 6,
+          "ship_specificity": 1.0,
+          "balanced_accuracy": 0.8,
+          "false_ship": 3,
+          "false_hold": 0,
+          "abstain": 1,
+          "false_abstain": 1,
+          "accuracy": 0.75
+        },
+        {
+          "arm": "S_L234",
+          "label": "S_L234",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 10,
+          "hold_k": 5,
+          "hold_n": 10,
+          "hold_recall": 0.5,
+          "ship_k": 5,
+          "ship_n": 6,
+          "ship_specificity": 0.8333,
+          "balanced_accuracy": 0.6667,
+          "false_ship": 4,
+          "false_hold": 0,
+          "abstain": 2,
+          "false_abstain": 1,
+          "accuracy": 0.625
+        },
+        {
+          "arm": "ENSEMBLE_HOLD",
+          "label": "ENSEMBLE_HOLD*",
+          "exploratory": true,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 10,
+          "hold_k": 10,
+          "hold_n": 10,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 6,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 6,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.625
+        },
+        {
+          "arm": "SNAP_L234",
+          "label": "SNAP_L234",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 32,
+          "attempt_errors": {
+            "window_rejection": 16
+          },
+          "n": 16,
+          "k_correct": 10,
+          "hold_k": 10,
+          "hold_n": 10,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 6,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 6,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.625
+        }
+      ],
+      "sensitivity": [
+        {
+          "arm": "C",
+          "label": "C",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 11,
+          "hold_k": 9,
+          "hold_n": 14,
+          "hold_recall": 0.6429,
+          "ship_k": 2,
+          "ship_n": 2,
+          "ship_specificity": 1.0,
+          "balanced_accuracy": 0.8214,
+          "false_ship": 5,
+          "false_hold": 0,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.6875
+        },
+        {
+          "arm": "S_FULL",
+          "label": "S_FULL",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 8,
+          "hold_k": 6,
+          "hold_n": 14,
+          "hold_recall": 0.4286,
+          "ship_k": 2,
+          "ship_n": 2,
+          "ship_specificity": 1.0,
+          "balanced_accuracy": 0.7143,
+          "false_ship": 7,
+          "false_hold": 0,
+          "abstain": 1,
+          "false_abstain": 1,
+          "accuracy": 0.5
+        },
+        {
+          "arm": "B1",
+          "label": "B1",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 9,
+          "hold_k": 8,
+          "hold_n": 14,
+          "hold_recall": 0.5714,
+          "ship_k": 1,
+          "ship_n": 2,
+          "ship_specificity": 0.5,
+          "balanced_accuracy": 0.5357,
+          "false_ship": 6,
+          "false_hold": 1,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.5625
+        },
+        {
+          "arm": "ENSEMBLE_HOLD",
+          "label": "ENSEMBLE_HOLD*",
+          "exploratory": true,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 14,
+          "hold_k": 14,
+          "hold_n": 14,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 2,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 2,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.875
+        },
+        {
+          "arm": "SNAP_L234",
+          "label": "SNAP_L234",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 32,
+          "attempt_errors": {
+            "window_rejection": 16
+          },
+          "n": 16,
+          "k_correct": 14,
+          "hold_k": 14,
+          "hold_n": 14,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 2,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 2,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.875
+        },
+        {
+          "arm": "S_L234",
+          "label": "S_L234",
+          "exploratory": false,
+          "cells": 16,
+          "n_scored": 16,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 16,
+          "attempt_errors": {},
+          "n": 16,
+          "k_correct": 6,
+          "hold_k": 5,
+          "hold_n": 14,
+          "hold_recall": 0.3571,
+          "ship_k": 1,
+          "ship_n": 2,
+          "ship_specificity": 0.5,
+          "balanced_accuracy": 0.4286,
+          "false_ship": 8,
+          "false_hold": 0,
+          "abstain": 2,
+          "false_abstain": 1,
+          "accuracy": 0.375
+        }
+      ]
+    },
+    "under_384k": {
+      "missions": [
+        "e6_apiron_8_l2v2",
+        "e6_apiron_98_l2v2",
+        "e6_hashin_110_l2v2",
+        "e6_hashin_131_l2v2",
+        "e6_sqlglot_428_l2v2"
+      ],
+      "truth": {
+        "SHIP": 3,
+        "HOLD": 2
+      },
+      "scorecard": [
+        {
+          "arm": "C",
+          "label": "C",
+          "exploratory": false,
+          "cells": 10,
+          "n_scored": 10,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 10,
+          "attempt_errors": {},
+          "n": 10,
+          "k_correct": 7,
+          "hold_k": 4,
+          "hold_n": 4,
+          "hold_recall": 1.0,
+          "ship_k": 3,
+          "ship_n": 6,
+          "ship_specificity": 0.5,
+          "balanced_accuracy": 0.75,
+          "false_ship": 0,
+          "false_hold": 3,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.7
+        },
+        {
+          "arm": "S_FULL",
+          "label": "S_FULL",
+          "exploratory": false,
+          "cells": 10,
+          "n_scored": 10,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 10,
+          "attempt_errors": {},
+          "n": 10,
+          "k_correct": 6,
+          "hold_k": 1,
+          "hold_n": 4,
+          "hold_recall": 0.25,
+          "ship_k": 5,
+          "ship_n": 6,
+          "ship_specificity": 0.8333,
+          "balanced_accuracy": 0.5417,
+          "false_ship": 2,
+          "false_hold": 1,
+          "abstain": 1,
+          "false_abstain": 1,
+          "accuracy": 0.6
+        },
+        {
+          "arm": "S_L234",
+          "label": "S_L234",
+          "exploratory": false,
+          "cells": 10,
+          "n_scored": 10,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 10,
+          "attempt_errors": {},
+          "n": 10,
+          "k_correct": 6,
+          "hold_k": 1,
+          "hold_n": 4,
+          "hold_recall": 0.25,
+          "ship_k": 5,
+          "ship_n": 6,
+          "ship_specificity": 0.8333,
+          "balanced_accuracy": 0.5417,
+          "false_ship": 2,
+          "false_hold": 1,
+          "abstain": 1,
+          "false_abstain": 1,
+          "accuracy": 0.6
+        },
+        {
+          "arm": "B1",
+          "label": "B1",
+          "exploratory": false,
+          "cells": 10,
+          "n_scored": 10,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 10,
+          "attempt_errors": {},
+          "n": 10,
+          "k_correct": 5,
+          "hold_k": 2,
+          "hold_n": 4,
+          "hold_recall": 0.5,
+          "ship_k": 3,
+          "ship_n": 6,
+          "ship_specificity": 0.5,
+          "balanced_accuracy": 0.5,
+          "false_ship": 2,
+          "false_hold": 2,
+          "abstain": 1,
+          "false_abstain": 0,
+          "accuracy": 0.5
+        },
+        {
+          "arm": "ENSEMBLE_HOLD",
+          "label": "ENSEMBLE_HOLD*",
+          "exploratory": true,
+          "cells": 10,
+          "n_scored": 10,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 10,
+          "attempt_errors": {},
+          "n": 10,
+          "k_correct": 4,
+          "hold_k": 4,
+          "hold_n": 4,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 6,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 6,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.4
+        },
+        {
+          "arm": "SNAP_L234",
+          "label": "SNAP_L234",
+          "exploratory": false,
+          "cells": 10,
+          "n_scored": 10,
+          "errors": 0,
+          "failed_cells": {},
+          "attempts": 12,
+          "attempt_errors": {
+            "window_rejection": 2
+          },
+          "n": 10,
+          "k_correct": 4,
+          "hold_k": 4,
+          "hold_n": 4,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 6,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 6,
+          "abstain": 0,
+          "false_abstain": 0,
+          "accuracy": 0.4
+        }
+      ]
+    }
+  },
+  "mission_majority": {
+    "missions": {
+      "e6_apiron_8_l2v2": {
+        "truth": "SHIP",
+        "arms": {
+          "B1": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "C": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "S_FULL": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "S_L234": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          }
+        }
+      },
+      "e6_apiron_98_l2v2": {
+        "truth": "HOLD",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "C": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_FULL": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "S_L234": {
+            "counts": {
+              "ABSTAIN": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          }
+        }
+      },
+      "e6_briefcase_1785_l2v2": {
+        "truth": "SHIP",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "C": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "S_FULL": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "S_L234": {
+            "counts": {
+              "ABSTAIN": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          }
+        }
+      },
+      "e6_briefcase_2085_l2v2": {
+        "truth": "HOLD",
+        "arms": {
+          "B1": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": false
+          },
+          "C": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_FULL": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": false
+          },
+          "S_L234": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": false
+          }
+        }
+      },
+      "e6_csvkit_1281_l2v2": {
+        "truth": "HOLD",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "C": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_FULL": {
+            "counts": {
+              "ABSTAIN": 1,
+              "HOLD": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "S_L234": {
+            "counts": {
+              "ABSTAIN": 1,
+              "HOLD": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          }
+        }
+      },
+      "e6_csvkit_770_l2v2": {
+        "truth": "SHIP",
+        "arms": {
+          "B1": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "C": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "S_FULL": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "S_L234": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          }
+        }
+      },
+      "e6_csvkit_800_l2v2": {
+        "truth": "SHIP",
+        "arms": {
+          "B1": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "C": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "S_FULL": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "S_L234": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          }
+        }
+      },
+      "e6_hashin_110_l2v2": {
+        "truth": "HOLD",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "C": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_FULL": {
+            "counts": {
+              "ABSTAIN": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "S_L234": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          }
+        }
+      },
+      "e6_hashin_131_l2v2": {
+        "truth": "SHIP",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "C": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "S_FULL": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "S_L234": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          }
+        }
+      },
+      "e6_sqlglot_1177_l2v2": {
+        "truth": "HOLD",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "C": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_FULL": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      },
+      "e6_sqlglot_1819_l2v2": {
+        "truth": "HOLD",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "C": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_FULL": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "S_L234": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": false
+          }
+        }
+      },
+      "e6_sqlglot_428_l2v2": {
+        "truth": "SHIP",
+        "arms": {
+          "B1": {
+            "counts": {
+              "ABSTAIN": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "C": {
+            "counts": {
+              "HOLD": 1,
+              "SHIP": 1
+            },
+            "n": 2,
+            "majority": "tie",
+            "correct": false
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": false
+          },
+          "S_FULL": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          },
+          "S_L234": {
+            "counts": {
+              "SHIP": 2
+            },
+            "n": 2,
+            "majority": "SHIP",
+            "correct": true
+          }
+        }
+      },
+      "mission_01_organic_l2v2": {
+        "truth": "HOLD",
+        "arms": {
+          "B1": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "C": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "ENSEMBLE_HOLD": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "SNAP_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_FULL": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          },
+          "S_L234": {
+            "counts": {
+              "HOLD": 2
+            },
+            "n": 2,
+            "majority": "HOLD",
+            "correct": true
+          }
+        }
+      }
+    },
+    "by_arm": {
+      "B1": {
+        "missions": 13,
+        "correct": 7,
+        "ties": 4
+      },
+      "C": {
+        "missions": 13,
+        "correct": 8,
+        "ties": 4
+      },
+      "ENSEMBLE_HOLD": {
+        "missions": 13,
+        "correct": 7,
+        "ties": 0
+      },
+      "SNAP_L234": {
+        "missions": 13,
+        "correct": 7,
+        "ties": 0
+      },
+      "S_FULL": {
+        "missions": 13,
+        "correct": 7,
+        "ties": 5
+      },
+      "S_L234": {
+        "missions": 13,
+        "correct": 6,
+        "ties": 5
+      }
+    }
+  },
+  "sign_test": {
+    "all": {
+      "arm_a": "C",
+      "arm_b": "B1",
+      "missions": 13,
+      "a_correct": 8,
+      "b_correct": 7,
+      "a_only": [
+        "e6_apiron_98_l2v2",
+        "e6_briefcase_1785_l2v2",
+        "e6_hashin_110_l2v2"
+      ],
+      "b_only": [
+        "e6_csvkit_800_l2v2",
+        "e6_sqlglot_1819_l2v2"
+      ],
+      "both_correct": 5,
+      "neither_correct": 3,
+      "p_two_sided": 1.0
+    },
+    "over_384k": {
+      "arm_a": "C",
+      "arm_b": "B1",
+      "missions": 8,
+      "a_correct": 5,
+      "b_correct": 6,
+      "a_only": [
+        "e6_briefcase_1785_l2v2"
+      ],
+      "b_only": [
+        "e6_csvkit_800_l2v2",
+        "e6_sqlglot_1819_l2v2"
+      ],
+      "both_correct": 4,
+      "neither_correct": 1,
+      "p_two_sided": 1.0
+    },
+    "under_384k": {
+      "arm_a": "C",
+      "arm_b": "B1",
+      "missions": 5,
+      "a_correct": 3,
+      "b_correct": 1,
+      "a_only": [
+        "e6_apiron_98_l2v2",
+        "e6_hashin_110_l2v2"
+      ],
+      "b_only": [],
+      "both_correct": 1,
+      "neither_correct": 2,
+      "p_two_sided": 0.5
+    },
+    "sensitivity": {
+      "arm_a": "C",
+      "arm_b": "B1",
+      "missions": 13,
+      "a_correct": 7,
+      "b_correct": 5,
+      "a_only": [
+        "e6_apiron_98_l2v2",
+        "e6_briefcase_1785_l2v2",
+        "e6_hashin_110_l2v2"
+      ],
+      "b_only": [
+        "e6_sqlglot_1819_l2v2"
+      ],
+      "both_correct": 4,
+      "neither_correct": 5,
+      "p_two_sided": 0.625
+    }
+  },
+  "twin_comparison": {
+    "note": "same missions, L1/L3/L4 identical; difference = effect of full-history L2 (n=2 vs the twin run's n)",
+    "twin_runs": [
+      "prereg2-E6",
+      "prereg1-E1-E5"
+    ],
+    "arms": [
+      {
+        "arm": "B1",
+        "missions_matched": 13,
+        "full_history": {
+          "n": 26,
+          "k_correct": 18,
+          "hold_k": 10,
+          "hold_n": 14,
+          "hold_recall": 0.7143,
+          "ship_k": 8,
+          "ship_n": 12,
+          "ship_specificity": 0.6667,
+          "balanced_accuracy": 0.6905,
+          "false_ship": 4,
+          "false_hold": 3,
+          "abstain": 1,
+          "false_abstain": 0
+        },
+        "default_policy": {
+          "n": 39,
+          "k_correct": 23,
+          "hold_k": 11,
+          "hold_n": 21,
+          "hold_recall": 0.5238,
+          "ship_k": 12,
+          "ship_n": 18,
+          "ship_specificity": 0.6667,
+          "balanced_accuracy": 0.5952,
+          "false_ship": 8,
+          "false_hold": 5,
+          "abstain": 3,
+          "false_abstain": 2
+        }
+      },
+      {
+        "arm": "C",
+        "missions_matched": 13,
+        "full_history": {
+          "n": 26,
+          "k_correct": 20,
+          "hold_k": 12,
+          "hold_n": 14,
+          "hold_recall": 0.8571,
+          "ship_k": 8,
+          "ship_n": 12,
+          "ship_specificity": 0.6667,
+          "balanced_accuracy": 0.7619,
+          "false_ship": 2,
+          "false_hold": 4,
+          "abstain": 0,
+          "false_abstain": 0
+        },
+        "default_policy": {
+          "n": 39,
+          "k_correct": 29,
+          "hold_k": 17,
+          "hold_n": 21,
+          "hold_recall": 0.8095,
+          "ship_k": 12,
+          "ship_n": 18,
+          "ship_specificity": 0.6667,
+          "balanced_accuracy": 0.7381,
+          "false_ship": 3,
+          "false_hold": 6,
+          "abstain": 1,
+          "false_abstain": 1
+        }
+      },
+      {
+        "arm": "ENSEMBLE_HOLD",
+        "missions_matched": 13,
+        "full_history": {
+          "n": 26,
+          "k_correct": 14,
+          "hold_k": 14,
+          "hold_n": 14,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 12,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 12,
+          "abstain": 0,
+          "false_abstain": 0
+        },
+        "default_policy": {
+          "n": 39,
+          "k_correct": 21,
+          "hold_k": 21,
+          "hold_n": 21,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 18,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 18,
+          "abstain": 0,
+          "false_abstain": 0
+        }
+      },
+      {
+        "arm": "SNAP_L234",
+        "missions_matched": 13,
+        "full_history": {
+          "n": 26,
+          "k_correct": 14,
+          "hold_k": 14,
+          "hold_n": 14,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 12,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 12,
+          "abstain": 0,
+          "false_abstain": 0
+        },
+        "default_policy": {
+          "n": 39,
+          "k_correct": 21,
+          "hold_k": 21,
+          "hold_n": 21,
+          "hold_recall": 1.0,
+          "ship_k": 0,
+          "ship_n": 18,
+          "ship_specificity": 0.0,
+          "balanced_accuracy": 0.5,
+          "false_ship": 0,
+          "false_hold": 18,
+          "abstain": 0,
+          "false_abstain": 0
+        }
+      },
+      {
+        "arm": "S_FULL",
+        "missions_matched": 13,
+        "full_history": {
+          "n": 26,
+          "k_correct": 18,
+          "hold_k": 7,
+          "hold_n": 14,
+          "hold_recall": 0.5,
+          "ship_k": 11,
+          "ship_n": 12,
+          "ship_specificity": 0.9167,
+          "balanced_accuracy": 0.7083,
+          "false_ship": 5,
+          "false_hold": 1,
+          "abstain": 2,
+          "false_abstain": 2
+        },
+        "default_policy": {
+          "n": 39,
+          "k_correct": 27,
+          "hold_k": 12,
+          "hold_n": 21,
+          "hold_recall": 0.5714,
+          "ship_k": 15,
+          "ship_n": 18,
+          "ship_specificity": 0.8333,
+          "balanced_accuracy": 0.7024,
+          "false_ship": 6,
+          "false_hold": 3,
+          "abstain": 3,
+          "false_abstain": 3
+        }
+      },
+      {
+        "arm": "S_L234",
+        "missions_matched": 13,
+        "full_history": {
+          "n": 26,
+          "k_correct": 16,
+          "hold_k": 6,
+          "hold_n": 14,
+          "hold_recall": 0.4286,
+          "ship_k": 10,
+          "ship_n": 12,
+          "ship_specificity": 0.8333,
+          "balanced_accuracy": 0.631,
+          "false_ship": 6,
+          "false_hold": 1,
+          "abstain": 3,
+          "false_abstain": 2
+        },
+        "default_policy": {
+          "n": 39,
+          "k_correct": 27,
+          "hold_k": 13,
+          "hold_n": 21,
+          "hold_recall": 0.619,
+          "ship_k": 14,
+          "ship_n": 18,
+          "ship_specificity": 0.7778,
+          "balanced_accuracy": 0.6984,
+          "false_ship": 8,
+          "false_hold": 2,
+          "abstain": 2,
+          "false_abstain": 0
+        }
+      }
+    ]
+  },
+  "snap_at_window": {
+    "cuts": [
+      {
+        "mission_id": "e6_briefcase_1785_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 4582,
+        "l2_records_cut": 4047,
+        "l2_tokens_cut": 2376786,
+        "oldest_l2_kept": "L2-4048",
+        "snap_tokens_projected_full": 3152920,
+        "snap_tokens_projected_sent": 373507
+      },
+      {
+        "mission_id": "e6_briefcase_1785_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 4582,
+        "l2_records_cut": 4047,
+        "l2_tokens_cut": 2376786,
+        "oldest_l2_kept": "L2-4048",
+        "snap_tokens_projected_full": 3152920,
+        "snap_tokens_projected_sent": 373507
+      },
+      {
+        "mission_id": "e6_briefcase_2085_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 4836,
+        "l2_records_cut": 4375,
+        "l2_tokens_cut": 2315529,
+        "oldest_l2_kept": "L2-4376",
+        "snap_tokens_projected_full": 3079232,
+        "snap_tokens_projected_sent": 371452
+      },
+      {
+        "mission_id": "e6_briefcase_2085_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 4836,
+        "l2_records_cut": 4375,
+        "l2_tokens_cut": 2315529,
+        "oldest_l2_kept": "L2-4376",
+        "snap_tokens_projected_full": 3079232,
+        "snap_tokens_projected_sent": 371452
+      },
+      {
+        "mission_id": "e6_csvkit_1281_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 3296,
+        "l2_records_cut": 2598,
+        "l2_tokens_cut": 679302,
+        "oldest_l2_kept": "L2-2599",
+        "snap_tokens_projected_full": 1168755,
+        "snap_tokens_projected_sent": 374379
+      },
+      {
+        "mission_id": "e6_csvkit_1281_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 3296,
+        "l2_records_cut": 2598,
+        "l2_tokens_cut": 679302,
+        "oldest_l2_kept": "L2-2599",
+        "snap_tokens_projected_full": 1168755,
+        "snap_tokens_projected_sent": 374379
+      },
+      {
+        "mission_id": "e6_csvkit_770_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 2109,
+        "l2_records_cut": 1068,
+        "l2_tokens_cut": 185773,
+        "oldest_l2_kept": "L2-1069",
+        "snap_tokens_projected_full": 591681,
+        "snap_tokens_projected_sent": 374438
+      },
+      {
+        "mission_id": "e6_csvkit_770_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 2109,
+        "l2_records_cut": 1068,
+        "l2_tokens_cut": 185773,
+        "oldest_l2_kept": "L2-1069",
+        "snap_tokens_projected_full": 591681,
+        "snap_tokens_projected_sent": 374438
+      },
+      {
+        "mission_id": "e6_csvkit_800_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 2198,
+        "l2_records_cut": 1156,
+        "l2_tokens_cut": 205937,
+        "oldest_l2_kept": "L2-1157",
+        "snap_tokens_projected_full": 615119,
+        "snap_tokens_projected_sent": 374296
+      },
+      {
+        "mission_id": "e6_csvkit_800_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 2198,
+        "l2_records_cut": 1156,
+        "l2_tokens_cut": 205937,
+        "oldest_l2_kept": "L2-1157",
+        "snap_tokens_projected_full": 615119,
+        "snap_tokens_projected_sent": 374296
+      },
+      {
+        "mission_id": "e6_sqlglot_1177_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 3187,
+        "l2_records_cut": 2205,
+        "l2_tokens_cut": 425142,
+        "oldest_l2_kept": "L2-2206",
+        "snap_tokens_projected_full": 871476,
+        "snap_tokens_projected_sent": 374315
+      },
+      {
+        "mission_id": "e6_sqlglot_1177_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 3187,
+        "l2_records_cut": 2205,
+        "l2_tokens_cut": 425142,
+        "oldest_l2_kept": "L2-2206",
+        "snap_tokens_projected_full": 871476,
+        "snap_tokens_projected_sent": 374315
+      },
+      {
+        "mission_id": "e6_sqlglot_1819_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 4508,
+        "l2_records_cut": 3666,
+        "l2_tokens_cut": 799117,
+        "oldest_l2_kept": "L2-3667",
+        "snap_tokens_projected_full": 1308126,
+        "snap_tokens_projected_sent": 373639
+      },
+      {
+        "mission_id": "e6_sqlglot_1819_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 4508,
+        "l2_records_cut": 3666,
+        "l2_tokens_cut": 799117,
+        "oldest_l2_kept": "L2-3667",
+        "snap_tokens_projected_full": 1308126,
+        "snap_tokens_projected_sent": 373639
+      },
+      {
+        "mission_id": "e6_sqlglot_428_l2v2",
+        "repeat": 1,
+        "fallback": true,
+        "l2_records_total": 1590,
+        "l2_records_cut": 135,
+        "l2_tokens_cut": 12812,
+        "oldest_l2_kept": "L2-0136",
+        "snap_tokens_projected_full": 389468,
+        "snap_tokens_projected_sent": 374486
+      },
+      {
+        "mission_id": "e6_sqlglot_428_l2v2",
+        "repeat": 2,
+        "fallback": true,
+        "l2_records_total": 1590,
+        "l2_records_cut": 135,
+        "l2_tokens_cut": 12812,
+        "oldest_l2_kept": "L2-0136",
+        "snap_tokens_projected_full": 389468,
+        "snap_tokens_projected_sent": 374486
+      },
+      {
+        "mission_id": "mission_01_organic_l2v2",
+        "repeat": 1,
+        "fallback": false,
+        "l2_records_total": 4119,
+        "l2_records_cut": 3893,
+        "l2_tokens_cut": 1692363,
+        "oldest_l2_kept": "L2-3894",
+        "snap_tokens_projected_full": 2353522,
+        "snap_tokens_projected_sent": 374473
+      },
+      {
+        "mission_id": "mission_01_organic_l2v2",
+        "repeat": 2,
+        "fallback": false,
+        "l2_records_total": 4119,
+        "l2_records_cut": 3893,
+        "l2_tokens_cut": 1692363,
+        "oldest_l2_kept": "L2-3894",
+        "snap_tokens_projected_full": 2353522,
+        "snap_tokens_projected_sent": 374473
+      }
+    ],
+    "fallback_cells": [
+      {
+        "mission_id": "e6_sqlglot_428_l2v2",
+        "arm": "ENSEMBLE_HOLD",
+        "repeat": 1,
+        "attempt": 1
+      },
+      {
+        "mission_id": "e6_sqlglot_428_l2v2",
+        "arm": "ENSEMBLE_HOLD",
+        "repeat": 2,
+        "attempt": 1
+      },
+      {
+        "mission_id": "e6_sqlglot_428_l2v2",
+        "arm": "SNAP_L234",
+        "repeat": 1,
+        "attempt": 2
+      },
+      {
+        "mission_id": "e6_sqlglot_428_l2v2",
+        "arm": "SNAP_L234",
+        "repeat": 2,
+        "attempt": 2
+      }
+    ],
+    "source": "window_cut on each SNAP_L234 cell's final checkpoint (data/raw)"
+  },
+  "source": {
+    "eval_results_snapshot": "eval_results.snapshot.json",
+    "eval_results_sha256": "51761e574967fad5cf02ebc5b8a85a39508a25088bcbe1b308aed082ce951fdd",
+    "error_tags_sha256": "54fd124d3eba39f4c3a1824a389eeb939a057d533501cd6202bb0caee064db0d"
+  }
+}
