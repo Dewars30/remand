@@ -34,7 +34,6 @@ from remand.bench.scout import (
     PRELUDE,
     PYTEST,
     _nl,
-    candidates,
     fetch_upstream,
     is_test_path,
     split_patch,
@@ -45,7 +44,31 @@ from remand.config import RAW_DATA_DIR
 BENCH_BUNDLES = RAW_DATA_DIR / "bench_bundles"
 BENCH_REPLAY = RAW_DATA_DIR / "bench_replay"
 ID_MAP = DEFAULT_OUT / "id_map.json"
-NON_SPEC_FILES = {"ship_pool.json", "ship_attempts.json", "id_map.json", "leak_check.json"}
+ID_PREFIX = "bench"
+NON_SPEC_FILES = {
+    "ship_pool.json",
+    "ship_attempts.json",
+    "id_map.json",
+    "leak_check.json",
+    "used_instances.json",
+    "selection.json",
+}
+
+
+def use_namespace(ns: str, prefix: str) -> None:
+    """Redirect every output path to a separate set (e.g. Part 4 replication: ``p4``).
+
+    Keeps the E6 ``bench_NN`` set and Lane A's ``data/raw/bundles`` untouched."""
+    global BENCH_BUNDLES, BENCH_REPLAY, ID_MAP, ID_PREFIX
+    import remand.bench.scout as scout_mod
+
+    scout_mod.DEFAULT_OUT = RAW_DATA_DIR / f"bench_scout_{ns}"
+    globals()["DEFAULT_OUT"] = scout_mod.DEFAULT_OUT
+    BENCH_BUNDLES = RAW_DATA_DIR / f"bench_bundles_{ns}"
+    BENCH_REPLAY = RAW_DATA_DIR / f"bench_replay_{ns}"
+    ID_MAP = scout_mod.DEFAULT_OUT / "id_map.json"
+    ID_PREFIX = prefix
+
 
 # Same default arms as mission_01_organic; PREREG part 2 / `--arms` may override per run.
 DEFAULT_ARMS = ["A", "B0", "B1", "C", "D"]
@@ -58,11 +81,14 @@ CONDA = "source /opt/conda/etc/profile.d/conda.sh && conda activate testbed && "
 # untracked build metadata (e.g. hashin.egg-info) that offline `pip install -e .` cannot rebuild
 # (setup_requires needs the network). Restore it so /work matches /testbed.
 RESTORE_METADATA = (
-    "for d in /testbed/*.egg-info /testbed/src/*.egg-info; do "
-    '[ -e "$d" ] && cp -rn "$d" "/work/${d#/testbed/}"; done; '
+    "git -C /testbed ls-files --others -z 2>/dev/null | grep -zv '__pycache__\\|[.]pyc$' | "
+    "tar -C /testbed --null -T - -cf - 2>/dev/null | tar -C /work -xf - --skip-old-files; "
 )
 # pytest prints wall time ("12 passed in 0.18s"); strip it so receipt hashes reproduce.
-STRIP_TIMING = "sed -E 's/ in [0-9]+\\.[0-9]+s( \\([0-9:]+\\))?//'"
+STRIP_TIMING = (
+    "sed -E 's/ in [0-9]+\\.[0-9]+s( \\([0-9:]+\\))?//; s#/tmp/tmp[a-z0-9_]{8}#/tmp/tmpXXXXXXXX#g; "
+    "s/^[0-9]+ (.* \\[(DEBUG|INFO|WARNING|ERROR) [a-z_.]+:[0-9]+\\])$/\\1/'"
+)
 ENV = "export PYTHONHASHSEED=0 TZ=UTC && "
 HEADER_OLD = re.compile(r'mission_id="[^"]*" instance_id="[^"]*"')
 
@@ -86,6 +112,17 @@ def viable_instances() -> list[str]:
     return out
 
 
+def scouted_trajectories() -> dict[str, str]:
+    """instance_id -> the trajectory the scout actually replayed (from each viable spec).
+
+    ``candidates()`` merges the SHIP pool over the mined HOLD list, so an instance that has both
+    a resolved and an unresolved trajectory could silently swap in the wrong one."""
+    return {
+        i: json.loads((DEFAULT_OUT / f"{i}.json").read_text())["trajectory_id"]
+        for i in viable_instances()
+    }
+
+
 def assign_ids(instance_ids: list[str], existing: dict[str, str] | None = None) -> dict[str, str]:
     """instance_id -> ``bench_NN``. Order is a hash shuffle, so the number carries no verdict."""
     ids = dict(existing or {})
@@ -96,7 +133,7 @@ def assign_ids(instance_ids: list[str], existing: dict[str, str] | None = None) 
     n = len(ids)
     for iid in fresh:
         n += 1
-        ids[iid] = f"bench_{n:02d}"
+        ids[iid] = f"{ID_PREFIX}_{n:02d}"
     return ids
 
 
@@ -185,7 +222,11 @@ def _expected(rc: int | None) -> str | None:
 
 
 def replay_spec(
-    mission_id: str, instance_id: str, scout: dict[str, Any], up: dict[str, Any]
+    mission_id: str,
+    instance_id: str,
+    scout: dict[str, Any],
+    up: dict[str, Any],
+    dropped: list[str] | None = None,
 ) -> dict[str, Any]:
     prefix = CONDA + ENV + RESTORE_METADATA + PRELUDE
 
@@ -206,12 +247,12 @@ def replay_spec(
         "repo": up["repo"],
         "instance_id": instance_id,
         "base_commit": up["base_commit"],
-        "repo_dir": f"bench_replay/{mission_id}/repo",
+        "repo_dir": f"{BENCH_REPLAY.name}/{mission_id}/repo",
         "image_tag": f"remand-bench:{mission_id}",
-        "dockerfile": f"data/raw/bench_replay/{mission_id}/Dockerfile",
+        "dockerfile": f"data/raw/{BENCH_REPLAY.name}/{mission_id}/Dockerfile",
         "install_command": "",
         "patches": [
-            {"name": n, "kind": "file", "path": f"bench_replay/{mission_id}/{n}.diff"}
+            {"name": n, "kind": "file", "path": f"{BENCH_REPLAY.name}/{mission_id}/{n}.diff"}
             for n in names
         ],
         "receipt_patch": "agent_full",
@@ -221,7 +262,7 @@ def replay_spec(
                 "step_1_agent_local",
                 "Agent local tests (the agent's own test files, full patch applied)",
                 ["agent_full"],
-                scout["agent_test_files"],
+                [f for f in scout["agent_test_files"] if f not in (dropped or [])],
                 run["local"]["rc"],
             ),
             step(
@@ -303,7 +344,7 @@ def build_one(instance_id: str, mission_id: str, trajectory_id: str, force: bool
         "status": "active",
         "default_arms": DEFAULT_ARMS,
         "cache_probe_question": CACHE_PROBE,
-        "replay": replay_spec(mission_id, instance_id, scout, up),
+        "replay": replay_spec(mission_id, instance_id, scout, up, dropped),
     }
     compile_provenance_bundle(
         mission_id=mission_id,
@@ -338,7 +379,8 @@ def respec_all(ids: dict[str, str], traj: dict[str, str]) -> None:
             continue
         m = json.loads(mpath.read_text())
         scout = json.loads((DEFAULT_OUT / f"{iid}.json").read_text())
-        m["mission_spec"]["replay"] = replay_spec(mid, iid, scout, fetch_upstream(iid))
+        dropped = m.get("bench", {}).get("agent_blocks_dropped_from_replay", [])
+        m["mission_spec"]["replay"] = replay_spec(mid, iid, scout, fetch_upstream(iid), dropped)
         mpath.write_text(json.dumps(m, indent=2), encoding="utf-8")
         print(f"respec {mid}")
 
@@ -376,8 +418,12 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="rebuild existing bundles")
     ap.add_argument("--leak-check-only", action="store_true")
     ap.add_argument("--respec", action="store_true", help="rewrite replay specs only, then stop")
+    ap.add_argument("--ns", help="output namespace, e.g. p4 -> bench_bundles_p4, bench_scout_p4")
+    ap.add_argument("--id-prefix", default="bench", help="mission id prefix (default bench)")
     a = ap.parse_args()
-    traj = candidates()
+    if a.ns:
+        use_namespace(a.ns, a.id_prefix)
+    traj = scouted_trajectories()
     instances = a.instances or viable_instances()
     ids = load_id_map(viable_instances())
     if a.respec:

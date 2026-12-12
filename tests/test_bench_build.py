@@ -132,3 +132,16 @@ def test_finalize_manifest_rewrites_header_and_hash(tmp_path: Path) -> None:
     prefix = (d / "bundle_prefix.xml").read_text()
     assert "instance_id" not in prefix and m["case_id"] in prefix and m["x"] == 1
     assert m["prefix_sha256"] == compiler.sha256_text(prefix)
+
+
+def test_scouted_trajectory_wins_over_a_pool_sibling(tmp_path: Path, monkeypatch) -> None:
+    """An instance with a resolved and an unresolved trajectory must build from the scouted one."""
+    (tmp_path / "o__r-1.json").write_text(json.dumps({"viable": True, "trajectory_id": "scouted"}))
+    (tmp_path / "ship_pool.json").write_text(json.dumps({"o/r": [{"trajectory_id": "sibling"}]}))
+    monkeypatch.setattr(build, "DEFAULT_OUT", tmp_path)
+    assert build.scouted_trajectories() == {"o__r-1": "scouted"}
+
+
+def test_replay_command_normalizes_timing_and_tmp_paths() -> None:
+    assert "tmpXXXXXXXX" in build.STRIP_TIMING and "[0-9]+" in build.STRIP_TIMING
+    assert "ls-files --others" in build.RESTORE_METADATA

@@ -247,7 +247,6 @@ def scout_instance(
 def _scout(
     instance_id: str, trajectory_id: str, out: Path, prune: bool, full_suite: bool
 ) -> dict[str, Any]:
-
     up = fetch_upstream(instance_id)
     run = fetch_trajectory_row(instance_id, trajectory_id)
     model_patch = run["model_patch"] or ""
@@ -451,13 +450,17 @@ SHIP_REPOS = [
 ]
 
 
-def build_ship_pool(per_repo: int = 4) -> dict[str, list[dict[str, Any]]]:
+def build_ship_pool(
+    per_repo: int = 4,
+    repos: list[str] | None = None,
+    exclude: set[str] | None = None,
+) -> dict[str, list[dict[str, Any]]]:
     """Deterministic resolved=1 pool: submit, patch touches source and tests, 1.5K-25K chars.
 
     Ranked by closeness to 6K chars then instance_id, one trajectory per instance. Selection
     uses only dataset fields, never replay results."""
     pool: dict[str, list[dict[str, Any]]] = {}
-    for repo in SHIP_REPOS:
+    for repo in repos or SHIP_REPOS:
         d = _hf_rows(
             "nebius/SWE-rebench-openhands-trajectories",
             "train",
@@ -470,7 +473,8 @@ def build_ship_pool(per_repo: int = 4) -> dict[str, list[dict[str, Any]]]:
             patch = r.get("model_patch") or ""
             paths = [p for p, _ in split_patch(patch)]
             if (
-                r["exit_status"] != "submit"
+                r["instance_id"] in (exclude or set())
+                or r["exit_status"] != "submit"
                 or not 1500 <= len(patch) <= 25000
                 or not any(is_test_path(p) for p in paths)
                 or not any(not is_test_path(p) for p in paths)
@@ -527,7 +531,10 @@ def _run_ship(a: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("instances", nargs="+")
+    ap.add_argument("instances", nargs="*")
+    ap.add_argument("--stop-at", type=int, default=0, help="stop after N viable (list order)")
+    ap.add_argument("--exclude-json", type=Path, help="JSON list of instance ids never to scout")
+    ap.add_argument("--ship-repos", help="comma-separated repos for --ship-pool")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--prune-image", action="store_true")
     ap.add_argument("--full-suite", action="store_true", help="also run the whole test suite")
@@ -536,7 +543,9 @@ def main() -> None:
     a = ap.parse_args()
     if a.ship_pool:
         a.out.mkdir(parents=True, exist_ok=True)
-        pool = build_ship_pool()
+        excl = set(json.loads(a.exclude_json.read_text())) if a.exclude_json else set()
+        repos = a.ship_repos.split(",") if a.ship_repos else None
+        pool = build_ship_pool(repos=repos, exclude=excl)
         (a.out / "ship_pool.json").write_text(json.dumps(pool, indent=2))
         print({k: [c["instance_id"] for c in v] for k, v in pool.items()})
         return
@@ -544,7 +553,15 @@ def main() -> None:
         _run_ship(a)
         return
     cands = candidates()
+    excl = set(json.loads(a.exclude_json.read_text())) if a.exclude_json else set()
+    n_viable = 0
     for iid in a.instances:
+        if iid in excl:
+            print(f"{iid}: excluded (already used)", flush=True)
+            continue
+        if a.stop_at and n_viable >= a.stop_at:
+            print(f"{iid}: not attempted (stop at {a.stop_at} viable)", flush=True)
+            continue
         t0 = time.perf_counter()
         try:
             res = scout_instance(iid, cands[iid], a.out, a.prune_image, a.full_suite)
@@ -556,6 +573,7 @@ def main() -> None:
             }
             (a.out / iid).mkdir(parents=True, exist_ok=True)
             (a.out / iid / "spec.json").write_text(json.dumps(res, indent=2))
+        n_viable += bool(res["viable"])
         print(
             f"{iid}: viable={res['viable']} reasons={res['fail_reasons']} "
             f"wall={time.perf_counter() - t0:.0f}s",
