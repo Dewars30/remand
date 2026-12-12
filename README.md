@@ -578,7 +578,7 @@ Built in one overnight session with an AI coding agent. Commits are grouped by s
 
 ## Documentation & Governance
 - [Remand Writ Product Handbook (`uvx`, GitHub Action, `.remand.toml`, in-toto v1 & SARIF)](docs/REMAND_WRIT.md)
-- [Experimental Research Log & Negative-Result Regime Map](docs/RESEARCH_LOG.md)
+- [Research log: dated history of every run](docs/RESEARCH_LOG.md)
 - [Architecture & Build Specification](CLAUDE.md)
 - [Subquadratic Metrology Design Specification](docs/DESIGN_SPEC.md)
 - [Security & Data Hygiene Policy](SECURITY.md)
