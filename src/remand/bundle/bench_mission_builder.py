@@ -65,11 +65,11 @@ LOCAL_TEST_TAIL_CHARS = 1400
 FETCH_ATTEMPTS = 4
 
 
-def e6_mission_id(instance_id: str) -> str:
-    """wireservice__csvkit-1281 -> e6_csvkit_1281."""
+def e6_mission_id(instance_id: str, prefix: str = "e6") -> str:
+    """wireservice__csvkit-1281 -> e6_csvkit_1281 (prefix "r4" -> r4_csvkit_1281)."""
     repo_part, number = instance_id.rsplit("-", 1)
     name = repo_part.split("__", 1)[1].lower().replace("-", "_")
-    return f"e6_{name}_{number}"
+    return f"{prefix}_{name}_{number}"
 
 
 def fix_pr_number(instance_id: str) -> int:
@@ -135,10 +135,12 @@ def _cached_trajectory(instance_id: str, trajectory_id: str) -> tuple[list[dict[
     return traj, patch
 
 
-def build_e6_mission(instance_id: str) -> dict[str, Any]:
+def build_e6_mission(instance_id: str, prefix: str = "e6", label: str = E6_LABEL) -> dict[str, Any]:
+    """Build one mission by the E6 recipe. prefix and label change only the mission ID and its
+    label (PREREG part 4 uses prefix "r4"); every layer is built the same way."""
     truth = json.loads((SCOUT_DIR / instance_id / "truth.json").read_text(encoding="utf-8"))
     repo, base_commit = truth["repo"], truth["base_commit"]
-    mission_id = e6_mission_id(instance_id)
+    mission_id = e6_mission_id(instance_id, prefix)
     fix_pr = fix_pr_number(instance_id)
 
     repo_dir = RAW_DATA_DIR / "repos" / instance_id.rsplit("-", 1)[0]
@@ -200,7 +202,7 @@ def build_e6_mission(instance_id: str) -> dict[str, Any]:
         "ground_truth": truth["expected_verdict"],
         "organic": True,
         "controlled_counterfactual": False,
-        "label": E6_LABEL,
+        "label": label,
         "status": "active",
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

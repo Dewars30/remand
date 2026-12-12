@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Circuit breaker for the prereg2 and prereg3 runs (rule in docs/EXPERIMENT_LEDGER.md).
+# Circuit breaker for the prereg2, prereg3 and prereg4 runs (rule in docs/EXPERIMENT_LEDGER.md).
 # Counts only attempts that finish after the breaker is armed. Per family it trips when, in any
 # one run, failures that are not infrastructure errors reach more than 5 distinct cells, or 3 in a
 # row (consecutive finished attempts ordered by finish time; ok attempts break the streak,
@@ -8,18 +8,25 @@
 # On a trip: kill that family's chain scripts (no new calls start), SIGSTOP its running
 # `remand eval` processes (nothing in flight is lost), write data/raw/runs/BREAKER_<family>.tripped
 # and append a line to docs/EXPERIMENT_LEDGER.md. A person decides what happens next.
-# Usage: scripts/circuit_breaker.sh [armed-at ISO time, default now]
+# Usage: scripts/circuit_breaker.sh [armed-at ISO time, default now] [families, default: prereg2 prereg3]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 ARMED="${1:-$(date -u +%FT%TZ)}"
+shift || true
+FAMILIES="${*:-prereg2 prereg3}"
 LOG=data/raw/runs/circuit_breaker.log
-echo "$(date -u +%FT%TZ) armed at $ARMED" >>"$LOG"
+echo "$(date -u +%FT%TZ) armed at $ARMED for $FAMILIES" >>"$LOG"
 idle=0
 while true; do
-  for fam in prereg2 prereg3; do
+  for fam in $FAMILIES; do
     flag="data/raw/runs/BREAKER_${fam}.tripped"
     [[ -f "$flag" ]] && continue
-    if [[ $fam == prereg2 ]]; then runs="prereg2-E6 prereg2-E4b prereg2-E8"; else runs="prereg3-E9"; fi
+    case $fam in
+      prereg2) runs="prereg2-E6 prereg2-E4b prereg2-E8" ;;
+      prereg3) runs="prereg3-E9" ;;
+      prereg4) runs="prereg4-rep" ;;
+      *) echo "unknown family $fam" >>"$LOG"; continue ;;
+    esac
     verdict=$(uv run python - "$ARMED" $runs <<'PY'
 import json, re, sys
 from pathlib import Path
@@ -71,13 +78,12 @@ PY
 )
     if [[ "$verdict" == TRIP* ]]; then
       now=$(date -u +%FT%TZ)
-      if [[ $fam == prereg2 ]]; then
-        pkill -f "scripts/run_prereg2.sh|scripts/run_prereg2_amend1.sh"
-        pids=$(pgrep -f "run-id prereg2-")
-      else
-        pkill -f "scripts/run_prereg3.sh|scripts/run_prereg3_amend1.sh|scripts/watch_e9_429.sh"
-        pids=$(pgrep -f "run-id prereg3-")
-      fi
+      case $fam in
+        prereg2) pkill -f "scripts/run_prereg2.sh|scripts/run_prereg2_amend1.sh" ;;
+        prereg3) pkill -f "scripts/run_prereg3.sh|scripts/run_prereg3_amend1.sh|scripts/watch_e9_429.sh" ;;
+        prereg4) pkill -f "scripts/run_prereg4.sh|scripts/watch_prereg4_429.sh" ;;
+      esac
+      pids=$(pgrep -f "run-id ${fam}-")
       [[ -n "$pids" ]] && kill -STOP $pids
       echo "$now $verdict" >"$flag"
       echo "$now $fam TRIPPED: $verdict; chains killed, eval pids paused: ${pids//$'\n'/ }" >>"$LOG"
@@ -85,7 +91,7 @@ PY
         "$now" "$fam" "$verdict" "${pids//$'\n'/ }" >>docs/EXPERIMENT_LEDGER.md
     fi
   done
-  if pgrep -f "run_prereg2|run_prereg3|run-id prereg" >/dev/null; then idle=0; else idle=$((idle + 1)); fi
+  if pgrep -f "run_prereg[234]|run-id prereg" >/dev/null; then idle=0; else idle=$((idle + 1)); fi
   (( idle >= 15 )) && { echo "$(date -u +%FT%TZ) no prereg processes for 15 min; breaker exits" >>"$LOG"; exit 0; }
   sleep 60
 done
