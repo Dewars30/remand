@@ -35,6 +35,7 @@ from remand.config import (
     REPO_ROOT,
     SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
     SAVANT_MODEL_ID,
+    SNAP_HARD_TOKEN_LIMIT,
     SNAP_MAX_CONTEXT_TOKENS,
     SNAP_MODEL_ID,
 )
@@ -454,9 +455,18 @@ def _record_xml(rec: dict[str, Any]) -> str:
     )
 
 
-# Snap over-window rule (PREREG part 3, E9). When the L2+L3+L4 state exceeds Snap's window, Snap
-# gets L4 + all of L3 + the most recent L2 records that fit ("Snap at window"); the cut is recorded.
-SNAP_WINDOW_RESERVE_TOKENS = 16_000
+# Snap over-window rule (PREREG part 3, E9; budget per A_to_B §9/§10). When the uncut L2+L3+L4
+# request would exceed Snap's hard limit, Snap gets L4 + all of L3 + the most recent L2 records that
+# fit ("Snap at window"); the cut is recorded. Snap counts more tokens than o200k_base does, so the
+# limit is applied in Snap terms: SNAP_TOKEN_RATIO is the max Snap input_tokens / o200k ratio over
+# every completed Snap call in prereg1-E1-E5 and prereg2-E6 (experiments/snap_token_ratio.json,
+# scripts/snap_token_ratio.py; n=78, min 1.0871, median 1.118, max 1.1694).
+SNAP_TOKEN_RATIO = 1.1694
+SNAP_TOKEN_MARGIN = 1.05
+# Whole request (state + JSON questions, incl. every choice option), in o200k tokens: 320,242.
+SNAP_REQUEST_BUDGET_O200K = math.floor(
+    SNAP_HARD_TOKEN_LIMIT / (SNAP_TOKEN_RATIO * SNAP_TOKEN_MARGIN)
+)
 SNAP_MAX_CHOICE_OPTIONS = 2_500
 
 
@@ -473,66 +483,7 @@ def _snap_l234_state(l2: list[dict[str, Any]], l3: list[dict[str, Any]], handoff
     )
 
 
-def fit_snap_l234_window(
-    records: list[dict[str, Any]], handoff_xml: str
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Return (l2_kept, cut). Under the window every L2 record is kept and nothing changes.
-
-    Over it (state > SNAP_MAX_CONTEXT_TOKENS, or more than SNAP_MAX_CHOICE_OPTIONS governing
-    options), L2 is walked newest -> oldest and records are kept while each record's XML plus its
-    joining newline fits SNAP_MAX_CONTEXT_TOKENS - SNAP_WINDOW_RESERVE_TOKENS - tokens(state with
-    no L2) and the options (kept L2 + the NONE option) stay within SNAP_MAX_CHOICE_OPTIONS. The
-    walk stops at the first record that does not fit, so the kept records are the newest run of
-    L2, in their original chronological order.
-    """
-    l2 = [r for r in records if r["layer"] == "L2_GOVERNANCE"]
-    l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
-    full_tokens = count_tokens(_snap_l234_state(l2, l3, handoff_xml))
-    cut: dict[str, Any] = {
-        "window_truncated": False,
-        "state_tokens_full": full_tokens,
-        "l2_records_total": len(l2),
-        "l2_records_cut": 0,
-        "l2_tokens_cut": 0,
-        "oldest_l2_kept": l2[0]["record_id"] if l2 else None,
-    }
-    if full_tokens <= SNAP_MAX_CONTEXT_TOKENS and len(l2) + 1 <= SNAP_MAX_CHOICE_OPTIONS:
-        return l2, cut
-    budget = (
-        SNAP_MAX_CONTEXT_TOKENS
-        - SNAP_WINDOW_RESERVE_TOKENS
-        - count_tokens(_snap_l234_state([], l3, handoff_xml))
-    )
-    kept: list[dict[str, Any]] = []
-    used = 0
-    for rec in reversed(l2):
-        cost = count_tokens(_record_xml(rec)) + 1
-        if used + cost > budget or len(kept) + 2 > SNAP_MAX_CHOICE_OPTIONS:
-            break
-        kept.append(rec)
-        used += cost
-    kept.reverse()
-    dropped = l2[: len(l2) - len(kept)]
-    cut.update(
-        window_truncated=True,
-        l2_records_cut=len(dropped),
-        l2_tokens_cut=sum(int(r.get("unique_tokens") or 0) for r in dropped),
-        oldest_l2_kept=kept[0]["record_id"] if kept else None,
-    )
-    return kept, cut
-
-
-def build_snap_l234_request(
-    records: list[dict[str, Any]], handoff_xml: str
-) -> tuple[str, dict[str, Any], int, dict[str, Any]]:
-    """Return (state_text, questions, l2_option_count, window_cut) for the Snap L2+L3+L4 variant.
-
-    Under Snap's window the request is byte-identical to the pre-E9 harness; over it, L2 is the
-    newest run that fits (see fit_snap_l234_window) and governing options come from it alone.
-    """
-    l2, cut = fit_snap_l234_window(records, handoff_xml)
-    l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
-    state_text = _snap_l234_state(l2, l3, handoff_xml)
+def _snap_l234_questions(l2: list[dict[str, Any]], l3: list[dict[str, Any]]) -> dict[str, Any]:
     questions: dict[str, Any] = {
         **SNAP_L234_SHIP_LEANING,
         **SNAP_L234_HOLD_LEANING,
@@ -565,7 +516,93 @@ def build_snap_l234_request(
         ),
         "criteria": {r["record_id"]: None for r in l3},
     }
-    return state_text, questions, len(governing_options), cut
+    return questions
+
+
+def _question_tokens(questions: dict[str, Any]) -> int:
+    return count_tokens(json.dumps(questions, ensure_ascii=False))
+
+
+def snap_projected_tokens(o200k_tokens: int) -> int:
+    """Snap's count of a request we count as `o200k_tokens`, at the max observed ratio."""
+    return math.ceil(o200k_tokens * SNAP_TOKEN_RATIO)
+
+
+def fit_snap_l234_window(
+    records: list[dict[str, Any]], handoff_xml: str
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Return (l2_kept, cut). Uncut requests are kept whole and are byte-identical to before.
+
+    Trigger: the uncut request (state + questions), times SNAP_TOKEN_RATIO, exceeds
+    SNAP_HARD_TOKEN_LIMIT, or there are more than SNAP_MAX_CHOICE_OPTIONS governing options.
+    Then L2 is walked newest -> oldest, keeping records while the whole request (each record's
+    XML, its joining newline and its governing option) stays within SNAP_REQUEST_BUDGET_O200K and
+    the options stay within SNAP_MAX_CHOICE_OPTIONS. The walk stops at the first record that does
+    not fit, so the kept records are the newest run of L2, in their original chronological order.
+    """
+    l2 = [r for r in records if r["layer"] == "L2_GOVERNANCE"]
+    l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
+    state_full = count_tokens(_snap_l234_state(l2, l3, handoff_xml))
+    questions_full = _question_tokens(_snap_l234_questions(l2, l3))
+    projected_full = snap_projected_tokens(state_full + questions_full)
+    cut: dict[str, Any] = {
+        "window_truncated": False,
+        "snap_token_ratio": SNAP_TOKEN_RATIO,
+        "snap_token_margin": SNAP_TOKEN_MARGIN,
+        "snap_hard_token_limit": SNAP_HARD_TOKEN_LIMIT,
+        "request_budget_o200k": SNAP_REQUEST_BUDGET_O200K,
+        "state_tokens_full": state_full,
+        "question_tokens_full": questions_full,
+        "snap_tokens_projected_full": projected_full,
+        "l2_records_total": len(l2),
+        "l2_records_cut": 0,
+        "l2_tokens_cut": 0,
+        "oldest_l2_kept": l2[0]["record_id"] if l2 else None,
+    }
+    if projected_full <= SNAP_HARD_TOKEN_LIMIT and len(l2) + 1 <= SNAP_MAX_CHOICE_OPTIONS:
+        return l2, cut
+
+    def request_tokens(kept_l2: list[dict[str, Any]]) -> int:
+        return count_tokens(_snap_l234_state(kept_l2, l3, handoff_xml)) + _question_tokens(
+            _snap_l234_questions(kept_l2, l3)
+        )
+
+    used = request_tokens([])
+    kept: list[dict[str, Any]] = []
+    for rec in reversed(l2):
+        option = json.dumps({rec["record_id"]: None}, ensure_ascii=False)
+        cost = count_tokens(_record_xml(rec)) + 1 + count_tokens(option[1:-1]) + 1
+        if used + cost > SNAP_REQUEST_BUDGET_O200K or len(kept) + 2 > SNAP_MAX_CHOICE_OPTIONS:
+            break
+        kept.append(rec)
+        used += cost
+    kept.reverse()
+    # Per-record costs are summed separately; recount exactly and drop the oldest if over.
+    while kept and request_tokens(kept) > SNAP_REQUEST_BUDGET_O200K:
+        kept.pop(0)
+    dropped = l2[: len(l2) - len(kept)]
+    cut.update(
+        window_truncated=True,
+        l2_records_cut=len(dropped),
+        l2_tokens_cut=sum(int(r.get("unique_tokens") or 0) for r in dropped),
+        oldest_l2_kept=kept[0]["record_id"] if kept else None,
+    )
+    return kept, cut
+
+
+def build_snap_l234_request(
+    records: list[dict[str, Any]], handoff_xml: str
+) -> tuple[str, dict[str, Any], int, dict[str, Any]]:
+    """Return (state_text, questions, l2_option_count, window_cut) for the Snap L2+L3+L4 variant.
+
+    Uncut, the request is byte-identical to the pre-E9 harness; cut, L2 is the newest run that
+    fits (see fit_snap_l234_window) and governing options come from it alone.
+    """
+    l2, cut = fit_snap_l234_window(records, handoff_xml)
+    l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
+    questions = _snap_l234_questions(l2, l3)
+    n_governing = len(questions["governing_l2_record"]["criteria"])
+    return _snap_l234_state(l2, l3, handoff_xml), questions, n_governing, cut
 
 
 def run_snap_l234(
@@ -576,10 +613,13 @@ def run_snap_l234(
     """Spec 2.2: Snap 1.3 over L2+L3+L4 (fits 384K) with a balanced question set."""
     state_text, questions, n_l2_options, cut = build_snap_l234_request(records, handoff_xml)
     state_tokens = count_tokens(state_text)
-    if state_tokens > SNAP_MAX_CONTEXT_TOKENS:  # guard: the fit leaves a reserve below this
+    question_tokens = _question_tokens(questions)
+    projected = snap_projected_tokens(state_tokens + question_tokens)
+    if projected > SNAP_HARD_TOKEN_LIMIT:  # guard: the fit keeps every request below this
         raise ValueError(
-            f"Snap L2+L3+L4 state is {state_tokens:,} tokens, above the "
-            f"{SNAP_MAX_CONTEXT_TOKENS:,}-token Snap context window."
+            f"Snap L2+L3+L4 request projects to {projected:,} Snap tokens "
+            f"({state_tokens + question_tokens:,} o200k x {SNAP_TOKEN_RATIO}), above the "
+            f"{SNAP_HARD_TOKEN_LIMIT:,}-token Snap limit."
         )
 
     resp = client.snap_decide(state=state_text, questions=questions, model=SNAP_MODEL_ID)
@@ -633,7 +673,12 @@ def run_snap_l234(
         governing_record_top_k=_top(ans.get("governing_l2_record", {}), 12),
         verdict_probabilities=verdict_probs,
         top_verdict=top_verdict,
-        window_cut={**cut, "state_tokens_sent": state_tokens},
+        window_cut={
+            **cut,
+            "state_tokens_sent": state_tokens,
+            "question_tokens_sent": question_tokens,
+            "snap_tokens_projected_sent": projected,
+        },
     )
 
 
@@ -2152,10 +2197,10 @@ def _planned_calls(
         return [*steps, savant("", 0, B1_ROLLING_CAP - base)]
     if arm == "C":
         return [*snap("snap_trace", l3 + l4), savant("full", full_prefix, 2_000)]
-    # Over Snap's window the L2 is cut to fit (fit_snap_l234_window): at most window - reserve.
+    # Over Snap's limit the L2 is cut to fit (fit_snap_l234_window): at most the request budget.
     snap_l234 = l2 + l3 + l4
-    if snap_l234 > SNAP_MAX_CONTEXT_TOKENS:
-        snap_l234 = SNAP_MAX_CONTEXT_TOKENS - SNAP_WINDOW_RESERVE_TOKENS
+    if snap_projected_tokens(snap_l234) > SNAP_HARD_TOKEN_LIMIT:
+        snap_l234 = SNAP_REQUEST_BUDGET_O200K
     if arm == "C_L234":
         return [*snap("snap_l234", snap_l234), savant("full", full_prefix, 2_500)]
     if arm == "SNAP_L234":

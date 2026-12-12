@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from remand.config import REPO_ROOT
 from remand.eval import benchmark as bm
 from remand.eval import missions as reg
 from remand.eval.spend import BudgetExceeded, SpendLedger
@@ -389,20 +390,41 @@ def test_snap_l234_under_window_keeps_every_l2_record() -> None:
     assert [r["record_id"] for r in kept] == [f"L2-{i:04d}" for i in range(1, 21)]
     assert cut["window_truncated"] is False and cut["l2_records_cut"] == 0
     assert cut["oldest_l2_kept"] == "L2-0001"
+    assert cut["snap_tokens_projected_full"] == bm.snap_projected_tokens(
+        cut["state_tokens_full"] + cut["question_tokens_full"]
+    )
 
 
-def test_snap_l234_over_window_keeps_newest_l2_and_records_the_cut(
+def test_snap_token_ratio_is_the_max_observed_in_the_calibration() -> None:
+    report = json.loads((REPO_ROOT / "experiments" / "snap_token_ratio.json").read_text())
+    assert report["ratio"]["max"] == bm.SNAP_TOKEN_RATIO
+    assert max(c["ratio"] for c in report["calls"]) <= bm.SNAP_TOKEN_RATIO + 5e-5
+    assert int(393_216 / (1.1694 * 1.05)) == 320_242
+    assert bm.SNAP_REQUEST_BUDGET_O200K == 320_242
+
+
+def _request_o200k(state: str, questions: dict[str, Any]) -> int:
+    return bm.count_tokens(state) + bm.count_tokens(json.dumps(questions, ensure_ascii=False))
+
+
+def test_snap_l234_over_limit_keeps_newest_l2_within_the_snap_budget(
     sandbox: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     recs = _many_l2(30)
     handoff = (sandbox / "bundles" / MISSION / "handoff.xml").read_text(encoding="utf-8")
-    no_l2 = bm.count_tokens(
-        bm._snap_l234_state([], [r for r in recs if r["layer"] == "L3_TRAJECTORY"], handoff)
-    )
-    per_record = bm.count_tokens(bm._record_xml(recs[1])) + 1
-    # Window: the state with no L2, the reserve, and room for exactly 10 L2 records.
-    monkeypatch.setattr(bm, "SNAP_WINDOW_RESERVE_TOKENS", 50)
-    monkeypatch.setattr(bm, "SNAP_MAX_CONTEXT_TOKENS", no_l2 + 50 + 10 * per_record + 5)
+    l3 = [r for r in recs if r["layer"] == "L3_TRAJECTORY"]
+    l2 = [r for r in recs if r["layer"] == "L2_GOVERNANCE"]
+
+    def request(kept: list[dict[str, Any]]) -> int:
+        return _request_o200k(
+            bm._snap_l234_state(kept, l3, handoff), bm._snap_l234_questions(kept, l3)
+        )
+
+    # Budget: room for exactly the newest 10 L2 records. Hard limit: below the uncut request
+    # in Snap terms, so the cut triggers.
+    budget = request(l2[-10:])
+    monkeypatch.setattr(bm, "SNAP_REQUEST_BUDGET_O200K", budget)
+    monkeypatch.setattr(bm, "SNAP_HARD_TOKEN_LIMIT", bm.snap_projected_tokens(request(l2)) - 1)
 
     state, questions, n_opts, cut = bm.build_snap_l234_request(recs, handoff)
     newest = [f"L2-{i:04d}" for i in range(21, 31)]
@@ -410,15 +432,11 @@ def test_snap_l234_over_window_keeps_newest_l2_and_records_the_cut(
     assert list(gov) == [*newest, bm.SNAP_L234_NONE_OPTION] and n_opts == 11
     assert "L2-0020" not in state and 'id="L2-0021"' in state and 'id="L2-0030"' in state
     assert state.index('id="L2-0021"') < state.index('id="L2-0030"'), "kept L2 stays chronological"
-    assert cut == {
-        "window_truncated": True,
-        "state_tokens_full": cut["state_tokens_full"],
-        "l2_records_total": 30,
-        "l2_records_cut": 20,
-        "l2_tokens_cut": 20 * 40,
-        "oldest_l2_kept": "L2-0021",
-    }
-    assert cut["state_tokens_full"] > bm.SNAP_MAX_CONTEXT_TOKENS
+    assert _request_o200k(state, questions) <= budget < request(l2[-11:])
+    assert cut["window_truncated"] is True and cut["snap_token_ratio"] == bm.SNAP_TOKEN_RATIO
+    assert cut["l2_records_total"] == 30 and cut["l2_records_cut"] == 20
+    assert cut["l2_tokens_cut"] == 20 * 40 and cut["oldest_l2_kept"] == "L2-0021"
+    assert cut["snap_tokens_projected_full"] > bm.SNAP_HARD_TOKEN_LIMIT
 
     # End to end: the cut is recorded on the Snap summary in the stage file and the arm result.
     d = sandbox / "bundles" / MISSION
@@ -428,15 +446,16 @@ def test_snap_l234_over_window_keeps_newest_l2_and_records_the_cut(
         [MISSION], _opts(sandbox, "window", arms=("SNAP_L234",)), client_factory=lambda: fake
     )
     assert fake.calls == ["snap"]
-    assert bm.count_tokens(fake.requests[0]["state"]) <= bm.SNAP_MAX_CONTEXT_TOKENS
+    sent = _request_o200k(fake.requests[0]["state"], fake.requests[0]["questions"])
     run_dir = sandbox / "eval_checkpoints" / "window"
     arm = json.loads((run_dir / f"{MISSION}__SNAP_L234__r1.json").read_text())["result"]
     stage = json.loads(bm.stage_path(run_dir, MISSION, "snap_l234", 1).read_text())["result"]
     window_cut = arm["snap_triage"]["window_cut"]
     assert window_cut == stage["window_cut"]
     assert window_cut["window_truncated"] is True and window_cut["l2_records_cut"] == 20
-    assert window_cut["oldest_l2_kept"] == "L2-0021"
-    assert window_cut["state_tokens_sent"] == bm.count_tokens(fake.requests[0]["state"])
+    assert window_cut["state_tokens_sent"] + window_cut["question_tokens_sent"] == sent
+    assert window_cut["snap_tokens_projected_sent"] == bm.snap_projected_tokens(sent)
+    assert window_cut["snap_tokens_projected_sent"] <= bm.SNAP_HARD_TOKEN_LIMIT
 
 
 def test_snap_l234_option_cap_also_cuts_oldest_l2(monkeypatch: pytest.MonkeyPatch) -> None:

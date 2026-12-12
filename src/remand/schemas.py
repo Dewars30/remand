@@ -151,9 +151,10 @@ class SnapAuditSummary(StrictModel):
     window_cut: dict[str, Any] = Field(
         default_factory=dict,
         description=(
-            "l234 only: how the L2+L3+L4 state was fitted to Snap's window (window_truncated, "
-            "state_tokens_full, state_tokens_sent, l2_records_total, l2_records_cut, "
-            "l2_tokens_cut, oldest_l2_kept). Empty on checkpoints from before the E9 rule."
+            "l234 only: how the L2+L3+L4 request was fitted to Snap's limit: window_truncated, "
+            "snap_token_ratio, snap_token_margin, snap_hard_token_limit, request_budget_o200k, "
+            "state/question tokens and projected Snap tokens (full and sent), l2_records_total, "
+            "l2_records_cut, l2_tokens_cut, oldest_l2_kept. Empty on checkpoints from before E9."
         ),
     )
 
