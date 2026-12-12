@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "data" / "public"
 MISSIONS_DIR = PUBLIC / "missions"
 EVAL_RESULTS = PUBLIC / "eval_results.json"
+ERROR_TAGS = PUBLIC / "error_tags.json"
 WEB_CLAIMS = ROOT / "web" / "src" / "claims.generated.json"
 ENTRY_BLURB_MAX_CHARS = 500
 
@@ -112,7 +114,34 @@ def load_data() -> dict[str, Any]:
             "result": exploratory.get(mid),
             "prereg": v2.get(mid),
         }
-    return {"results": results, "missions": missions}
+    return {
+        "results": results,
+        "missions": missions,
+        "error_tags": _load_optional(ERROR_TAGS) or {},
+    }
+
+
+def _error_table_module() -> Any:
+    spec = importlib.util.spec_from_file_location(
+        "error_table", ROOT / "scripts" / "error_table.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+ERROR_TABLE = _error_table_module()
+
+
+def arm_error_row(data: dict[str, Any], arm_result: dict[str, Any]) -> dict[str, Any]:
+    """n scored, failed cells by tag and attempts for one mission x arm (PREREG part 2 line 148)."""
+    tags = dict(data.get("error_tags", {}).get("attempts", {}))
+    runs = arm_result.get("runs", [])
+    for r in runs:  # a derived arm (ENSEMBLE_HOLD) fails only when an input has no ok attempt
+        if r.get("derived_from") and r.get("status") != "ok":
+            tags[r.get("checkpoint", "")] = {"tag": "missing_input"}
+    return ERROR_TABLE.cell_table(runs, tags)
 
 
 # --------------------------------------------------------------------------- formatting
@@ -345,8 +374,13 @@ def prereg_lines(data: dict[str, Any]) -> list[str]:
     out = [
         "**Pre-registered runs.**",
         "",
-        "| Mission | Arm | Correct | Accuracy | Mean conf | False SHIP | Abstain | Errors |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells that failed "
+        "count neither as correct nor toward n (PREREG part 2). Errors are failed cells, by the tag of "
+        "their final attempt ([`data/public/error_tags.json`](data/public/error_tags.json)). Attempts "
+        "counts every attempt, retries included.",
+        "",
+        "| Mission | Arm | Correct / n scored | Accuracy | Mean conf | False SHIP | Abstain | Errors (cells, by tag) | Attempts |",
+        "|---|---|---:|---:|---:|---:|---:|---|---:|",
     ]
     for mid in mids:
         res = data["missions"][mid]["prereg"]
@@ -354,10 +388,11 @@ def prereg_lines(data: dict[str, Any]) -> list[str]:
             g = a["aggregate"]
             acc = "—" if g["accuracy"] is None else pct(g["accuracy"], 0)
             conf = "—" if g["mean_confidence"] is None else f"{g['mean_confidence']:.2f}"
+            row = arm_error_row(data, a)
             out.append(
                 f"| {mission_number(mid)} · {MISSION_TITLES.get(mid, mid)} | {arm} "
                 f"| {g['k_correct']}/{g['n_ok']} | {acc} | {conf} | {g['false_ship']} "
-                f"| {g['abstain']} | {g['n_error'] + g['n_aborted']} |"
+                f"| {g['abstain']} | {ERROR_TABLE.errors_text(row)} | {row['attempts']} |"
             )
     return out
 
@@ -554,6 +589,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Render public numbers from data/public.")
     ap.add_argument("--check", action="store_true", help="fail if any target is out of date")
     args = ap.parse_args()
+    if (
+        not args.check
+    ):  # refresh the committed error tags first (uses data/raw ledgers when present)
+        results = _load(EVAL_RESULTS)
+        previous = _load_optional(ERROR_TAGS)
+        tags = json.dumps(ERROR_TABLE.build(results, previous), indent=1) + "\n"
+        if not ERROR_TAGS.exists() or ERROR_TAGS.read_text(encoding="utf-8") != tags:
+            ERROR_TAGS.write_text(tags, encoding="utf-8")
+            print(f"rendered {ERROR_TAGS.relative_to(ROOT)}")
     rendered = render_all(load_data())
     stale = [
         p for p, text in rendered.items() if not p.exists() or p.read_text(encoding="utf-8") != text
