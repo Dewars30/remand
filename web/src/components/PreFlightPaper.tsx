@@ -1,12 +1,10 @@
-import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
 import { ArrowRight, CheckCircle2, FileCode2, ShieldAlert, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { HandoffArtifact, MissionManifest, SnapAuditSummary } from "../types/mission";
 import { CodeBlock } from "./CodeBlock";
 
-gsap.registerPlugin(SplitText);
+import { Headline } from "./Headline";
 
 interface PreFlightPaperProps {
   manifest: MissionManifest;
@@ -35,7 +33,6 @@ export function PreFlightPaper({
   onRule,
   onInspectRecord,
 }: PreFlightPaperProps) {
-  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const [diffTab, setDiffTab] = useState<"test" | "prod">("test");
 
   const isFlip = manifest.controlled_counterfactual;
@@ -51,27 +48,6 @@ export function PreFlightPaper({
     100
   ).toFixed(1);
 
-  // Kinetic GSAP SplitText headline entrance (stays visibly legible at rest & respects reduced motion)
-  useEffect(() => {
-    const el = headlineRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      const split = SplitText.create(el, { type: "words,lines", mask: "lines" });
-      gsap.from(split.words, {
-        yPercent: 105,
-        opacity: 0,
-        duration: 0.72,
-        stagger: 0.045,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      });
-    }, el);
-
-    return () => ctx.revert();
-  }, [manifest.mission_id]);
-
   return (
     <section
       aria-label="Act I: Pre-Flight Handoff Exhibit"
@@ -82,12 +58,7 @@ export function PreFlightPaper({
         <p className="mb-4 font-mono-tabular text-[13px] uppercase tracking-[0.08em] text-[var(--paper-ink-muted)]">
           {isFlip ? "Controlled counterfactual (synthetic records)" : "Organic"}
         </p>
-        <h1
-          ref={headlineRef}
-          className="font-display text-[clamp(3.15rem,6.3vw,5.6rem)] leading-[0.96] text-[var(--paper-ink)]"
-        >
-          {isFlip ? "One synthetic RFC flips the verdict." : "The agent says ship it."}
-        </h1>
+        <Headline />
 
         <p className="mt-6 max-w-[64ch] text-[17.5px] leading-[1.65] text-[var(--paper-ink-secondary)]">
           {isFlip ? (
