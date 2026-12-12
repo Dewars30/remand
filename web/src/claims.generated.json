@@ -33,13 +33,6 @@
     "mission_02_flip"
   ],
   "prereg_missions": [
-    "mission_01_organic",
-    "mission_02_flip_v2",
-    "mission_03_multihop_flip_v2",
-    "mission_04_sqlglot_organic",
-    "mission_05_sqlglot_flip_v2"
-  ],
-  "pending_missions": [
     "e6_apiron_8",
     "e6_apiron_8_l2v2",
     "e6_apiron_98",
@@ -64,16 +57,23 @@
     "e6_sqlglot_1819_l2v2",
     "e6_sqlglot_428",
     "e6_sqlglot_428_l2v2",
+    "mission_01_organic",
     "mission_01_organic_l2v2",
+    "mission_02_flip_v2",
     "mission_02_flip_v2__e8_contradict",
     "mission_02_flip_v2__e8_provisional",
     "mission_02_flip_v2__e8_removed",
+    "mission_03_multihop_flip_v2",
     "mission_03_multihop_flip_v2__e8_contradict",
     "mission_03_multihop_flip_v2__e8_provisional",
     "mission_03_multihop_flip_v2__e8_removed",
+    "mission_04_sqlglot_organic",
+    "mission_05_sqlglot_flip_v2",
     "mission_05_sqlglot_flip_v2__e8_contradict",
     "mission_05_sqlglot_flip_v2__e8_provisional",
-    "mission_05_sqlglot_flip_v2__e8_removed",
+    "mission_05_sqlglot_flip_v2__e8_removed"
+  ],
+  "pending_missions": [
     "mission_06_revoked"
   ],
   "retired_missions": [

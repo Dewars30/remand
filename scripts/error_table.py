@@ -141,10 +141,17 @@ def build(results: dict[str, Any], previous: dict[str, Any] | None = None) -> di
     }
 
 
-def summarize(results: dict[str, Any], tags: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def summarize(
+    results: dict[str, Any], tags: dict[str, Any], first_attempt_only: set[str] | None = None
+) -> dict[str, dict[str, Any]]:
+    """Per run_id x arm table. first_attempt_only holds "run_id/mission_id/arm" keys whose later
+    attempts are left out, giving the as-pre-registered view of a post-hoc re-send."""
+    drop = first_attempt_only or set()
     by: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for r in _runs(results):
         if r.get("derived_from"):
+            continue
+        if f"{r['run_id']}/{r['mission_id']}/{r['arm']}" in drop and r["attempt"] > 1:
             continue
         by[(r["run_id"], r["arm"])].append(r)
     out: dict[str, dict[str, Any]] = defaultdict(dict)
@@ -179,6 +186,13 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--run-id", action="append", default=None)
     ap.add_argument("--markdown", action="store_true", help="also print the table")
+    ap.add_argument(
+        "--as-preregistered",
+        action="append",
+        default=[],
+        metavar="RUN/MISSION/ARM",
+        help="with --markdown, add a table that leaves out this cell's attempts after the first",
+    )
     args = ap.parse_args()
     results = json.loads(args.results.read_text())
     previous = json.loads(args.out.read_text()) if args.out.exists() else None
@@ -187,6 +201,12 @@ def main() -> None:
     print(f"wrote {args.out}: {len(data['attempts'])} failed attempts tagged", file=sys.stderr)
     if args.markdown:
         print(markdown(data["summary"], args.run_id))
+        if args.as_preregistered:
+            keys = set(args.as_preregistered)
+            runs = sorted({k.split("/")[0] for k in keys})
+            view = summarize(results, data["attempts"], keys)
+            print("As pre-registered (first attempt only for: " + ", ".join(sorted(keys)) + ")\n")
+            print(markdown(view, runs))
 
 
 if __name__ == "__main__":
