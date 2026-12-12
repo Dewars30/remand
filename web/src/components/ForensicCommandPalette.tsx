@@ -60,7 +60,7 @@ export function ForensicCommandPalette({
               <Search className="h-4 w-4 shrink-0 text-[var(--paper-ink-muted)]" />
               <Command.Input
                 autoFocus
-                placeholder="Jump to Turn 158, L1-0225, PIL-RFC-042, BM25 RAG, or Eval Ledger..."
+                placeholder="Search records, arms and views…"
                 className="w-full bg-transparent text-[15px] text-[var(--paper-ink)] placeholder:text-[var(--paper-ink-muted)] focus:outline-none"
               />
               <kbd className="font-mono-tabular rounded-[2px] border border-[var(--paper-rule)] bg-[var(--paper-surface)] px-1.5 py-0.5 text-[12px] text-[var(--paper-ink-muted)]">
@@ -166,7 +166,7 @@ export function ForensicCommandPalette({
                   <span>Mission 01: Organic False Green (Pillow PR #5564)</span>
                 </Command.Item>
                 <Command.Item
-                  value="mission 02 precedence flip pil-rfc-042 counterfactual ship"
+                  value="controlled counterfactual"
                   onSelect={() => runAndClose(() => onSwitchView("mission_02_flip_v2"))}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >

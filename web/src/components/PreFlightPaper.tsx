@@ -92,12 +92,7 @@ export function PreFlightPaper({
         <p className="mt-6 max-w-[64ch] text-[17.5px] leading-[1.65] text-[var(--paper-ink-secondary)]">
           {isFlip ? (
             <>
-              Identical <span className="font-sans-tabular font-semibold text-[var(--paper-ink)]">1.65M-token</span>{" "}
-              record, plus one synthetic maintainer-style RFC (
-              <span className="font-mono-tabular text-[15px] text-[var(--paper-ink)]">PIL-RFC-042</span>,{" "}
-              <span className="font-sans-tabular font-semibold text-[var(--paper-ink)]">+467 tokens</span>{" "}
-              or <span className="font-sans-tabular">0.028%</span> delta). Controlled counterfactual (synthetic records):
-              make your call before SubQ reads the full record.
+              {manifest.counterfactual_note}
             </>
           ) : (
             <>

@@ -50,7 +50,6 @@ const LAYER_META: Array<{ id: LayerName; short: string; color: string }> = [
 
 function anchorColor(anchor: EvidenceAnchor): string {
   if (anchor.status === "SUPERSEDED") return "#F5C518";
-  if (anchor.record_id === "L2-0410" || anchor.record_id === "L2-0411") return "#F5C518";
   if (anchor.layer === "L1_REPO") return "#2450D6";
   if (anchor.layer === "L2_GOVERNANCE") return "#F5C518";
   if (anchor.layer === "L3_TRAJECTORY") return "#E03E36";
