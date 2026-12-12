@@ -39,7 +39,7 @@ SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', '
 - **Stage sharing.** SNAP_L234 and C_L234 share one Snap stage per repeat, as in part 1. If one of them succeeds, the other reuses its Snap answer and makes no second Snap call.
 
 **Reported both ways.** The E6 analysis reports these cells:
-1. **As pre-registered:** errors, with no verdict, counted in the n.
+1. **As pre-registered:** errors, with no verdict. Per part 2's rule, they count neither as correct nor toward n, and are reported per cell. (Corrected 2026-12-12 UTC: this line first said "counted in the n", which contradicted part 2.)
 2. **With the fallback:** the attempt-2 verdict, flagged.
 
 ENSEMBLE_HOLD on `e6_briefcase_2085` is reported both ways too. As pre-registered it has no value, because SNAP_L234 failed. With the fallback, it uses the fallback SNAP_L234 verdict.
