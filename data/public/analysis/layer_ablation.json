@@ -8,7 +8,9 @@
       "ENSEMBLE_HOLD"
     ],
     "n_runs": 180,
-    "analysis_version": "1"
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "4654d78414ff1df0831f518bb0ec326f1be58e606c8188a3066a9259910c30b8",
+    "analysis_version": "2"
   },
   "data": [
     {
