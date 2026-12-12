@@ -1,0 +1,141 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "4ef0ad0eebf1607fefd917c02356428580e503f759e30201802e302773966b51",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg4-rep",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 71,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "46d4f7ef6b3e76758fd307fa6b7a659acddb882fd2238d00ff0a1c2eda610dd3",
+    "analysis_version": "2"
+  },
+  "data": [
+    {
+      "arm": "S_FULL",
+      "label": "S_FULL",
+      "exploratory": false,
+      "n": 23,
+      "missions": [
+        "r4_jupytext_470",
+        "r4_jupytext_717",
+        "r4_nbgrader_1071",
+        "r4_python_firestore_16",
+        "r4_python_firestore_254",
+        "r4_setuptools_scm_924",
+        "r4_streamlink_1660",
+        "r4_streamlink_3485",
+        "r4_streamlink_5480",
+        "r4_tda_api_105",
+        "r4_virtualenv_1509",
+        "r4_virtualenv_1748"
+      ],
+      "k_correct": 12,
+      "accuracy": 0.5217,
+      "accuracy_ci95": [
+        0.3296,
+        0.7076
+      ],
+      "false_ship": 5,
+      "false_hold": 2,
+      "abstain": 4,
+      "brier": 0.2591,
+      "mean_confidence": 0.7291,
+      "mean_input_tokens": 614504,
+      "mean_cost_usd": 0.013899,
+      "cells": 24,
+      "n_scored": 23,
+      "errors": 1,
+      "failed_cells": {
+        "output_cap_truncation": 1
+      },
+      "attempts": 24,
+      "attempt_errors": {
+        "output_cap_truncation": 1
+      },
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "C",
+      "label": "C",
+      "exploratory": false,
+      "n": 24,
+      "missions": [
+        "r4_jupytext_470",
+        "r4_jupytext_717",
+        "r4_nbgrader_1071",
+        "r4_python_firestore_16",
+        "r4_python_firestore_254",
+        "r4_setuptools_scm_924",
+        "r4_streamlink_1660",
+        "r4_streamlink_3485",
+        "r4_streamlink_5480",
+        "r4_tda_api_105",
+        "r4_virtualenv_1509",
+        "r4_virtualenv_1748"
+      ],
+      "k_correct": 10,
+      "accuracy": 0.4167,
+      "accuracy_ci95": [
+        0.2447,
+        0.6117
+      ],
+      "false_ship": 6,
+      "false_hold": 6,
+      "abstain": 2,
+      "brier": 0.3605,
+      "mean_confidence": 0.745,
+      "mean_input_tokens": 673863,
+      "mean_cost_usd": 0.042753,
+      "cells": 24,
+      "n_scored": 24,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 24,
+      "attempt_errors": {},
+      "accuracy_denominator": "n_scored"
+    },
+    {
+      "arm": "B1",
+      "label": "B1",
+      "exploratory": false,
+      "n": 24,
+      "missions": [
+        "r4_jupytext_470",
+        "r4_jupytext_717",
+        "r4_nbgrader_1071",
+        "r4_python_firestore_16",
+        "r4_python_firestore_254",
+        "r4_setuptools_scm_924",
+        "r4_streamlink_1660",
+        "r4_streamlink_3485",
+        "r4_streamlink_5480",
+        "r4_tda_api_105",
+        "r4_virtualenv_1509",
+        "r4_virtualenv_1748"
+      ],
+      "k_correct": 8,
+      "accuracy": 0.3333,
+      "accuracy_ci95": [
+        0.1797,
+        0.5329
+      ],
+      "false_ship": 6,
+      "false_hold": 6,
+      "abstain": 4,
+      "brier": 0.3865,
+      "mean_confidence": 0.7721,
+      "mean_input_tokens": 212036,
+      "mean_cost_usd": 0.013725,
+      "cells": 24,
+      "n_scored": 24,
+      "errors": 0,
+      "failed_cells": {},
+      "attempts": 24,
+      "attempt_errors": {},
+      "accuracy_denominator": "n_scored"
+    }
+  ]
+}

@@ -561,6 +561,19 @@
    "attempt": 1,
    "tag": "window_rejection",
    "error": "SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit.'}}"
+  },
+  "eval_checkpoints/prereg4-rep/attempts/r4_virtualenv_1509__S_FULL__r2__a1.json": {
+   "run_id": "prereg4-rep",
+   "mission_id": "r4_virtualenv_1509",
+   "arm": "S_FULL",
+   "repeat": 2,
+   "attempt": 1,
+   "tag": "output_cap_truncation",
+   "error": "JSONDecodeError: Unterminated string starting at: line 2360 column 18 (char 67787)",
+   "evidence": {
+    "completion_tokens": 32768,
+    "cap": 32768
+   }
   }
  },
  "summary": {
@@ -795,6 +808,33 @@
     "failed_cells": {},
     "attempts": 26,
     "attempt_errors": {}
+   }
+  },
+  "prereg4-rep": {
+   "B1": {
+    "cells": 24,
+    "n_scored": 24,
+    "failed_cells": {},
+    "attempts": 24,
+    "attempt_errors": {}
+   },
+   "C": {
+    "cells": 24,
+    "n_scored": 24,
+    "failed_cells": {},
+    "attempts": 24,
+    "attempt_errors": {}
+   },
+   "S_FULL": {
+    "cells": 24,
+    "n_scored": 23,
+    "failed_cells": {
+     "output_cap_truncation": 1
+    },
+    "attempts": 24,
+    "attempt_errors": {
+     "output_cap_truncation": 1
+    }
    }
   }
  }
