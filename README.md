@@ -85,11 +85,11 @@ All figures below come verbatim from [`data/public/eval_results.json`](data/publ
 | 02 · Pillow #5564 + synthetic RFC (v1, retired) | Controlled counterfactual (synthetic records) | `SHIP` | B1 · 96K rolling + `rg` agent (15 tool calls) | `SHIP` ✓ | `0.94` | `120,749` | `85,248` | `107.5s` | `$0.008` |
 | 02 · Pillow #5564 + synthetic RFC (v1, retired) | Controlled counterfactual (synthetic records) | `SHIP` | C · Remand (Snap 1.3 + 4M Savant) | `SHIP` ✓ | `0.98` | `1,717,335` | `1,717,248` | `125.1s` | `$0.024` |
 
-Correct verdicts in these exploratory runs: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1; ABSTAIN is a prompted option, so this is not a calibration result until E8 runs.
+Correct verdicts in these exploratory runs: Diff only (A) **0/2** · BM25 RAG (B0) **0/2** · 96K + rg (B1) **2/2** · Remand (C) **2/2**. L2 ablation (D) abstained on 1/1; ABSTAIN is a prompted option, so this alone is not a calibration result. E8 tests abstention on contradictory records.
 
 **Pre-registered runs.**
 
-Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells that failed count neither as correct nor toward n (PREREG part 2). Errors are failed cells, by the tag of their final attempt ([`data/public/error_tags.json`](data/public/error_tags.json)). Attempts counts every attempt, retries included.
+Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells that failed count neither as correct nor toward n (PREREG part 2). Errors are failed cells, by the tag of their final attempt ([`data/public/analysis/prereg/error_tags.json`](data/public/analysis/prereg/error_tags.json)). Attempts counts every attempt, retries included.
 
 | Mission | Arm | Correct / n scored | Accuracy | Mean conf | False SHIP | Abstain | Errors (cells, by tag) | Attempts |
 |---|---|---:|---:|---:|---:|---:|---|---:|
@@ -380,8 +380,44 @@ Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells
 | 05 · mission_05_sqlglot_flip_v2__e8_removed | C | 1/3 | 33% | 0.80 | 2 | 0 | 0 | 3 |
 | 05 · mission_05_sqlglot_flip_v2__e8_removed | ENSEMBLE_HOLD | 3/3 | 100% | 0.95 | 0 | 0 | 0 | 3 |
 | 05 · mission_05_sqlglot_flip_v2__e8_removed | SNAP_L234 | 3/3 | 100% | 0.95 | 0 | 0 | 0 | 3 |
+| jupytext · r4_jupytext_470 | B1 | 1/2 | 50% | 0.74 | 1 | 0 | 0 | 2 |
+| jupytext · r4_jupytext_470 | C | 1/2 | 50% | 0.72 | 1 | 0 | 0 | 2 |
+| jupytext · r4_jupytext_470 | S_FULL | 0/2 | 0% | 0.86 | 2 | 0 | 0 | 2 |
+| jupytext · r4_jupytext_717 | B1 | 1/2 | 50% | 0.80 | 0 | 0 | 0 | 2 |
+| jupytext · r4_jupytext_717 | C | 0/2 | 0% | 0.82 | 0 | 0 | 0 | 2 |
+| jupytext · r4_jupytext_717 | S_FULL | 1/2 | 50% | 0.65 | 0 | 1 | 0 | 2 |
+| nbgrader · r4_nbgrader_1071 | B1 | 0/2 | 0% | 0.83 | 2 | 0 | 0 | 2 |
+| nbgrader · r4_nbgrader_1071 | C | 0/2 | 0% | 0.56 | 1 | 1 | 0 | 2 |
+| nbgrader · r4_nbgrader_1071 | S_FULL | 1/2 | 50% | 0.66 | 0 | 1 | 0 | 2 |
+| python-firestore · r4_python_firestore_16 | B1 | 0/2 | 0% | 0.80 | 0 | 0 | 0 | 2 |
+| python-firestore · r4_python_firestore_16 | C | 2/2 | 100% | 0.71 | 0 | 0 | 0 | 2 |
+| python-firestore · r4_python_firestore_16 | S_FULL | 2/2 | 100% | 0.82 | 0 | 0 | 0 | 2 |
+| python-firestore · r4_python_firestore_254 | B1 | 0/2 | 0% | 0.64 | 1 | 1 | 0 | 2 |
+| python-firestore · r4_python_firestore_254 | C | 2/2 | 100% | 0.74 | 0 | 0 | 0 | 2 |
+| python-firestore · r4_python_firestore_254 | S_FULL | 1/2 | 50% | 0.57 | 0 | 1 | 0 | 2 |
+| setuptools-scm · r4_setuptools_scm_924 | B1 | 1/2 | 50% | 0.72 | 0 | 1 | 0 | 2 |
+| setuptools-scm · r4_setuptools_scm_924 | C | 1/2 | 50% | 0.71 | 0 | 1 | 0 | 2 |
+| setuptools-scm · r4_setuptools_scm_924 | S_FULL | 2/2 | 100% | 0.88 | 0 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_1660 | B1 | 1/2 | 50% | 0.80 | 0 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_1660 | C | 2/2 | 100% | 0.74 | 0 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_1660 | S_FULL | 2/2 | 100% | 0.77 | 0 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_3485 | B1 | 1/2 | 50% | 0.86 | 1 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_3485 | C | 0/2 | 0% | 0.87 | 2 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_3485 | S_FULL | 0/2 | 0% | 0.72 | 2 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_5480 | B1 | 2/2 | 100% | 0.85 | 0 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_5480 | C | 2/2 | 100% | 0.78 | 0 | 0 | 0 | 2 |
+| streamlink · r4_streamlink_5480 | S_FULL | 2/2 | 100% | 0.69 | 0 | 0 | 0 | 2 |
+| tda-api · r4_tda_api_105 | B1 | 0/2 | 0% | 0.85 | 0 | 0 | 0 | 2 |
+| tda-api · r4_tda_api_105 | C | 0/2 | 0% | 0.84 | 0 | 0 | 0 | 2 |
+| tda-api · r4_tda_api_105 | S_FULL | 0/2 | 0% | 0.71 | 0 | 0 | 0 | 2 |
+| virtualenv · r4_virtualenv_1509 | B1 | 1/2 | 50% | 0.72 | 0 | 1 | 0 | 2 |
+| virtualenv · r4_virtualenv_1509 | C | 0/2 | 0% | 0.66 | 0 | 0 | 0 | 2 |
+| virtualenv · r4_virtualenv_1509 | S_FULL | 0/1 | 0% | 0.45 | 0 | 1 | 1 (output_cap_truncation 1) | 2 |
+| virtualenv · r4_virtualenv_1748 | B1 | 0/2 | 0% | 0.65 | 1 | 1 | 0 | 2 |
+| virtualenv · r4_virtualenv_1748 | C | 0/2 | 0% | 0.78 | 2 | 0 | 0 | 2 |
+| virtualenv · r4_virtualenv_1748 | S_FULL | 1/2 | 50% | 0.81 | 1 | 0 | 0 | 2 |
 
-Built and awaiting pre-registered runs: `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens), `r4_jupytext_470` (Organic, 655,497 tokens), `r4_jupytext_717` (Organic, 699,057 tokens), `r4_nbgrader_1071` (Organic, 946,987 tokens), `r4_python_firestore_16` (Organic, 794,450 tokens), `r4_python_firestore_254` (Organic, 718,207 tokens), `r4_setuptools_scm_924` (Organic, 144,416 tokens), `r4_streamlink_1660` (Organic, 613,888 tokens), `r4_streamlink_3485` (Organic, 599,894 tokens), `r4_streamlink_5480` (Organic, 898,327 tokens), `r4_tda_api_105` (Organic, 212,540 tokens), `r4_virtualenv_1509` (Organic, 206,490 tokens), `r4_virtualenv_1748` (Organic, 242,318 tokens).
+Built and awaiting pre-registered runs: `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens).
 
 Retired missions: `mission_02_flip`, `mission_03_multihop_flip`, `mission_05_sqlglot_flip`. Their numbers and the reasons are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->

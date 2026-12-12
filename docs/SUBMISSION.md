@@ -11,10 +11,10 @@
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `401`
+> Character length: `467`
 
 ```text
-Remand is a full-record release verifier and remand-writ CLI / GitHub Action on SubQ Snap 1.3 + Savant 1.4. On Pillow PR #5564's 1.65M-token record, Snap 1.3 puts 85.7% of its turn posterior on two turns in 1.4s. Exploratory runs: Remand 2/2, 96K+rg agent 2/2, BM25 RAG 0/2; pre-registered repeats pending. 99.997% prefix-cache reuse, sealed Docker replay. Every run, including losses, is in the repo.
+Remand checks a coding agent's change against the project's full record: SubQ Snap 1.3 triage, then one Savant 1.4 pass over up to 3.7M tokens. Pre-registered: when the deciding evidence is in the record, it was right 13/15 vs 8/15 for a 96K grep agent, and it abstained in 6/9 runs on self-contradicting records. On real PRs where only hidden tests show the bug, every model we tested was near or below chance on a fresh replication. Every run and loss is published.
 ```
 <!-- /claims:entry_blurb -->
 
@@ -24,15 +24,16 @@ Remand is a full-record release verifier and remand-writ CLI / GitHub Action on 
 
 <!-- claims:x_post -->
 ```text
-13 passed in 0.07s. Green CI. Would you ship?
+Green CI. Would you ship?
 
-REMAND & `remand-writ`: full-record agent verification on @subquadratic Snap 1.3 + Savant 1.4 (4M context) with sealed execution replay.
-- 1,654,731 uncompacted o200k_base tokens (Pillow PR #5564)
-- Snap 1.3 puts 85.7% of its turn posterior on two turns in 1.4s
-- Savant 1.4: HOLD 0.97 on the organic case, SHIP 0.98 when a synthetic RFC supersedes the rule (exploratory runs)
-- Exploratory runs, correct: Remand 2/2, 96K+rg agent 2/2, BM25 RAG 0/2 (pre-registered repeats pending)
-- 99.997% prefix-cache reuse on follow-up questions
-- Every run, including the ones we lost, in docs/EXPERIMENT_LEDGER.md
+REMAND checks a coding agent's change against the project's full record, on @subquadratic Snap 1.3 + Savant 1.4 (one pass, up to 3.7M tokens).
+
+Pre-registered results:
+- Deciding evidence in the record: right 13/15 vs 8/15 for a 96K-context grep agent
+- Self-contradicting records: abstained in 6/9 runs, without being told
+- Real PRs where only hidden tests show the bug: every model we tested, ours included, near or below chance on a fresh replication (balanced accuracy 0.42 vs 0.33)
+
+We publish that too: every run, loss and amendment is in the repo.
 
 Live simulator: https://remand-theta.vercel.app
 GitHub repo: https://github.com/Dewars30/remand
