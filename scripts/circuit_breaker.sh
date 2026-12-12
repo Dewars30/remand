@@ -3,7 +3,8 @@
 # Counts only attempts that finish after the breaker is armed. Per family it trips when, in any
 # one run, failures that are not infrastructure errors reach more than 5 distinct cells, or 3 in a
 # row (consecutive finished attempts ordered by finish time; ok attempts break the streak,
-# infrastructure errors neither count nor break it).
+# infrastructure errors neither count nor break it). A first-attempt Snap window rejection
+# (SNAP_L234/C_L234, "exceeds the token limit") is declared in the amendments and ignored.
 # On a trip: kill that family's chain scripts (no new calls start), SIGSTOP its running
 # `remand eval` processes (nothing in flight is lost), write data/raw/runs/BREAKER_<family>.tripped
 # and append a line to docs/EXPERIMENT_LEDGER.md. A person decides what happens next.
@@ -49,6 +50,8 @@ for run in runs:
             events.append((fin, "ok", cell, ""))
         elif meta["status"] == "error":
             err = meta.get("error") or ""
+            if meta["arm"] in ("SNAP_L234", "C_L234") and "exceeds the token limit" in err and meta["attempt"] == 1:
+                continue  # declared: a first-attempt window rejection is covered by the amendments' re-send
             events.append((fin, "infra" if INFRA.search(err) else "bad", cell, err[:120]))
     events.sort()
     bad_cells = sorted({c for _, k, c, _ in events if k == "bad"})
