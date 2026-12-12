@@ -323,6 +323,13 @@ class EvalRun(StrictModel):
     cached_tokens: int = 0
     completion_tokens: int = 0
     snap_input_tokens: int = 0
+    window_fallback: bool = Field(
+        default=False,
+        description=(
+            "SNAP_L234 only: this attempt re-sent a request Snap rejected as over its token "
+            "limit, fitted to the margin budget (PREREG part 3 amendment 1)."
+        ),
+    )
     calls: int = Field(default=0, description="API calls actually made by this attempt.")
     latency_ms: float = 0.0
     cost_usd: float = Field(default=0.0, description="List-price cost of producing this verdict.")

@@ -529,7 +529,7 @@ def snap_projected_tokens(o200k_tokens: int) -> int:
 
 
 def fit_snap_l234_window(
-    records: list[dict[str, Any]], handoff_xml: str
+    records: list[dict[str, Any]], handoff_xml: str, *, fallback_after_attempt: int | None = None
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Return (l2_kept, cut). Uncut requests are kept whole and are byte-identical to before.
 
@@ -539,6 +539,10 @@ def fit_snap_l234_window(
     XML, its joining newline and its governing option) stays within SNAP_REQUEST_BUDGET_O200K and
     the options stay within SNAP_MAX_CHOICE_OPTIONS. The walk stops at the first record that does
     not fit, so the kept records are the newest run of L2, in their original chronological order.
+
+    Window fallback (PREREG part 3 amendment 1): `fallback_after_attempt=n` re-sends a request
+    that Snap rejected on attempt n ("exceeds the token limit") fitted to the margin budget: the
+    trigger becomes "uncut request > SNAP_REQUEST_BUDGET_O200K".
     """
     l2 = [r for r in records if r["layer"] == "L2_GOVERNANCE"]
     l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
@@ -559,7 +563,12 @@ def fit_snap_l234_window(
         "l2_tokens_cut": 0,
         "oldest_l2_kept": l2[0]["record_id"] if l2 else None,
     }
-    if projected_full <= SNAP_HARD_TOKEN_LIMIT and len(l2) + 1 <= SNAP_MAX_CHOICE_OPTIONS:
+    if fallback_after_attempt is not None:
+        cut.update(fallback=True, fallback_after_attempt=fallback_after_attempt)
+        over = state_full + questions_full > SNAP_REQUEST_BUDGET_O200K
+    else:
+        over = projected_full > SNAP_HARD_TOKEN_LIMIT
+    if not over and len(l2) + 1 <= SNAP_MAX_CHOICE_OPTIONS:
         return l2, cut
 
     def request_tokens(kept_l2: list[dict[str, Any]]) -> int:
@@ -591,14 +600,16 @@ def fit_snap_l234_window(
 
 
 def build_snap_l234_request(
-    records: list[dict[str, Any]], handoff_xml: str
+    records: list[dict[str, Any]], handoff_xml: str, *, fallback_after_attempt: int | None = None
 ) -> tuple[str, dict[str, Any], int, dict[str, Any]]:
     """Return (state_text, questions, l2_option_count, window_cut) for the Snap L2+L3+L4 variant.
 
     Uncut, the request is byte-identical to the pre-E9 harness; cut, L2 is the newest run that
     fits (see fit_snap_l234_window) and governing options come from it alone.
     """
-    l2, cut = fit_snap_l234_window(records, handoff_xml)
+    l2, cut = fit_snap_l234_window(
+        records, handoff_xml, fallback_after_attempt=fallback_after_attempt
+    )
     l3 = [r for r in records if r["layer"] == "L3_TRAJECTORY"]
     questions = _snap_l234_questions(l2, l3)
     n_governing = len(questions["governing_l2_record"]["criteria"])
@@ -609,9 +620,13 @@ def run_snap_l234(
     client: SubQClient,
     records: list[dict[str, Any]],
     handoff_xml: str,
+    *,
+    fallback_after_attempt: int | None = None,
 ) -> SnapAuditSummary:
     """Spec 2.2: Snap 1.3 over L2+L3+L4 (fits 384K) with a balanced question set."""
-    state_text, questions, n_l2_options, cut = build_snap_l234_request(records, handoff_xml)
+    state_text, questions, n_l2_options, cut = build_snap_l234_request(
+        records, handoff_xml, fallback_after_attempt=fallback_after_attempt
+    )
     state_tokens = count_tokens(state_text)
     question_tokens = _question_tokens(questions)
     projected = snap_projected_tokens(state_tokens + question_tokens)
@@ -1766,6 +1781,29 @@ def _attempt_paths(run_dir: Path, mission_id: str, arm: str, repeat: int) -> lis
     return sorted((run_dir / "attempts").glob(f"{mission_id}__{arm}__r{repeat}__a*.json"))
 
 
+WINDOW_FALLBACK_ERROR = "exceeds the token limit"
+
+
+def window_fallback_after(run_dir: Path, mission_id: str, arm: str, repeat: int) -> int | None:
+    """Attempt number a SNAP_L234 window fallback follows, or None (PREREG part 3 amendment 1).
+
+    A cell gets one fallback: when its latest failed attempt in this run_id was rejected by Snap
+    with "exceeds the token limit" and no earlier attempt of the cell was already a fallback.
+    """
+    if arm != "SNAP_L234":
+        return None
+    metas = [
+        json.loads(p.read_text(encoding="utf-8"))["meta"]
+        for p in _attempt_paths(run_dir, mission_id, arm, repeat)
+    ]
+    if not metas or any(m.get("window_fallback_after_attempt") for m in metas):
+        return None
+    latest = max(metas, key=lambda m: int(m["attempt"]))
+    if latest.get("status") == "error" and WINDOW_FALLBACK_ERROR in str(latest.get("error", "")):
+        return int(latest["attempt"])
+    return None
+
+
 @dataclass
 class MissionContext:
     mission_id: str
@@ -1816,7 +1854,13 @@ def arms_for(spec: MissionSpec, opts: RunOptions) -> tuple[str, ...]:
 
 
 def _load_stage(
-    client: Any, ctx: MissionContext, run_dir: Path, stage: str, repeat: int
+    client: Any,
+    ctx: MissionContext,
+    run_dir: Path,
+    stage: str,
+    repeat: int,
+    *,
+    window_fallback_after: int | None = None,
 ) -> SnapAuditSummary:
     """Snap stages are checkpointed separately so C, C_L234 and SNAP_L234 reuse one call."""
     p = stage_path(run_dir, ctx.mission_id, stage, repeat)
@@ -1826,7 +1870,9 @@ def _load_stage(
     if stage == "snap_trace":
         summary = run_snap_triage(client, ctx.records, ctx.handoff_xml)
     elif stage == "snap_l234":
-        summary = run_snap_l234(client, ctx.records, ctx.handoff_xml)
+        summary = run_snap_l234(
+            client, ctx.records, ctx.handoff_xml, fallback_after_attempt=window_fallback_after
+        )
     else:
         raise ValueError(f"Unknown stage {stage!r}")
     _write_json(
@@ -1860,6 +1906,8 @@ def _run_arm(
     arm: str,
     repeat: int,
     opts: RunOptions,
+    *,
+    window_fallback_after: int | None = None,
 ) -> dict[str, Any]:
     # Model-facing requests (prompt text and request metadata) only ever carry the opaque case_id.
     m = case_id_of(ctx)
@@ -1888,7 +1936,16 @@ def _run_arm(
     if arm == "C_NEEDLE":
         return run_condition_c_needle(client, m, ctx.records, ctx.prefix_xml, ctx.handoff_xml)
     if arm == "SNAP_L234":
-        return run_snap_verdict_arm(_load_stage(client, ctx, run_dir, "snap_l234", repeat))
+        return run_snap_verdict_arm(
+            _load_stage(
+                client,
+                ctx,
+                run_dir,
+                "snap_l234",
+                repeat,
+                window_fallback_after=window_fallback_after,
+            )
+        )
     raise ValueError(f"Unknown arm {arm!r}")
 
 
@@ -1906,6 +1963,7 @@ def _run_meta(
     calls: int,
     result: dict[str, Any] | None = None,
     error: str = "",
+    window_fallback_after_attempt: int | None = None,
 ) -> dict[str, Any]:
     meta: dict[str, Any] = {
         "kind": "arm",
@@ -1927,6 +1985,8 @@ def _run_meta(
         "calls": calls,
         "error": error,
     }
+    if window_fallback_after_attempt is not None:
+        meta["window_fallback_after_attempt"] = window_fallback_after_attempt
     return {"meta": meta, "result": result}
 
 
@@ -2047,6 +2107,7 @@ def run_benchmark(
                         if ctx is None:
                             ctx = _load_context(mission_id)
                         attempt = len(_attempt_paths(run_dir, mission_id, arm, repeat)) + 1
+                        fallback_after = window_fallback_after(run_dir, mission_id, arm, repeat)
                         started = _utc_now()
                         counter = client.begin_attempt(
                             run_id=opts.run_id,
@@ -2055,7 +2116,15 @@ def run_benchmark(
                             repeat=repeat,
                             attempt=attempt,
                         )
-                        _log(f"{mission_id} {arm} r{repeat} (attempt {attempt})...")
+                        _log(
+                            f"{mission_id} {arm} r{repeat} (attempt {attempt}"
+                            + (
+                                f", window fallback after attempt {fallback_after}"
+                                if fallback_after is not None
+                                else ""
+                            )
+                            + ")..."
+                        )
                         common = {
                             "run_id": opts.run_id,
                             "repeat": repeat,
@@ -2065,9 +2134,18 @@ def run_benchmark(
                             "started_at": started,
                             "commit": commit,
                             "prompts": prompts,
+                            "window_fallback_after_attempt": fallback_after,
                         }
                         try:
-                            result = _run_arm(client, ctx, run_dir, arm, repeat, opts)
+                            result = _run_arm(
+                                client,
+                                ctx,
+                                run_dir,
+                                arm,
+                                repeat,
+                                opts,
+                                window_fallback_after=fallback_after,
+                            )
                         except BudgetExceeded as exc:
                             _write_json(
                                 run_dir
@@ -2360,6 +2438,7 @@ def _eval_run_from_checkpoint(data: dict[str, Any], path: Path, ground_truth: st
         cached_tokens=int(result.get("cached_tokens", 0)),
         completion_tokens=int(result.get("completion_tokens", 0)),
         snap_input_tokens=snap_in,
+        window_fallback=meta.get("window_fallback_after_attempt") is not None,
         calls=int(meta.get("calls", 0)),
         latency_ms=float(result.get("latency_ms", 0.0)),
         cost_usd=round(float(cost or 0.0), 6),
@@ -2433,6 +2512,7 @@ def derive_arm_runs(
             "cached_tokens": sum(r.cached_tokens for r in parts),
             "completion_tokens": sum(r.completion_tokens for r in parts),
             "snap_input_tokens": sum(r.snap_input_tokens for r in parts),
+            "window_fallback": any(r.window_fallback for r in parts),
             "calls": 0,
             "latency_ms": round(sum(r.latency_ms for r in parts), 1),
             "cost_usd": round(sum(r.cost_usd for r in parts), 6),

@@ -458,6 +458,82 @@ def test_snap_l234_over_limit_keeps_newest_l2_within_the_snap_budget(
     assert window_cut["snap_tokens_projected_sent"] <= bm.SNAP_HARD_TOKEN_LIMIT
 
 
+class _SnapRejects(FakeClient):
+    """Snap rejects its first `n` calls with the given error, then answers normally."""
+
+    def __init__(self, n: int, error: str = "Input exceeds the token limit.") -> None:
+        super().__init__()
+        self.reject, self.error = n, error
+
+    def snap_decide(self, **kw: Any) -> SnapResponse:
+        if self.reject:
+            self.reject -= 1
+            self.calls.append("snap")
+            self.requests.append(kw)
+            raise RuntimeError(f"SubQ API HTTP 400: {{'message': '{self.error}'}}")
+        return super().snap_decide(**kw)
+
+
+def test_window_fallback_resends_a_rejected_uncut_request_fitted_to_the_budget(
+    sandbox: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recs = _many_l2(30)
+    d = sandbox / "bundles" / MISSION
+    (d / "records.jsonl").write_text("\n".join(json.dumps(r) for r in recs), encoding="utf-8")
+    handoff = (d / "handoff.xml").read_text(encoding="utf-8")
+    l3 = [r for r in recs if r["layer"] == "L3_TRAJECTORY"]
+    l2 = [r for r in recs if r["layer"] == "L2_GOVERNANCE"]
+    budget = _request_o200k(
+        bm._snap_l234_state(l2[-10:], l3, handoff), bm._snap_l234_questions(l2[-10:], l3)
+    )
+    # Under the trigger (sent uncut), but over the margin budget.
+    monkeypatch.setattr(bm, "SNAP_REQUEST_BUDGET_O200K", budget)
+    run_dir = sandbox / "eval_checkpoints" / "fb"
+    opts = _opts(sandbox, "fb", arms=("SNAP_L234",))
+
+    fake = _SnapRejects(n=1)
+    bm.run_benchmark([MISSION], opts, client_factory=lambda: fake)
+    first = fake.requests[0]
+    assert 'id="L2-0001"' in first["state"], "attempt 1 is the uncut request"
+    assert bm.window_fallback_after(run_dir, MISSION, "SNAP_L234", 1) == 1
+    assert bm.window_fallback_after(run_dir, MISSION, "C_L234", 1) is None, "SNAP_L234 only"
+
+    fake = _SnapRejects(n=0)
+    bm.run_benchmark([MISSION], opts, client_factory=lambda: fake)
+    sent = fake.requests[0]
+    assert 'id="L2-0020"' not in sent["state"] and 'id="L2-0021"' in sent["state"]
+    assert _request_o200k(sent["state"], sent["questions"]) <= budget
+    ckpt = json.loads((run_dir / f"{MISSION}__SNAP_L234__r1.json").read_text())
+    assert ckpt["meta"]["attempt"] == 2 and ckpt["meta"]["window_fallback_after_attempt"] == 1
+    cut = ckpt["result"]["snap_triage"]["window_cut"]
+    assert cut["fallback"] is True and cut["fallback_after_attempt"] == 1
+    assert cut["window_truncated"] is True and cut["l2_records_cut"] == 20
+
+    results = bm.write_eval_results_v2(sandbox / "eval_results.json")
+    runs = sorted(results.missions[MISSION].arms["SNAP_L234"].runs, key=lambda r: r.attempt)
+    assert [(r.attempt, r.status, r.window_fallback) for r in runs] == [
+        (1, "error", False),
+        (2, "ok", True),
+    ]
+
+
+def test_window_fallback_happens_once_and_only_after_a_token_limit_rejection(
+    sandbox: Path,
+) -> None:
+    run_dir = sandbox / "eval_checkpoints" / "fb1"
+    opts = _opts(sandbox, "fb1", arms=("SNAP_L234",))
+    bm.run_benchmark([MISSION], opts, client_factory=lambda: _SnapRejects(1, error="boom"))
+    assert bm.window_fallback_after(run_dir, MISSION, "SNAP_L234", 1) is None
+
+    run_dir = sandbox / "eval_checkpoints" / "fb2"
+    opts = _opts(sandbox, "fb2", arms=("SNAP_L234",))
+    for _ in range(2):  # the uncut attempt and its fallback are both rejected
+        bm.run_benchmark([MISSION], opts, client_factory=lambda: _SnapRejects(1))
+    metas = [json.loads(p.read_text())["meta"] for p in sorted((run_dir / "attempts").iterdir())]
+    assert [m.get("window_fallback_after_attempt") for m in metas] == [None, 1]
+    assert bm.window_fallback_after(run_dir, MISSION, "SNAP_L234", 1) is None
+
+
 def test_snap_l234_option_cap_also_cuts_oldest_l2(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(bm, "SNAP_MAX_CHOICE_OPTIONS", 6)
     kept, cut = bm.fit_snap_l234_window(_many_l2(8), "<handoff/>")
