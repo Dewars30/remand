@@ -1784,14 +1784,18 @@ def _attempt_paths(run_dir: Path, mission_id: str, arm: str, repeat: int) -> lis
 WINDOW_FALLBACK_ERROR = "exceeds the token limit"
 
 
-def window_fallback_after(run_dir: Path, mission_id: str, arm: str, repeat: int) -> int | None:
+def window_fallback_after(run_dir: Path, ctx: MissionContext, arm: str, repeat: int) -> int | None:
     """Attempt number a SNAP_L234 window fallback follows, or None (PREREG part 3 amendment 1).
 
-    A cell gets one fallback: when its latest failed attempt in this run_id was rejected by Snap
-    with "exceeds the token limit" and no earlier attempt of the cell was already a fallback.
+    The fallback covers only an uncut request that Snap rejected. A cell gets one when its latest
+    failed attempt in this run_id was rejected with "exceeds the token limit", its request is
+    uncut under the current rule (x SNAP_TOKEN_RATIO <= SNAP_HARD_TOKEN_LIMIT), and no earlier
+    attempt of the cell was already a fallback. A cell the current rule cuts anyway (the
+    over-window bundles) is a plain re-run: no fallback, no flag.
     """
     if arm != "SNAP_L234":
         return None
+    mission_id = ctx.mission_id
     metas = [
         json.loads(p.read_text(encoding="utf-8"))["meta"]
         for p in _attempt_paths(run_dir, mission_id, arm, repeat)
@@ -1799,9 +1803,10 @@ def window_fallback_after(run_dir: Path, mission_id: str, arm: str, repeat: int)
     if not metas or any(m.get("window_fallback_after_attempt") for m in metas):
         return None
     latest = max(metas, key=lambda m: int(m["attempt"]))
-    if latest.get("status") == "error" and WINDOW_FALLBACK_ERROR in str(latest.get("error", "")):
-        return int(latest["attempt"])
-    return None
+    if latest.get("status") != "error" or WINDOW_FALLBACK_ERROR not in str(latest.get("error", "")):
+        return None
+    _, cut = fit_snap_l234_window(ctx.records, ctx.handoff_xml)
+    return None if cut["window_truncated"] else int(latest["attempt"])
 
 
 @dataclass
@@ -2107,7 +2112,7 @@ def run_benchmark(
                         if ctx is None:
                             ctx = _load_context(mission_id)
                         attempt = len(_attempt_paths(run_dir, mission_id, arm, repeat)) + 1
-                        fallback_after = window_fallback_after(run_dir, mission_id, arm, repeat)
+                        fallback_after = window_fallback_after(run_dir, ctx, arm, repeat)
                         started = _utc_now()
                         counter = client.begin_attempt(
                             run_id=opts.run_id,

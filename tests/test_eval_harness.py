@@ -495,8 +495,10 @@ def test_window_fallback_resends_a_rejected_uncut_request_fitted_to_the_budget(
     bm.run_benchmark([MISSION], opts, client_factory=lambda: fake)
     first = fake.requests[0]
     assert 'id="L2-0001"' in first["state"], "attempt 1 is the uncut request"
-    assert bm.window_fallback_after(run_dir, MISSION, "SNAP_L234", 1) == 1
-    assert bm.window_fallback_after(run_dir, MISSION, "C_L234", 1) is None, "SNAP_L234 only"
+    assert bm.window_fallback_after(run_dir, bm._load_context(MISSION), "SNAP_L234", 1) == 1
+    assert bm.window_fallback_after(run_dir, bm._load_context(MISSION), "C_L234", 1) is None, (
+        "SNAP_L234 only"
+    )
 
     fake = _SnapRejects(n=0)
     bm.run_benchmark([MISSION], opts, client_factory=lambda: fake)
@@ -523,7 +525,7 @@ def test_window_fallback_happens_once_and_only_after_a_token_limit_rejection(
     run_dir = sandbox / "eval_checkpoints" / "fb1"
     opts = _opts(sandbox, "fb1", arms=("SNAP_L234",))
     bm.run_benchmark([MISSION], opts, client_factory=lambda: _SnapRejects(1, error="boom"))
-    assert bm.window_fallback_after(run_dir, MISSION, "SNAP_L234", 1) is None
+    assert bm.window_fallback_after(run_dir, bm._load_context(MISSION), "SNAP_L234", 1) is None
 
     run_dir = sandbox / "eval_checkpoints" / "fb2"
     opts = _opts(sandbox, "fb2", arms=("SNAP_L234",))
@@ -531,7 +533,40 @@ def test_window_fallback_happens_once_and_only_after_a_token_limit_rejection(
         bm.run_benchmark([MISSION], opts, client_factory=lambda: _SnapRejects(1))
     metas = [json.loads(p.read_text())["meta"] for p in sorted((run_dir / "attempts").iterdir())]
     assert [m.get("window_fallback_after_attempt") for m in metas] == [None, 1]
-    assert bm.window_fallback_after(run_dir, MISSION, "SNAP_L234", 1) is None
+    assert bm.window_fallback_after(run_dir, bm._load_context(MISSION), "SNAP_L234", 1) is None
+
+
+def test_a_cell_the_rule_cuts_anyway_is_a_plain_rerun_not_a_fallback(
+    sandbox: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The 16 over-window E9 cells: attempt 1 (old harness) got the 400; the re-run has no flag."""
+    recs = _many_l2(30)
+    d = sandbox / "bundles" / MISSION
+    (d / "records.jsonl").write_text("\n".join(json.dumps(r) for r in recs), encoding="utf-8")
+    run_dir = sandbox / "eval_checkpoints" / "over"
+    opts = _opts(sandbox, "over", arms=("SNAP_L234",))
+    bm.run_benchmark([MISSION], opts, client_factory=lambda: _SnapRejects(1))
+
+    handoff = (d / "handoff.xml").read_text(encoding="utf-8")
+    l3 = [r for r in recs if r["layer"] == "L3_TRAJECTORY"]
+    l2 = [r for r in recs if r["layer"] == "L2_GOVERNANCE"]
+    full = _request_o200k(bm._snap_l234_state(l2, l3, handoff), bm._snap_l234_questions(l2, l3))
+    monkeypatch.setattr(bm, "SNAP_HARD_TOKEN_LIMIT", bm.snap_projected_tokens(full) - 1)
+    monkeypatch.setattr(
+        bm,
+        "SNAP_REQUEST_BUDGET_O200K",
+        _request_o200k(
+            bm._snap_l234_state(l2[-10:], l3, handoff), bm._snap_l234_questions(l2[-10:], l3)
+        ),
+    )
+    assert bm.window_fallback_after(run_dir, bm._load_context(MISSION), "SNAP_L234", 1) is None
+    bm.run_benchmark([MISSION], opts, client_factory=lambda: _SnapRejects(0))
+    ckpt = json.loads((run_dir / f"{MISSION}__SNAP_L234__r1.json").read_text())
+    assert ckpt["meta"]["attempt"] == 2 and "window_fallback_after_attempt" not in ckpt["meta"]
+    cut = ckpt["result"]["snap_triage"]["window_cut"]
+    assert cut["window_truncated"] is True and "fallback" not in cut
+    results = bm.write_eval_results_v2(sandbox / "eval_results.json")
+    assert not any(r.window_fallback for r in results.missions[MISSION].arms["SNAP_L234"].runs)
 
 
 def test_snap_l234_option_cap_also_cuts_oldest_l2(monkeypatch: pytest.MonkeyPatch) -> None:
