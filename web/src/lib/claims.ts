@@ -1,20 +1,26 @@
-// Public numbers rendered from data/public by scripts/render_claims.py (`make claims`).
-// Never hardcode a score or measured value in a component; read it from here.
 import generated from "../claims.generated.json";
-
-export type ScoredArm = "A" | "B0" | "B1" | "C" | "D";
+import type { RetrievalOverlayMode } from "../types/mission";
 
 export const claims = generated;
 
-/** "right/total" for one arm across published missions, e.g. "2/2". */
-export function score(arm: ScoredArm): string {
-  return claims.scores[arm].text;
-}
-
-/** Turns are 0-indexed; L3 record IDs are 1-indexed: turn 158 is L3-0159. */
-export function turnRef(recordId: string): string {
-  return `turn ${Number(recordId.split("-")[1]) - 1} (${recordId})`;
-}
-
 export const percentage = (value: number) =>
   value.toLocaleString("en-US", { style: "percent", maximumFractionDigits: 2 });
+
+export type OverlayArm = { mode: RetrievalOverlayMode; label: string; description: string };
+
+export function overlayArms(descriptions: Record<string, string>): OverlayArm[] {
+  const modes: Record<string, RetrievalOverlayMode> = { C: "none", B0: "b0_rag", B1: "b1_agent" };
+  return Object.entries(modes).flatMap(([key, mode]) => {
+    const description = descriptions[key];
+    if (!description) return [];
+    const window = description.match(/\b\d+K\b/)?.[0];
+    const label = mode === "none" ? `Remand (${key})`
+      : mode === "b0_rag" ? `${key} top-K retrieval`
+      : [key, window, "+ rg"].filter(Boolean).join(" ");
+    return [{ mode, label, description }];
+  });
+}
+
+export function score(arm: keyof typeof claims.scores): string {
+  return claims.scores[arm].text;
+}

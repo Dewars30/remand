@@ -7,7 +7,7 @@ import { CodeBlock } from "./CodeBlock";
 interface EvidenceBroadsheetProps {
   manifest: MissionManifest;
   verdict: RemandVerdict;
-  userRuling: "SHIP" | "HOLD";
+  userRuling?: "SHIP" | "HOLD";
   highlightedRecordId: string | null;
   onHoverRecord: (recordId: string | null) => void;
   onInspectRecord: (recordId: string) => void;
@@ -64,7 +64,7 @@ export function EvidenceBroadsheet({
               }}
             />
             <span className="font-semibold text-[var(--paper-ink)]">
-              SubQ Savant 1.4 Verdict: {verdict.verdict}
+              Exploratory verdict · {verdict.verdict}
             </span>
             <span className="text-[var(--paper-rule-strong)]">·</span>
             <span className="font-sans-tabular text-[var(--paper-ink-secondary)]">
@@ -78,7 +78,7 @@ export function EvidenceBroadsheet({
                   : "font-semibold text-[var(--subq-vermilion)]"
               }
             >
-              {agreed
+              {!userRuling ? "No reviewer ruling" : agreed
                 ? `Matches your ${userRuling} call`
                 : `Overturns your ${userRuling} call`}
             </span>
@@ -142,7 +142,7 @@ export function EvidenceBroadsheet({
 
                 {isSuperseded && (
                   <p className="mt-2 text-[14px] font-semibold text-[var(--subq-yellow-ink)]">
-                    Superseded by dated maintainer authority in L2 Governance.
+                    {anchor.status}
                   </p>
                 )}
 
@@ -180,7 +180,7 @@ export function EvidenceBroadsheet({
       <div className="mt-4 grid grid-cols-1 gap-8 border-t border-[var(--paper-rule)] pt-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <h3 className="font-display text-[28px] leading-[1.1] text-[var(--paper-ink)]">
-            Exact divergence at Turn {verdict.divergence_turn.turn_index} ({verdict.divergence_turn.record_id})
+            Divergence at {verdict.divergence_turn.record_id}
           </h3>
           <p className="mt-3 max-w-[62ch] text-[16px] leading-[1.65] text-[var(--paper-ink-secondary)]">
             {verdict.divergence_turn.what_agent_did}
@@ -196,7 +196,7 @@ export function EvidenceBroadsheet({
               onClick={() => onInspectRecord(verdict.divergence_turn.record_id)}
               className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[var(--subq-vermilion)] hover:underline"
             >
-              <span>Open Turn {verdict.divergence_turn.turn_index} verbatim ({verdict.divergence_turn.record_id})</span>
+              <span>Read {verdict.divergence_turn.record_id}</span>
               <ArrowUpRight className="h-4 w-4" />
             </button>
             {additionalAnchors.map((extra) => (
@@ -233,7 +233,7 @@ export function EvidenceBroadsheet({
                           : "font-mono-tabular text-[12.5px] font-semibold text-[var(--subq-emerald)]"
                       }
                     >
-                      {sup ? `SUPERSEDED BY ${entry.superseded_by}` : "ACTIVE"}
+                      {sup ? `SUPERSEDED BY ${entry.superseded_by}` : entry.effective_status}
                     </span>
                   </div>
                   <p

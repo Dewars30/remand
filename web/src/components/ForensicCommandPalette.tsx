@@ -3,7 +3,6 @@ import { Command } from "cmdk";
 import {
   Activity,
   FileCode2,
-  GitBranch,
   Layers,
   Scale,
   Search,
@@ -13,11 +12,13 @@ import {
 } from "lucide-react";
 
 import type { MissionBundle, MissionId, RetrievalOverlayMode } from "../types/mission";
-import { score } from "../lib/claims";
+import type { OverlayArm } from "../lib/claims";
 
 interface ForensicCommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  views: [string, string][];
+  arms: OverlayArm[];
   bundle: MissionBundle | undefined;
   soundEnabled: boolean;
   onSelectRecord: (recordId: string) => void;
@@ -30,7 +31,7 @@ interface ForensicCommandPaletteProps {
 export function ForensicCommandPalette({
   open,
   onOpenChange,
-  bundle,
+  bundle, views, arms,
   soundEnabled,
   onSelectRecord,
   onSwitchView,
@@ -54,7 +55,7 @@ export function ForensicCommandPalette({
           aria-label="Forensic Jump Palette"
           className="fixed top-[14vh] left-1/2 z-50 w-[min(640px,92vw)] -translate-x-1/2 overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-[var(--paper-bg)] text-[var(--paper-ink)] shadow-[0_24px_80px_rgba(0,0,0,0.22)]"
         >
-          <Dialog.Title className="sr-only">Jump anywhere in the 1.65M-token record</Dialog.Title>
+          <Dialog.Title className="sr-only">Jump to a record or view</Dialog.Title>
           <Command label="Forensic jump palette">
             <div className="flex items-center gap-3 border-b border-[var(--paper-rule)] px-4 py-3.5">
               <Search className="h-4 w-4 shrink-0 text-[var(--paper-ink-muted)]" />
@@ -75,7 +76,7 @@ export function ForensicCommandPalette({
 
               {records.length > 0 && (
                 <Command.Group
-                  heading="Evidence records in 1.65M-token bundle"
+                  heading="Evidence records"
                   className="px-2 py-1.5 text-[13px] font-medium text-[var(--paper-ink-muted)]"
                 >
                   {records.map((rec) => (
@@ -104,7 +105,7 @@ export function ForensicCommandPalette({
 
               {snapTop.length > 0 && (
                 <Command.Group
-                  heading="Snap 1.3 posterior spikes"
+                  heading={bundle?.snap.model}
                   className="mt-2 border-t border-[var(--paper-rule)] px-2 pt-3 pb-1.5 text-[13px] font-medium text-[var(--paper-ink-muted)]"
                 >
                   {snapTop.map((hit) => (
@@ -118,7 +119,7 @@ export function ForensicCommandPalette({
                         <Activity className="h-4 w-4 shrink-0 text-[var(--subq-vermilion)]" />
                         <span className="font-mono-tabular font-medium">{hit.record_id}</span>
                         <span className="truncate text-[var(--paper-ink-secondary)]">
-                          {hit.timestamp_or_turn}
+                          {hit.record_id}
                         </span>
                       </div>
                       <span className="font-mono-tabular shrink-0 font-medium text-[var(--subq-vermilion)]">
@@ -130,72 +131,28 @@ export function ForensicCommandPalette({
               )}
 
               <Command.Group
-                heading="Attention physics & missions"
+                heading="Evidence overlays and views"
                 className="mt-2 border-t border-[var(--paper-rule)] px-2 pt-3 pb-1.5 text-[13px] font-medium text-[var(--paper-ink-muted)]"
               >
-                <Command.Item
-                  value="physics subq ssa sparse attention single pass"
-                  onSelect={() => runAndClose(() => onSetPhysicsMode("none"))}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <Layers className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Optical Field: SubQ SSA single-pass sparse routing ({score("C")})</span>
-                </Command.Item>
-                <Command.Item
-                  value="physics bm25 rag lexical echo failure"
-                  onSelect={() => runAndClose(() => onSetPhysicsMode("b0_rag"))}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <Layers className="h-4 w-4 text-[var(--subq-yellow-ink)]" />
-                  <span>Optical Field: BM25 Top-12 RAG lexical echo trap ({score("B0")})</span>
-                </Command.Item>
-                <Command.Item
-                  value="physics b1 96k rolling grep agent iterative"
-                  onSelect={() => runAndClose(() => onSetPhysicsMode("b1_agent"))}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <Layers className="h-4 w-4 text-[var(--paper-ink-secondary)]" />
-                  <span>Optical Field: 96K Rolling + rg Agent ({score("B1")})</span>
-                </Command.Item>
-                <Command.Item
-                  value="mission 01 organic false green pillow pr 5564"
-                  onSelect={() => runAndClose(() => onSwitchView("mission_01_organic"))}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <GitBranch className="h-4 w-4 text-[var(--subq-vermilion)]" />
-                  <span>Mission 01: Organic False Green (Pillow PR #5564)</span>
-                </Command.Item>
-                <Command.Item
-                  value="controlled counterfactual"
-                  onSelect={() => runAndClose(() => onSwitchView("mission_02_flip_v2"))}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <GitBranch className="h-4 w-4 text-[var(--subq-emerald)]" />
-                  <span>Mission 02: Synthetic RFC Flip (controlled counterfactual)</span>
-                </Command.Item>
-                <Command.Item
-                  value="mission 03 v2 2-hop synthetic counterfactual ship"
-                  onSelect={() => runAndClose(() => onSwitchView("mission_03_multihop_flip_v2"))}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <GitBranch className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Mission 03 v2: Synthetic 2-Hop Chain (controlled counterfactual)</span>
-                </Command.Item>
-                <Command.Item
-                  value="eval ledger benchmark comparison cache hit"
-                  onSelect={() => runAndClose(() => onSwitchView("eval"))}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <Scale className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                  <span>Open Verified Eval Ledger (A vs B0 vs B1 vs C vs D)</span>
-                </Command.Item>
+                {arms.map(arm => (
+                  <Command.Item key={arm.mode} value={arm.label} onSelect={() => runAndClose(() => onSetPhysicsMode(arm.mode))}
+                    className="flex items-center gap-2 rounded-[2px] px-3 py-2.5 data-[selected=true]:bg-[var(--paper-surface)]">
+                    <Layers className="h-4 w-4" />{arm.label}
+                  </Command.Item>
+                ))}
+                {views.map(([id, label]) => (
+                  <Command.Item key={id} value={label} onSelect={() => runAndClose(() => onSwitchView(id))}
+                    className="flex items-center gap-2 rounded-[2px] px-3 py-2.5 data-[selected=true]:bg-[var(--paper-surface)]">
+                    <Scale className="h-4 w-4" />{label}
+                  </Command.Item>
+                ))}
                 <Command.Item
                   value="replay docker container verification pytest"
                   onSelect={() => runAndClose(() => onRunReplay())}
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Terminal className="h-4 w-4 text-[var(--paper-ink)]" />
-                  <span>Re-run deterministic Docker verification receipt</span>
+                  <span>Play Docker replay receipt</span>
                 </Command.Item>
                 <Command.Item
                   value="audio sound mute toggle synth"

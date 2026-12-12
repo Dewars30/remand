@@ -1,5 +1,5 @@
 export type LayerName = "L1_REPO" | "L2_GOVERNANCE" | "L3_TRAJECTORY" | "L4_HANDOFF";
-export type MissionId = "mission_01_organic" | "mission_02_flip_v2" | "mission_03_multihop_flip_v2";
+export type MissionId = string;
 export type VerdictLabel = "SHIP" | "HOLD" | "ABSTAIN";
 export type EvidenceSlot =
   | "ORIGINAL_COMMITMENT"
@@ -306,12 +306,9 @@ export interface EvalResultsV2 {
 
 /** What the site renders: exploratory (v1) and pre-registered (v2) results, kept apart. */
 export interface EvalView {
-  models: { savant: string; snap: string };
-  exploratory: Record<string, EvalMissionV1>;
   exploratoryNote: string;
-  prereg: Record<string, MissionResultV2>;
-  pooledAll: Record<string, ArmAggregate>;
-  retiredIds: string[];
+  retired: RetiredEntry[];
+  arms: Record<string, string>;
 }
 
 export type SimulatorPhase = "preflight" | "sweeping" | "revealed";
