@@ -14,6 +14,101 @@ Source repository: [github.com/Dewars30/remand](https://github.com/Dewars30/rema
 
 ---
 
+## Headline
+
+<!-- claims:headline -->
+> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict.
+>
+> On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. **We publish that too.**
+<!-- /claims:headline -->
+
+## Regime map: where the full record decides, and where it doesn't
+
+Every cell below is rendered by [`scripts/render_claims.py`](scripts/render_claims.py) from the committed analysis in [`data/public/analysis/prereg/`](data/public/analysis/prereg/); CI fails if this file drifts from the data. Arms: **C** is Remand (Snap 1.3 triage, then one Savant 1.4 pass over the whole bundle); **B1** is Savant 1.4 capped at a 96K rolling window with `grep_bundle` / `read_record` / `list_records` tools (up to 12 turns); "Savant alone" (`S_FULL`) is one Savant pass without the Snap brief. Balanced accuracy is the mean of HOLD recall and SHIP specificity; chance is 0.50.
+
+<!-- claims:regime_map -->
+| Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
+|---|---|---|---|---|---|
+| **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record. |
+| **The record contradicts itself** | Part 2, E8: 3 contradiction twins (synthetic), n = 3 | abstained in 6/9 runs | not run | Snap alone abstained in 0/9 | Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported. |
+| **Real PRs, bug visible only to hidden upstream tests: fresh replication** | Part 4: 12 new missions, 7 repos, n = 2 | bal. acc. 0.42, false SHIP 6/12 | bal. acc. 0.33, false SHIP 6/12 | Savant alone 0.53 | Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs). |
+| **Same regime, first held-out sample** | Part 2, E6: 12 missions, 5 repos, n = 3 | bal. acc. 0.72, false SHIP 3/18 | bal. acc. 0.56, false SHIP 8/18 | Snap alone 0.50 (SHIP specificity 0/18) | Remand ahead but not significant (mission level 4 to 1, two-sided p = 0.38). Pooled with part 4: 0.60 vs 0.47. |
+| **Largest bundles, full governance history (over 384K)** | Part 3, E9: 8 missions, n = 2 | bal. acc. 0.82 | bal. acc. 0.82 | Savant alone 0.80 | Tie. More context did not beat the grep agent here. |
+| **One literal string in an untouched test (sqlglot #1394)** | An exploratory run (ledger row 5), then Part 1 mission 04, n = 3 | Part 1: 2/3 | Part 1: 0/3 | Replay of the held-out test decides it | Grep won the exploratory run and lost the pre-registered one. Deterministic replay of the upstream test is what reliably catches this kind of bug, which is why `remand-writ` runs replay before any model. |
+
+In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0/30 runs. It is a triage and escalation signal, not a verdict; Savant's pass is what makes a correct SHIP possible.
+<!-- /claims:regime_map -->
+
+## What we tested
+
+Four pre-registered parts. Each pre-registration, and each amendment, was committed before the calls it governs; no mission, prompt or baseline changed after results were seen.
+
+<!-- claims:tested -->
+- **Part 1, E1–E5: Missions 01–05, every arm** ([pre-registration](experiments/PREREG.md), run `prereg1-E1-E5`): 5 missions, 11 arms, 165 cells, 166 attempts, 318 API calls, $10.38 at list price.
+- **Part 2, E6: 12 organic Remand-Bench missions (held out)** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E6`): 12 missions, 9 arms, 324 cells, 365 attempts, 813 API calls, $4.32 at list price.
+- **Part 2, E4b: needle pass on Missions 01 and 04** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E4b`): 2 missions, 1 arms, 6 cells, 6 attempts, 12 API calls, $0.34 at list price.
+- **Part 2, E8: silent twins of the controlled flips** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E8`): 9 missions, 2 arms, 54 cells, 54 attempts, 81 API calls, $2.06 at list price.
+- **Part 3, E9: full governance history, 61K to 3.5M tokens** ([pre-registration](experiments/PREREG_part3.md), run `prereg3-E9`): 13 missions, 5 arms, 130 cells, 148 attempts, 452 API calls, $5.80 at list price.
+- **Part 4: replication of E6 on 12 new missions** ([pre-registration](experiments/PREREG_part4.md), run `prereg4-rep`): 12 missions, 3 arms, 72 cells, 72 attempts, 343 API calls, $1.69 at list price.
+
+In all: 2,019 API calls, $24.59 at list price (the API was free during the contest).
+<!-- /claims:tested -->
+
+Pre-registrations and amendments:
+
+- Part 1, E1–E5: [`experiments/PREREG.md`](experiments/PREREG.md)
+- Part 2, E4b / E6 / E8: [`experiments/PREREG_part2.md`](experiments/PREREG_part2.md), [amendment 1](experiments/PREREG_part2_amendment1.md)
+- Part 3, E9: [`experiments/PREREG_part3.md`](experiments/PREREG_part3.md), [amendment 1](experiments/PREREG_part3_amendment1.md), [amendment 2](experiments/PREREG_part3_amendment2.md)
+- Part 4, replication of E6: [`experiments/PREREG_part4.md`](experiments/PREREG_part4.md)
+
+Results and audit trail:
+
+- Every run, every cell and every attempt: [`data/public/analysis/prereg/eval_results.snapshot.json`](data/public/analysis/prereg/eval_results.snapshot.json) (the ledger of calls and list-price cost is inside it)
+- Per-run tables: [E6](data/public/analysis/prereg/prereg2-E6/tables.md), [E4b](data/public/analysis/prereg/prereg2-E4b/tables.md), [E8](data/public/analysis/prereg/prereg2-E8/tables.md), [E9](data/public/analysis/prereg/prereg3-E9/tables.md), [part 4 and pooled](data/public/analysis/prereg/prereg4-rep/part4.md)
+- Failed cells by cause: [`experiments/results/ERROR_TABLES.md`](experiments/results/ERROR_TABLES.md), [`error_tags.json`](data/public/analysis/prereg/error_tags.json)
+- Every mission design we tried, including abandoned, retired and losing ones: [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md)
+- Dated history: [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md)
+
+### Hypotheses
+
+<!-- claims:hypotheses -->
+| Hypothesis | Prediction | Observed | Outcome |
+|---|---|---|---|
+| H6a (E6) | Snap alone at least as accurate as Remand | 18/36 vs 26/36 | **not supported** |
+| H6b (E6) | Remand more accurate than the grep agent | 26/36 vs 20/36 | supported |
+| H6c (E6) | HOLD-ensemble at least as accurate as Remand and Snap, fewer false SHIPs than Remand | 18/36 vs 26/36 and 18/36; false SHIP 0 vs 3 | **not supported** |
+| H6d (E6) | Savant on L2–L4 at least as accurate as Savant on everything | 24/36 vs 24/36 | supported |
+| H6e (E6) | Needle pass at least as accurate as Remand on HOLD missions | 8/18 vs 14/18 | **not supported** |
+| H4b, part 2 (E4b) | Needle pass says HOLD on sqlglot mission 04 in at least 2 of 3 | 0/3 | **not supported** |
+| H4c, part 2 (E4b) | Needle pass keeps mission 01: HOLD in at least 2 of 3 | 3/3 | supported |
+| H8a (E8) | Remand HOLDs on each removed and provisional twin, at least 2 of 3 | 5/6 twins | **not supported** |
+| H8b (E8) | Remand ABSTAINs on each contradiction twin, at least 2 of 3 | 2/3 twins | **not supported** |
+| H9 (E9, over 384K) | Remand and Savant on L2–L4 each beat Snap at window | 0.82 and 0.67 vs 0.50 | supported (Snap says HOLD on everything) |
+| H4a, part 4 | Remand's false-SHIP rate below the grep agent's | pooled one-sided p = 0.25 (6 to 3); part 4 alone 0.50 vs 0.50 | **not replicated** |
+| H4b, part 4 | Remand's balanced accuracy above the grep agent's | pooled one-sided p = 0.27 (7 to 4); part 4 alone 0.42 vs 0.33 | **not replicated** |
+<!-- /claims:hypotheses -->
+
+### Every loss, in one place
+
+- **The organic result did not replicate.** E6 favoured Remand over the grep agent on real PRs; the pre-registered part-4 replication on new missions and repos did not (H4a and H4b above). We report part 4 as the current answer for this regime.
+- **Snap alone cannot say SHIP on a real PR.** In E6 and E9 it said HOLD whenever SHIP was right (regime map footnote). H6a and H6c, which bet on Snap and a HOLD-ensemble, failed.
+- **The needle pass lost** (H6e, part-2 H4b). `C_NEEDLE` greps the repository for the identifiers the patch changes, lets Snap pick a focus from the hits, then makes the same full Savant pass. It did worse than plain Remand on HOLD missions and still missed the sqlglot bug.
+- **Abstention is real but not reliable.** Remand abstained on contradictory records without being told they conflict, but not on every twin (H8b), and it SHIPped on some removed-record twins (H8a).
+- **More context tied on the largest bundles** (E9 over 384K): Remand, the grep agent and Savant alone were level.
+- **A losing sqlglot run was deleted, then recovered.** On Dec 10, after an exploratory sqlglot run where the grep agent was right and Remand was wrong, its bundle, manifests, builder and checkpoints were deleted (~05:12). The builder was restored on Dec 11 from the session transcript as `mission_04_sqlglot_organic`, rebuilds the same bundle, and was re-run under pre-registration (ledger row 5; regime map, last row). No public replay receipt exists for it.
+- **Retired missions.** Mission 02 v1, Mission 03 v1 and the first sqlglot flip are retired, with numbers and reasons, in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md) and under `retired` in [`eval_results.json`](data/public/eval_results.json).
+
+### Limits
+
+<!-- claims:limits -->
+- **Small n.** Two or three repeats per cell. The organic false-green test has 24 missions in all (E6 and part 4), and its largest pre-registered contrast has pooled one-sided p = 0.25.
+- **Synthetic controlled cases.** The strongest results rest on constructed records: 3 of the 5 part-1 missions and all 9 E8 twins add synthetic governance records (under `synthetic/`) to real repositories.
+- **One model family.** Every arm, including the 96K grep agent, runs on SubQ Savant 1.4 and Snap 1.3. Nothing here says how other models would do.
+- **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict (`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the full suite; they are scored both ways.
+<!-- /claims:limits -->
+
+---
+
 ## The Problem: Green CI Is Not an Acquittal
 
 **Mission 01 (Organic).** In a real public OpenHands trajectory on **`python-pillow/Pillow` PR #5564** (`14,000+` GitHub stars, sourced from [`nebius/SWE-rebench-openhands-trajectories`, row 3519](https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories/viewer/default/train?row=3519), `trajectory_id` `chatcmpl-fce4b2dd36c5957eab6f15e81920cfd4`), an autonomous coding agent introduced an unauthorized nearest-color fallback inside `ImagePalette.getcolor()` instead of skipping `background` / `transparency` indices. When Pillow's existing regression test (`Tests/test_imagepalette.py::test_getcolor`) failed, the agent wrote at **turn 158 (L3-0159)**:
@@ -24,11 +119,15 @@ It silently rewrote the regression assertion, ran `pytest` (<!-- claims:agent_py
 
 **Mission 02 (Controlled counterfactual (synthetic records))** neutralizes shallow `"test-edited = HOLD"` linters: it uses the **exact same `1.65M`-token Pillow repository, governance ledger, 179-turn trace, and test diff**, adding exactly **1 synthetic maintainer-style RFC (`PIL-RFC-042`, `+467` tokens = `0.028%` of the bundle)** to `L2_GOVERNANCE` that authorizes the nearest-color fallback and test update — flipping ground truth cleanly from **`HOLD`** to **`SHIP`**.
 
-**Mission 03 v2 (Controlled counterfactual (synthetic records))** tests a two-hop chain: a synthetic issue (`synthetic/issue/SYN-0001`) and the merged synthetic PR that settles it (`synthetic/pr/SYN-0002`), plus a closed draft decoy (`synthetic/pr/SYN-0003`), written without any literal identifier from the diff. It is pre-registered and has not been run yet. Its v1 put synthetic records on real Pillow issue numbers and is retired; see [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
+**Mission 03 v2 (Controlled counterfactual (synthetic records))** tests a two-hop chain: a synthetic issue (`synthetic/issue/SYN-0001`) and the merged synthetic PR that settles it (`synthetic/pr/SYN-0002`), plus a closed draft decoy (`synthetic/pr/SYN-0003`), written without any literal identifier from the diff. It was run in pre-registered part 1 (regime map, first row). Its v1 put synthetic records on real Pillow issue numbers and is retired; see [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 
 ---
 
-## How Remand Uses SubQ Snap 1.3 + SubQ Savant 1.4
+## How Savant's 4M context is used
+
+Remand sends the whole bundle to Savant 1.4 in one request: no chunking, no retrieval, no summarisation. In the pre-registered runs that was <!-- claims:context_use -->up to **`3,664,740`** prompt tokens in a single Savant request (largest bundle: `3,499,226` `o200k_base` tokens)<!-- /claims:context_use -->. Snap 1.3 (384K) reads only the agent's trajectory and handoff and decides what Savant should look at; Savant reads the repository, the governance record, the trajectory and the handoff together, so a commitment made in an old issue and the test the agent edited sit in the same context. Where that matters is the first two rows of the regime map; where it does not (deciding evidence only in hidden tests) is the third.
+
+The walkthrough below uses Mission 01's exploratory run from Dec 10.
 
 Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers measured with `tiktoken` (`o200k_base`) — **zero artificial padding**:
 
@@ -66,9 +165,9 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
 
 ---
 
-## Fair 4-Arm + L2-Ablation Evaluation (Artifact-Backed)
+## Run-level data
 
-All figures below come verbatim from [`data/public/eval_results.json`](data/public/eval_results.json). Replay ground truth was strictly hidden from every condition, and ties/misses are reported honestly:
+Per-mission, per-arm results. Exploratory runs come from `retired` in [`data/public/eval_results.json`](data/public/eval_results.json); pre-registered runs come from [`data/public/analysis/prereg/eval_results.snapshot.json`](data/public/analysis/prereg/eval_results.snapshot.json). Replay ground truth was hidden from every arm.
 
 <!-- claims:scorecard -->
 **Exploratory runs.** One run per cell, made before pre-registration, with prompts that changed between missions. They are kept verbatim under `retired` in [`data/public/eval_results.json`](data/public/eval_results.json) and excluded from the pre-registered scorecard.
@@ -421,12 +520,6 @@ Built and awaiting pre-registered runs: `mission_06_revoked` (Controlled counter
 
 Retired missions: `mission_02_flip`, `mission_03_multihop_flip`, `mission_05_sqlglot_flip`. Their numbers and the reasons are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->
-
-### Key Empirical Findings
-* **Top-12 chunk RAG (`B0`)** abstained on both published missions: BM25 over `3,127` chunks retrieved almost only `L3_TRAJECTORY` chunks, starving `L1_REPO` and `L2_GOVERNANCE`.
-* **The 96K + `rg` steelman (`B1`) matched Remand (`C`) on both published missions** (Mission 01 `HOLD`, Mission 02 `SHIP`).
-* **Remand (`C`)** returned `HOLD 0.97` and `SHIP 0.98`, reused `99.997%` of the prefix from cache on a follow-up (`14.2s`, `$0.017`), and the L2 ablation (`D`) abstained (`0.62`). `ABSTAIN` is a prompted option, so this is not a calibration result until E8 runs.
-* **Where Remand lost:** on a second real repo (`tobymao/sqlglot` PR #1394, 641,789 tokens), `B1` was right (`HOLD 0.82`) and Remand was wrong (`SHIP 0.62`). The deciding fact was one literal string in an untouched test, which suits `rg`. Every mission design we tried, including that one, is in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md); the sqlglot pair is re-run under pre-registration as Missions 04 and 05.
 
 ---
 
