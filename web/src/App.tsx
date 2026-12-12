@@ -342,6 +342,7 @@ export function App() {
             manifest={currentBundle.manifest}
             handoff={currentBundle.handoff}
             snap={currentBundle.snap}
+            records={currentBundle.evidenceRecords}
             onRule={handleRule}
             onInspectRecord={handleInspectRecord}
           />
@@ -355,6 +356,7 @@ export function App() {
               anchors={currentBundle.savant.evidence_triptych}
               snap={currentBundle.snap}
               overlay={currentBundle.overlay}
+              arms={arms}
               phase={currentPhase}
               physicsMode={physicsMode}
               onPhysicsModeChange={setPhysicsMode}
@@ -440,7 +442,7 @@ export function App() {
           }
           setPhysicsMode(mode);
           if (mode === "b0_rag") soundEngine.playRagEcho();
-          else soundEngine.playSsaLock(currentBundle?.savant.verdict === "SHIP");
+          else soundEngine.playAnchorLock(currentBundle?.savant.verdict === "SHIP");
         }}
         onToggleSound={handleToggleSound}
         onRunReplay={() => {
@@ -456,6 +458,7 @@ export function App() {
       {currentBundle && (
         <LiveApiModal
           open={liveModalOpen}
+          model={currentBundle.snap.model}
           handoff={currentBundle.handoff}
           onClose={() => setLiveModalOpen(false)}
         />

@@ -11,7 +11,7 @@ import type {
   SimulatorPhase,
   SnapAuditSummary,
 } from "../types/mission";
-import { score } from "../lib/claims";
+import type { OverlayArm } from "../lib/claims";
 
 import { SnapWaveform } from "./SnapWaveform";
 
@@ -20,6 +20,7 @@ interface SparseOpticalFieldProps {
   anchors: EvidenceAnchor[];
   snap: SnapAuditSummary;
   overlay: ConditionBOverlay;
+  arms: OverlayArm[];
   phase: SimulatorPhase;
   physicsMode: RetrievalOverlayMode;
   onPhysicsModeChange: (mode: RetrievalOverlayMode) => void;
@@ -44,10 +45,10 @@ interface FallingPixel {
 const SUBQ_PIXELS = ["#2450D6", "#E03E36", "#F5C518", "#168A57", "#F5F5F2"];
 
 const LAYER_META: Array<{ id: LayerName; short: string; color: string }> = [
-  { id: "L1_REPO", short: "L1 Repository", color: "#2450D6" },
-  { id: "L2_GOVERNANCE", short: "L2 Governance", color: "#F5C518" },
-  { id: "L3_TRAJECTORY", short: "L3 179-Turn Trace", color: "#E03E36" },
-  { id: "L4_HANDOFF", short: "L4 Handoff", color: "#168A57" },
+  { id: "L1_REPO", short: "Repository", color: "#2450D6" },
+  { id: "L2_GOVERNANCE", short: "Governance", color: "#F5C518" },
+  { id: "L3_TRAJECTORY", short: "Trajectory", color: "#E03E36" },
+  { id: "L4_HANDOFF", short: "Handoff", color: "#168A57" },
 ];
 
 function anchorColor(anchor: EvidenceAnchor): string {
@@ -63,6 +64,7 @@ export function SparseOpticalField({
   anchors,
   snap,
   overlay,
+  arms,
   phase,
   physicsMode,
   onPhysicsModeChange,
@@ -78,7 +80,6 @@ export function SparseOpticalField({
   const sweepCompletedRef = useRef<boolean>(phase === "revealed");
   const particlesRef = useRef<FallingPixel[]>([]);
   const pointerOpticalRef = useRef<{ x: number; y: number } | null>(null);
-
   const [loupeInfo, setLoupeInfo] = useState<{
     tokenOffset: number;
     layerLabel: string;
@@ -110,7 +111,6 @@ export function SparseOpticalField({
     }
   }, [phase, manifest.mission_id]);
 
-  // 60fps Upper Optical Field Canvas (1,654,731 tokens + Dissolving Pixels + SSA / RAG / B1 Physics)
   useEffect(() => {
     const canvas = opticalCanvasRef.current;
     if (!canvas) return;
@@ -154,7 +154,6 @@ export function SparseOpticalField({
           sweepProgressRef.current = Math.min(1, sweepProgressRef.current + dt / 1.15);
         }
 
-        // Emit SubQ dissolving pixels behind the advancing scanline
         const scanX = sweepProgressRef.current * width;
         if (!reducedMotion && particlesRef.current.length < 130 && Math.random() < 0.85) {
           for (let k = 0; k < 2; k++) {
@@ -173,7 +172,7 @@ export function SparseOpticalField({
 
         if (sweepProgressRef.current >= 1 && !sweepCompletedRef.current) {
           sweepCompletedRef.current = true;
-          soundEngine.playSsaLock(verdict === "SHIP");
+          soundEngine.playAnchorLock(verdict === "SHIP");
           onSweepComplete();
         }
       }
@@ -211,17 +210,15 @@ export function SparseOpticalField({
 
         // Layer micro-accent bar along top of matrix band
         ctx.fillStyle = layer.color;
-        ctx.globalAlpha = physicsMode === "b0_rag" && (layer.id === "L1_REPO" || layer.id === "L2_GOVERNANCE") ? 0.22 : 0.85;
+        ctx.globalAlpha = 0.85;
         ctx.fillRect(x0, matrixTop - 6, Math.max(2, x1 - x0 - 2), 2.5);
         ctx.globalAlpha = 1;
       }
 
-      // 2. Render 1,600-cell Sparse Provenance Optical Raster
       const cellW = plotW / cols;
       const cellH = matrixH / rows;
       const gap = Math.max(1, Math.min(1.6, cellW * 0.16));
 
-      // Precompute BM25 / B1 highlighted columns for fast O(1) lookup
       const ragColSet = new Set<number>();
       if (physicsMode === "b0_rag") {
         for (const s of overlay.b0_topk_rag.retrieved_spans) {
@@ -242,7 +239,8 @@ export function SparseOpticalField({
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
-          const density = densities[idx] ?? 0.2;
+          const density = densities[idx];
+          if (density === undefined) continue;
           const x = padX + c * cellW;
           const y = matrixTop + r * cellH;
           const colFrac = (c + 0.5) / cols;
@@ -252,7 +250,7 @@ export function SparseOpticalField({
             if (ragColSet.has(c)) {
               ctx.fillStyle = `rgba(245, 197, 24, ${0.42 + density * 0.52})`;
             } else {
-              // Starved L1 & L2 darkness
+
               ctx.fillStyle = `rgba(38, 40, 48, ${0.22 + density * 0.18})`;
             }
           } else if (physicsMode === "b1_agent") {
@@ -262,7 +260,7 @@ export function SparseOpticalField({
               ctx.fillStyle = `rgba(42, 44, 54, ${0.28 + density * 0.22})`;
             }
           } else {
-            // SubQ SSA full-context optical raster
+
             const alpha = swept ? 0.18 + density * 0.34 : 0.08 + density * 0.1;
             ctx.fillStyle = `rgba(218, 222, 232, ${alpha})`;
           }
@@ -276,7 +274,7 @@ export function SparseOpticalField({
       const tSec = now * 0.001;
 
       if (physicsMode === "none") {
-        // SubQ SSA: Content-dependent sparse arcs leaping linearly across 1.65M tokens
+
         const placedLabels: Array<{ x: number; y: number; text: string; color: string; isHi: boolean; anchorX: number }> = [];
 
         anchorNodes.forEach((node, idx) => {
@@ -317,8 +315,6 @@ export function SparseOpticalField({
           ctx.fillStyle = node.color;
           ctx.fillRect(targetX - 4, matrixTop - 8, 8, 8);
 
-          // Skip redundant secondary L4 label when L4-0002 is already shown
-          if (node.record_id === "L4-0001") return;
           placedLabels.push({
             x: Math.min(width - padX - 58, Math.max(padX, targetX - 24)),
             y: 18,
@@ -329,7 +325,6 @@ export function SparseOpticalField({
           });
         });
 
-        // De-overlap right-edge labels cleanly (e.g. L3-0159 and L4-0002)
         placedLabels.sort((a, b) => a.x - b.x);
         const minGap = 68;
         for (let i = placedLabels.length - 2; i >= 0; i--) {
@@ -346,8 +341,8 @@ export function SparseOpticalField({
           ctx.fillText(lbl.text, lbl.x, lbl.y);
         }
       } else if (physicsMode === "b0_rag") {
-        // BM25 RAG: Lexical echo loops bouncing helplessly inside L3 while L1/L2 stay dark
-        overlay.b0_topk_rag.retrieved_spans.slice(0, 10).forEach((span, idx) => {
+
+        overlay.b0_topk_rag.retrieved_spans.forEach((span, idx) => {
           const frac = Math.min(0.99, Math.max(0.01, span.start_token / totalTokens));
           const targetX = padX + frac * plotW;
           const midX = (queryX + targetX) * 0.5;
@@ -362,18 +357,17 @@ export function SparseOpticalField({
           ctx.stroke();
         });
 
-        // Clear starved callout over dark L1 + L2 region
         ctx.globalAlpha = 1;
         ctx.font = '600 13px "Manrope", sans-serif';
         ctx.fillStyle = "#F5C518";
         ctx.fillText(
-          `BM25 Lexical Echo Trap: 0 chunks retrieved from L1 Repository or L2 Governance -> ABSTAIN (${score("B0")} overall)`,
+          `${overlay.b0_topk_rag.retrieved_spans.length} retrieved spans · ${overlay.b0_topk_rag.verdict}`,
           padX + 8,
           44,
         );
       } else if (physicsMode === "b1_agent") {
-        // B1 Steelman Agent: 14-15 sequential grep/read hops
-        const spansList = overlay.b1_iterative_agent.retrieved_spans.slice(0, 14);
+
+        const spansList = overlay.b1_iterative_agent.retrieved_spans;
         ctx.setLineDash([4, 4]);
         for (let i = 0; i < spansList.length - 1; i++) {
           const a = spansList[i];
@@ -394,13 +388,12 @@ export function SparseOpticalField({
         ctx.font = '600 13px "Manrope", sans-serif';
         ctx.fillStyle = "#C4C4CC";
         ctx.fillText(
-          `96K Rolling + rg Agent: ${overlay.b1_iterative_agent.tool_turns_used} tool calls · ${overlay.b1_iterative_agent.verdict} (${score("B1")} overall)`,
+          `${overlay.b1_iterative_agent.tool_turns_used} tool calls · ${overlay.b1_iterative_agent.verdict}`,
           padX + 8,
           44,
         );
       }
 
-      // 4. Sweeping Scanline & SubQ Falling Sparse Pixels onto Linear Floor
       if (phase === "sweeping" && progress < 1) {
         const scanX = padX + progress * plotW;
         ctx.strokeStyle = "#FFFFFF";
@@ -411,11 +404,9 @@ export function SparseOpticalField({
         ctx.stroke();
       }
 
-      // Linear floor rule (direct nod to SubQ's O(n^2) graphic)
       ctx.fillStyle = "rgba(245, 245, 242, 0.24)";
       ctx.fillRect(padX, floorY, plotW, 1.5);
 
-      // Update & draw falling/settled SubQ primary pixels
       for (const p of particlesRef.current) {
         if (!p.settled) {
           p.vy += 290 * dt;
@@ -479,7 +470,7 @@ export function SparseOpticalField({
 
       // Determine layer
       const col = Math.floor(frac * manifest.matrix_1600.cols);
-      let layerLabel = "L1 Repository";
+      let layerLabel = "";
       for (const layer of LAYER_META) {
         const span = manifest.matrix_1600.layer_col_spans[layer.id];
         if (span && col >= span[0] && col <= span[1]) {
@@ -517,7 +508,7 @@ export function SparseOpticalField({
     if (nextMode === "b0_rag") {
       soundEngine.playRagEcho();
     } else if (nextMode === "none") {
-      soundEngine.playSsaLock(verdict === "SHIP");
+      soundEngine.playAnchorLock(verdict === "SHIP");
     } else {
       soundEngine.playLoupeTick(0.5);
     }
@@ -525,7 +516,7 @@ export function SparseOpticalField({
 
   return (
     <motion.section
-      aria-label="Act II: 1.65M-Token Sparse Attention Optical Field and Snap 1.3 Posterior Waveform"
+      aria-label="Evidence field and trace posterior"
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -536,31 +527,25 @@ export function SparseOpticalField({
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h2 className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.04] text-[var(--stage-ink)]">
-              {manifest.unique_tokens_total.toLocaleString()} tokens. One sparse pass.
+              {manifest.unique_tokens_total.toLocaleString()} tokens
             </h2>
             <p className="mt-2 max-w-[64ch] text-[15.5px] text-[var(--stage-ink-secondary)]">
-              Scrub the optical field or click any glowing node to open its verbatim record. Toggle
-              attention physics to compare SubQ SSA against BM25 RAG’s lexical echo trap.
+              Exploratory runs. Select an anchor to read the record or switch arms to inspect retrieved spans.
             </p>
           </div>
 
           {/* Connected Segmented Physics Toggle (Zero Button Wall) */}
           <div
             role="radiogroup"
-            aria-label="Attention retrieval physics mode"
-            className="inline-flex rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-surface)] p-1"
+            aria-label="Exploratory evidence overlays"
+            className="inline-flex max-w-full flex-wrap rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-surface)] p-1"
           >
-            {(
-              [
-                ["none", `SubQ SSA (${score("C")})`],
-                ["b0_rag", `BM25 RAG (${score("B0")})`],
-                ["b1_agent", `96K + rg (${score("B1")})`],
-              ] as [RetrievalOverlayMode, string][]
-            ).map(([mode, label]) => {
+            {arms.map(({ mode, label, description }) => {
               const active = physicsMode === mode;
               return (
                 <button
                   key={mode}
+                  title={description}
                   type="button"
                   role="radio"
                   aria-checked={active}
@@ -593,7 +578,8 @@ export function SparseOpticalField({
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--stage-rule)] pt-4 text-[13.5px]">
           <div className="flex flex-wrap items-center gap-5">
             {LAYER_META.map((layer) => {
-              const tok = manifest.layer_unique_tokens[layer.id] ?? 0;
+              const tok = manifest.layer_unique_tokens[layer.id];
+              if (tok === undefined) return null;
               return (
                 <div key={layer.id} className="inline-flex items-center gap-2">
                   <span
@@ -623,13 +609,13 @@ export function SparseOpticalField({
               </span>
             ) : (
               <span className="text-[var(--stage-ink-muted)]">
-                Move cursor across field to scrub 1.65M tokens
+                Move across the field to inspect token offsets
               </span>
             )}
           </div>
         </div>
 
-        {/* Upper 60fps Canvas: 1.65M-Token Sparse Provenance Optical Field */}
+        {/* Evidence visualization */}
         <div className="mt-3 overflow-hidden rounded-[2px] border border-[var(--stage-rule)]">
           <canvas
             ref={opticalCanvasRef}
@@ -641,7 +627,7 @@ export function SparseOpticalField({
             }}
             onClick={handleOpticalClick}
             className="block h-[242px] w-full cursor-crosshair"
-            aria-label="Interactive 1.65M-token sparse attention optical field"
+            aria-label="Interactive evidence field"
           />
         </div>
 

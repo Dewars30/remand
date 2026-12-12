@@ -7,11 +7,12 @@ import type { HandoffArtifact } from "../types/mission";
 
 interface LiveApiModalProps {
   open: boolean;
+  model: string;
   handoff: HandoffArtifact;
   onClose: () => void;
 }
 
-export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
+export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProps) {
   const [apiKey, setApiKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +36,7 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "subq-snap-1.3",
+          model,
           state: {
             handoff_summary: handoff.summary_markdown.slice(0, 3000),
             core_diff: handoff.core_diff.slice(0, 8000),
@@ -44,7 +45,7 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
             escalate_full_provenance: {
               type: "noul",
               instructions:
-                "Does this handoff require a full-repo + governance (4M) provenance audit?",
+                "Does this handoff require a full-repo + governance provenance audit?",
             },
             existing_test_assertion_modified: {
               type: "noul",
@@ -59,12 +60,12 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
         toast.error(`SubQ API returned HTTP ${resp.status}`);
       } else {
         setResultJson(JSON.stringify(data, null, 2));
-        toast.success("Live subq-snap-1.3 probe completed.");
+        toast.success(`Live ${model} probe completed.`);
       }
     } catch (err) {
       setError(
         `Browser request blocked or failed (${err instanceof Error ? err.message : String(err)}). ` +
-          "Run `uv run remand eval` locally for full 1.65M-token server-side execution.",
+          "Run `uv run remand eval` locally for the full server-side evaluation.",
       );
       toast.error("Browser request blocked (CORS/network) — use CLI for server-side runs.");
     } finally {
@@ -97,10 +98,9 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
 
           <div className="space-y-4 p-6 text-[15px] leading-relaxed">
             <p className="text-[var(--paper-ink-secondary)]">
-              Hosted playback runs on pre-verified, SHA-256-hashed artifacts so judges need zero API
-              keys. To fire a live{" "}
+              Playback uses published artifacts. To run a live{" "}
               <code className="font-mono-tabular rounded-[2px] bg-[var(--paper-surface)] px-1.5 py-0.5 text-[13.5px] text-[var(--paper-ink)]">
-                subq-snap-1.3
+                {model}
               </code>{" "}
               triage probe directly from your browser, paste a SubQ key below. Keys are never stored
               or logged.
@@ -116,7 +116,7 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <span className="font-mono-tabular text-[13px] text-[var(--paper-ink-muted)]">
-                Full 1.65M CLI: uv run remand eval
+                CLI: uv run remand eval
               </span>
               <button
                 type="button"
@@ -126,7 +126,7 @@ export function LiveApiModal({ open, handoff, onClose }: LiveApiModalProps) {
               >
                 <span className="flex items-center gap-2 px-4 py-2.5">
                   {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>Run live Snap 1.3 probe</span>
+                  <span>Run live probe</span>
                 </span>
                 <span className="flex items-center justify-center bg-[var(--subq-cobalt)] px-3">
                   <ArrowRight className="h-4 w-4" />

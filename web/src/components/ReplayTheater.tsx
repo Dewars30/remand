@@ -38,7 +38,7 @@ export function ReplayTheater({ manifest, receipt, autoTriggerSignal }: ReplayTh
     if (!playing) return;
     if (visibleSteps >= receipt.steps.length) {
       setPlaying(false);
-      toast.success(`Docker replay receipt verified (${receipt.receipt_sha256.slice(0, 12)})`);
+      toast.success(`Docker replay playback complete (${receipt.receipt_sha256.slice(0, 12)})`);
       return;
     }
     const timer = window.setTimeout(() => {
@@ -71,14 +71,14 @@ export function ReplayTheater({ manifest, receipt, autoTriggerSignal }: ReplayTh
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--stage-rule)] pb-7">
           <div>
             <h2 className="font-display text-[clamp(2rem,3.4vw,3.1rem)] leading-[1.04] text-[var(--stage-ink)]">
-              Live execution proof, not just an opinion.
+              Docker replay receipt
             </h2>
             <p className="mt-2.5 max-w-[64ch] text-[15.5px] leading-[1.6] text-[var(--stage-ink-secondary)]">
               Deterministic Docker container verification against{" "}
               <code className="font-mono-tabular text-[13.5px] text-white">
                 {receipt.container_image}
               </code>{" "}
-              replaying the agent’s local suite beside the restored upstream PR #5552 contract.
+              showing the recorded commands and their output.
             </p>
           </div>
 
@@ -89,7 +89,7 @@ export function ReplayTheater({ manifest, receipt, autoTriggerSignal }: ReplayTh
               className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-[var(--stage-ink)] px-4 py-2.5 text-[14px] font-semibold text-[var(--stage-bg)] transition-opacity hover:opacity-90"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>{playing ? "Replaying..." : "Stream verification (R)"}</span>
+              <span>{playing ? "Replaying..." : "Play receipt (R)"}</span>
             </button>
 
             <button

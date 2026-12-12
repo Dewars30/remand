@@ -20,7 +20,3 @@ export function overlayArms(descriptions: Record<string, string>): OverlayArm[] 
     return [{ mode, label, description }];
   });
 }
-
-export function score(arm: keyof typeof claims.scores): string {
-  return claims.scores[arm].text;
-}
