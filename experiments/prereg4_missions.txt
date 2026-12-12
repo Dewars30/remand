@@ -1,0 +1,13 @@
+# PREREG part 4 (experiments/PREREG_part4.md): the 12 missions of run prereg4-rep, one per line.
+r4_nbgrader_1071
+r4_jupytext_717
+r4_streamlink_1660
+r4_streamlink_3485
+r4_python_firestore_254
+r4_python_firestore_16
+r4_tda_api_105
+r4_streamlink_5480
+r4_virtualenv_1509
+r4_setuptools_scm_924
+r4_jupytext_470
+r4_virtualenv_1748
