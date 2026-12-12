@@ -92,3 +92,10 @@ These are unchanged across all part-2 calls, and every checkpoint records them:
 - The rule budgets in `o200k_base`: a 367,586-token state plus about 6,000 tokens of questions.
 - Snap's own count runs higher: about 1.18× `o200k_base` on `e6_csvkit_1281`.
 - That error is not an infrastructure error, so it is not retried. E9's other arms, and SNAP_L234 on the five under-window bundles, are unaffected.
+
+### PREREG part 3 amendment 1: harness commits (Dec 12, 2026 UTC)
+
+- **Phase over** (attempt 2 of the 16 over-window SNAP_L234 cells) started at `7a6c583`. That is the commit adding the amendment, and its code is Lane B's Snap-token budget `3aab94b`.
+- **Lane B's window fallback** is `7a1d5dd`. It replaces `cc55145`, which also flagged the 16 over-window re-runs; `7a1d5dd` limits the flag to cells whose rejected request was uncut. It was merged as `55e26a1` before any fallback call. `make verify` passed on the clean tree. The only failure was the claims check, which reads the `eval_results.json` the running evals rewrite. `prompts/v2.json` is unchanged.
+- **Request identity:** Lane A re-rendered all 65 prereg3-E9 requests at `55e26a1`, and all 65 match `3aab94b`. Lane B reports 348 of 348 first requests identical across prereg1, prereg2 and prereg3-E9. Over-phase cells that ran after the merge therefore sent the same requests.
+- **Phase under** (window fallback on the 5 under-window bundles) starts at the commit that adds this note.
