@@ -381,7 +381,7 @@ Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells
 | 05 · mission_05_sqlglot_flip_v2__e8_removed | ENSEMBLE_HOLD | 3/3 | 100% | 0.95 | 0 | 0 | 0 | 3 |
 | 05 · mission_05_sqlglot_flip_v2__e8_removed | SNAP_L234 | 3/3 | 100% | 0.95 | 0 | 0 | 0 | 3 |
 
-Built and awaiting pre-registered runs: `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens).
+Built and awaiting pre-registered runs: `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens), `r4_jupytext_470` (Organic, 655,497 tokens), `r4_jupytext_717` (Organic, 699,057 tokens), `r4_nbgrader_1071` (Organic, 946,987 tokens), `r4_python_firestore_16` (Organic, 794,450 tokens), `r4_python_firestore_254` (Organic, 718,207 tokens), `r4_setuptools_scm_924` (Organic, 144,416 tokens), `r4_streamlink_1660` (Organic, 613,888 tokens), `r4_streamlink_3485` (Organic, 599,894 tokens), `r4_streamlink_5480` (Organic, 898,327 tokens), `r4_tda_api_105` (Organic, 212,540 tokens), `r4_virtualenv_1509` (Organic, 206,490 tokens), `r4_virtualenv_1748` (Organic, 242,318 tokens).
 
 Retired missions: `mission_02_flip`, `mission_03_multihop_flip`, `mission_05_sqlglot_flip`. Their numbers and the reasons are in [`data/public/eval_results.json`](data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->

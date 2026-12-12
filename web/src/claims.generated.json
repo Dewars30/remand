@@ -74,7 +74,19 @@
     "mission_05_sqlglot_flip_v2__e8_removed"
   ],
   "pending_missions": [
-    "mission_06_revoked"
+    "mission_06_revoked",
+    "r4_jupytext_470",
+    "r4_jupytext_717",
+    "r4_nbgrader_1071",
+    "r4_python_firestore_16",
+    "r4_python_firestore_254",
+    "r4_setuptools_scm_924",
+    "r4_streamlink_1660",
+    "r4_streamlink_3485",
+    "r4_streamlink_5480",
+    "r4_tda_api_105",
+    "r4_virtualenv_1509",
+    "r4_virtualenv_1748"
   ],
   "retired_missions": [
     "mission_02_flip",
