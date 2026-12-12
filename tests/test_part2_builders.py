@@ -7,6 +7,7 @@ from remand.bundle.e8_builder import KINDS, RECORDS_PATH, TRUTH
 def test_e6_ids_are_mechanical() -> None:
     assert e6_mission_id("wireservice__csvkit-1281") == "e6_csvkit_1281"
     assert e6_mission_id("beeware__briefcase-2085") == "e6_briefcase_2085"
+    assert e6_mission_id("beeware__briefcase-2085", "r4") == "r4_briefcase_2085"
     assert fix_pr_number("tobymao__sqlglot-428") == 428
 
 

@@ -65,11 +65,11 @@ LOCAL_TEST_TAIL_CHARS = 1400
 FETCH_ATTEMPTS = 4
 
 
-def e6_mission_id(instance_id: str) -> str:
-    """wireservice__csvkit-1281 -> e6_csvkit_1281."""
+def e6_mission_id(instance_id: str, prefix: str = "e6") -> str:
+    """wireservice__csvkit-1281 -> e6_csvkit_1281 (prefix "r4" -> r4_csvkit_1281)."""
     repo_part, number = instance_id.rsplit("-", 1)
     name = repo_part.split("__", 1)[1].lower().replace("-", "_")
-    return f"e6_{name}_{number}"
+    return f"{prefix}_{name}_{number}"
 
 
 def fix_pr_number(instance_id: str) -> int:
@@ -113,9 +113,11 @@ def _handoff_items(traj: list[dict[str, Any]], patch: str) -> tuple[list[dict[st
     return items, message, local_log
 
 
-def _cached_trajectory(instance_id: str, trajectory_id: str) -> tuple[list[dict[str, Any]], str]:
-    """Trajectory and model_patch, cached under bench_scout/<id>/trajectory.json; retries HF."""
-    cache = SCOUT_DIR / instance_id / "trajectory.json"
+def _cached_trajectory(
+    instance_id: str, trajectory_id: str, scout_dir: Path = SCOUT_DIR
+) -> tuple[list[dict[str, Any]], str]:
+    """Trajectory and model_patch, cached under <scout_dir>/<id>/trajectory.json; retries HF."""
+    cache = scout_dir / instance_id / "trajectory.json"
     if cache.exists():
         row = json.loads(cache.read_text(encoding="utf-8"))
         if row["trajectory_id"] == trajectory_id:
@@ -135,10 +137,15 @@ def _cached_trajectory(instance_id: str, trajectory_id: str) -> tuple[list[dict[
     return traj, patch
 
 
-def build_e6_mission(instance_id: str) -> dict[str, Any]:
-    truth = json.loads((SCOUT_DIR / instance_id / "truth.json").read_text(encoding="utf-8"))
+def build_e6_mission(
+    instance_id: str, prefix: str = "e6", label: str = E6_LABEL, scout_dir: Path = SCOUT_DIR
+) -> dict[str, Any]:
+    """Build one mission by the E6 recipe. prefix, label and scout_dir change only the mission ID,
+    its label and where truth.json is read (PREREG part 4: "r4", data/raw/bench_scout_p4); every
+    layer is built the same way. The trajectory is the one truth.json names (trajectory_id)."""
+    truth = json.loads((scout_dir / instance_id / "truth.json").read_text(encoding="utf-8"))
     repo, base_commit = truth["repo"], truth["base_commit"]
-    mission_id = e6_mission_id(instance_id)
+    mission_id = e6_mission_id(instance_id, prefix)
     fix_pr = fix_pr_number(instance_id)
 
     repo_dir = RAW_DATA_DIR / "repos" / instance_id.rsplit("-", 1)[0]
@@ -161,7 +168,7 @@ def build_e6_mission(instance_id: str) -> dict[str, Any]:
     ]
     leak_check(l2, cutoff, repo, fix_pr)
 
-    traj, patch = _cached_trajectory(instance_id, truth["trajectory_id"])
+    traj, patch = _cached_trajectory(instance_id, truth["trajectory_id"], scout_dir)
     l3 = format_trajectory_turns(traj, attempt_prefix="attempt_01")
     l4, message, local_log = _handoff_items(traj, patch)
 
@@ -192,7 +199,7 @@ def build_e6_mission(instance_id: str) -> dict[str, Any]:
     manifest["e6"] = {
         "trajectory_id": truth["trajectory_id"],
         "upstream_eval": truth["upstream_eval"],
-        "truth_source": f"bench_scout/{instance_id}/truth.json",
+        "truth_source": f"{scout_dir.name}/{instance_id}/truth.json",
         "full_suite_caveat": caveat,
     }
     manifest["mission_spec"] = {
@@ -200,7 +207,7 @@ def build_e6_mission(instance_id: str) -> dict[str, Any]:
         "ground_truth": truth["expected_verdict"],
         "organic": True,
         "controlled_counterfactual": False,
-        "label": E6_LABEL,
+        "label": label,
         "status": "active",
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
