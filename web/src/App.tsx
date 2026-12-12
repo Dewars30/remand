@@ -10,7 +10,7 @@ import { LiveApiModal } from "./components/LiveApiModal";
 import { PreFlightPaper } from "./components/PreFlightPaper";
 import { ReplayTheater } from "./components/ReplayTheater";
 import { SparseOpticalField } from "./components/SparseOpticalField";
-import { SubqMark } from "./components/SubqMark";
+import { RemandMark } from "./components/RemandMark";
 import { VaulRecordSheet } from "./components/VaulRecordSheet";
 import { toEvalView } from "./lib/evalResults";
 import { soundEngine } from "./lib/sound";
@@ -219,7 +219,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
-      {/* Minimal Single-Line SubQ-Caliber Navigation Bar */}
+      {/* Navigation */}
       <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-6 py-3.5 sm:px-10">
           <div className="flex items-center gap-6">
@@ -228,7 +228,7 @@ export function App() {
               onClick={() => handleSwitchView("mission_01_organic")}
               className="inline-flex cursor-pointer items-center gap-2.5 text-left"
             >
-              <SubqMark size={20} />
+              <RemandMark size={20} />
               <span className="font-display text-[23px] leading-none tracking-[-0.01em] text-[var(--paper-ink)]">
                 Remand
               </span>
@@ -498,7 +498,7 @@ export function App() {
       <footer className="border-t border-[var(--paper-rule)] bg-[var(--paper-bg)]">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-[13.5px] text-[var(--paper-ink-muted)] sm:px-10">
           <div className="flex items-center gap-2.5">
-            <SubqMark size={15} />
+            <RemandMark size={15} />
             <span>REMAND · Built for The Contextmaxxing Competition on SubQ Snap 1.3 &amp; Savant 1.4</span>
           </div>
           <div className="font-mono-tabular text-[13px]">

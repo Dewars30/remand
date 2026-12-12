@@ -1,8 +1,4 @@
-/**
- * Subquadratic-inspired sparse-pixel mosaic mark for REMAND.
- * Echoes the 4-color sparse attention matrix identity (Cobalt, Vermilion, Yellow, Emerald).
- */
-interface SubqMarkProps {
+interface RemandMarkProps {
   size?: number;
   className?: string;
 }
@@ -18,7 +14,7 @@ const PIXELS: Array<{ x: number; y: number; color: string }> = [
   { x: 3, y: 3, color: "#E03E36" },
 ];
 
-export function SubqMark({ size = 20, className }: SubqMarkProps) {
+export function RemandMark({ size = 20, className }: RemandMarkProps) {
   return (
     <svg
       width={size}
