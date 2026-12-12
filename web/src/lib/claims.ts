@@ -15,3 +15,6 @@ export function score(arm: ScoredArm): string {
 export function turnRef(recordId: string): string {
   return `turn ${Number(recordId.split("-")[1]) - 1} (${recordId})`;
 }
+
+export const percentage = (value: number) =>
+  value.toLocaleString("en-US", { style: "percent", maximumFractionDigits: 2 });

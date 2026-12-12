@@ -11,7 +11,9 @@ import type {
   SimulatorPhase,
   SnapAuditSummary,
 } from "../types/mission";
-import { score, turnRef } from "../lib/claims";
+import { score } from "../lib/claims";
+
+import { SnapWaveform } from "./SnapWaveform";
 
 interface SparseOpticalFieldProps {
   manifest: MissionManifest;
@@ -56,11 +58,6 @@ function anchorColor(anchor: EvidenceAnchor): string {
   return "#168A57";
 }
 
-function parseTurnIndex(timestampOrTurn: string): number {
-  const m = timestampOrTurn.match(/turn_(\d+)/);
-  return m ? Number.parseInt(m[1], 10) : 0;
-}
-
 export function SparseOpticalField({
   manifest,
   anchors,
@@ -76,25 +73,16 @@ export function SparseOpticalField({
   verdict,
 }: SparseOpticalFieldProps) {
   const opticalCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const waveformCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const sweepProgressRef = useRef<number>(phase === "revealed" ? 1 : 0);
   const sweepCompletedRef = useRef<boolean>(phase === "revealed");
   const particlesRef = useRef<FallingPixel[]>([]);
   const pointerOpticalRef = useRef<{ x: number; y: number } | null>(null);
-  const pointerWaveRef = useRef<{ x: number; turn: number; prob: number } | null>(null);
 
   const [loupeInfo, setLoupeInfo] = useState<{
     tokenOffset: number;
     layerLabel: string;
     nearestRecord: string | null;
-  } | null>(null);
-
-  const [waveHover, setWaveHover] = useState<{
-    turn: number;
-    prob: number;
-    recordId: string | null;
-    sourcePath: string | null;
   } | null>(null);
 
   // Build normalized anchor coordinates along [0, 1] of the optical field
@@ -110,40 +98,6 @@ export function SparseOpticalField({
     });
   }, [anchors, manifest.unique_tokens_total]);
 
-  // Build 179-turn probability array directly from real Snap 1.3 top-k posterior data
-  const turnSeries = useMemo(() => {
-    const TOTAL_TURNS = 179;
-    const probs = new Float32Array(TOTAL_TURNS);
-    const meta = new Map<number, { recordId: string; sourcePath: string; prob: number }>();
-
-    // Distribute residual posterior mass smoothly across non-top-k turns
-    let topSum = 0;
-    for (const hit of snap.turn_localization_top_k) {
-      const t = parseTurnIndex(hit.timestamp_or_turn);
-      if (t >= 0 && t < TOTAL_TURNS) {
-        probs[t] = hit.probability;
-        topSum += hit.probability;
-        meta.set(t, {
-          recordId: hit.record_id,
-          sourcePath: hit.source_path,
-          prob: hit.probability,
-        });
-      }
-    }
-    const residual = Math.max(0.01, 1 - topSum);
-    const remainingCount = Math.max(1, TOTAL_TURNS - meta.size);
-    const baseProb = residual / remainingCount;
-    for (let i = 0; i < TOTAL_TURNS; i++) {
-      if (!meta.has(i)) {
-        // Gentle deterministic micro-variation strictly within residual mass
-        const ripple = 0.65 + 0.7 * Math.abs(Math.sin(i * 1.73 + 0.4));
-        probs[i] = baseProb * ripple;
-      }
-    }
-    return { probs, meta, totalTurns: TOTAL_TURNS };
-  }, [snap.turn_localization_top_k]);
-
-  // Reset sweep state when entering sweeping phase
   useEffect(() => {
     if (phase === "sweeping") {
       sweepProgressRef.current = 0;
@@ -511,143 +465,6 @@ export function SparseOpticalField({
     verdict,
   ]);
 
-  // 60fps Lower Track: Snap 1.3 Live 179-Turn Posterior Probability Waveform Ridge
-  useEffect(() => {
-    const canvas = waveformCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let rafId = 0;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
-    const renderWave = (now: number) => {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (width <= 0 || height <= 0) {
-        rafId = requestAnimationFrame(renderWave);
-        return;
-      }
-
-      ctx.fillStyle = "#09090B";
-      ctx.fillRect(0, 0, width, height);
-
-      const padX = 24;
-      const plotW = width - padX * 2;
-      const baseY = height - 22;
-      const maxBarH = height - 46;
-      const { probs, totalTurns } = turnSeries;
-      const maxProb = 0.65; // Turn 158 = 61.64%
-
-      // Baseline horizontal rule
-      ctx.strokeStyle = "rgba(245,245,242,0.16)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padX, baseY);
-      ctx.lineTo(width - padX, baseY);
-      ctx.stroke();
-
-      // Subtle filled waveform ridge silhouette
-      ctx.beginPath();
-      ctx.moveTo(padX, baseY);
-      for (let t = 0; t < totalTurns; t++) {
-        const x = padX + (t / (totalTurns - 1)) * plotW;
-        const p = probs[t];
-        // Perceptual boost so 0.3%-6% secondary spikes remain crisp beside the 61.6% peak
-        const scaled = Math.pow(Math.min(1, p / maxProb), 0.58);
-        const y = baseY - scaled * maxBarH;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(padX + plotW, baseY);
-      ctx.closePath();
-
-      const grad = ctx.createLinearGradient(0, baseY - maxBarH, 0, baseY);
-      grad.addColorStop(0, "rgba(224, 62, 54, 0.42)");
-      grad.addColorStop(0.55, "rgba(36, 80, 214, 0.24)");
-      grad.addColorStop(1, "rgba(36, 80, 214, 0.03)");
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // Individual vertical acoustic ridge needles per turn
-      const pulse = 0.85 + 0.15 * Math.sin(now * 0.004);
-      for (let t = 0; t < totalTurns; t++) {
-        const x = padX + (t / (totalTurns - 1)) * plotW;
-        const p = probs[t];
-        const scaled = Math.pow(Math.min(1, p / maxProb), 0.58);
-        const barH = Math.max(2, scaled * maxBarH);
-
-        if (p >= 0.2) {
-          ctx.fillStyle = "#E03E36";
-          ctx.globalAlpha = pulse;
-          ctx.fillRect(x - 1.5, baseY - barH, 3.2, barH);
-        } else if (p >= 0.03) {
-          ctx.fillStyle = "#F5C518";
-          ctx.globalAlpha = 0.9;
-          ctx.fillRect(x - 1, baseY - barH, 2.2, barH);
-        } else if (p >= 0.0025) {
-          ctx.fillStyle = "#2450D6";
-          ctx.globalAlpha = 0.78;
-          ctx.fillRect(x - 0.8, baseY - barH, 1.6, barH);
-        } else {
-          ctx.fillStyle = "rgba(196, 196, 204, 0.28)";
-          ctx.globalAlpha = 1;
-          ctx.fillRect(x - 0.5, baseY - barH, 1, barH);
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // Label the two highest-probability turns from this mission's Snap posterior
-      const [top1, top2] = snap.turn_localization_top_k;
-      const peakTurn = top1 ? Number(top1.record_id.split("-")[1]) - 1 : 0;
-      const peakX = padX + (peakTurn / (totalTurns - 1)) * plotW;
-      ctx.font = '500 12px "Roboto Mono", monospace';
-      ctx.fillStyle = "#F5F5F2";
-      const labelText = [top1, top2]
-        .filter(Boolean)
-        .map((t) => `${turnRef(t.record_id)} · ${(t.probability * 100).toFixed(1)}%`)
-        .join("  |  ");
-      const textW = ctx.measureText(labelText).width;
-      ctx.fillText(labelText, Math.max(padX, Math.min(width - padX - textW, peakX - textW + 14)), 16);
-
-      // Axis turn ticks
-      ctx.fillStyle = "#8E8E98";
-      ctx.font = '400 11.5px "Roboto Mono", monospace';
-      [0, 45, 90, 135, 178].forEach((tick) => {
-        const tx = padX + (tick / (totalTurns - 1)) * plotW;
-        ctx.fillText(`T${tick}`, Math.min(width - 42, tx - 6), height - 5);
-      });
-
-      // Scrubbing crosshair
-      const hover = pointerWaveRef.current;
-      if (hover) {
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(hover.x, 20);
-        ctx.lineTo(hover.x, baseY);
-        ctx.stroke();
-      }
-
-      rafId = requestAnimationFrame(renderWave);
-    };
-
-    rafId = requestAnimationFrame(renderWave);
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-    };
-  }, [turnSeries]);
-
   const handleOpticalMove = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {
       const rect = e.currentTarget.getBoundingClientRect();
@@ -694,38 +511,6 @@ export function SparseOpticalField({
       onSelectRecord(loupeInfo.nearestRecord);
     }
   }, [loupeInfo, onSelectRecord]);
-
-  const handleWaveMove = useCallback(
-    (e: React.MouseEvent<HTMLCanvasElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const padX = 24;
-      const plotW = Math.max(1, rect.width - padX * 2);
-      const frac = Math.min(1, Math.max(0, (x - padX) / plotW));
-      const turn = Math.round(frac * (turnSeries.totalTurns - 1));
-      const prob = turnSeries.probs[turn] ?? 0;
-      const info = turnSeries.meta.get(turn);
-
-      pointerWaveRef.current = { x, turn, prob };
-      setWaveHover({
-        turn,
-        prob,
-        recordId: info?.recordId ?? null,
-        sourcePath: info?.sourcePath ?? null,
-      });
-      soundEngine.playLoupeTick(Math.min(1, prob * 1.6));
-    },
-    [turnSeries],
-  );
-
-  const handleWaveClick = useCallback(() => {
-    if (waveHover?.recordId) {
-      onSelectRecord(waveHover.recordId);
-    } else {
-      // Jump straight to top Snap spike (L3-0159) if user clicks near it
-      onSelectRecord(snap.turn_localization_top_k[0]?.record_id ?? "L3-0159");
-    }
-  }, [onSelectRecord, snap.turn_localization_top_k, waveHover]);
 
   const handlePhysicsSwitch = (nextMode: RetrievalOverlayMode) => {
     onPhysicsModeChange(nextMode);
@@ -860,52 +645,7 @@ export function SparseOpticalField({
           />
         </div>
 
-        {/* Lower Track: Live Snap 1.3 179-Turn Posterior Probability Waveform Ridge */}
-        <div className="mt-6 border-t border-[var(--stage-rule)] pt-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h3 className="text-[15px] font-semibold text-[var(--stage-ink)]">
-                Snap 1.3 Turn-Localization Waveform
-              </h3>
-              <span className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
-                179 uncompacted turns · {snap.input_tokens.toLocaleString()} tok in{" "}
-                {(snap.latency_ms / 1000).toFixed(2)}s · $0 output · 85.7% mass on Turns 158–159
-              </span>
-            </div>
-
-            <div className="font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
-              {waveHover ? (
-                <span>
-                  Turn {waveHover.turn} · posterior{" "}
-                  <strong className="text-white">{(waveHover.prob * 100).toFixed(2)}%</strong>
-                  {waveHover.recordId ? (
-                    <span className="ml-2 text-[var(--subq-vermilion)]">
-                      [{waveHover.recordId} — click to open]
-                    </span>
-                  ) : null}
-                </span>
-              ) : (
-                <span className="text-[var(--stage-ink-muted)]">
-                  Scrub waveform to inspect posterior peaks
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-3 overflow-hidden rounded-[2px] border border-[var(--stage-rule)]">
-            <canvas
-              ref={waveformCanvasRef}
-              onMouseMove={handleWaveMove}
-              onMouseLeave={() => {
-                pointerWaveRef.current = null;
-                setWaveHover(null);
-              }}
-              onClick={handleWaveClick}
-              className="block h-[126px] w-full cursor-crosshair"
-              aria-label="Snap 1.3 179-turn posterior probability waveform"
-            />
-          </div>
-        </div>
+        <SnapWaveform snap={snap} onSelectRecord={onSelectRecord} />
       </div>
     </motion.section>
   );
