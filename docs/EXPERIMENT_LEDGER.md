@@ -99,3 +99,29 @@ These are unchanged across all part-2 calls, and every checkpoint records them:
 - **Lane B's window fallback** is `7a1d5dd`. It replaces `cc55145`, which also flagged the 16 over-window re-runs; `7a1d5dd` limits the flag to cells whose rejected request was uncut. It was merged as `55e26a1` before any fallback call. `make verify` passed on the clean tree. The only failure was the claims check, which reads the `eval_results.json` the running evals rewrite. `prompts/v2.json` is unchanged.
 - **Request identity:** Lane A re-rendered all 65 prereg3-E9 requests at `55e26a1`, and all 65 match `3aab94b`. Lane B reports 348 of 348 first requests identical across prereg1, prereg2 and prereg3-E9. Over-phase cells that ran after the merge therefore sent the same requests.
 - **Phase under** (window fallback on the 5 under-window bundles) starts at the commit that adds this note.
+
+### Circuit breaker for prereg2 and prereg3 (armed Dec 12, 2026 UTC)
+
+[`scripts/circuit_breaker.sh`](../scripts/circuit_breaker.sh) watches `prereg2-E6`, `prereg2-E4b`, `prereg2-E8` and `prereg3-E9`. It counts only attempts that finish after it is armed. Earlier errors, including the declared ones in the amendments, don't count.
+
+**When it trips.** In any one run, either of these stops that family (prereg2 or prereg3):
+- failures that are not infrastructure errors reach more than 5 distinct cells, or
+- 3 such failures come in a row: consecutive finished attempts, ordered by finish time. An ok attempt breaks the streak. An infrastructure error neither counts nor breaks it.
+
+Infrastructure errors are classified as in the amendments, including the DNS string.
+
+**What a trip does.**
+1. Kills that family's chain scripts, so no new call starts.
+2. Pauses (SIGSTOP) its running `remand eval` processes, so nothing in flight is lost.
+3. Writes `data/raw/runs/BREAKER_<family>.tripped`.
+4. Appends a line here.
+
+A person then decides whether to resume or end the run. `NEXT.sh` won't relaunch or resume a family whose breaker has tripped.
+
+### E9 chain v2 and the DNS filter (PREREG part 3 amendment 2)
+
+E9's infrastructure filter now matches the DNS failure string ([amendment 2](../experiments/PREREG_part3_amendment2.md)). `scripts/run_prereg3.sh` v2 took over from the running pass 1 without re-running it. It retries only infrastructure errors, leaves Snap's over-limit cells to amendment 1's runner, and lists every other failure for review.
+
+### `e6_apiron_8` C_L234 r1
+
+Savant returned HTTP 200 and stopped at its 32,768-token output cap (`completion_tokens` = 32,768). The JSON verdict was cut off: `JSONDecodeError: Unterminated string starting at: line 2622 column 7 (char 76806)`. It is an error on a returned response, so it is final and not retried ([part 2 amendment 1](../experiments/PREREG_part2_amendment1.md)). Under PREREG part 2's scoring rule it counts neither as correct nor toward n. It is reported per cell, tagged `output_cap_truncation`. It has no confidence, so it cannot enter the calibration reliability table.
