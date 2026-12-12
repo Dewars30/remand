@@ -1,7 +1,9 @@
 """Read eval_results.json (v2) and write the site's analysis figures as JSON + PNG. No API calls.
 
 Outputs (one JSON and one PNG each, plus index.json with SHA-256 of every file):
-  scorecard        accuracy (Wilson 95% CI), false SHIP/HOLD, abstain, Brier, cost per arm
+  scorecard        accuracy (Wilson 95% CI), false SHIP/HOLD, abstain, Brier, cost per arm, and
+                   errors per arm: n scored, failed cells by tag, attempts (PREREG part 2 line 148:
+                   errors count neither as correct nor toward n, so accuracy = k_correct / n_scored)
   layer_ablation   accuracy of the single-pass Savant arms by layers present
   context_length   accuracy against mean input tokens seen, one point per arm
   reliability      confidence bins vs empirical accuracy, one panel per arm
@@ -30,8 +32,11 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
-ANALYSIS_VERSION = "1"
+from remand.eval.errors import cell_table, errors_text, with_derived_tags  # noqa: E402
+
+ANALYSIS_VERSION = "2"
 
 # docs/DESIGN_SPEC.md paper tokens. One highlighted arm (cobalt) against ink-gray context; every
 # mark is direct-labeled, so identity never rests on color alone.
@@ -121,6 +126,31 @@ def load_runs(results: dict[str, Any], run_id: str | None = None) -> list[Run]:
     return runs
 
 
+def load_attempts(results: dict[str, Any], run_id: str | None = None) -> dict[str, list[dict]]:
+    """Every attempt (ok, error, aborted) per arm, under the same filter as `load_runs`."""
+    prompts = results.get("prompts") or {}
+    out: dict[str, list[dict[str, Any]]] = {}
+    for mission in results.get("missions", {}).values():
+        if mission.get("status") != "active" or mission.get("perturbation"):
+            continue
+        for arm, arm_result in mission.get("arms", {}).items():
+            want = _effective_sha(prompts, arm)
+            for r in arm_result.get("runs", []):
+                if r.get("prompt_bundle_sha256") != want:
+                    continue
+                if run_id and r["run_id"] != run_id:
+                    continue
+                out.setdefault(arm, []).append(r)
+    return dict(sorted(out.items()))
+
+
+def error_rows(
+    attempts: dict[str, list[dict[str, Any]]], tags: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
+    """Per arm: cells, n_scored, failed_cells {tag: n}, attempts, attempt_errors {tag: n}."""
+    return {arm: cell_table(rs, with_derived_tags(rs, tags)) for arm, rs in attempts.items()}
+
+
 def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
     if n == 0:
         return (0.0, 0.0)
@@ -149,31 +179,60 @@ def _display(arm: str, exploratory: frozenset[str]) -> str:
     return f"{arm}*" if arm in exploratory else arm
 
 
-def scorecard(runs: list[Run], exploratory: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+def scorecard(
+    runs: list[Run],
+    exploratory: frozenset[str] = frozenset(),
+    errors: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """One row per arm. With `errors` (from `error_rows`), each row also reports n_scored,
+    failed cells by tag and attempts, and an arm whose cells all failed gets a row with
+    accuracy None. Accuracy is k_correct / n_scored: errors count neither way."""
+    by_arm = _by_arm(runs)
+    errors = errors or {}
     rows = []
-    for arm, rs in _by_arm(runs).items():
+    for arm in sorted(set(by_arm) | set(errors)):
+        rs = by_arm.get(arm, [])
+        err = errors.get(arm)
+        if err is not None and err["n_scored"] != len(rs):
+            raise ValueError(
+                f"{arm}: {len(rs)} scored runs but {err['n_scored']} cells with an ok attempt"
+            )
         k = sum(r.correct for r in rs)
         lo, hi = wilson(k, len(rs))
-        rows.append(
-            {
-                "arm": arm,
-                "label": _display(arm, exploratory),
-                "exploratory": arm in exploratory,
-                "n": len(rs),
-                "missions": sorted({r.mission_id for r in rs}),
-                "k_correct": k,
-                "accuracy": round(k / len(rs), 4),
-                "accuracy_ci95": [lo, hi],
-                "false_ship": sum(r.verdict == "SHIP" and r.truth == "HOLD" for r in rs),
-                "false_hold": sum(r.verdict == "HOLD" and r.truth == "SHIP" for r in rs),
-                "abstain": sum(r.verdict == "ABSTAIN" for r in rs),
-                "brier": brier(rs),
-                "mean_confidence": round(sum(r.confidence for r in rs) / len(rs), 4),
-                "mean_input_tokens": round(sum(r.input_tokens for r in rs) / len(rs)),
-                "mean_cost_usd": round(sum(r.cost_usd for r in rs) / len(rs), 6),
-            }
-        )
-    rows.sort(key=lambda row: (-row["accuracy"], row["arm"]))
+        n = len(rs)
+        row: dict[str, Any] = {
+            "arm": arm,
+            "label": _display(arm, exploratory),
+            "exploratory": arm in exploratory,
+            "n": n,
+            "missions": sorted({r.mission_id for r in rs}),
+            "k_correct": k,
+            "accuracy": round(k / n, 4) if n else None,
+            "accuracy_ci95": [lo, hi] if n else None,
+            "false_ship": sum(r.verdict == "SHIP" and r.truth == "HOLD" for r in rs),
+            "false_hold": sum(r.verdict == "HOLD" and r.truth == "SHIP" for r in rs),
+            "abstain": sum(r.verdict == "ABSTAIN" for r in rs),
+            "brier": brier(rs),
+            "mean_confidence": round(sum(r.confidence for r in rs) / n, 4) if n else None,
+            "mean_input_tokens": round(sum(r.input_tokens for r in rs) / n) if n else None,
+            "mean_cost_usd": round(sum(r.cost_usd for r in rs) / n, 6) if n else None,
+        }
+        if err is not None:
+            row.update(
+                {
+                    "cells": err["cells"],
+                    "n_scored": err["n_scored"],
+                    "errors": sum(err["failed_cells"].values()),
+                    "failed_cells": err["failed_cells"],
+                    "attempts": err["attempts"],
+                    "attempt_errors": err["attempt_errors"],
+                    "accuracy_denominator": "n_scored",
+                }
+            )
+        rows.append(row)
+    rows.sort(
+        key=lambda row: (-(row["accuracy"] if row["accuracy"] is not None else -1), row["arm"])
+    )
     return rows
 
 
@@ -206,6 +265,7 @@ def context_length(card: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "n": row["n"],
         }
         for row in card
+        if row["n"]
     ]
     return sorted(rows, key=lambda r: (r["mean_input_tokens"], r["arm"]))
 
@@ -306,31 +366,71 @@ def _save(fig: Any, path: Path) -> None:
     plt.close(fig)
 
 
+# n scored, attempts, errors (failed cells, by tag): x in axes fractions, right of the bars.
+ERROR_COLUMNS = (
+    ("n scored", 1.04, lambda row: str(row["n_scored"])),
+    ("attempts", 1.2, lambda row: str(row["attempts"])),
+    ("errors (failed cells, by tag)", 1.36, lambda row: errors_text(row)),
+)
+
+
 def _accuracy_bars(
     rows: list[dict[str, Any]], label_key: str, title: str, subtitle: str, path: Path
 ) -> None:
     if any(row["exploratory"] for row in rows):
         subtitle = f"{subtitle}   {EXPLORATORY_NOTE}"
-    fig, ax = _figure(8, 0.55 * max(3, len(rows)) + 1.4, title, subtitle)
-    fig.subplots_adjust(left=0.2, right=0.95, top=0.84, bottom=0.12)
+    with_errors = any("n_scored" in row for row in rows)
+    width = 13 if with_errors else 8
+    fig, ax = _figure(width, 0.55 * max(3, len(rows)) + 1.4, title, subtitle)
+    fig.subplots_adjust(
+        left=0.2 * 8 / width, right=0.5 if with_errors else 0.95, top=0.84, bottom=0.12
+    )
     rows = list(reversed(rows))
     ys = range(len(rows))
+    column = blended_transform_factory(ax.transAxes, ax.transData)
     for y, row in zip(ys, rows, strict=True):
-        lo, hi = row["accuracy_ci95"]
-        ax.barh(y, row["accuracy"], height=0.5, color=_color(row["arm"]))
-        ax.plot([lo, hi], [y, y], color=INK, linewidth=1.2)
-        ax.text(
-            max(row["accuracy"], hi) + 0.02,
-            y,
-            f"{row['accuracy']:.0%}  (n={row['n']})",
-            va="center",
-            fontsize=8.5,
-            color=INK_2,
-        )
+        if row["accuracy"] is None:
+            ax.text(0.02, y, "no scored cells", va="center", fontsize=8.5, color=MUTED)
+        else:
+            lo, hi = row["accuracy_ci95"]
+            ax.barh(y, row["accuracy"], height=0.5, color=_color(row["arm"]))
+            ax.plot([lo, hi], [y, y], color=INK, linewidth=1.2)
+            ax.text(
+                max(row["accuracy"], hi) + 0.02,
+                y,
+                f"{row['accuracy']:.0%}"
+                if with_errors
+                else f"{row['accuracy']:.0%}  (n={row['n']})",
+                va="center",
+                fontsize=8.5,
+                color=INK_2,
+            )
+        if "n_scored" in row:
+            for _, x, cell in ERROR_COLUMNS:
+                ax.text(x, y, cell(row), transform=column, va="center", fontsize=8.5, color=INK_2)
+    if with_errors:
+        for header, x, _ in ERROR_COLUMNS:
+            ax.text(
+                x,
+                len(rows) - 0.4,
+                header,
+                transform=column,
+                va="bottom",
+                fontsize=8.5,
+                color=INK,
+                fontweight="bold",
+            )
     ax.set_yticks(list(ys), [row[label_key] for row in rows])
-    ax.set_xlim(0, 1.3)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_xlim(0, 1.15 if with_errors else 1.3)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0%", "25%", "50%", "75%", "100%"])
-    ax.set_xlabel("verdict accuracy (bar) with Wilson 95% interval (line)", fontsize=9, color=INK_2)
+    ax.set_xlabel(
+        "verdict accuracy on n scored (bar) with Wilson 95% interval (line)"
+        if with_errors
+        else "verdict accuracy (bar) with Wilson 95% interval (line)",
+        fontsize=9,
+        color=INK_2,
+    )
     ax.grid(axis="y", visible=False)
     _save(fig, path)
 
@@ -545,9 +645,15 @@ def analyze(
     *,
     run_id: str | None = None,
     exploratory: Iterable[str] | None = None,
+    error_tags_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Write every figure. `exploratory` defaults to the results file's derived arms."""
+    """Write every figure. `exploratory` defaults to the results file's derived arms;
+    `error_tags_path` to error_tags.json beside the results file (failed attempts with no tag
+    there count as `untagged`)."""
     raw = results_path.read_bytes()
+    tags_path = error_tags_path or results_path.parent / "error_tags.json"
+    tags_raw = tags_path.read_bytes() if tags_path.exists() else b""
+    tags = json.loads(tags_raw).get("attempts", {}) if tags_raw else {}
     results = json.loads(raw)
     runs = load_runs(results, run_id)
     if not runs:
@@ -557,7 +663,7 @@ def analyze(
         if exploratory is not None
         else ((results.get("prompts") or {}).get("derived") or {})
     )
-    card = scorecard(runs, explo)
+    card = scorecard(runs, explo, error_rows(load_attempts(results, run_id), tags))
     rel = reliability(runs)
     figures: dict[str, Any] = {
         "scorecard": card,
@@ -570,6 +676,7 @@ def analyze(
         "brier": [
             {"arm": r["arm"], "exploratory": r["exploratory"], "n": r["n"], "brier": r["brier"]}
             for r in card
+            if r["n"]
         ],
         "risk_coverage": risk_coverage(runs),
     }
@@ -581,6 +688,8 @@ def analyze(
         "run_id": run_id,
         "exploratory_arms": sorted(explo),
         "n_runs": len(runs),
+        "error_tags": tags_path.name if tags_raw else None,
+        "error_tags_sha256": hashlib.sha256(tags_raw).hexdigest() if tags_raw else None,
         "analysis_version": ANALYSIS_VERSION,
     }
     for name, data in figures.items():
@@ -591,7 +700,8 @@ def analyze(
         card,
         "label",
         "Scorecard",
-        "Verdict accuracy per arm, pooled over active missions",
+        "Verdict accuracy per arm, pooled over active missions; errors count neither as "
+        "correct nor toward n (PREREG part 2)",
         out_dir / "scorecard.png",
     )
     ablation = figures["layer_ablation"]
