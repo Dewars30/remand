@@ -3,7 +3,7 @@ import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
 import type { EvalView, MissionId } from "../types/mission";
-import { claims } from "../lib/claims";
+import { claims, overlayArms } from "../lib/claims";
 
 interface EvalStageProps {
   evalResults: EvalView;
@@ -23,6 +23,8 @@ const ACTION_SNIPPET = `- uses: Dewars30/remand@main
 
 export function EvalStage({ evalResults, onSelectMission, missionIds }: EvalStageProps) {
   const [copiedId, setCopiedId] = useState<"cli" | "action" | null>(null);
+  const arms = overlayArms(evalResults.arms);
+  const comparisons = claims.regime_map;
   const registered = claims.prereg_missions.filter(id => !claims.retired_missions.includes(id));
   const handleCopy = async (id: "cli" | "action", text: string, label: string) => {
     try {
@@ -60,6 +62,26 @@ export function EvalStage({ evalResults, onSelectMission, missionIds }: EvalStag
 
       <section className="mt-10 border-t border-[var(--paper-rule)] pt-8">
         <h2 className="text-[18px] font-semibold">Pre-registered runs</h2>
+        {comparisons?.length ? (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
+              <thead><tr>
+                <th className="p-2">Evidence</th>
+                <th className="p-2">{arms.find(arm => arm.mode === "none")?.label}</th>
+                <th className="p-2">{arms.find(arm => arm.mode === "b1_agent")?.label}</th>
+                <th className="p-2">Other arms</th>
+              </tr></thead>
+              <tbody>{comparisons.map(row => (
+                <tr key={row.regime} className="border-t border-[var(--paper-rule)] align-top">
+                  <th className="p-2">{row.regime}<p className="font-normal">{row.evidence}</p></th>
+                  <td className="p-2">{row.C}</td>
+                  <td className="p-2">{row.B1}</td>
+                  <td className="p-2">{row.others}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : null}
         <a href="/eval_results.json" className="mt-2 inline-block text-[var(--subq-cobalt)] underline">Open evaluation results (JSON)</a>
         <details className="mt-4">
           <summary className="cursor-pointer font-semibold">Missions and arms</summary>

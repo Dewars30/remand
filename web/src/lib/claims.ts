@@ -1,11 +1,12 @@
 import generated from "../claims.generated.json";
 import type { RetrievalOverlayMode } from "../types/mission";
 
-interface PublishedCopy {
+interface PublishedClaims {
+  regime_map?: { regime: string; evidence: string; C: string; B1: string; others: string }[];
   headline?: string | { lede: string; text: string };
 }
 
-export const claims: typeof generated & PublishedCopy = generated;
+export const claims: typeof generated & PublishedClaims = generated;
 
 export const percentage = (value: number) =>
   value.toLocaleString("en-US", { style: "percent", maximumFractionDigits: 2 });
