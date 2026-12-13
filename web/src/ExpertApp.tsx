@@ -262,8 +262,8 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
                     onClick={() => handleSwitchView(tabId)}
                     className={
                       active
-                        ? "cursor-pointer rounded-[2px] bg-[var(--paper-surface)] px-3 py-1.5 text-[14px] font-semibold text-[var(--paper-ink)]"
-                        : "cursor-pointer rounded-[2px] px-3 py-1.5 text-[14px] font-medium text-[var(--paper-ink-secondary)] transition-colors hover:text-[var(--paper-ink)]"
+                        ? "cursor-pointer rounded-[2px] bg-[var(--paper-surface)] px-3 py-1.5 text-[14px] font-semibold whitespace-nowrap text-[var(--paper-ink)]"
+                        : "cursor-pointer rounded-[2px] px-3 py-1.5 text-[14px] font-medium whitespace-nowrap text-[var(--paper-ink-secondary)] transition-colors hover:text-[var(--paper-ink)]"
                     }
                   >
                     {label}
@@ -276,7 +276,7 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
           <div className="flex items-center gap-2">
             <a
               href="#/"
-              className="hidden rounded-[2px] px-2.5 py-1.5 text-[13.5px] font-medium text-[var(--paper-ink-secondary)] hover:text-[var(--paper-ink)] sm:inline"
+              className="hidden rounded-[2px] px-2.5 py-1.5 text-[13.5px] font-medium whitespace-nowrap text-[var(--paper-ink-secondary)] hover:text-[var(--paper-ink)] xl:inline"
             >
               Play the game
             </a>
@@ -310,7 +310,7 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
               type="button"
               onClick={() => setLiveModalOpen(true)}
               aria-label={`Run a live Snap 1.3 probe on the ${currentMissionId} handoff with your own key`}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[var(--paper-ink)] px-3.5 py-1.5 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[var(--paper-ink)] px-3.5 py-1.5 text-[13.5px] font-semibold whitespace-nowrap text-white transition-opacity hover:opacity-90"
             >
               <KeyRound className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Probe this handoff live</span>

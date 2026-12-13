@@ -28,14 +28,15 @@ export function GlossaryButton({ tone = "paper" }: { tone?: "paper" | "stage" })
       <Dialog.Trigger asChild>
         <button
           type="button"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-[13.5px] font-medium ${
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-[13.5px] font-medium whitespace-nowrap ${
             tone === "paper"
               ? "border-[var(--paper-rule-strong)] bg-white text-[var(--paper-ink-secondary)] hover:text-[var(--paper-ink)]"
               : "border-[var(--stage-rule-strong)] text-[var(--stage-ink-secondary)] hover:text-[var(--stage-ink)]"
           }`}
         >
           <BookOpen className="h-3.5 w-3.5" />
-          What do these words mean?
+          <span className="hidden xl:inline">What do these words mean?</span>
+          <span className="xl:hidden">Glossary</span>
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
