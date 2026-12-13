@@ -165,7 +165,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
             </div>
           );
         })}
-        {replay ? (
+        {live ? null : replay ? (
           <div>
             <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
               Docker replay · receipt records durations, not timestamps, so it is not on the clock above

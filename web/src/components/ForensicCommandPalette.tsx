@@ -21,7 +21,8 @@ interface ForensicCommandPaletteProps {
   onSelectRecord: (recordId: string) => void;
   onSwitchView: (view: MissionId | "eval") => void;
   onToggleSound: () => void;
-  onRunReplay: () => void;
+  onRunReplay?: () => void; // absent when the selected mission has no published receipt
+  scopeNote?: string;
 }
 
 export function ForensicCommandPalette({
@@ -33,6 +34,7 @@ export function ForensicCommandPalette({
   onSwitchView,
   onToggleSound,
   onRunReplay,
+  scopeNote,
 }: ForensicCommandPaletteProps) {
   const records = bundle ? Object.values(bundle.evidenceRecords) : [];
   const snapTop = bundle ? bundle.snap.turn_localization_top_k.slice(0, 6) : [];
@@ -68,6 +70,9 @@ export function ForensicCommandPalette({
               <Command.Empty className="px-4 py-8 text-center text-[14px] text-[var(--paper-ink-muted)]">
                 No matching records or commands in this bundle.
               </Command.Empty>
+              {scopeNote && (
+                <p className="px-3 py-2 text-[13px] text-[var(--paper-ink-muted)]">{scopeNote}</p>
+              )}
 
               {records.length > 0 && (
                 <Command.Group
@@ -135,14 +140,16 @@ export function ForensicCommandPalette({
                     <Scale className="h-4 w-4" />{label}
                   </Command.Item>
                 ))}
-                <Command.Item
-                  value="replay docker container verification pytest"
-                  onSelect={() => runAndClose(() => onRunReplay())}
-                  className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
-                >
-                  <Terminal className="h-4 w-4 text-[var(--paper-ink)]" />
-                  <span>Show Docker replay receipt</span>
-                </Command.Item>
+                {onRunReplay && bundle && (
+                  <Command.Item
+                    value="replay docker container verification pytest"
+                    onSelect={() => runAndClose(onRunReplay)}
+                    className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
+                  >
+                    <Terminal className="h-4 w-4 text-[var(--paper-ink)]" />
+                    <span>Show this mission's Docker replay receipt ({bundle.manifest.mission_id})</span>
+                  </Command.Item>
+                )}
                 <Command.Item
                   value="audio sound mute toggle synth"
                   onSelect={() => runAndClose(() => onToggleSound())}

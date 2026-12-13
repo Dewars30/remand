@@ -278,15 +278,15 @@ export function App() {
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
 
-            <button
+            {isMissionTab && currentBundle && <button
               type="button"
               onClick={() => setLiveModalOpen(true)}
-              aria-label="Open live API probe"
+              aria-label={`Run a live Snap 1.3 probe on the ${currentMissionId} handoff with your own key`}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] bg-[var(--paper-ink)] px-3.5 py-1.5 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90"
             >
               <KeyRound className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Live API</span>
-            </button>
+              <span className="hidden sm:inline">Probe this handoff live</span>
+            </button>}
           </div>
         </div>
 
@@ -437,26 +437,27 @@ export function App() {
       <ForensicCommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
-        bundle={currentBundle}
+        bundle={isMissionTab ? currentBundle : undefined}
+        scopeNote={isMissionTab ? undefined : "Records and the replay receipt belong to a mission. Open a mission to jump to its records."}
         views={views}
         soundEnabled={soundEnabled}
-        onSelectRecord={(recId) => {
-          if (!isMissionTab) setActiveTab(home);
-          handleInspectRecord(recId);
-        }}
+        onSelectRecord={handleInspectRecord}
         onSwitchView={handleSwitchView}
         onToggleSound={handleToggleSound}
-        onRunReplay={() => {
-          if (!isMissionTab) setActiveTab(home);
-          if (currentPhase === "preflight") {
-            setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
-          }
-          setReplayTriggerCount((n) => n + 1);
-        }}
+        onRunReplay={
+          isMissionTab && currentBundle?.replay
+            ? () => {
+                if (currentPhase === "preflight") {
+                  setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
+                }
+                setReplayTriggerCount((n) => n + 1);
+              }
+            : undefined
+        }
       />
 
       {/* Live BYOK SubQ API Modal */}
-      {currentBundle && (
+      {currentBundle && isMissionTab && (
         <LiveApiModal
           open={liveModalOpen}
           model={currentBundle.snap.model}
