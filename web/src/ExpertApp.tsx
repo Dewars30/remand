@@ -132,7 +132,7 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
   }, [initialView]);
   const [missions, setMissions] = useState<Partial<Record<MissionId, MissionBundle>>>({});
   const [evalResults, setEvalResults] = useState<EvalView | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [phaseByMission, setPhaseByMission] = useState<Record<MissionId, SimulatorPhase>>({});
   const [rulingByMission, setRulingByMission] = useState<
@@ -147,34 +147,64 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [replayTriggerCount, setReplayTriggerCount] = useState(0);
 
-  useEffect(() => {
-    let alive = true;
-    Promise.all([
-      Promise.all(playable.map(loadMissionBundle)),
-      fetchJson<EvalResultsV1 | EvalResultsV2>("/eval_results.json"),
-      loadIndex(),
-    ])
-      .then(([bundles, ev, traces]) => {
-        if (!alive) return;
-        setMissions(Object.fromEntries(bundles.map(bundle => [bundle.manifest.mission_id, bundle])));
-        setEvalResults(toEvalView(ev));
-        setTraceIndex(traces);
-      })
-      .catch((err: unknown) => {
-        if (!alive) return;
-        setLoadError(err instanceof Error ? err.message : String(err));
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
   const isMissionTab =
     activeTab !== "eval" && activeTab !== "runs" && activeTab !== "how" && activeTab !== "unavailable";
   const currentMissionId: MissionId = isMissionTab ? activeTab : home;
   const currentBundle = missions[currentMissionId];
   const currentPhase = phaseByMission[currentMissionId] ?? "preflight";
   const currentRuling = rulingByMission[currentMissionId];
+
+  // Each resource loads on its own, only for the view that needs it, so a slow or failed
+  // ledger never blocks a mission and one failed mission never hides another.
+  const needsLedger = activeTab === "eval" || activeTab === "runs" || isMissionTab;
+  const needsIndex = activeTab === "runs" || isMissionTab;
+  const fail = useCallback(
+    (key: string) => (err: unknown) =>
+      setErrors(prev => ({ ...prev, [key]: err instanceof Error ? err.message : String(err) })),
+    [],
+  );
+  useEffect(() => {
+    if (!needsLedger || evalResults || errors.ledger) return;
+    let alive = true;
+    fetchJson<EvalResultsV1 | EvalResultsV2>("/eval_results.json").then(
+      ev => alive && setEvalResults(toEvalView(ev)),
+      e => alive && fail("ledger")(e),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [needsLedger, evalResults, errors.ledger, fail]);
+  useEffect(() => {
+    if (!needsIndex || traceIndex || errors.index) return;
+    let alive = true;
+    loadIndex().then(
+      t => alive && setTraceIndex(t),
+      e => alive && fail("index")(e),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [needsIndex, traceIndex, errors.index, fail]);
+  useEffect(() => {
+    if (!isMissionTab || missions[currentMissionId] || errors[`mission:${currentMissionId}`]) return;
+    let alive = true;
+    loadMissionBundle(currentMissionId).then(
+      b => alive && setMissions(prev => ({ ...prev, [currentMissionId]: b })),
+      e => alive && fail(`mission:${currentMissionId}`)(e),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [isMissionTab, currentMissionId, missions, errors, fail]);
+  const viewError =
+    (activeTab === "eval" && errors.ledger) ||
+    (activeTab === "runs" && errors.index) ||
+    (isMissionTab && (errors[`mission:${currentMissionId}`] || errors.index)) ||
+    null;
+  const viewLoading =
+    (activeTab === "eval" && !evalResults) ||
+    (activeTab === "runs" && !traceIndex) ||
+    (isMissionTab && !currentBundle);
 
   const handleRule = useCallback(
     (choice: "SHIP" | "HOLD") => {
@@ -372,15 +402,15 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
       </header>
 
       <main>
-        {loadError && (
+        {viewError && (
           <div className="mx-auto my-8 max-w-[1280px] px-6 sm:px-10">
             <div className="rounded-[2px] border border-[var(--subq-vermilion)] bg-[var(--subq-vermilion-soft)] p-5 font-mono-tabular text-[14px] text-[var(--subq-vermilion)]">
-              Failed to load verified provenance artifacts: {loadError}
+              Failed to load verified provenance artifacts: {viewError}
             </div>
           </div>
         )}
 
-        {!evalResults && !loadError && activeTab !== "how" && activeTab !== "unavailable" && (
+        {viewLoading && !viewError && (
           <div className="mx-auto max-w-[1280px] px-6 py-24 sm:px-10">
             <p className="font-mono-tabular text-[14px] text-[var(--paper-ink-muted)]">
               Loading provenance artifacts…
