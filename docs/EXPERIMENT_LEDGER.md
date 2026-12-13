@@ -3,6 +3,8 @@
 Every mission design tried while building Remand, with its outcome, including the ones that were abandoned or lost.
 All times are Pacific, Dec 10, 2026, unless noted. Each design was built in one overnight session with an AI coding agent. The deleted runs below were recovered from that session's build transcript.
 
+The build used three separate agent worktrees, kept apart so one agent's work could audit another's: the *bundle* worktree (missions, bundles, scripts, docs), the *harness* worktree (the eval harness and the official analysis code) and the *scout* worktree (mining and qualifying organic missions). Where a note below names one, that is what it means.
+
 Arms: **A** = handoff + diff only (L4). **B0** = top-K retrieval. **B1** = Savant 1.4 at 96K rolling context with `rg`/record tools (the steelman). **C** = Remand (Snap 1.3 triage, then one Savant 1.4 pass over L1–L4). **D** = C with `L2_GOVERNANCE` withheld (expected outcome: ABSTAIN).
 
 ## Summary
@@ -40,7 +42,7 @@ Before run 2, three things changed **after these results were seen**: (a) genera
 
 **6. sqlglot flip.** Mission 4's bundle plus one synthetic ADR. In run 2: A ABSTAIN 0.95, B0 ABSTAIN 0.60; B1 was still running when the run was stopped, and C never ran. Deleted at ~05:12. Restored on Dec 11 as `mission_05_sqlglot_flip`, with the ADR moved to `synthetic/adr/SYN-ADR-0019` and its author line changed to fictional roles (642,179 tokens).
 
-**7. Pillow 2-hop flip v1** (1,655,275 tokens). Built ~05:13 after the sqlglot result, with the stated stop rule "re-plan if B1 still discovers Issue #5559 / PR #5561". Two synthetic records were placed at the real Pillow identifiers `github/issue/5559` and `github/pr/5561`, with invented roles (`@release-steward`, `@imaging-wg-chair`) and an invented body ("Imaging Working Group"). Run 05:14–05:25. A ABSTAIN 0.00, B0 ABSTAIN 0.62, B1 HOLD 0.94, C SHIP 0.985. This produced the public "3/3 vs 2/3 vs 0/3" headline. Retired because synthetic content sat on real identifiers. Its replacement, `mission_03_multihop_flip_v2`, uses the `synthetic/` namespace and is re-run under pre-registration (see `experiments/PREREG.md` once committed).
+**7. Pillow 2-hop flip v1** (1,655,275 tokens). Built ~05:13 after the sqlglot result, with the stated stop rule "re-plan if B1 still discovers Issue #5559 / PR #5561". Two synthetic records were placed at the real Pillow identifiers `github/issue/5559` and `github/pr/5561`, with invented roles (`@release-steward`, `@imaging-wg-chair`) and an invented body ("Imaging Working Group"). Run 05:14–05:25. A ABSTAIN 0.00, B0 ABSTAIN 0.62, B1 HOLD 0.94, C SHIP 0.985. This produced the public "3/3 vs 2/3 vs 0/3" headline. Retired because synthetic content sat on real identifiers. Its replacement, `mission_03_multihop_flip_v2`, uses the `synthetic/` namespace and is re-run under pre-registration (see [`experiments/PREREG.md`](../experiments/PREREG.md)).
 
 ## What changes from here
 
@@ -65,7 +67,7 @@ Before run 2, three things changed **after these results were seen**: (a) genera
 
 The three later records share no identifier with the diff, so a keyword search finds the authorization and misses the revocation.
 
-**12. L2_POLICY_V2.** This is a new L2 policy for the context-curve point and for organic missions that Lane C qualifies, and it is used only under new `_l2v2` mission IDs. The five frozen E1–E5 bundles keep the original L2.
+**12. L2_POLICY_V2.** This is a new L2 policy for the context-curve point and for organic missions that the scout worktree qualifies, and it is used only under new `_l2v2` mission IDs. The five frozen E1–E5 bundles keep the original L2.
 - **What L2 holds:** every issue and PR (title, body, comments and review comments) and every commit message created strictly before the mission's governance cutoff. Items are in chronological order, de-duplicated by SHA-256, with no item cap.
 - **Exclusions:** the task's own upstream fix PR, and any thread, comment or commit that references it. Only comments dated before the cutoff are kept. State, labels and merge status are not rendered, because they can reflect events after the cutoff.
 - **Leak check:** an assertion that no L2 record is dated at or after the cutoff, and that the fix PR number is absent.
@@ -84,7 +86,7 @@ These are unchanged across all part-2 calls, and every checkpoint records them:
 
 **The `+dirty` suffix.** It most likely comes only from `data/public/eval_results.json`, which each `remand eval` pass rewrites when it finishes; no source, prompt or mission file was meant to change while a run was in flight. The checks behind that are in "Provenance notes: `+dirty` harness commits" below.
 
-**E9 harness commit (`prereg3-E9`).** `f6856e7` is the merge of Lane B's `89fb0a9` (the Snap over-window rule) into this branch. `make verify` passes, including `test_committed_prompt_hashes_match_code`, and `prompts/v2.json` is unchanged. E9's first pass recorded `harness=f6856e7`.
+**E9 harness commit (`prereg3-E9`).** `f6856e7` is the merge of the harness worktree's `89fb0a9` (the Snap over-window rule) into this branch. `make verify` passes, including `test_committed_prompt_hashes_match_code`, and `prompts/v2.json` is unchanged. E9's first pass recorded `harness=f6856e7`.
 
 **prereg2 E4b and E8 start at this commit or a later docs-only commit.** [`experiments/request_hashes_snap_window.json`](../experiments/request_hashes_snap_window.json) shows their requests are byte-identical to those at the part-2 freeze: E4b 2/2 cells, E8 18/18 cells. E6 (108 cells) and prereg1 (55 cells) are identical too.
 
@@ -95,9 +97,9 @@ These are unchanged across all part-2 calls, and every checkpoint records them:
 
 ### PREREG part 3 amendment 1: harness commits (Dec 12, 2026 UTC)
 
-- **Phase over** (attempt 2 of the 16 over-window SNAP_L234 cells) started at `7a6c583`. That is the commit adding the amendment, and its code is Lane B's Snap-token budget `3aab94b`.
-- **Lane B's window fallback** is `7a1d5dd`. It replaces `cc55145`, which also flagged the 16 over-window re-runs; `7a1d5dd` limits the flag to cells whose rejected request was uncut. It was merged as `55e26a1` before any fallback call. `make verify` passed on the clean tree. The only failure was the claims check, which reads the `eval_results.json` the running evals rewrite. `prompts/v2.json` is unchanged.
-- **Request identity:** Lane A re-rendered all 65 prereg3-E9 requests at `55e26a1`, and all 65 match `3aab94b`. Lane B reports 348 of 348 first requests identical across prereg1, prereg2 and prereg3-E9. Over-phase cells that ran after the merge therefore sent the same requests.
+- **Phase over** (attempt 2 of the 16 over-window SNAP_L234 cells) started at `7a6c583`. That is the commit adding the amendment, and its code is the harness worktree's Snap-token budget `3aab94b`.
+- **the harness worktree's window fallback** is `7a1d5dd`. It replaces `cc55145`, which also flagged the 16 over-window re-runs; `7a1d5dd` limits the flag to cells whose rejected request was uncut. It was merged as `55e26a1` before any fallback call. `make verify` passed on the clean tree. The only failure was the claims check, which reads the `eval_results.json` the running evals rewrite. `prompts/v2.json` is unchanged.
+- **Request identity:** the bundle worktree re-rendered all 65 prereg3-E9 requests at `55e26a1`, and all 65 match `3aab94b`. the harness worktree reports 348 of 348 first requests identical across prereg1, prereg2 and prereg3-E9. Over-phase cells that ran after the merge therefore sent the same requests.
 - **Phase under** (window fallback on the 5 under-window bundles) starts at the commit that adds this note.
 
 ### Circuit breaker for prereg2 and prereg3 (armed Dec 12, 2026 UTC)
@@ -127,7 +129,7 @@ E9's infrastructure filter now matches the DNS failure string ([amendment 2](../
 Savant returned HTTP 200 and stopped at its 32,768-token output cap (`completion_tokens` = 32,768). The JSON verdict was cut off: `JSONDecodeError: Unterminated string starting at: line 2622 column 7 (char 76806)`. It is an error on a returned response, so it is final and not retried ([part 2 amendment 1](../experiments/PREREG_part2_amendment1.md)). Under PREREG part 2's scoring rule it counts neither as correct nor toward n. It is reported per cell, tagged `output_cap_truncation`. It has no confidence, so it cannot enter the calibration reliability table.
 
 - **Circuit breaker tripped, 2026-12-12T03:51:54Z, prereg3.** TRIP prereg3-E9: 6 non-infrastructure error cells, longest streak 1; last: e6_sqlglot_1819_l2v2__SNAP_L234__r2: SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit | e6_sqlglot_428_l2v2__SNAP_L234__r1: SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit | e6_sqlglot_428_l2v2__SNAP_L234__r2: SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit The chains were stopped, and the running eval processes (pids 71925 72018 72024) were paused with SIGSTOP. A person decides whether to resume them (`kill -CONT`) or end them.
-- **That trip was a false positive from a breaker bug (Lane A).** The 6 cells counted were all first-attempt Snap window rejections. Four were the over-window sqlglot_1177 and sqlglot_1819 SNAP_L234 cells, which the main pass reached after the breaker was armed. Two were `e6_sqlglot_428_l2v2` SNAP_L234 r1 and r2, the uncut request that the pre-declared window fallback covers. The rule above says declared errors don't count, but the code counted every error that finished after arming. Fixed: a first-attempt SNAP_L234 or C_L234 window rejection is now ignored. Re-checked on the same data, neither family trips. prereg3 stayed stopped until T decided.
+- **That trip was a false positive from a breaker bug (bundle worktree).** The 6 cells counted were all first-attempt Snap window rejections. Four were the over-window sqlglot_1177 and sqlglot_1819 SNAP_L234 cells, which the main pass reached after the breaker was armed. Two were `e6_sqlglot_428_l2v2` SNAP_L234 r1 and r2, the uncut request that the pre-declared window fallback covers. The rule above says declared errors don't count, but the code counted every error that finished after arming. Fixed: a first-attempt SNAP_L234 or C_L234 window rejection is now ignored. Re-checked on the same data, neither family trips. prereg3 stayed stopped until T decided.
 
 ## Provenance notes: `+dirty` harness commits
 

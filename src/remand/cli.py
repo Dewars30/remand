@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -117,11 +118,15 @@ def replay(
     ),
 ) -> None:
     """Run deterministic Docker replay from each mission's replay spec; emit SHA-256 receipts."""
-    from remand.replay.runner import run_replay
+    from remand.replay.runner import ReplaySpecError, run_replay
 
     mismatches = 0
     for slug in _mission_list(mission, need_replay=True):
-        receipt, outcomes = run_replay(slug)
+        try:
+            receipt, outcomes = run_replay(slug)
+        except ReplaySpecError as exc:
+            console.print(f"[red]Cannot replay {slug}:[/red] {exc}")
+            raise typer.Exit(code=1) from exc
         console.print(f"\n[bold]{slug}[/bold] (receipt sha256={receipt.receipt_sha256[:16]})")
         for o in outcomes:
             s = o.result
@@ -330,7 +335,7 @@ def writ(
     base: str = typer.Option("HEAD~1", help="Base git ref for provenance cutoff and diff."),
     head: str = typer.Option("HEAD", help="Head git ref to audit."),
     trace: str | None = typer.Option(None, help="Optional JSON agent trajectory trace file."),
-    out: str | None = typer.Option(None, help="Output path for signed decision_ledger.json."),
+    out: str | None = typer.Option(None, help="Output path for decision_ledger.json."),
     config: str | None = typer.Option(None, help="Optional path to `.remand.toml` policy file."),
     pr: str | None = typer.Option(
         None,
@@ -369,8 +374,17 @@ def writ(
         help="Compile L1-L4 bundle, run diff/replay checks, and emit hash ledger without SubQ API.",
     ),
 ) -> None:
-    """Issue a signed Remand Writ (Decision Ledger + Sealed Receipt) for any repo or PR."""
+    """Issue a hash-bound Remand Writ (Decision Ledger + replay receipt) for any repo or PR."""
     from remand.writ import run_writ
+
+    if not dry_run and not os.environ.get("SUBQ_API_KEY", "").strip():
+        console.print(
+            "[red]SUBQ_API_KEY is not set,[/red] so the Snap 1.3 / Savant 1.4 audit cannot run.\n"
+            "Export it (`export SUBQ_API_KEY=...`) or add [bold]--dry-run[/bold], which needs no key and "
+            "still compiles the bundle, runs the diff-integrity checks and the replay command, and "
+            "writes the ledger, Markdown, in-toto and SARIF files."
+        )
+        raise typer.Exit(code=1)
 
     fail_on_list = (
         [x.strip().upper() for x in fail_on.split(",") if x.strip()]

@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
+
+import httpx
 
 from remand.bundle.compiler import (
     collect_l1_repo_items,
@@ -601,17 +604,42 @@ def run_writ(
     if sarif_out is not None:
         _write_json_artifact(sarif_out, build_sarif_report(ledger))
 
-    if write_step_summary:
+    summary_written = False
+
+    def _append_step_summary() -> None:
+        nonlocal summary_written
         summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
-        if summary_path:
+        if summary_path and not summary_written:
             with Path(summary_path).open("a", encoding="utf-8") as fh:
                 fh.write("\n" + markdown_body)
+            summary_written = True
+
+    if write_step_summary:
+        _append_step_summary()
 
     if post_pr_comment and pr_spec and resolved_gh_token:
-        ledger["pr_comment"] = upsert_sticky_pr_comment(
-            pr_spec,
-            markdown_body,
-            token=resolved_gh_token,
-        )
+        try:
+            ledger["pr_comment"] = upsert_sticky_pr_comment(
+                pr_spec,
+                markdown_body,
+                token=resolved_gh_token,
+            )
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code not in (401, 403, 404):
+                raise
+            # Fork PRs and workflows without `pull-requests: write` get a read-only token.
+            # The audit itself succeeded, so degrade to the job summary instead of failing the step.
+            print(
+                f"::warning title=Remand Writ::Could not post the PR comment "
+                f"(HTTP {exc.response.status_code}); the GITHUB_TOKEN has no write access to "
+                "pull requests (fork PR, or the workflow lacks `pull-requests: write`). "
+                "The report is in the job summary and the uploaded artifacts instead.",
+                file=sys.stderr,
+            )
+            ledger["pr_comment"] = {
+                "action": "skipped",
+                "reason": f"http_{exc.response.status_code}_no_pr_write_access",
+            }
+            _append_step_summary()
 
     return ledger

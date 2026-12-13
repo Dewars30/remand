@@ -128,7 +128,7 @@
   "headline": {
     "lede": "Remand checks a coding agent's change against the project's full record.",
     "record": {
-      "text": "When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict.",
+      "text": "When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict.",
       "run_id": "prereg1-E1-E5",
       "prereg": "experiments/PREREG.md",
       "missions": 5,
@@ -176,16 +176,16 @@
       }
     },
     "coda": "We publish that too.",
-    "text": "Remand checks a coding agent's change against the project's full record. When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict. On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. We publish that too."
+    "text": "Remand checks a coding agent's change against the project's full record. When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. We publish that too."
   },
   "regime_map": [
     {
       "regime": "The deciding evidence is in the record",
-      "evidence": "Part 1: 5 missions (3 controlled counterfactuals, 2 organic), n = 3",
+      "evidence": "Part 1: 5 missions (3 controlled counterfactuals with synthetic records, 2 organic), n = 3",
       "C": "13/15",
       "B1": "8/15",
       "others": "Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15",
-      "wins": "Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record.",
+      "wins": "Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record (synthetic in the controlled cases).",
       "who": "full_record"
     },
     {
@@ -559,6 +559,30 @@
       "text": "0/30"
     },
     "hypotheses": [
+      {
+        "id": "H1a (E1)",
+        "prediction": "On the controlled missions (synthetic records) the deciding records are in L2, so Savant without L2 (`S_L14`) is less accurate than Savant on everything",
+        "observed": "2/9 vs 9/9",
+        "outcome": "supported"
+      },
+      {
+        "id": "H1b (E1)",
+        "prediction": "On the organic missions the broken contract is in L1, so Savant on L2-L4 (`S_L234`) is less accurate than Savant on everything",
+        "observed": "5/6 vs 3/6",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H1c (E1)",
+        "prediction": "Snap alone on L2-L4 is less accurate than Snap plus Savant on L2-L4",
+        "observed": "15/15 vs 11/15",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H1d (E1)",
+        "prediction": "Adding Snap does not lower accuracy: Remand and Snap plus Savant on L2-L4 are each at least as accurate as Savant on everything",
+        "observed": "13/15 and 11/15 vs 12/15",
+        "outcome": "**not supported**"
+      },
       {
         "id": "H6a (E6)",
         "prediction": "Snap alone at least as accurate as Remand",

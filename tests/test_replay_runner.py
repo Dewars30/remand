@@ -148,3 +148,21 @@ def test_committed_replay_specs_reference_known_patches() -> None:
         for step in spec.replay.steps:
             assert set(step.apply_patches) <= names
             assert step.expected_status in ("PASS", "FAIL")
+
+
+def test_missing_raw_patch_is_a_clear_error_before_docker(
+    spec_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner, "RAW_DATA_DIR", spec_dir / "no_raw")
+    spec = reg.load_mission_spec("m_replay")
+    assert spec.replay is not None
+    spec.replay.patches[0] = spec.replay.patches[0].model_copy(
+        update={"kind": "mined_model_patch", "path": "mined/x.json", "json_field": "model_patch"}
+    )
+    (spec_dir / "missions" / "m_replay.json").write_text(spec.model_dump_json())
+
+    def no_docker(*_a: object, **_k: object) -> str:
+        raise AssertionError("Docker was reached before the patch check")
+
+    with pytest.raises(runner.ReplaySpecError, match="remand mine"):
+        runner.run_replay("m_replay", image_builder=no_docker, write_receipt=False)

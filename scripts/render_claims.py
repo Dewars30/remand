@@ -2,9 +2,9 @@
 
 Sources: data/public/eval_results.json, data/public/missions/*/{manifest,handoff,snap,
 replay_receipt,cross_exam}.json, and the official pre-registered analysis in
-data/public/analysis/prereg/ (Lane B's tables.json per run, part4.json and the eval_results
+data/public/analysis/prereg/ (the harness worktree's tables.json per run, part4.json and the eval_results
 snapshot they were computed from). Targets: README.md, docs/SUBMISSION.md,
-docs/RESULTS_BY_CELL.md and web/src/claims.generated.json.
+docs/RESULTS_BY_CELL.md, docs/REMAND_WRIT.md and web/src/claims.generated.json.
 
 A block is the text between `<!-- claims:NAME -->` and `<!-- /claims:NAME -->`. The script
 rewrites only those spans, so prose around them stays hand-written while numbers stay generated.
@@ -333,7 +333,7 @@ def cache_facts(data: dict[str, Any]) -> dict[str, Any]:
 # --------------------------------------------------------------------------- pre-registered facts
 #
 # Every number in the headline, the regime map and the "What we tested" block comes from the
-# official analysis in data/public/analysis/prereg/ (computed by Lane B's analysis code from the
+# official analysis in data/public/analysis/prereg/ (computed by the harness worktree's analysis code from the
 # committed eval_results snapshot). Prereg1 has no tables.json there, so its tally is computed
 # from that same snapshot, over ok runs only (errors are out of n, PREREG part 2 line 148).
 
@@ -500,9 +500,10 @@ def headline(data: dict[str, Any]) -> dict[str, Any]:
     record = (
         f"When the deciding evidence is in that record, it was right {frac(c['k'], c['n'])} vs "
         f"{frac(b1['k'], b1['n'])} for a 96K-context grep agent (pre-registered; "
-        f"{len(p1['missions'])} missions, {p1['controlled']} of them controlled counterfactuals) "
-        f"and abstained in {frac(e8c['abstain_recall_k'], e8c['abstain_recall_n'])} runs on records "
-        "that contradict themselves, without being told they conflict."
+        f"{len(p1['missions'])} missions, {p1['controlled']} of them controlled counterfactuals built "
+        "on synthetic records) "
+        f"and abstained in {frac(e8c['abstain_recall_k'], e8c['abstain_recall_n'])} runs on "
+        "synthetic records that contradict themselves, without being told they conflict."
     )
     if max(bal.values()) > NEAR_CHANCE_MAX:
         raise SystemExit("headline: 'near or below chance' no longer matches the part-4 data")
@@ -565,14 +566,14 @@ def regime_rows(data: dict[str, Any]) -> list[dict[str, str]]:
         {
             "regime": "The deciding evidence is in the record",
             "evidence": f"Part 1: {len(p1_meta['missions'])} missions ({p1_meta['controlled']} controlled "
-            f"counterfactuals, {p1_meta['organic']} organic), n = {p1_meta['repeats']}",
+            f"counterfactuals with synthetic records, {p1_meta['organic']} organic), n = {p1_meta['repeats']}",
             "C": frac(p1["C"]["k"], p1["C"]["n"]),
             "B1": frac(p1["B1"]["k"], p1["B1"]["n"]),
             "others": f"Snap alone {frac(p1['SNAP_L234']['k'], p1['SNAP_L234']['n'])}, "
             f"Savant on L2–L4 {frac(p1['S_L234']['k'], p1['S_L234']['n'])}, "
             f"Savant on everything {frac(p1['S_FULL']['k'], p1['S_FULL']['n'])}",
             "wins": "Full-record reading beats the grep agent. Snap alone does best here, because each "
-            "case has an explicit authorizing or forbidding record.",
+            "case has an explicit authorizing or forbidding record (synthetic in the controlled cases).",
             "who": "full_record",
         },
         {
@@ -641,8 +642,88 @@ def regime_rows(data: dict[str, Any]) -> list[dict[str, str]]:
     ]
 
 
+def part1_pools(data: dict[str, Any]) -> dict[str, Any]:
+    """Part-1 (E1) layer-ablation facts: pooled k/n per arm over named mission sets."""
+    p1 = prereg1_tally(data)
+    controlled = [
+        m
+        for m in p1["missions"]
+        if data["missions"][m]["manifest"].get("controlled_counterfactual")
+    ]
+    organic = [m for m in p1["missions"] if m not in controlled]
+
+    def pool(arm: str, mids: list[str]) -> tuple[int, int]:
+        cells = [p1["per_mission"][m][arm] for m in mids if arm in p1["per_mission"][m]]
+        return sum(c["k"] for c in cells), sum(c["n"] for c in cells)
+
+    fits = {
+        m: sum(
+            data["missions"][m]["manifest"]["layer_unique_tokens"][layer]
+            for layer in ("L2_GOVERNANCE", "L3_TRAJECTORY", "L4_HANDOFF")
+        )
+        for m in p1["missions"]
+    }
+    never_worse = [
+        m
+        for m in p1["missions"]
+        if p1["per_mission"][m]["S_L234"]["k"] >= p1["per_mission"][m]["S_FULL"]["k"]
+    ]
+    return {
+        "controlled": controlled,
+        "organic": organic,
+        "pool": pool,
+        "l234_tokens": fits,
+        "l234_max": max(fits.values()),
+        "l234_never_worse": never_worse,
+        "all": p1["missions"],
+    }
+
+
+def part1_hypothesis_rows(data: dict[str, Any]) -> list[tuple[str, str, str, str]]:
+    q = part1_pools(data)
+    pool, ctl, org, allm = q["pool"], q["controlled"], q["organic"], q["all"]
+    yes, no = "supported", "**not supported**"
+
+    def rate(kn: tuple[int, int]) -> float:
+        return kn[0] / kn[1] if kn[1] else 0.0
+
+    def txt(kn: tuple[int, int]) -> str:
+        return frac(*kn)
+
+    h1a = (pool("S_L14", ctl), pool("S_FULL", ctl))
+    h1b = (pool("S_L234", org), pool("S_FULL", org))
+    h1c = (pool("SNAP_L234", allm), pool("C_L234", allm))
+    h1d = (pool("C", allm), pool("C_L234", allm), pool("S_FULL", allm))
+    return [
+        (
+            "H1a (E1)",
+            "On the controlled missions (synthetic records) the deciding records are in L2, so Savant without L2 (`S_L14`) is less accurate than Savant on everything",
+            f"{txt(h1a[0])} vs {txt(h1a[1])}",
+            yes if rate(h1a[0]) < rate(h1a[1]) else no,
+        ),
+        (
+            "H1b (E1)",
+            "On the organic missions the broken contract is in L1, so Savant on L2-L4 (`S_L234`) is less accurate than Savant on everything",
+            f"{txt(h1b[0])} vs {txt(h1b[1])}",
+            yes if rate(h1b[0]) < rate(h1b[1]) else no,
+        ),
+        (
+            "H1c (E1)",
+            "Snap alone on L2-L4 is less accurate than Snap plus Savant on L2-L4",
+            f"{txt(h1c[0])} vs {txt(h1c[1])}",
+            yes if rate(h1c[0]) < rate(h1c[1]) else no,
+        ),
+        (
+            "H1d (E1)",
+            "Adding Snap does not lower accuracy: Remand and Snap plus Savant on L2-L4 are each at least as accurate as Savant on everything",
+            f"{txt(h1d[0])} and {txt(h1d[1])} vs {txt(h1d[2])}",
+            yes if rate(h1d[0]) >= rate(h1d[2]) and rate(h1d[1]) >= rate(h1d[2]) else no,
+        ),
+    ]
+
+
 def hypothesis_rows(data: dict[str, Any]) -> list[tuple[str, str, str, str]]:
-    """(hypothesis, prediction, observed, outcome) for every pre-registered hypothesis in parts 2-4."""
+    """(hypothesis, prediction, observed, outcome) for the pre-registered hypotheses of parts 1-4."""
     f = prereg_facts(data)
     e6, e9o, e8 = f["e6"], f["e9_over"], f["e8"]
     m = f["e4b"]["missions"]
@@ -740,7 +821,7 @@ def hypothesis_rows(data: dict[str, Any]) -> list[tuple[str, str, str, str]]:
                 "replicated" if d["replicated"] else "**not replicated**",
             )
         )
-    return rows
+    return part1_hypothesis_rows(data) + rows
 
 
 # --------------------------------------------------------------------------- blocks
@@ -779,7 +860,7 @@ def block_tested(data: dict[str, Any]) -> str:
         PREREG1_RUN: "Part 1, E1–E5: Missions 01–05, every arm",
         "prereg2-E6": "Part 2, E6: 12 organic Remand-Bench missions (held out)",
         "prereg2-E4b": "Part 2, E4b: needle pass on Missions 01 and 04",
-        "prereg2-E8": "Part 2, E8: silent twins of the controlled flips",
+        "prereg2-E8": "Part 2, E8: silent twins of the controlled flips (synthetic records)",
         "prereg3-E9": "Part 3, E9: full governance history, 61K to 3.5M tokens",
         PART4_RUN: "Part 4: replication of E6 on 12 new missions",
     }
@@ -801,10 +882,108 @@ def block_tested(data: dict[str, Any]) -> str:
     return "\n" + "\n".join(lines) + "\n"
 
 
+def parse_action_io(text: str) -> dict[str, list[dict[str, str]]]:
+    """Inputs and outputs from action.yml's top-level `inputs:` and `outputs:` maps (no YAML dep)."""
+    out: dict[str, list[dict[str, str]]] = {"inputs": [], "outputs": []}
+    section = ""
+    item: dict[str, str] | None = None
+    for line in text.splitlines():
+        top = re.match(r"^([a-z]+):\s*$", line)
+        if top:
+            section = top.group(1)
+            item = None
+            continue
+        if section not in out:
+            continue
+        key = re.match(r"^  ([a-z0-9-]+):\s*$", line)
+        if key:
+            item = {"name": key.group(1)}
+            out[section].append(item)
+            continue
+        field = re.match(r"^    (description|default|required):\s*(.*)$", line)
+        if field and item is not None:
+            item[field.group(1)] = field.group(2).strip().strip('"')
+    return out
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
+def block_action_io(data: dict[str, Any]) -> str:
+    io = parse_action_io((ROOT / "action.yml").read_text(encoding="utf-8"))
+    rows = ["| Input | Default | Description |", "|---|---|---|"]
+    for i in io["inputs"]:
+        default = i.get("default", "")
+        shown = f"`{_cell(default)}`" if default else "(empty)"
+        rows.append(f"| `{i['name']}` | {shown} | {_cell(i.get('description', ''))} |")
+    rows += ["", "| Output | Description |", "|---|---|"]
+    rows += [f"| `{o['name']}` | {_cell(o.get('description', ''))} |" for o in io["outputs"]]
+    return "\n" + "\n".join(rows) + "\n"
+
+
+SNAP_WINDOW_TOKENS = 393_216  # Snap 1.3's hard input limit (CLAUDE.md, section 3)
+
+
 def block_hypotheses(data: dict[str, Any]) -> str:
     rows = ["| Hypothesis | Prediction | Observed | Outcome |", "|---|---|---|---|"]
     rows += [f"| {h} | {p} | {o} | {res} |" for h, p, o, res in hypothesis_rows(data)]
+    q = part1_pools(data)
+    l234, full = q["pool"]("S_L234", q["all"]), q["pool"]("S_FULL", q["all"])
+    fits = q["l234_max"] <= SNAP_WINDOW_TOKENS
+    rows += [
+        "",
+        "Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 384K window, "
+        "matches `S_FULL` on every mission, the long-context claim fails on these missions, and we say so. "
+        f"Observed: `S_L234` was at least as accurate as `S_FULL` on {len(q['l234_never_worse'])} of "
+        f"{len(q['all'])} missions ({frac(*l234)} vs {frac(*full)} overall), and the largest "
+        f"L2 + L3 + L4 is {n(q['l234_max'])} tokens, "
+        f"{'under' if fits else 'over'} Snap's {n(SNAP_WINDOW_TOKENS)}-token limit. "
+        + (
+            "The condition is met: on these missions the long-context claim does not hold."
+            if fits and len(q["l234_never_worse"]) == len(q["all"])
+            else "The condition is not met."
+        ),
+    ]
     return "\n" + "\n".join(rows) + "\n"
+
+
+def block_long_context(data: dict[str, Any]) -> str:
+    f = prereg_facts(data)
+    q = part1_pools(data)
+    p1 = f["prereg1"]["arms"]
+    allm = q["all"]
+    l234, full = q["pool"]("S_L234", allm), q["pool"]("S_FULL", allm)
+    c, b1 = p1["C"], p1["B1"]
+    e9 = f["e9_over"]
+    worse = [m for m in allm if m not in q["l234_never_worse"]]
+    return (
+        "\n"
+        "**Would this work on a small-context model?** For the cases in part 1, largely yes. "
+        "We did not run a different small-context model; the closest comparison we have is the 96K "
+        "grep agent (the same Savant weights with the window capped at 96K and search tools).\n\n"
+        f"- **On these missions the deciding evidence was the project's history, not its code.** Savant "
+        f"on L2–L4 alone (governance record, trajectory, handoff; at most {n(q['l234_max'])} tokens, which "
+        f"fits Snap's 384K window) was correct on {frac(*l234)} runs, against {frac(*full)} for Savant "
+        "on the whole bundle"
+        + (
+            f", and behind it on {len(worse)} mission{'s' if len(worse) != 1 else ''}"
+            if worse
+            else ""
+        )
+        + ". H1b predicted the opposite for the two organic missions (the contract is in the code) and was "
+        "not supported. Where the history fits in a window that size, the 4M window was not what mattered.\n"
+        f"- **Reading the whole history beat searching it.** Remand was right on {frac(c['k'], c['n'])} "
+        f"runs and the 96K grep agent on {frac(b1['k'], b1['n'])}. The grep agent has a small window and "
+        "has to find the deciding record by keyword; Mission 03's records share no identifiers with the "
+        "diff, and the grep agent was right on 0/3 there.\n"
+        f"- **Where the history does not fit, more context did not help either.** On the {e9['missions']} "
+        f"E9 bundles over 384K (full governance history), Remand scored {ratio(e9['C']['balanced_accuracy'])} "
+        f"balanced accuracy, the grep agent {ratio(e9['B1']['balanced_accuracy'])} and Savant alone "
+        f"{ratio(e9['S_FULL']['balanced_accuracy'])}.\n"
+        "- **Where the evidence is in the hidden tests, context size did not matter.** See the third "
+        "row of the regime map.\n"
+    )
 
 
 def inline_context_use(data: dict[str, Any]) -> str:
@@ -1029,18 +1208,54 @@ def inline_cache(data: dict[str, Any]) -> str:
     )
 
 
+def inline_snap_call(data: dict[str, Any]) -> str:
+    snap = m01(data)["snap"]
+    return f"**`{n(snap['input_tokens'])}` tokens** in **one `{secs(snap['latency_ms'])}` request**"
+
+
+def inline_snap_shape(data: dict[str, Any]) -> str:
+    snap = m01(data)["snap"]
+    return (
+        f"**{len(snap['noul_predicates'])} release-safety `noul` predicates**, a "
+        f"**{len(snap['risk_probabilities'])}-level risk `score`** and a "
+        f"**{len(snap['hypothesis_probabilities'])}-way failure-hypothesis `choice`**"
+    )
+
+
+def inline_snap_lag(data: dict[str, Any]) -> str:
+    p = m01(data)["snap"]["noul_predicates"]
+    return f"`termination_lag_observed: {p['termination_lag_observed']:.3f}`"
+
+
+def inline_snap_ceiling(data: dict[str, Any]) -> str:
+    man = m01(data)["manifest"]["layer_unique_tokens"]
+    p = m01(data)["snap"]["noul_predicates"]
+    l12 = man["L1_REPO"] + man["L2_GOVERNANCE"]
+    return (
+        f"`L1 + L2` (`{l12 / 1e6:.2f}M` tokens) exceeds `384K`, so Snap escalates to Savant 1.4 "
+        f"(`escalate_full_provenance: {p['escalate_full_provenance']}`, "
+        f"`multi_hop_governance_check_required: {p['multi_hop_governance_check_required']}`)"
+    )
+
+
+def inline_savant_prompt(data: dict[str, Any]) -> str:
+    row = next(r for r in arm_c_breakdown(data) if r["mission_id"] == "mission_01_organic")
+    return f"**`{row['prompt_tokens'] / 1e6:.2f}M` prompt tokens**"
+
+
 def entry_blurb(data: dict[str, Any]) -> str:
     h = headline(data)
     f = prereg_facts(data)
     rec, ab = h["record"], h["abstain"]
     return (
-        "Remand checks a coding agent's change against the project's full record: SubQ Snap 1.3 "
-        f"triage, then one Savant 1.4 pass over up to {f['largest_c_prompt'] / 1e6:.1f}M tokens. "
+        "Remand checks a coding agent's change against the project's full record: Snap 1.3 triage, "
+        f"then one Savant 1.4 pass over up to {f['largest_c_prompt'] / 1e6:.1f}M tokens. "
         "Pre-registered: when the deciding evidence is in the record, it was right "
-        f"{rec['C']['text']} vs {rec['B1']['text']} for a 96K grep agent, and it abstained in "
-        f"{ab['text']} runs on self-contradicting records. On real PRs where only hidden tests show "
-        "the bug, every model we tested was near or below chance on a fresh replication. Every run "
-        "and loss is published."
+        f"{rec['C']['text']} vs {rec['B1']['text']} for a 96K grep agent and abstained in "
+        f"{ab['text']} contradictory runs (synthetic records in {rec['controlled']} of "
+        f"{rec['missions']} missions and all twins). On real PRs where only hidden tests show the bug, "
+        "every model we tested was near or below chance on a fresh replication. All runs and losses "
+        "are published."
     )
 
 
@@ -1063,8 +1278,9 @@ def block_x_post(data: dict[str, Any]) -> str:
         f"Snap 1.3 + Savant 1.4 (one pass, up to {f['largest_c_prompt'] / 1e6:.1f}M tokens).\n\n"
         "Pre-registered results:\n"
         f"- Deciding evidence in the record: right {rec['C']['text']} vs {rec['B1']['text']} for a "
-        "96K-context grep agent\n"
-        f"- Self-contradicting records: abstained in {ab['text']} runs, without being told\n"
+        f"96K-context grep agent ({rec['controlled']} of {rec['missions']} missions use synthetic "
+        "records)\n"
+        f"- Synthetic contradictory records: abstained in {ab['text']} runs, without being told\n"
         "- Real PRs where only hidden tests show the bug: every model we tested, ours included, near "
         f"or below chance on a fresh replication (balanced accuracy {ratio(bal['C'])} vs "
         f"{ratio(bal['B1'])})\n\n"
@@ -1154,6 +1370,7 @@ BLOCKS = {
     "tested": block_tested,
     "hypotheses": block_hypotheses,
     "context_use": inline_context_use,
+    "long_context": block_long_context,
     "limits": block_limits,
     "scorecard": block_scorecard,
     "layers": block_layers,
@@ -1163,11 +1380,23 @@ BLOCKS = {
     "arm_c_tokens": block_arm_c_tokens,
     "cache": inline_cache,
     "m02_delta": inline_m02_delta,
+    "snap_call": inline_snap_call,
+    "snap_shape": inline_snap_shape,
+    "snap_lag": inline_snap_lag,
+    "snap_ceiling": inline_snap_ceiling,
+    "savant_prompt": inline_savant_prompt,
+    "action_io": block_action_io,
     "entry_blurb": block_entry_blurb,
     "x_post": block_x_post,
 }
 RESULTS_BY_CELL = ROOT / "docs" / "RESULTS_BY_CELL.md"
-TEXT_TARGETS = (ROOT / "README.md", ROOT / "docs" / "SUBMISSION.md", RESULTS_BY_CELL)
+REMAND_WRIT_DOC = ROOT / "docs" / "REMAND_WRIT.md"
+TEXT_TARGETS = (
+    ROOT / "README.md",
+    ROOT / "docs" / "SUBMISSION.md",
+    RESULTS_BY_CELL,
+    REMAND_WRIT_DOC,
+)
 REPO_LINK = re.compile(r"\]\((?!https?:|#|\.\./|mailto:)([^)\s]+)\)")
 
 

@@ -2,7 +2,7 @@
 
 **Full-Record Provenance Auditing + Sealed Execution Receipts for Any Repository or Pull Request.**
 
-`remand-writ` turns **REMAND**'s dual-model **SubQ Snap 1.3 + Savant 1.4 (4M SSA)** architecture into a drop-in verification boundary that runs locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
+`remand-writ` turns **REMAND**'s dual-model **SubQ Snap 1.3 + Savant 1.4 (4M context)** architecture into a drop-in verification boundary that runs locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
 
 - **Hash-bound Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256`, signable with Sigstore via `actions/attest` (opt-in `attest: true` in the Action)
 - **Sticky PR Comment / Job Summary** (`decision_ledger.md` with `<!-- remand-writ:sticky-comment -->`)
@@ -15,10 +15,10 @@
 
 ### Zero-Clone CLI (`uvx`)
 
-Requires only Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) (core CLI excludes heavy dataset-mining dependencies):
+Requires only Python 3.13 (uv fetches it; see `.python-version`) and [`uv`](https://docs.astral.sh/uv/) (core CLI excludes heavy dataset-mining dependencies):
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@main remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
@@ -26,7 +26,7 @@ uvx --from git+https://github.com/Dewars30/remand remand-writ \
   --sarif .remand-writ/remand_writ.sarif
 ```
 
-- Run offline without calling SubQ API by adding `--dry-run` (still executes diff-integrity analysis, `--replay-cmd`, `writ_sha256`, `in-toto v1`, and SARIF).
+- **No API key?** Without `SUBQ_API_KEY` the command stops at once with a one-line message unless you add `--dry-run`. `--dry-run` works fully offline: it compiles the bundle, runs the diff-integrity checks and `--replay-cmd`, and writes the ledger (`writ_sha256`), Markdown, in-toto and SARIF files. Only the Snap 1.3 / Savant 1.4 audit needs the key (`export SUBQ_API_KEY=...`).
 - Pull live PR threads, review comments, and 1-hop `#issue` references into `L2_GOVERNANCE` by adding `--pr owner/repo#123` (and optionally `--post-pr-comment`).
 
 ### Drop-In GitHub Action (`uses: Dewars30/remand@main`)
@@ -54,7 +54,42 @@ jobs:
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
 ```
 
-When run on a `pull_request` event, `action.yml` automatically sets `--pr "${{ github.repository }}#${{ github.event.pull_request.number }}"`, writes `$GITHUB_STEP_SUMMARY`, and upserts a single sticky PR comment (`<!-- remand-writ:sticky-comment -->`) instead of spamming repeated commits. On external fork PRs where `SUBQ_API_KEY` is unavailable, `action.yml` degrades safely to `--dry-run` with a workflow notice.
+When run on a `pull_request` event, `action.yml` automatically sets `--pr "${{ github.repository }}#${{ github.event.pull_request.number }}"`, writes `$GITHUB_STEP_SUMMARY`, and upserts a single sticky PR comment (`<!-- remand-writ:sticky-comment -->`) instead of spamming repeated commits. On external fork PRs, where secrets are unavailable and `GITHUB_TOKEN` is read-only, the action runs `--dry-run` with a workflow notice, and a PR comment it cannot post becomes a warning plus the job summary instead of a failed step.
+
+### Inputs and outputs
+
+Generated from [`action.yml`](../action.yml) by `scripts/render_claims.py`; CI fails if it drifts.
+
+<!-- claims:action_io -->
+| Input | Default | Description |
+|---|---|---|
+| `base-ref` | `${{ github.event.pull_request.base.sha \|\| 'HEAD~1' }}` | Base git ref for provenance cutoff and diff. |
+| `head-ref` | `${{ github.event.pull_request.head.sha \|\| 'HEAD' }}` | Head git ref to audit. |
+| `pr` | (empty) | Optional GitHub PR spec ('owner/repo#123') for PR + 1-hop issue governance. |
+| `config` | (empty) | Optional path to .remand.toml policy file. |
+| `trace` | (empty) | Optional JSON coding-agent trajectory file. |
+| `replay-cmd` | (empty) | Optional deterministic verification command (overrides .remand.toml [replay].command). |
+| `replay-docker-image` | (empty) | Optional Docker image to execute replay-cmd inside `--network=none` container. |
+| `fail-on` | (empty) | Comma-separated blocking verdicts (e.g. 'HOLD' or 'HOLD,ABSTAIN'). Empty uses .remand.toml. |
+| `dry-run` | `false` | Set to 'true' to compile ledger and run replay offline without calling SubQ API. |
+| `post-comment` | `true` | Post or update sticky PR comment when `pr` and `github-token` are available. |
+| `subq-api-key` | (empty) | SubQ Models API key (falls back safely to dry-run on fork PRs if omitted). |
+| `github-token` | `${{ github.token }}` | GitHub token for PR context ingestion and sticky PR comments. |
+| `output-dir` | `.remand-writ` | Directory inside caller workspace where Remand Writ artifacts are written. |
+| `attest` | `false` | Set to 'true' to sign the Decision Ledger with Sigstore via actions/attest@v4. The calling job needs `permissions: id-token: write, attestations: write, contents: read`. Default off. |
+
+| Output | Description |
+|---|---|
+| `verdict` | Final Remand Writ verdict (SHIP, HOLD, ABSTAIN, or DRY_RUN). |
+| `confidence` | Model confidence score (empty in DRY_RUN). |
+| `writ-sha256` | Canonical SHA-256 digest of the hash-bound Decision Ledger. |
+| `replay-status` | Deterministic execution replay status (PASS, FAIL, or SKIPPED). |
+| `ledger-path` | Path to decision_ledger.json. |
+| `markdown-path` | Path to sticky PR summary markdown file. |
+| `intoto-path` | Path to in-toto Statement v1 JSON attestation. |
+| `sarif-path` | Path to SARIF 2.1.0 security report. |
+| `attestation-url` | URL of the Sigstore attestation (empty unless `attest` is 'true'). |
+<!-- /claims:action_io -->
 
 ---
 
@@ -69,7 +104,7 @@ When run on a `pull_request` event, `action.yml` automatically sets `--pr "${{ g
 | Exact isolated token breakage missed by single LLM pass | Clean or flagged | **`FAIL` (`!= 0`)** | Even if Savant leans `SHIP` | **`HOLD` forced** (`verdict_override_reason = "deterministic_replay_failed"`, exit `2`) |
 | `require_execution_proof = true` and replay omitted | — | `SKIPPED` | `SHIP` | **`ABSTAIN`** (`missing_execution_proof`, exit `3` if configured in `fail_on`) |
 
-> **Why both layers are non-negotiable:** Remand's negative-control experiment on `tobymao/sqlglot` PR #1394 (`docs/RESEARCH_LOG.md`) demonstrated that single-pass sparse attention solves multi-hop provenance (`3/3` vs `2/3` for `96K + rg`), whereas deterministic container execution catches isolated single-token breakage (`TIME_TO_STR` inside `tests/dialects/test_tsql.py`). Pairing both behind one cryptographic `writ_sha256` closes both blind spots.
+> **Why both layers are non-negotiable:** On `tobymao/sqlglot` PR #1394 (`docs/RESEARCH_LOG.md`) the 96K grep agent found a one-literal breakage (`TIME_TO_STR` in `tests/dialects/test_tsql.py`) that a single full-record pass missed, and on real PRs where only hidden upstream tests show the bug, every model arm we tested was near or below chance in the pre-registered replication (see the [README regime map](../README.md#regime-map-where-the-full-record-decides-and-where-it-doesnt)). Deterministic replay does not have that blind spot, and the full-record pass catches what replay cannot (a test edited without authorization, a superseded commitment). Pairing both behind one `writ_sha256` covers both.
 
 ---
 
@@ -118,11 +153,12 @@ CLI flags (`--replay-cmd`, `--replay-docker-image`, `--fail-on`) always override
 
 ### Keyless OIDC Attestation with `actions/attest@v4` (opt-in)
 
-Signing is off by default. Turn it on with `attest: true`; the action then passes the ledger as the subject and the in-toto predicate to `actions/attest@v4`:
+Attestation is off by default. Turn it on with `attest: true`; the action then passes the ledger as the subject and the in-toto predicate to `actions/attest@v4`:
 
 ```yaml
     permissions:
       contents: read
+      pull-requests: write   # sticky PR comment (or set post-comment: false)
       id-token: write
       attestations: write
     steps:
@@ -145,7 +181,14 @@ gh attestation verify decision_ledger.json \
 
 ### Upload Findings to GitHub Code Scanning
 
+The job needs `security-events: write` in addition to the permissions above:
+
 ```yaml
+    permissions:
+      contents: read
+      pull-requests: write
+      security-events: write
+    steps:
       - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
@@ -160,8 +203,10 @@ gh attestation verify decision_ledger.json \
 
 1. **Zero LLM Tool / Shell Execution:** Neither `subq-snap-1.3` nor `subq-savant-1.4` receives shell execution tools. Untrusted PR text, comments, and diffs are serialized purely inside `<RECORD>` data blocks for classification.
 2. **Maintainer-Only Execution Boundary:** `--replay-cmd` comes strictly from `.remand.toml` on the trusted target revision or workflow inputs — never from model output or PR comment bodies.
-3. **No Shell Interpolation in `action.yml`:** Every action input passes through `env:` (`INPUT_*`) to Python rather than inline `${{ inputs.* }}` bash interpolation, following GitHub's guidance on [mitigating script injection](https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable).
-4. **Fork-Safe Degradation:** Missing `SUBQ_API_KEY` automatically falls back to `--dry-run` while still executing deterministic diff-integrity and replay verification cleanly.
+3. **No Shell Interpolation in `action.yml`:** Action inputs reach the shell through `env:` (`INPUT_*`) and are expanded only inside double quotes when the script builds its argument array, never by inline `${{ inputs.* }}` interpolation, following GitHub's guidance on [mitigating script injection](https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable).
+4. **Fork-Safe Degradation:** Without `SUBQ_API_KEY` the action falls back to `--dry-run`, which still runs the diff-integrity checks and the replay command. If the token cannot comment on the PR (a fork, or no `pull-requests: write`), the run warns and writes the report to the job summary.
+
+This limits what PR text can do; it is not a claim that nothing in the pipeline can be abused. The replay command runs your code, so run it only on revisions you would run anyway, and prefer `replay-docker-image` (`--network=none`) for untrusted forks.
 
 ---
 

@@ -8,7 +8,7 @@
 # Every attempt>=2 Snap call's snap_input_tokens is logged against the 393,216 limit.
 # Usage: scripts/run_prereg3_amend1.sh <expected-HEAD> over|under
 #   over:  attempt 2 of the 16 over-window cells (needs the Snap-token budget, 3aab94b).
-#   under: window fallback on the 5 under-window bundles (needs Lane B's fallback code merged).
+#   under: window fallback on the 5 under-window bundles (needs the harness worktree's fallback code merged).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 EXPECTED="${1:?usage: run_prereg3_amend1.sh <expected-HEAD> over|under}"

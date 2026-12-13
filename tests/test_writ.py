@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import httpx
+import pytest
 import typer
 from typer.testing import CliRunner
 
@@ -311,3 +312,44 @@ def test_standalone_writ_cli_exit_codes(tmp_path: Path) -> None:
     assert build_sarif_report(
         json.loads((repo / ".remand-writ" / "decision_ledger.json").read_text(encoding="utf-8"))
     )["runs"][0]["results"]
+
+
+def test_writ_without_api_key_exits_cleanly_and_dry_run_still_works(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("SUBQ_API_KEY", raising=False)
+    repo = _init_sample_repo(tmp_path)
+    standalone_app = typer.Typer()
+    standalone_app.command()(writ)
+    res = CliRunner().invoke(standalone_app, ["--repo", str(repo)])
+    assert res.exit_code == 1
+    assert "SUBQ_API_KEY is not set" in res.output and "--dry-run" in res.output
+    assert res.exception is None or isinstance(res.exception, SystemExit)  # no traceback
+    ok = CliRunner().invoke(standalone_app, ["--repo", str(repo), "--dry-run"])
+    assert ok.exit_code == 0, ok.output
+
+
+def test_pr_comment_403_on_fork_degrades_to_job_summary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+
+    def forbidden(*_a: object, **_k: object) -> dict:
+        req = httpx.Request("POST", "https://api.github.com/repos/o/r/issues/1/comments")
+        raise httpx.HTTPStatusError("403", request=req, response=httpx.Response(403, request=req))
+
+    monkeypatch.setattr("remand.writ.upsert_sticky_pr_comment", forbidden)
+    monkeypatch.setattr("remand.writ.fetch_github_pr_governance", lambda *_a, **_k: [])
+    repo = _init_sample_repo(tmp_path)
+    ledger = run_writ(
+        repo,
+        dry_run=True,
+        pr_spec="o/r#1",
+        github_token="read-only-token",
+        post_pr_comment=True,
+        write_step_summary=False,
+    )
+    assert ledger["pr_comment"]["action"] == "skipped"
+    assert "::warning" in capsys.readouterr().err
+    assert summary.read_text().strip()  # the report landed in the job summary instead

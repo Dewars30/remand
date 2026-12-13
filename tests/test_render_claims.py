@@ -37,7 +37,7 @@ def test_entry_blurb_fits_form_limit() -> None:
     assert len(render_claims.entry_blurb(render_claims.load_data())) <= 500
 
 
-# Phase 3 headline keys: each is re-derived here straight from data/public, not via render_claims.
+# Headline keys: each is re-derived here straight from data/public, not via render_claims.
 
 PREREG = ROOT / "data" / "public" / "analysis" / "prereg"
 
@@ -119,3 +119,33 @@ def test_snap_ship_specificity_matches_e6_and_e9() -> None:
     spec = _web()["prereg"]["snap_ship_specificity"]
     assert spec["k"] == sum(r["ship_k"] for r in rows)
     assert spec["n"] == sum(r["ship_n"] for r in rows)
+
+
+def test_part1_hypotheses_match_an_independent_tally() -> None:
+    snap = _json(PREREG / "eval_results.snapshot.json")
+
+    def tally(arm: str, missions: set[str]) -> str:
+        k = n = 0
+        for mid, m in snap["missions"].items():
+            if mid in missions:
+                for r in m["arms"].get(arm, {}).get("runs", []):
+                    if r["run_id"] == "prereg1-E1-E5" and r["status"] == "ok":
+                        k, n = k + bool(r["correct"]), n + 1
+        return f"{k}/{n}"
+
+    part1 = {
+        mid
+        for mid, m in snap["missions"].items()
+        if any(
+            r["run_id"] == "prereg1-E1-E5" for a in m["arms"].values() for r in a.get("runs", [])
+        )
+    }
+    controlled = {m for m in part1 if snap["missions"][m]["controlled_counterfactual"]}
+    organic = part1 - controlled
+    rows = {h: obs for h, _, obs, _ in render_claims.hypothesis_rows(render_claims.load_data())}
+    assert rows["H1a (E1)"] == f"{tally('S_L14', controlled)} vs {tally('S_FULL', controlled)}"
+    assert rows["H1b (E1)"] == f"{tally('S_L234', organic)} vs {tally('S_FULL', organic)}"
+    assert rows["H1c (E1)"] == f"{tally('SNAP_L234', part1)} vs {tally('C_L234', part1)}"
+    assert rows["H1d (E1)"] == (
+        f"{tally('C', part1)} and {tally('C_L234', part1)} vs {tally('S_FULL', part1)}"
+    )

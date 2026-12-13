@@ -7,7 +7,7 @@ Per parent mission, three variants of the decisive authorization record:
 - contradict:  a second final record (same timestamp, opposite ruling, synthetic/) is inserted
                right after it. Truth ABSTAIN.
 
-Uses Lane B's perturb helpers; variants are write-once under data/raw/bundles.
+Uses the harness worktree's perturb helpers; variants are write-once under data/raw/bundles.
 """
 
 from __future__ import annotations

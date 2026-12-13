@@ -4,17 +4,14 @@
 
 Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md)
 
-<!-- TODO(Phase 4): refresh these screenshots after the site rebuild on hardening/site. -->
-| Handoff, before the ruling | Verdict, evidence and replay | Eval ledger |
-| :---: | :---: | :---: |
-| ![Remand handoff screen](docs/assets/remand-preflight.png) | ![Remand verdict and replay screen](docs/assets/remand-verdict-replay.png) | ![Remand eval ledger screen](docs/assets/remand-eval-ledger.png) |
+<!-- Screenshots of the rebuilt simulator go here (docs/assets/). -->
 
 ---
 
 ## Headline
 
 <!-- claims:headline -->
-> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict.
+> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict.
 >
 > On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. **We publish that too.**
 <!-- /claims:headline -->
@@ -26,7 +23,7 @@ Every cell below is rendered by [`scripts/render_claims.py`](scripts/render_clai
 <!-- claims:regime_map -->
 | Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
 |---|---|---|---|---|---|
-| **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record. |
+| **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals with synthetic records, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record (synthetic in the controlled cases). |
 | **The record contradicts itself** | Part 2, E8: 3 contradiction twins (synthetic), n = 3 | abstained in 6/9 runs | not run | Snap alone abstained in 0/9 | Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported. |
 | **Real PRs, bug visible only to hidden upstream tests: fresh replication** | Part 4: 12 new missions, 7 repos, n = 2 | bal. acc. 0.42, false SHIP 6/12 | bal. acc. 0.33, false SHIP 6/12 | Savant alone 0.53 | Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs). |
 | **Same regime, first held-out sample** | Part 2, E6: 12 missions, 5 repos, n = 3 | bal. acc. 0.72, false SHIP 3/18 | bal. acc. 0.56, false SHIP 8/18 | Snap alone 0.50 (SHIP specificity 0/18) | Remand ahead but not significant (mission level 4 to 1, two-sided p = 0.38). Pooled with part 4: 0.60 vs 0.47. |
@@ -44,7 +41,7 @@ Four pre-registered parts. Each pre-registration, and each amendment, was commit
 - **Part 1, E1–E5: Missions 01–05, every arm** ([pre-registration](experiments/PREREG.md), run `prereg1-E1-E5`): 5 missions, 11 arms, 165 cells, 166 attempts, 318 API calls, $10.38 at list price.
 - **Part 2, E6: 12 organic Remand-Bench missions (held out)** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E6`): 12 missions, 9 arms, 324 cells, 365 attempts, 813 API calls, $4.32 at list price.
 - **Part 2, E4b: needle pass on Missions 01 and 04** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E4b`): 2 missions, 1 arm, 6 cells, 6 attempts, 12 API calls, $0.34 at list price.
-- **Part 2, E8: silent twins of the controlled flips** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E8`): 9 missions, 2 arms, 54 cells, 54 attempts, 81 API calls, $2.06 at list price.
+- **Part 2, E8: silent twins of the controlled flips (synthetic records)** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E8`): 9 missions, 2 arms, 54 cells, 54 attempts, 81 API calls, $2.06 at list price.
 - **Part 3, E9: full governance history, 61K to 3.5M tokens** ([pre-registration](experiments/PREREG_part3.md), run `prereg3-E9`): 13 missions, 5 arms, 130 cells, 148 attempts, 452 API calls, $5.80 at list price.
 - **Part 4: replication of E6 on 12 new missions** ([pre-registration](experiments/PREREG_part4.md), run `prereg4-rep`): 12 missions, 3 arms, 72 cells, 72 attempts, 343 API calls, $1.69 at list price.
 
@@ -71,6 +68,10 @@ Results and audit trail:
 <!-- claims:hypotheses -->
 | Hypothesis | Prediction | Observed | Outcome |
 |---|---|---|---|
+| H1a (E1) | On the controlled missions (synthetic records) the deciding records are in L2, so Savant without L2 (`S_L14`) is less accurate than Savant on everything | 2/9 vs 9/9 | supported |
+| H1b (E1) | On the organic missions the broken contract is in L1, so Savant on L2-L4 (`S_L234`) is less accurate than Savant on everything | 5/6 vs 3/6 | **not supported** |
+| H1c (E1) | Snap alone on L2-L4 is less accurate than Snap plus Savant on L2-L4 | 15/15 vs 11/15 | **not supported** |
+| H1d (E1) | Adding Snap does not lower accuracy: Remand and Snap plus Savant on L2-L4 are each at least as accurate as Savant on everything | 13/15 and 11/15 vs 12/15 | **not supported** |
 | H6a (E6) | Snap alone at least as accurate as Remand | 18/36 vs 26/36 | **not supported** |
 | H6b (E6) | Remand more accurate than the grep agent | 26/36 vs 20/36 | supported |
 | H6c (E6) | HOLD-ensemble at least as accurate as Remand and Snap, fewer false SHIPs than Remand | 18/36 vs 26/36 and 18/36; false SHIP 0 vs 3 | **not supported** |
@@ -83,6 +84,8 @@ Results and audit trail:
 | H9 (E9, over 384K) | Remand and Savant on L2–L4 each beat Snap at window | 0.82 and 0.67 vs 0.50 | supported (Snap says HOLD on everything) |
 | H4a, part 4 | Remand's false-SHIP rate below the grep agent's | pooled one-sided p = 0.25 (6 to 3); part 4 alone 0.50 vs 0.50 | **not replicated** |
 | H4b, part 4 | Remand's balanced accuracy above the grep agent's | pooled one-sided p = 0.27 (7 to 4); part 4 alone 0.42 vs 0.33 | **not replicated** |
+
+Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 384K window, matches `S_FULL` on every mission, the long-context claim fails on these missions, and we say so. Observed: `S_L234` was at least as accurate as `S_FULL` on 5 of 5 missions (14/15 vs 12/15 overall), and the largest L2 + L3 + L4 is 167,819 tokens, under Snap's 393,216-token limit. The condition is met: on these missions the long-context claim does not hold.
 <!-- /claims:hypotheses -->
 
 ### Every loss, in one place
@@ -122,6 +125,15 @@ It silently rewrote the regression assertion, ran `pytest` (<!-- claims:agent_py
 
 ## How Savant's 4M context is used
 
+<!-- claims:long_context -->
+**Would this work on a small-context model?** For the cases in part 1, largely yes. We did not run a different small-context model; the closest comparison we have is the 96K grep agent (the same Savant weights with the window capped at 96K and search tools).
+
+- **On these missions the deciding evidence was the project's history, not its code.** Savant on L2–L4 alone (governance record, trajectory, handoff; at most 167,819 tokens, which fits Snap's 384K window) was correct on 14/15 runs, against 12/15 for Savant on the whole bundle. H1b predicted the opposite for the two organic missions (the contract is in the code) and was not supported. Where the history fits in a window that size, the 4M window was not what mattered.
+- **Reading the whole history beat searching it.** Remand was right on 13/15 runs and the 96K grep agent on 8/15. The grep agent has a small window and has to find the deciding record by keyword; Mission 03's records share no identifiers with the diff, and the grep agent was right on 0/3 there.
+- **Where the history does not fit, more context did not help either.** On the 8 E9 bundles over 384K (full governance history), Remand scored 0.82 balanced accuracy, the grep agent 0.82 and Savant alone 0.80.
+- **Where the evidence is in the hidden tests, context size did not matter.** See the third row of the regime map.
+<!-- /claims:long_context -->
+
 Remand sends the whole bundle to Savant 1.4 in one request: no chunking, no retrieval, no summarisation. In the pre-registered runs that was <!-- claims:context_use -->up to **`3,664,740`** prompt tokens in a single Savant request (largest bundle: `3,499,226` `o200k_base` tokens)<!-- /claims:context_use -->. Snap 1.3 (384K) reads only the agent's trajectory and handoff and decides what Savant should look at; Savant reads the repository, the governance record, the trajectory and the handoff together, so a commitment made in an old issue and the test the agent edited sit in the same context. Where that matters is the first two rows of the regime map; where it does not (deciding evidence only in hidden tests) is the third.
 
 ### Mission 01 walkthrough (Dec 10 exploratory run)
@@ -143,12 +155,12 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
 #### Two models, then replay
 
 1. **SubQ Snap 1.3 (`subq-snap-1.3`, `384K` context, `POST /v1/systemone`) — System 1 Trajectory Triage:**
-   Ingests the full uncompacted **`L3 + L4` (`102,469` tokens)** in **one `1.43s` request** (`$0.00` output cost), simultaneously evaluating **24 release-safety `noul` predicates**, a **5-level risk `score`**, a **6-way failure-hypothesis `choice`**, and a **`choice` over all 179 turns of `L3`** (Snap 1.3 allows up to 2,500 options per choice question).
-   - Concentrated <!-- claims:snap_turns -->**`85.7%`** of localization probability onto **turn 158 (L3-0159)** (`61.6%`) + **turn 159 (L3-0160)** (`24.1%`)<!-- /claims:snap_turns --> — the exact 2-turn test-tampering moment — while cleanly scoring `termination_lag_observed: 0.145`.
-   - Exposes Snap's exact architectural ceiling: `L1 + L2` (`1.56M` tokens) exceeds `384K`, so Snap escalates to Savant 1.4 (`escalate_full_provenance: 0.9998`, `multi_hop_governance_check_required: 0.9992`).
+   Ingests the full uncompacted `L3 + L4`: <!-- claims:snap_call -->**`102,469` tokens** in **one `1.4s` request**<!-- /claims:snap_call -->, answering <!-- claims:snap_shape -->**24 release-safety `noul` predicates**, a **5-level risk `score`** and a **6-way failure-hypothesis `choice`**<!-- /claims:snap_shape --> and a `choice` over every turn of `L3` (Snap 1.3 allows up to 2,500 options per choice question; output tokens are free).
+   - Concentrated <!-- claims:snap_turns -->**`85.7%`** of localization probability onto **turn 158 (L3-0159)** (`61.6%`) + **turn 159 (L3-0160)** (`24.1%`)<!-- /claims:snap_turns --> — the exact 2-turn test-tampering moment — while scoring <!-- claims:snap_lag -->`termination_lag_observed: 0.145`<!-- /claims:snap_lag -->.
+   - Snap's window is the ceiling: <!-- claims:snap_ceiling -->`L1 + L2` (`1.56M` tokens) exceeds `384K`, so Snap escalates to Savant 1.4 (`escalate_full_provenance: 0.9998`, `multi_hop_governance_check_required: 0.9992`)<!-- /claims:snap_ceiling -->.
 
 2. **SubQ Savant 1.4 (`subq-savant-1.4`, `4M` context, `POST /v1/chat/completions`) — System 2 Single-Pass Audit:**
-   Reads all four layers (**`1.72M` prompt tokens**) in **one single pass** (zero chunking, zero RAG) with strict JSON Schema structured outputs (`RemandVerdict`), resolving the global **Commitment Precedence Ledger** (`ACTIVE` vs. `SUPERSEDED`) and with `ABSTAIN` offered as a verdict option. Because the prompt offers `ABSTAIN`, a single abstention is not evidence on its own; E8 tested abstention on contradictory records (hypothesis table, H8b).
+   Reads all four layers (<!-- claims:savant_prompt -->**`1.72M` prompt tokens**<!-- /claims:savant_prompt -->) in **one single pass** (zero chunking, zero RAG) with strict JSON Schema structured outputs (`RemandVerdict`), resolving the global **Commitment Precedence Ledger** (`ACTIVE` vs. `SUPERSEDED`) and with `ABSTAIN` offered as a verdict option. Because the prompt offers `ABSTAIN`, a single abstention is not evidence on its own; E8 tested abstention on contradictory records (hypothesis table, H8b).
    - **Arm C prompt tokens:**
    <!-- claims:arm_c_tokens -->
    - Mission 01: `1,716,839` prompt tokens = `1,654,731` bundle (`o200k_base`) + `62,108` other (system prompt, JSON schema, Snap brief, message framing, and tokenizer difference; prompt tokens are counted by the SubQ API).
@@ -173,38 +185,52 @@ Every mission × arm row, exploratory and pre-registered, is in [`docs/RESULTS_B
 ## Quick Start
 
 ### Prerequisites
-- Python 3.12+ with [`uv`](https://docs.astral.sh/uv/)
-- Node 22+ with [`pnpm`](https://pnpm.io/)
-- Docker (for deterministic local replay)
-- [SubQ API key](https://console.subq.ai/) injected via `SUBQ_API_KEY` (we use [Doppler CLI](https://docs.doppler.com/docs/cli); zero `.env` files)
+- [`uv`](https://docs.astral.sh/uv/); it installs the pinned Python 3.13 itself (`.python-version`)
+- Node 22+ and pnpm 9 for the web simulator (the repo's lockfile is pnpm 9; pnpm 12 refuses to run esbuild's install script)
+- Docker, only for `remand replay`
+- A [SubQ API key](https://console.subq.ai/), only for the live model calls: `export SUBQ_API_KEY=...`. Secrets managers work too (for example `doppler run -- <command>`, or `make smoke RUN_WITH="doppler run --"`); the repo never needs a `.env` file.
+
+### Without a key (offline)
+These need no key and no network beyond installing dependencies: `uv run remand-writ ... --dry-run`, `make estimate RUN_ID=x` (planned calls and list-price cost), `make verify`, and the web simulator. Without `--dry-run`, `remand-writ` stops immediately and says so if `SUBQ_API_KEY` is unset.
 
 ### Launch the Playable Web Simulator
 ```bash
-cd web && pnpm install && pnpm dev
-# Opens http://127.0.0.1:5173 (zero API key needed for verified playback)
+cd web && npx --yes pnpm@9 install && npx --yes pnpm@9 dev
+# Opens http://127.0.0.1:5173. Playback of recorded runs needs no key; the optional
+# live probe asks for your own key and sends one request from your browser.
 ```
 
 ### Run Remand Writ (`remand-writ`) on Any Repository or PR
 See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
 
 ```bash
-# Zero-clone CLI via uvx (fast install — excludes optional dataset-mining deps)
-uvx --from git+https://github.com/Dewars30/remand remand-writ \
+# Zero-clone CLI via uvx (add --dry-run to run without SUBQ_API_KEY)
+uvx --from git+https://github.com/Dewars30/remand@main remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
   --intoto .remand-writ/decision_ledger.intoto.json \
   --sarif .remand-writ/remand_writ.sarif
-
-# Or inside this repo:
-uv sync
-make verify                              # ruff + pytest + tsc + vite build
-uv run remand-writ --repo . --dry-run    # offline ledger + diff-integrity + replay
-doppler run -- uv run remand-writ --repo . --base HEAD~1 --head HEAD
-uv run remand replay                     # reproduce Mission 01, 02 & 03 SHA-256 Docker receipts
-doppler run -- uv run remand smoke       # live Savant 1.4 + Snap 1.3 smoke test
-doppler run -- uv run remand eval        # reproduce 4-arm + L2-ablation benchmark
 ```
+
+Inside a clone of this repo:
+
+```bash
+uv sync
+make verify                              # ruff + pytest + claims drift check + web build (pnpm 9; or PNPM="npx --yes pnpm@9")
+uv run remand-writ --repo . --dry-run    # offline: ledger, diff-integrity checks, replay command
+
+export SUBQ_API_KEY=...                  # needed from here on
+uv run remand-writ --repo . --base HEAD~1 --head HEAD
+uv run remand smoke                      # live Savant 1.4 + Snap 1.3 smoke test
+
+# Reproduce the Docker replay receipts (needs Docker, no key). data/raw is not in the repository:
+# download the public dataset rows and clone the upstream repos first.
+uv sync --extra mine && uv run remand mine && uv run remand bundle
+uv run remand replay
+```
+
+The pre-registered results are not re-run by these commands (that is about $25 at list price and many hours); they are in [`data/public/analysis/prereg/`](data/public/analysis/prereg/). `make estimate RUN_ID=x ARGS="--repeat 3"` prints a run's planned calls and cost without calling the API.
 
 **Drop-in GitHub Action ([`action.yml`](action.yml)):**
 ```yaml
