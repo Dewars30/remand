@@ -3,8 +3,8 @@
 Sources: data/public/eval_results.json, data/public/missions/*/{manifest,handoff,snap,
 replay_receipt,cross_exam}.json, and the official pre-registered analysis in
 data/public/analysis/prereg/ (Lane B's tables.json per run, part4.json and the eval_results
-snapshot they were computed from). Targets: README.md, docs/SUBMISSION.md and
-web/src/claims.generated.json.
+snapshot they were computed from). Targets: README.md, docs/SUBMISSION.md,
+docs/RESULTS_BY_CELL.md and web/src/claims.generated.json.
 
 A block is the text between `<!-- claims:NAME -->` and `<!-- /claims:NAME -->`. The script
 rewrites only those spans, so prose around them stays hand-written while numbers stay generated.
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -185,6 +186,17 @@ def mission_number(mid: str) -> str:
             break
         repo.append(part)
     return "-".join(repo) or parts[1]
+
+
+def mission_name(data: dict[str, Any], mid: str) -> str:
+    """'Mission 01'; a retired mission says so ('Mission 02 v1 (retired)')."""
+    if data["missions"][mid]["status"] == "retired":
+        return f"Mission {mission_number(mid)} v1 (retired)"
+    return f"Mission {mission_number(mid)}"
+
+
+def plural(k: int, word: str) -> str:
+    return f"{k} {word}" if k == 1 else f"{k} {word}s"
 
 
 def mission_label(manifest: dict[str, Any]) -> str:
@@ -776,7 +788,7 @@ def block_tested(data: dict[str, Any]) -> str:
         r = f["runs"][rid]
         lines.append(
             f"- **{label}** ([pre-registration]({PREREG_DOCS[rid]}), run `{rid}`): "
-            f"{r['missions']} missions, {len(r['arms'])} arms, {n(r['cells'])} cells, "
+            f"{r['missions']} missions, {plural(len(r['arms']), 'arm')}, {n(r['cells'])} cells, "
             f"{n(r['attempts'])} attempts, {n(r['calls'])} API calls, ${r['usd']:.2f} at list price."
         )
     total_calls = sum(r["calls"] for r in f["runs"].values())
@@ -951,7 +963,7 @@ def block_replay(data: dict[str, Any]) -> str:
         if r is None:
             if m["result"] is None:
                 continue
-            lines.append(f"   - **Mission {mission_number(mid)}**: no replay receipt.")
+            lines.append(f"   - **{mission_name(data, mid)}**: no replay receipt.")
             continue
         steps = []
         for i, s in enumerate(r["steps"], start=1):
@@ -961,7 +973,7 @@ def block_replay(data: dict[str, Any]) -> str:
             steps.append(f"Step {i} ({s['label']}) **`{s['status']}`** (`{detail}`)")
         rel = f"data/public/missions/{mid}/replay_receipt.json"
         lines.append(
-            f"   - **Mission {mission_number(mid)}** ([replay_receipt.json]({rel}), "
+            f"   - **{mission_name(data, mid)}** ([replay_receipt.json]({rel}), "
             f"`sha256:{r['receipt_sha256'][:16]}`): " + " → ".join(steps)
         )
     return "\n" + "\n".join(lines) + "\n"
@@ -984,12 +996,22 @@ def block_arm_c_tokens(data: dict[str, Any]) -> str:
     lines = []
     for row in arm_c_breakdown(data):
         lines.append(
-            f"   - Mission {mission_number(row['mission_id'])}: `{n(row['prompt_tokens'])}` prompt tokens "
+            f"   - {mission_name(data, row['mission_id'])}: `{n(row['prompt_tokens'])}` prompt tokens "
             f"= `{n(row['bundle_tokens'])}` bundle (`o200k_base`) + `{n(row['other_tokens'])}` other "
             "(system prompt, JSON schema, Snap brief, message framing, and tokenizer difference; "
             "prompt tokens are counted by the SubQ API)."
         )
     return "\n" + "\n".join(lines) + "\n"
+
+
+def inline_m02_delta(data: dict[str, Any]) -> str:
+    base = data["missions"]["mission_01_organic"]["manifest"]
+    flip = data["missions"]["mission_02_flip_v2"]["manifest"]
+    added = flip["unique_tokens_total"] - base["unique_tokens_total"]
+    return (
+        f"`+{n(added)}` tokens, `{pct(added / flip['unique_tokens_total'], 3)}` of the "
+        f"`{n(flip['unique_tokens_total'])}`-token bundle"
+    )
 
 
 def inline_cache(data: dict[str, Any]) -> str:
@@ -1140,21 +1162,34 @@ BLOCKS = {
     "snap_turns": inline_snap_turns,
     "arm_c_tokens": block_arm_c_tokens,
     "cache": inline_cache,
+    "m02_delta": inline_m02_delta,
     "entry_blurb": block_entry_blurb,
     "x_post": block_x_post,
 }
-TEXT_TARGETS = (ROOT / "README.md", ROOT / "docs" / "SUBMISSION.md")
+RESULTS_BY_CELL = ROOT / "docs" / "RESULTS_BY_CELL.md"
+TEXT_TARGETS = (ROOT / "README.md", ROOT / "docs" / "SUBMISSION.md", RESULTS_BY_CELL)
+REPO_LINK = re.compile(r"\]\((?!https?:|#|\.\./|mailto:)([^)\s]+)\)")
+
+
+def rebase_links(body: str, target: Path) -> str:
+    """Blocks link from the repo root; rewrite those links for a target in a subdirectory."""
+    prefix = os.path.relpath(ROOT, target.parent)
+    if prefix == ".":
+        return body
+    return REPO_LINK.sub(lambda m: f"]({prefix}/{m.group(1)})", body)
 
 
 # --------------------------------------------------------------------------- rendering
 
 
-def render_text(text: str, data: dict[str, Any], source: str) -> str:
+def render_text(text: str, data: dict[str, Any], target: Path) -> str:
+    source = target.name
+
     def sub(m: re.Match[str]) -> str:
         name = m.group("name")
         if name not in BLOCKS:
             raise SystemExit(f"{source}: unknown claims block '{name}'")
-        body = BLOCKS[name](data)
+        body = rebase_links(BLOCKS[name](data), target)
         if body.endswith("\n"):
             # Keep a multi-line block's closing marker at the opening marker's indentation, so a
             # block inside a Markdown list does not end the list.
@@ -1166,7 +1201,7 @@ def render_text(text: str, data: dict[str, Any], source: str) -> str:
 
 
 def render_all(data: dict[str, Any]) -> dict[Path, str]:
-    out = {p: render_text(p.read_text(encoding="utf-8"), data, p.name) for p in TEXT_TARGETS}
+    out = {p: render_text(p.read_text(encoding="utf-8"), data, p) for p in TEXT_TARGETS}
     out[WEB_CLAIMS] = json.dumps(web_claims(data), indent=2, ensure_ascii=False) + "\n"
     return out
 
