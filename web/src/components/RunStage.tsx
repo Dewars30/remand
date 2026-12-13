@@ -1,11 +1,12 @@
 import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { usePlayback } from "../lib/playback";
 import {
   buildTimeline,
   fmtClock,
   loadCase,
+  type B1Touch,
   type LoadedCase,
   type SourceRef,
   type TraceCase,
@@ -71,6 +72,34 @@ function CaseTabs({ cases, active, onSelect }: { cases: TraceCase[]; active: str
   );
 }
 
+function B1TouchList({ touches, file, run }: { touches: B1Touch[]; file: string; run: string }) {
+  if (!touches.length) {
+    return (
+      <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+        No search tool calls yet in this recording.
+      </p>
+    );
+  }
+  return (
+    <details className="text-[12px]">
+      <summary className="cursor-pointer font-mono-tabular text-[11.5px] text-[var(--stage-ink-secondary)]">
+        {touches.length} tool calls so far · characters returned per call
+      </summary>
+      <ol className="mt-2 max-h-[220px] space-y-1 overflow-auto pr-2 font-mono-tabular text-[11.5px] text-[var(--stage-ink-secondary)]">
+        {touches.map(x => (
+          <li key={x.traceIndex}>
+            <Src src={{ file, json: `result.tool_trace[${x.traceIndex}].{tool,touched_record_ids,output_preview_truncated_from}`, run }}>
+              <span>
+                turn {x.turn} · {x.tool} · {x.chars.toLocaleString()} chars returned · {x.recordIds.length ? x.recordIds.join(", ") : "no records"}
+              </span>
+            </Src>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFullRecord, heading }: Props) {
   const cases = useMemo(
     () => caseIds.flatMap(id => index.cases.filter(c => c.case_id === id)),
@@ -97,6 +126,52 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
 
   const model = useMemo(() => (loaded ? buildTimeline(loaded) : null), [loaded]);
   const playback = usePlayback(model?.durationMs ?? 0);
+  const t = playback.t;
+
+  // Map inputs change only when a recorded event is crossed, never per frame.
+  const savantSent = model?.savantSentMs !== undefined && t >= model.savantSentMs;
+  const savantDone = model?.savantDoneMs !== undefined && t >= model.savantDoneMs;
+  const snapSent = model?.snapSentMs !== undefined && t >= model.snapSentMs;
+  const snapDone = model?.snapDoneMs !== undefined && t >= model.snapDoneMs;
+  const b1Done = model?.b1DoneMs !== undefined && t >= model.b1DoneMs;
+  const touchesSoFar = model ? model.b1Touches.filter(x => x.atMs <= t).length : 0;
+  const snapOnly = Boolean(loaded?.cells.C?.cell.result.snap_triage?.variant === "trace_only" && snapSent && !savantSent);
+
+  const recordIndex = useMemo(
+    () => new Map((loaded?.bundle.records.record_id ?? []).map((id, i) => [id, i] as const)),
+    [loaded],
+  );
+  const layerRange = useCallback(
+    (layers: number[]): LitRange[] => {
+      const recs = loaded?.bundle.records;
+      if (!recs) return [];
+      return recs.layer.flatMap((l, i) =>
+        layers.includes(l) ? [{ start: recs.start_token[i], end: recs.start_token[i] + recs.tokens[i] }] : [],
+      );
+    },
+    [loaded],
+  );
+  const snapInput = useMemo(() => (snapOnly ? layerRange([2, 3]) : undefined), [snapOnly, layerRange]);
+  // B1 received the whole handoff (L4) in its first prompt, so it is lit from t = 0.
+  const b1Handoff = useMemo(() => layerRange([3]), [layerRange]);
+  const b1Markers = useMemo(() => {
+    const out = new Set<number>();
+    for (const touch of model?.b1Touches.slice(0, touchesSoFar) ?? []) {
+      for (const id of touch.recordIds) {
+        const i = recordIndex.get(id);
+        if (i !== undefined) out.add(i);
+      }
+    }
+    return [...out];
+  }, [model, touchesSoFar, recordIndex]);
+  const cited = useMemo(
+    () => (loaded?.cells.C && savantDone ? citations(loaded.cells.C.cell, loaded.cells.C.file) : []),
+    [loaded, savantDone],
+  );
+  const citedB1 = useMemo(
+    () => (loaded?.cells.B1 && b1Done ? citations(loaded.cells.B1.cell, loaded.cells.B1.file) : []),
+    [loaded, b1Done],
+  );
 
   if (error) {
     return <p className="font-mono-tabular text-[13px] text-[var(--subq-vermilion)]">Trace failed to load: {error}</p>;
@@ -105,31 +180,13 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
     return <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">Loading recorded trace…</p>;
   }
 
-  const { t } = playback;
   const C = loaded.cells.C;
   const B1 = loaded.cells.B1;
   const bundle = loaded.bundle;
   const run = active.run_id;
-  const savantSent = model.savantSentMs !== undefined && t >= model.savantSentMs;
-  const savantDone = model.savantDoneMs !== undefined && t >= model.savantDoneMs;
-  const snapSent = model.snapSentMs !== undefined && t >= model.snapSentMs;
-  const snapDone = model.snapDoneMs !== undefined && t >= model.snapDoneMs;
-  const b1Done = model.b1DoneMs !== undefined && t >= model.b1DoneMs;
-
   const recs = bundle.records;
-  const layerRange = (layers: number[]): LitRange[] =>
-    recs.layer.flatMap((l, i) =>
-      layers.includes(l) ? [{ start: recs.start_token[i], end: recs.start_token[i] + recs.tokens[i] }] : [],
-    );
-  const snapInput = C?.cell.result.snap_triage?.variant === "trace_only" && snapSent && !savantSent ? layerRange([2, 3]) : undefined;
-
-  const spans = B1?.cell.result.retrieved_spans ?? [];
-  const litSpans = spans.filter(s => (model.b1SpanTimes.get(s.record_id) ?? model.b1DoneMs ?? 0) <= t);
   const turnsSoFar = model.events.filter(e => e.kind === "b1_tools" && e.startMs <= t).length;
   const turnsTotal = model.events.filter(e => e.kind === "b1_tools").length;
-
-  const cited = (C ? citations(C.cell, C.file) : []).filter(() => savantDone);
-  const citedB1 = (B1 ? citations(B1.cell, B1.file) : []).filter(() => b1Done);
 
   const open = openRecord !== null ? openRecord : null;
   const openId = open !== null ? recs.record_id[open] : null;
@@ -185,9 +242,11 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
                 caption={
                   savantSent
                     ? `request sent at ${fmtClock(model.savantSentMs ?? 0)} · ${C.cell.result.prompt_tokens.toLocaleString()} prompt tokens at once`
-                    : snapInput
-                      ? `Snap 1.3 call in flight · input L3+L4 (half strength)`
-                      : `Savant request not yet sent (sent at ${fmtClock(model.savantSentMs ?? 0)})`
+                    : snapInput && !snapDone
+                      ? `Snap 1.3 call in flight · its input, L3+L4, at half strength`
+                      : snapInput
+                        ? `Snap 1.3 returned at ${fmtClock(model.snapDoneMs ?? 0)} (its input L3+L4 at half strength) · Savant request sent at ${fmtClock(model.savantSentMs ?? 0)}`
+                        : `Savant request not yet sent (sent at ${fmtClock(model.savantSentMs ?? 0)})`
                 }
                 lit={savantSent ? "all" : []}
                 partial={snapInput}
@@ -196,16 +255,20 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
               />
             )}
             {B1 && (
-              <ContextMap
-                bundle={bundle}
-                bundleFile={bundleFile}
-                run={run}
-                title="B1 · Savant 1.4 agent, only the spans it retrieved"
-                caption={`${litSpans.length} of ${spans.length} retrieved spans · tool turn ${turnsSoFar} of ${turnsTotal}`}
-                lit={litSpans.map(s => ({ start: s.start_token, end: s.end_token }))}
-                cited={citedB1}
-                onOpenRecord={setOpenRecord}
-              />
+              <>
+                <ContextMap
+                  bundle={bundle}
+                  bundleFile={bundleFile}
+                  run={run}
+                  title="B1 · records the search agent touched (it saw short excerpts, not whole records)"
+                  caption={`handoff in its first prompt (lit) · ${b1Markers.length} records touched (markers) · tool turn ${turnsSoFar} of ${turnsTotal} · times inferred`}
+                  lit={b1Handoff}
+                  markers={b1Markers}
+                  cited={citedB1}
+                  onOpenRecord={setOpenRecord}
+                />
+                <B1TouchList touches={model.b1Touches.slice(0, touchesSoFar)} file={B1.file} run={run} />
+              </>
             )}
           </div>
           {open !== null && openId && (

@@ -219,8 +219,21 @@ export interface TimelineModel {
   snapSentMs?: number;
   snapDoneMs?: number;
   b1DoneMs?: number;
-  // record_id -> ms at which B1 first touched a retrieved span of that record
+  // record_id -> ms at which B1 first touched that record (inferred time, see b1Touches)
   b1SpanTimes: Map<string, number>;
+  // Every B1 tool call, in order, with the records it touched and the characters it
+  // returned to the model. Times are inferred: the requesting call's whole-second ledger
+  // ts plus its latency.
+  b1Touches: B1Touch[];
+}
+
+export interface B1Touch {
+  atMs: number;
+  turn: number;
+  tool: string;
+  recordIds: string[];
+  chars: number; // characters the tool returned (original length, before export truncation)
+  traceIndex: number;
 }
 
 const iso = (s: string) => Date.parse(s);
@@ -228,7 +241,7 @@ const iso = (s: string) => Date.parse(s);
 export function buildTimeline(loaded: LoadedCase): TimelineModel {
   const events: TimelineEvent[] = [];
   const clocks: ArmClock[] = [];
-  const model: TimelineModel = { events, clocks, durationMs: 0, b1SpanTimes: new Map() };
+  const model: TimelineModel = { events, clocks, durationMs: 0, b1SpanTimes: new Map(), b1Touches: [] };
   const run = loaded.trace.run_id;
 
   for (const [arm, { file, cell }] of Object.entries(loaded.cells)) {
@@ -273,7 +286,7 @@ export function buildTimeline(loaded: LoadedCase): TimelineModel {
         events.push({
           id: `B1-turn-${turnNo}`,
           arm,
-          lane: "B1 tool turns",
+          lane: "B1 tool turns (times inferred)",
           kind: "b1_tools",
           startMs: at,
           endMs: at,
@@ -286,11 +299,19 @@ export function buildTimeline(loaded: LoadedCase): TimelineModel {
           },
           turn: tools,
         });
-        for (const t of tools) {
+        tools.forEach((t, k) => {
+          model.b1Touches.push({
+            atMs: at,
+            turn: turnNo,
+            tool: t.tool,
+            recordIds: t.touched_record_ids,
+            chars: t.output_preview_truncated_from ?? t.output_preview.length,
+            traceIndex: first + k,
+          });
           for (const id of t.touched_record_ids) {
             if (!model.b1SpanTimes.has(id)) model.b1SpanTimes.set(id, at);
           }
-        }
+        });
       }
       model.b1DoneMs = end;
     } else {
@@ -330,8 +351,8 @@ export function buildTimeline(loaded: LoadedCase): TimelineModel {
 export const fmtUtc = (isoString: string) => isoString.replace("T", " ").replace("Z", " UTC");
 
 export function fmtClock(ms: number): string {
-  const s = Math.max(0, ms) / 1000;
-  const m = Math.floor(s / 60);
-  const rest = (s - m * 60).toFixed(1).padStart(4, "0");
+  const tenths = Math.round(Math.max(0, ms) / 100);
+  const m = Math.floor(tenths / 600);
+  const rest = ((tenths - m * 600) / 10).toFixed(1).padStart(4, "0");
   return `${m}:${rest}`;
 }

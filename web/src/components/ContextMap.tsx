@@ -25,6 +25,7 @@ interface Props {
   caption: string;
   lit: "all" | LitRange[];
   partial?: LitRange[]; // drawn at half strength (e.g. Snap's L3+L4 input)
+  markers?: number[]; // record indices drawn as point markers, never as filled areas
   cited: { recordId: string; src: SourceRef }[];
   onOpenRecord: (index: number) => void;
 }
@@ -56,7 +57,7 @@ export function recordAt(bundle: BundleMap, token: number): number {
   return lo;
 }
 
-export function ContextMap({ bundle, bundleFile, run, title, caption, lit, partial, cited, onOpenRecord }: Props) {
+export function ContextMap({ bundle, bundleFile, run, title, caption, lit, partial, markers, cited, onOpenRecord }: Props) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [width, setWidth] = useState(0);
@@ -101,10 +102,10 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
     return { dim: make(0.16, 0.22), bright: make(0.82, 1) };
   }, [width, cols, tpc, records]);
 
+  // Resize the backing store only when the geometry changes.
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || !layers) return;
+    if (!canvas || !width) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = cols * CELL;
     const h = ROWS * CELL;
@@ -112,6 +113,15 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
     canvas.height = h * dpr;
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
+  }, [width, cols]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || !layers) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cols * CELL;
+    const h = ROWS * CELL;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, w, h);
@@ -128,6 +138,16 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
     if (lit === "all") ctx.drawImage(layers.bright, 0, 0);
     else blit(lit, 1);
     if (partial && lit !== "all") blit(partial, 0.5);
+    // A touch is a point marker at the record's first cell: the tool returned a short
+    // excerpt, so no area is filled.
+    for (const i of markers ?? []) {
+      const [x, y] = rangeRects(records.start_token[i], records.start_token[i] + 1, tpc, cols)[0];
+      ctx.fillStyle = LAYER_COLORS[records.layer[i]];
+      ctx.fillRect(x, y, CELL, CELL);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 1.5, y - 1.5, CELL + 3, CELL + 3);
+    }
     const mark = (i: number, color: string, lw: number) => {
       const a = records.start_token[i];
       ctx.strokeStyle = color;
@@ -141,7 +161,7 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
       if (i !== undefined) mark(i, "#FFFFFF", 2);
     }
     if (hover !== null) mark(hover, "rgba(255,255,255,0.7)", 1);
-  }, [layers, lit, partial, cited, hover, cols, tpc, records, index]);
+  }, [layers, lit, partial, markers, cited, hover, cols, tpc, records, index]);
 
   const pick = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>) => {

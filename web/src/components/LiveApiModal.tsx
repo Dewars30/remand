@@ -30,7 +30,7 @@ function liveModel(ev: LiveEvents): TimelineModel | null {
     const at = ev.headers - ev.sent;
     events.push({ id: "live-headers", arm: "live", lane: "Response headers", kind: "b1_tools", startMs: at, endMs: at, label: "headers received", source: src("performance.now() when fetch() resolved") });
   }
-  return { events, clocks: [{ arm: "live", t0: ev.sentIso, durationMs: end }], durationMs: end, b1SpanTimes: new Map() };
+  return { events, clocks: [{ arm: "live", t0: ev.sentIso, durationMs: end }], durationMs: end, b1SpanTimes: new Map(), b1Touches: [] };
 }
 
 function LiveTimeline({ events }: { events: LiveEvents }) {
