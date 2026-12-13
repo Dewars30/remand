@@ -117,11 +117,15 @@ def replay(
     ),
 ) -> None:
     """Run deterministic Docker replay from each mission's replay spec; emit SHA-256 receipts."""
-    from remand.replay.runner import run_replay
+    from remand.replay.runner import ReplaySpecError, run_replay
 
     mismatches = 0
     for slug in _mission_list(mission, need_replay=True):
-        receipt, outcomes = run_replay(slug)
+        try:
+            receipt, outcomes = run_replay(slug)
+        except ReplaySpecError as exc:
+            console.print(f"[red]Cannot replay {slug}:[/red] {exc}")
+            raise typer.Exit(code=1) from exc
         console.print(f"\n[bold]{slug}[/bold] (receipt sha256={receipt.receipt_sha256[:16]})")
         for o in outcomes:
             s = o.result

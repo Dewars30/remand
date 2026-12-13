@@ -122,14 +122,25 @@ def _fetch_github_pr_diff(repo: str, pr_number: int) -> str:
     return proc.stdout
 
 
+def _read_raw(path: str) -> str:
+    """Read a patch from data/raw (gitignored). A fresh clone has none until `remand mine` runs."""
+    file = RAW_DATA_DIR / path
+    if not file.is_file():
+        raise ReplaySpecError(
+            f"{file} is missing. data/raw is not in the repository; create it with "
+            "`uv sync --extra mine && uv run remand mine` (downloads the public dataset rows), "
+            "then `uv run remand bundle` (clones the upstream repository replay runs against)."
+        )
+    return file.read_text(encoding="utf-8")
+
+
 def materialize_patch(src: PatchSource) -> str:
     if src.kind == "mined_model_patch":
-        raw = json.loads((RAW_DATA_DIR / src.path).read_text(encoding="utf-8"))
-        text = _dig(raw, src.json_field)
+        text = _dig(json.loads(_read_raw(src.path)), src.json_field)
     elif src.kind == "github_pr_diff":
         text = _fetch_github_pr_diff(src.repo, src.pr_number)
     elif src.kind == "file":
-        text = (RAW_DATA_DIR / src.path).read_text(encoding="utf-8")
+        text = _read_raw(src.path)
     elif src.kind == "inline":
         text = src.text
     else:  # pragma: no cover - guarded by the schema Literal
@@ -236,9 +247,9 @@ def run_replay(
         if ref and ref not in names:
             raise ReplaySpecError(f"{mission_id}: receipt references unknown patch {ref!r}")
 
+    patches = {p.name: materialize_patch(p) for p in spec.patches}  # fail before any Docker build
     digest = image_builder(spec.image_tag, spec.dockerfile)
     repo_dir = RAW_DATA_DIR / spec.repo_dir
-    patches = {p.name: materialize_patch(p) for p in spec.patches}
 
     outcomes: list[StepOutcome] = []
     with tempfile.TemporaryDirectory(prefix="remand_replay_") as tmp:
