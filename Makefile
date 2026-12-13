@@ -1,4 +1,4 @@
-.PHONY: traces sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build verify
+.PHONY: traces motion-check sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build verify
 
 sync:
 	uv sync
@@ -49,6 +49,10 @@ claims-check:
 traces:
 	uv run python scripts/export_site_traces.py
 
+# Fail on decorative or invented motion in the site (see scripts/check_truthful_motion.sh).
+motion-check:
+	bash scripts/check_truthful_motion.sh
+
 web-install:
 	cd web && pnpm install --frozen-lockfile || pnpm install
 
@@ -58,4 +62,4 @@ web-dev:
 web-build:
 	cd web && pnpm build
 
-verify: lint test claims-check web-build
+verify: lint test claims-check motion-check web-build
