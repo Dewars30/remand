@@ -3,7 +3,6 @@ import { Command } from "cmdk";
 import {
   Activity,
   FileCode2,
-  Layers,
   Scale,
   Search,
   Terminal,
@@ -11,19 +10,16 @@ import {
   VolumeX,
 } from "lucide-react";
 
-import type { MissionBundle, MissionId, RetrievalOverlayMode } from "../types/mission";
-import type { OverlayArm } from "../lib/claims";
+import type { MissionBundle, MissionId } from "../types/mission";
 
 interface ForensicCommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   views: [string, string][];
-  arms: OverlayArm[];
   bundle: MissionBundle | undefined;
   soundEnabled: boolean;
   onSelectRecord: (recordId: string) => void;
   onSwitchView: (view: MissionId | "eval") => void;
-  onSetPhysicsMode: (mode: RetrievalOverlayMode) => void;
   onToggleSound: () => void;
   onRunReplay: () => void;
 }
@@ -31,11 +27,10 @@ interface ForensicCommandPaletteProps {
 export function ForensicCommandPalette({
   open,
   onOpenChange,
-  bundle, views, arms,
+  bundle, views,
   soundEnabled,
   onSelectRecord,
   onSwitchView,
-  onSetPhysicsMode,
   onToggleSound,
   onRunReplay,
 }: ForensicCommandPaletteProps) {
@@ -61,7 +56,7 @@ export function ForensicCommandPalette({
               <Search className="h-4 w-4 shrink-0 text-[var(--paper-ink-muted)]" />
               <Command.Input
                 autoFocus
-                placeholder="Search records, arms and views…"
+                placeholder="Search records and views…"
                 className="w-full bg-transparent text-[15px] text-[var(--paper-ink)] placeholder:text-[var(--paper-ink-muted)] focus:outline-none"
               />
               <kbd className="font-mono-tabular rounded-[2px] border border-[var(--paper-rule)] bg-[var(--paper-surface)] px-1.5 py-0.5 text-[12px] text-[var(--paper-ink-muted)]">
@@ -131,15 +126,9 @@ export function ForensicCommandPalette({
               )}
 
               <Command.Group
-                heading="Evidence overlays and views"
+                heading="Views"
                 className="mt-2 border-t border-[var(--paper-rule)] px-2 pt-3 pb-1.5 text-[13px] font-medium text-[var(--paper-ink-muted)]"
               >
-                {arms.map(arm => (
-                  <Command.Item key={arm.mode} value={arm.label} onSelect={() => runAndClose(() => onSetPhysicsMode(arm.mode))}
-                    className="flex items-center gap-2 rounded-[2px] px-3 py-2.5 data-[selected=true]:bg-[var(--paper-surface)]">
-                    <Layers className="h-4 w-4" />{arm.label}
-                  </Command.Item>
-                ))}
                 {views.map(([id, label]) => (
                   <Command.Item key={id} value={label} onSelect={() => runAndClose(() => onSwitchView(id))}
                     className="flex items-center gap-2 rounded-[2px] px-3 py-2.5 data-[selected=true]:bg-[var(--paper-surface)]">
@@ -152,7 +141,7 @@ export function ForensicCommandPalette({
                   className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2 text-[14px]"
                 >
                   <Terminal className="h-4 w-4 text-[var(--paper-ink)]" />
-                  <span>Play Docker replay receipt</span>
+                  <span>Show Docker replay receipt</span>
                 </Command.Item>
                 <Command.Item
                   value="audio sound mute toggle synth"

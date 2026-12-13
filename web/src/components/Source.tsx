@@ -26,7 +26,7 @@ export function SourceToggle({ on, onChange }: { on: boolean; onChange: (next: b
 
 export function sourceLines(src: SourceRef): string[] {
   return [
-    `${TRACE_DIR}/${src.file}`,
+    src.file.startsWith("data/") ? src.file : `${TRACE_DIR}/${src.file}`,
     `→ ${src.json}`,
     `run ${src.run}`,
     ...(src.origin ? [`from data/raw/${src.origin}`] : []),

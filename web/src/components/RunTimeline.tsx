@@ -80,9 +80,12 @@ export function PlaybackControls({ playback, durationMs }: { playback: Playback;
           type="range"
           min={0}
           max={Math.max(1, Math.round(durationMs))}
-          step={100}
+          step="any"
           value={Math.round(t)}
-          onChange={e => playback.seek(Number(e.target.value))}
+          onChange={e => {
+            const v = Number(e.target.value);
+            playback.seek(v >= Math.round(durationMs) ? durationMs : v);
+          }}
           className="w-full accent-[var(--stage-ink)]"
         />
         <span className="shrink-0 tabular-nums">

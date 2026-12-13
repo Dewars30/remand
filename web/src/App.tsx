@@ -9,11 +9,12 @@ import { ForensicCommandPalette } from "./components/ForensicCommandPalette";
 import { LiveApiModal } from "./components/LiveApiModal";
 import { PreFlightPaper } from "./components/PreFlightPaper";
 import { ReplayTheater } from "./components/ReplayTheater";
-import { SparseOpticalField } from "./components/SparseOpticalField";
+import { RunStage } from "./components/RunStage";
 import { RemandMark } from "./components/RemandMark";
 import { VaulRecordSheet } from "./components/VaulRecordSheet";
 import { toEvalView } from "./lib/evalResults";
 import { soundEngine } from "./lib/sound";
+import { loadIndex, type TraceIndex } from "./lib/traces";
 import type {
   ConditionBOverlay,
   CrossExamArtifact,
@@ -27,17 +28,17 @@ import type {
   RawEvidenceRecord,
   RemandVerdict,
   ReplayReceipt,
-  RetrievalOverlayMode,
   SimulatorPhase,
   SnapAuditSummary,
 } from "./types/mission";
-import { claims, overlayArms } from "./lib/claims";
+import { claims } from "./lib/claims";
 
 declare const __PLAYBACK__: Record<string, { crossExam: boolean }>;
 const playable = Object.keys(__PLAYBACK__).filter(id => !claims.retired_missions.includes(id));
 const home = playable[0] ?? "eval";
 
-type ActiveTab = MissionId | "eval";
+type ActiveTab = MissionId | "eval" | "runs";
+const VIEW_TABS = ["runs", "eval"] as const;
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -86,7 +87,7 @@ export function App() {
     Partial<Record<MissionId, "SHIP" | "HOLD">>
   >({});
 
-  const [physicsMode, setPhysicsMode] = useState<RetrievalOverlayMode>("none");
+  const [traceIndex, setTraceIndex] = useState<TraceIndex | null>(null);
   const [highlightedRecordId, setHighlightedRecordId] = useState<string | null>(null);
   const [drawerRecord, setDrawerRecord] = useState<RawEvidenceRecord | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -99,11 +100,13 @@ export function App() {
     Promise.all([
       Promise.all(playable.map(loadMissionBundle)),
       fetchJson<EvalResultsV1 | EvalResultsV2>("/eval_results.json"),
+      loadIndex(),
     ])
-      .then(([bundles, ev]) => {
+      .then(([bundles, ev, traces]) => {
         if (!alive) return;
         setMissions(Object.fromEntries(bundles.map(bundle => [bundle.manifest.mission_id, bundle])));
         setEvalResults(toEvalView(ev));
+        setTraceIndex(traces);
       })
       .catch((err: unknown) => {
         if (!alive) return;
@@ -114,8 +117,8 @@ export function App() {
     };
   }, []);
 
-  const currentMissionId: MissionId =
-    activeTab === "eval" ? home : activeTab;
+  const isMissionTab = activeTab !== "eval" && activeTab !== "runs";
+  const currentMissionId: MissionId = isMissionTab ? activeTab : home;
   const currentBundle = missions[currentMissionId];
   const currentPhase = phaseByMission[currentMissionId] ?? "preflight";
   const currentRuling = rulingByMission[currentMissionId];
@@ -124,17 +127,12 @@ export function App() {
     (choice: "SHIP" | "HOLD") => {
       soundEngine.playRuleStamp();
       setRulingByMission((prev) => ({ ...prev, [currentMissionId]: choice }));
-      setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "sweeping" }));
-      setPhysicsMode("none");
+      setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
       window.scrollTo({ top: 0, behavior: "smooth" });
       toast(`Ruling locked: ${choice}`);
     },
     [currentMissionId],
   );
-
-  const handleSweepComplete = useCallback(() => {
-    setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
-  }, [currentMissionId]);
 
   const handleResetRuling = useCallback(() => {
     setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "preflight" }));
@@ -169,8 +167,8 @@ export function App() {
   }, []);
 
   const isAvailable = useCallback(
-    (tab: ActiveTab) => tab === "eval" || Boolean(missions[tab]),
-    [missions],
+    (tab: ActiveTab) => tab === "eval" || (tab === "runs" ? Boolean(traceIndex) : Boolean(missions[tab])),
+    [missions, traceIndex],
   );
 
   const handleSwitchView = useCallback((nextTab: ActiveTab) => {
@@ -195,24 +193,26 @@ export function App() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       const k = e.key.toLowerCase();
-      const shortcut = [...playable, "eval"][Number(k) - 1];
+      const shortcut = [...playable, ...VIEW_TABS][Number(k) - 1];
       if (/^\d$/.test(k) && shortcut) handleSwitchView(shortcut);
-      else if (activeTab !== "eval" && currentPhase === "preflight") {
+      else if (isMissionTab && currentPhase === "preflight") {
         if (k === "s") handleRule("SHIP");
         else if (k === "h") handleRule("HOLD");
-      } else if (activeTab !== "eval" && currentPhase === "revealed" && k === "r") {
+      } else if (isMissionTab && currentPhase === "revealed" && k === "r") {
         setReplayTriggerCount((n) => n + 1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeTab, currentPhase, drawerRecord, handleRule, handleSwitchView, liveModalOpen, paletteOpen]);
+  }, [isMissionTab, currentPhase, drawerRecord, handleRule, handleSwitchView, liveModalOpen, paletteOpen]);
 
   const views: [string, string][] = [
     ...playable.filter(isAvailable).map((id): [string, string] => [id, id.replaceAll("_", " ")]),
+    ["runs", "Recorded runs"],
     ["eval", "Eval Ledger"],
   ];
-  const arms = overlayArms(evalResults?.arms ?? {});
+  const playableCase = traceIndex?.cases.find(c => c.kind === "playable" && c.mission_id === currentMissionId);
+  const featuredCases = traceIndex?.cases.filter(c => c.kind === "featured").map(c => c.case_id) ?? [];
 
   return (
     <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
@@ -337,7 +337,20 @@ export function App() {
           />
         )}
 
-        {currentBundle && activeTab !== "eval" && currentPhase === "preflight" && (
+        {activeTab === "runs" && traceIndex && (
+          <section aria-label="Recorded runs" className="w-full bg-[var(--stage-bg)] text-[var(--stage-ink)]">
+            <div className="mx-auto max-w-[1320px] px-6 py-10 sm:px-10">
+              <RunStage
+                index={traceIndex}
+                caseIds={featuredCases}
+                armDescriptions={evalResults?.arms ?? {}}
+                heading="Recorded runs, wins and losses"
+              />
+            </div>
+          </section>
+        )}
+
+        {currentBundle && isMissionTab && currentPhase === "preflight" && (
           <PreFlightPaper
             manifest={currentBundle.manifest}
             handoff={currentBundle.handoff}
@@ -348,24 +361,22 @@ export function App() {
           />
         )}
 
-        {currentBundle && activeTab !== "eval" && currentPhase !== "preflight" && (
+        {currentBundle && isMissionTab && currentPhase !== "preflight" && (
           <>
-            {/* Evidence field and posterior */}
-            <SparseOpticalField
-              manifest={currentBundle.manifest}
-              anchors={currentBundle.savant.evidence_triptych}
-              snap={currentBundle.snap}
-              overlay={currentBundle.overlay}
-              arms={arms}
-              phase={currentPhase}
-              physicsMode={physicsMode}
-              onPhysicsModeChange={setPhysicsMode}
-              highlightedRecordId={highlightedRecordId}
-              onHoverRecord={setHighlightedRecordId}
-              onSelectRecord={handleInspectRecord}
-              onSweepComplete={handleSweepComplete}
-              verdict={currentBundle.savant.verdict}
-            />
+            {traceIndex && playableCase && (
+              <section aria-label="Recorded run of this mission" className="w-full bg-[var(--stage-bg)] text-[var(--stage-ink)]">
+                <div className="mx-auto max-w-[1320px] px-6 py-10 sm:px-10">
+                  <RunStage
+                    index={traceIndex}
+                    caseIds={[playableCase.case_id]}
+                    armDescriptions={evalResults?.arms ?? {}}
+                    replay={{ receipt: currentBundle.replay, file: "replay_receipt.json", missionId: currentMissionId }}
+                    onInspectFullRecord={handleInspectRecord}
+                    heading={`${currentBundle.manifest.unique_tokens_total.toLocaleString()} tokens, as recorded`}
+                  />
+                </div>
+              </section>
+            )}
 
             {currentPhase === "revealed" && (
               <>
@@ -428,25 +439,15 @@ export function App() {
         onOpenChange={setPaletteOpen}
         bundle={currentBundle}
         views={views}
-        arms={arms}
         soundEnabled={soundEnabled}
         onSelectRecord={(recId) => {
-          if (activeTab === "eval") setActiveTab(home);
+          if (!isMissionTab) setActiveTab(home);
           handleInspectRecord(recId);
         }}
         onSwitchView={handleSwitchView}
-        onSetPhysicsMode={(mode) => {
-          if (activeTab === "eval") setActiveTab(home);
-          if (currentPhase === "preflight") {
-            setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
-          }
-          setPhysicsMode(mode);
-          if (mode === "b0_rag") soundEngine.playRagEcho();
-          else soundEngine.playAnchorLock(currentBundle?.savant.verdict === "SHIP");
-        }}
         onToggleSound={handleToggleSound}
         onRunReplay={() => {
-          if (activeTab === "eval") setActiveTab(home);
+          if (!isMissionTab) setActiveTab(home);
           if (currentPhase === "preflight") {
             setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
           }

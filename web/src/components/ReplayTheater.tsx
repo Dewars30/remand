@@ -1,8 +1,7 @@
-import { Check, CheckCircle2, Copy, Play, Terminal, XCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Check, CheckCircle2, Copy, Terminal, XCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { soundEngine } from "../lib/sound";
 import type { MissionManifest, ReplayReceipt } from "../types/mission";
 
 interface ReplayTheaterProps {
@@ -12,44 +11,18 @@ interface ReplayTheaterProps {
 }
 
 export function ReplayTheater({ manifest, receipt, autoTriggerSignal }: ReplayTheaterProps) {
-  const [visibleSteps, setVisibleSteps] = useState<number>(receipt.steps.length);
-  const [playing, setPlaying] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
-  const startPlayback = useCallback(() => {
-    setVisibleSteps(0);
-    setPlaying(true);
-  }, []);
-
-  // Re-run progressive playback when user hits R or triggers from Command Palette
+  // The receipt records each step's duration but no timestamps, so there is no real
+  // cadence to play back: every step is shown at once with its recorded status.
+  // R (or the palette) brings the receipt into view.
   useEffect(() => {
     if (autoTriggerSignal > 0) {
-      startPlayback();
+      sectionRef.current?.scrollIntoView({ block: "start" });
+      sectionRef.current?.focus({ preventScroll: true });
     }
-  }, [autoTriggerSignal, startPlayback]);
-
-  // Reset to full visible receipt on mission switch
-  useEffect(() => {
-    setVisibleSteps(receipt.steps.length);
-    setPlaying(false);
-  }, [manifest.mission_id, receipt.steps.length]);
-
-  useEffect(() => {
-    if (!playing) return;
-    if (visibleSteps >= receipt.steps.length) {
-      setPlaying(false);
-      toast.success(`Docker replay playback complete (${receipt.receipt_sha256.slice(0, 12)})`);
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      const step = receipt.steps[visibleSteps];
-      if (step) {
-        soundEngine.playReplayPulse(step.status);
-      }
-      setVisibleSteps((n) => n + 1);
-    }, 520);
-    return () => window.clearTimeout(timer);
-  }, [playing, receipt.receipt_sha256, receipt.steps, visibleSteps]);
+  }, [autoTriggerSignal]);
 
   const handleCopyCommand = async () => {
     try {
@@ -64,6 +37,9 @@ export function ReplayTheater({ manifest, receipt, autoTriggerSignal }: ReplayTh
 
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
+      data-mission={manifest.mission_id}
       aria-label="Deterministic Docker Execution Proof"
       className="w-full bg-[var(--stage-bg)] text-[var(--stage-ink)]"
     >
@@ -83,14 +59,9 @@ export function ReplayTheater({ manifest, receipt, autoTriggerSignal }: ReplayTh
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={startPlayback}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-[var(--stage-ink)] px-4 py-2.5 text-[14px] font-semibold text-[var(--stage-bg)] transition-opacity hover:opacity-90"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>{playing ? "Replaying..." : "Play receipt (R)"}</span>
-            </button>
+            <p className="font-mono-tabular text-[12.5px] text-[var(--stage-ink-muted)]">
+              All {receipt.steps.length} steps shown · receipt has durations, no timestamps
+            </p>
 
             <button
               type="button"
@@ -114,7 +85,7 @@ export function ReplayTheater({ manifest, receipt, autoTriggerSignal }: ReplayTh
 
         {/* Progressive Step Transcripts — Generous Legible Height */}
         <div className="mt-8 space-y-6">
-          {receipt.steps.slice(0, Math.max(1, visibleSteps)).map((step) => {
+          {receipt.steps.map((step) => {
             const passed = step.status === "PASS";
             return (
               <div
