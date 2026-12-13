@@ -184,7 +184,7 @@ async function expertPages(browser) {
       await page.screenshot({ path: path.join(outDir, `${width}-expert-${name}.png`), fullPage: name !== "runs" });
     }
     await page.goto(new URL("/#/how", url).toString(), { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /What do these words mean/ }).click();
+    await page.getByRole("button", { name: /Glossary|What do these words mean/ }).click();
     await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(outDir, `${width}-expert-glossary.png`) });
     await context.close();

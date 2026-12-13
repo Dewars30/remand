@@ -14,7 +14,7 @@ interface Props {
 function Tick({ ok, label }: { ok: boolean | null; label: string }) {
   if (ok === null) return <span className="text-[var(--stage-ink-muted)]" aria-label={`${label}: not answered`}>–</span>;
   return (
-    <span aria-label={`${label}: ${ok ? "right" : "wrong"}`} style={{ color: ok ? "#3ccf8e" : "#ff6b63" }} className="font-semibold">
+    <span aria-label={`${label}: ${ok ? "right" : "wrong"}`} className="font-semibold text-[var(--stage-ink)]">
       {ok ? "✓" : "✗"}
     </span>
   );
@@ -60,7 +60,7 @@ export function ScoreCard({ you, answers, variant = "page" }: Props) {
         <table className="mt-8 w-full border-collapse text-left text-[14px]">
           <caption className="sr-only">Each case: the right call and who got it right</caption>
           <thead>
-            <tr className="border-b border-[var(--stage-rule-strong)] text-[12.5px] text-[var(--stage-ink-muted)]">
+            <tr className="border-b border-[var(--stage-rule-strong)] text-[13px] text-[var(--stage-ink-muted)]">
               <th className="py-2 pr-2 font-medium">Case</th>
               <th className="py-2 pr-2 font-medium">Right call</th>
               <th className="py-2 pr-2 text-center font-medium">You</th>
@@ -76,7 +76,7 @@ export function ScoreCard({ you, answers, variant = "page" }: Props) {
                 <tr key={r.case_id} className="border-b border-[var(--stage-rule)] align-top">
                   <td className="py-2.5 pr-2">
                     {titleOf(r.case_id)}
-                    {!remandOk && <span className="block text-[12.5px] text-[#ffb4ae]">Even the AI missed this one.</span>}
+                    {!remandOk && <span className="block text-[13px] text-[var(--stage-ink-secondary)]">Even the AI missed this one.</span>}
                   </td>
                   <td className="py-2.5 pr-2">{SAY[r.ground_truth]}</td>
                   <td className="py-2.5 pr-2 text-center"><Tick ok={mine ? mine === r.ground_truth : null} label="You" /></td>

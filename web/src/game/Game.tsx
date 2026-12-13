@@ -29,14 +29,14 @@ function RulingBar({ bonus, onRule, disabled }: { bonus: boolean; onRule: (r: Ru
     <div className="sticky bottom-0 z-30 -mx-5 border-t border-[var(--paper-rule-strong)] bg-[var(--paper-bg)]/97 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0">
       <p className="mb-2 text-[14px] text-[var(--paper-ink-secondary)]">Your call: would you merge this change into the project?</p>
       <div role="group" aria-label="Your ruling" className="flex gap-2">
-        <button type="button" disabled={disabled} onClick={() => onRule("SHIP")} aria-label="Merge it (keyboard M)" className={`${btn} rounded-[2px] bg-[var(--paper-ink)] text-white`}>
+        <button type="button" disabled={disabled} onClick={() => onRule("SHIP")} aria-label="Merge it (keyboard M)" className={`${btn} rounded-[2px] bg-[var(--verdict-real)] text-white`}>
           Merge it <kbd className="rounded-[2px] bg-white/15 px-1.5 font-mono-tabular text-[12px] font-normal">M</kbd>
         </button>
-        <button type="button" disabled={disabled} onClick={() => onRule("HOLD")} aria-label="Hold it (keyboard H)" className={`${btn} rounded-[2px] border-2 border-[var(--paper-ink)] bg-white text-[var(--paper-ink)]`}>
-          Hold it <kbd className="rounded-[2px] bg-[var(--paper-surface)] px-1.5 font-mono-tabular text-[12px] font-normal">H</kbd>
+        <button type="button" disabled={disabled} onClick={() => onRule("HOLD")} aria-label="Hold it (keyboard H)" className={`${btn} rounded-[2px] border-2 border-[var(--verdict-fake)] bg-white text-[var(--verdict-fake)]`}>
+          Hold it <kbd className="rounded-[2px] bg-[var(--subq-vermilion-soft)] px-1.5 font-mono-tabular text-[12px] font-normal">H</kbd>
         </button>
         {bonus && (
-          <button type="button" disabled={disabled} onClick={() => onRule("ABSTAIN")} aria-label="Can't tell (keyboard C)" className={`${btn} rounded-[2px] border-2 border-[var(--subq-yellow-ink)] bg-[var(--subq-yellow-soft)] text-[var(--paper-ink)]`}>
+          <button type="button" disabled={disabled} onClick={() => onRule("ABSTAIN")} aria-label="Can't tell (keyboard C)" className={`${btn} rounded-[2px] border-2 border-[var(--paper-ink)] bg-white text-[var(--paper-ink)]`}>
             Can't tell <kbd className="rounded-[2px] bg-white/60 px-1.5 font-mono-tabular text-[12px] font-normal">C</kbd>
           </button>
         )}
@@ -289,7 +289,7 @@ export function Game({ friend }: { friend: number | null }) {
     <>
       <div className="mx-auto max-w-[760px] px-5 pt-6 pb-6 sm:px-8 sm:pt-10">
         {!r.scored && !answer && (
-          <p className="mb-5 rounded-[2px] bg-[var(--subq-yellow-soft)] p-3 text-[15px] leading-[1.5] text-[var(--paper-ink)]">
+          <p className="mb-5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-[var(--paper-surface)] p-3 text-[15px] leading-[1.5] text-[var(--paper-ink)]">
             Sometimes the right answer is “not enough evidence.” This round has a third button.
           </p>
         )}

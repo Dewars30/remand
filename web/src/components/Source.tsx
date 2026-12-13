@@ -13,7 +13,7 @@ export function SourceToggle({ on, onChange }: { on: boolean; onChange: (next: b
       type="button"
       aria-pressed={on}
       onClick={() => onChange(!on)}
-      className={`inline-flex cursor-pointer items-center gap-2 rounded-[2px] border px-3 py-1.5 font-mono-tabular text-[12.5px] transition-colors ${
+      className={`inline-flex cursor-pointer items-center gap-2 rounded-[2px] border px-3 py-1.5 font-mono-tabular text-[13px] transition-colors ${
         on
           ? "border-[var(--stage-ink)] bg-[var(--stage-ink)] text-[var(--stage-bg)]"
           : "border-[var(--stage-rule-strong)] text-[var(--stage-ink-secondary)] hover:text-[var(--stage-ink)]"
@@ -89,7 +89,7 @@ export function Src({ src, children, className = "", block = false, tone = "stag
           <button
             type="button"
             {...handlers}
-            className="ml-0.5 inline-flex h-4 w-4 cursor-help items-center justify-center rounded-[2px] align-middle font-mono-tabular text-[10px] opacity-60 hover:opacity-100 focus-visible:opacity-100"
+            className="ml-0.5 inline-flex h-4 w-4 cursor-help items-center justify-center rounded-[2px] align-middle font-mono-tabular text-[13px] opacity-60 hover:opacity-100 focus-visible:opacity-100"
           >
             <span aria-hidden>ⓘ</span>
           </button>
@@ -105,7 +105,7 @@ export function Src({ src, children, className = "", block = false, tone = "stag
         </Tag>
       )}
       {inline && (
-        <span className={`mt-1 block font-mono-tabular text-[10.5px] leading-[1.45] break-all ${muted}`}>
+        <span className={`mt-1 block font-mono-tabular text-[13px] leading-[1.45] break-all ${muted}`}>
           {lines.slice(0, 2).join(" ")}
         </span>
       )}
@@ -113,9 +113,9 @@ export function Src({ src, children, className = "", block = false, tone = "stag
         <span
           id={id}
           role="tooltip"
-          className="absolute top-full left-0 z-30 mt-1 block w-[min(420px,80vw)] rounded-[2px] border border-[var(--stage-rule-strong)] bg-[#17171c] p-3 text-left font-mono-tabular text-[11.5px] leading-[1.55] break-all text-[var(--stage-ink-secondary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+          className="absolute top-full left-0 z-30 mt-1 block w-[min(420px,80vw)] rounded-[2px] border border-[var(--stage-rule-strong)] bg-[#17171c] p-3 text-left font-mono-tabular text-[13px] leading-[1.55] break-all text-[var(--stage-ink-secondary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
         >
-          <span className="mb-1 block text-[10.5px] tracking-[0.08em] text-[var(--stage-ink-muted)] uppercase">
+          <span className="mb-1 block text-[13px] tracking-[0.08em] text-[var(--stage-ink-muted)] uppercase">
             Source{pinned ? " · pinned (Escape or click to close)" : ""}
           </span>
           {lines.map(l => (

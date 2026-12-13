@@ -11,10 +11,10 @@ import { sourceLines, Src, SourceModeContext } from "./Source";
 // recorded clock, aligned at its first call; the label names the real start times.
 
 const LANE_COLOR: Record<TimelineEvent["kind"], string> = {
-  snap: "var(--subq-vermilion)",
+  snap: "var(--arm-remand-stage)",
   savant: "var(--subq-cobalt)",
-  b1_call: "#9a9aa6",
-  b1_tools: "var(--subq-yellow)",
+  b1_call: "var(--arm-search)",
+  b1_tools: "var(--arm-search-stage)",
 };
 
 interface Props {
@@ -35,7 +35,7 @@ export function PlaybackLabel({ model, playback, runId, live }: Omit<Props, "rep
   return (
     <p
       aria-live="polite"
-      className="font-mono-tabular text-[12.5px] text-[var(--stage-ink-secondary)]"
+      className="font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]"
       data-testid="playback-label"
     >
       {live ? "Live request" : "Recorded"} {start ? fmtUtc(start) : "—"} · run {runId} · {state}
@@ -72,7 +72,7 @@ export function PlaybackControls({ playback, durationMs }: { playback: Playback;
             tabIndex={playback.speed === s ? 0 : -1}
             disabled={reduced}
             onClick={() => playback.setSpeed(s)}
-            className={`cursor-pointer rounded-[2px] px-2.5 py-1 font-mono-tabular text-[12.5px] disabled:cursor-not-allowed ${
+            className={`cursor-pointer rounded-[2px] px-2.5 py-1 font-mono-tabular text-[13px] disabled:cursor-not-allowed ${
               playback.speed === s
                 ? "bg-[var(--stage-ink)] font-semibold text-[var(--stage-bg)]"
                 : "text-[var(--stage-ink-secondary)] hover:text-[var(--stage-ink)]"
@@ -82,7 +82,7 @@ export function PlaybackControls({ playback, durationMs }: { playback: Playback;
           </button>
         ))}
       </div>
-      <label className="flex min-w-[200px] flex-1 items-center gap-3 font-mono-tabular text-[12.5px] text-[var(--stage-ink-secondary)]">
+      <label className="flex min-w-[200px] flex-1 items-center gap-3 font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
         <span className="sr-only">Seek recorded time</span>
         <input
           type="range"
@@ -132,8 +132,8 @@ function Bar({ ev, t, duration }: { ev: TimelineEvent; t: number; duration: numb
 function SourceList({ events }: { events: TimelineEvent[] }) {
   return (
     <div className="border-t border-[var(--stage-rule)] pt-3">
-      <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">Sources for the bars above</p>
-      <ol className="mt-1.5 space-y-1.5 font-mono-tabular text-[11px] leading-[1.45] break-all text-[var(--stage-ink-secondary)]">
+      <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">Sources for the bars above</p>
+      <ol className="mt-1.5 space-y-1.5 font-mono-tabular text-[13px] leading-[1.45] break-all text-[var(--stage-ink-secondary)]">
         {events.map(ev => (
           <li key={ev.id}>
             <span className="text-[var(--stage-ink)]">{ev.arm} · {ev.label}</span> · {sourceLines(ev.source).slice(0, 2).join(" ")}
@@ -153,7 +153,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
     <div className="rounded-[2px] border border-[var(--stage-rule)] bg-[var(--stage-surface)] p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PlaybackLabel model={model} playback={playback} runId={runId} live={live} />
-        <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+        <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
           {arms.length > 1 ? "Each arm on its own recorded clock, aligned at its first call" : "One recorded clock"}
         </p>
       </div>
@@ -166,12 +166,12 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
           const lanes = [...new Set(model.events.filter(e => e.arm === arm).map(e => e.lane))];
           return (
             <div key={arm}>
-              <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+              <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
                 {arm} · clock 0:00.0 = {clock ? fmtUtc(clock.t0) : "—"}
               </p>
               {lanes.map(lane => (
                 <div key={lane} className="mt-1.5 grid grid-cols-[minmax(96px,150px)_1fr] items-center gap-3">
-                  <span className="truncate text-[12.5px] text-[var(--stage-ink-secondary)]">{lane}</span>
+                  <span className="truncate text-[13px] text-[var(--stage-ink-secondary)]">{lane}</span>
                   <div className="relative h-6 border-b border-[var(--stage-rule)]">
                     {model.events
                       .filter(e => e.arm === arm && e.lane === lane)
@@ -192,7 +192,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
         {sourceMode && <SourceList events={model.events.filter(e => e.startMs <= t)} />}
         {live ? null : replay ? (
           <div>
-            <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+            <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
               Docker replay · receipt records durations, not timestamps, so it is not on the clock above
             </p>
             <div className="mt-1.5 flex flex-wrap gap-2">
@@ -201,7 +201,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
                   key={step.step_id}
                   src={{ file: replay.file, json: `steps[${i}].status, steps[${i}].duration_ms`, run: "replay receipt" }}
                 >
-                  <span className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--stage-rule)] px-2 py-1 font-mono-tabular text-[11.5px]">
+                  <span className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--stage-rule)] px-2 py-1 font-mono-tabular text-[13px]">
                     <span style={{ color: step.status === "PASS" ? "#3ccf8e" : "#ff6b63" }}>
                       {step.status}
                     </span>
@@ -212,7 +212,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
             </div>
           </div>
         ) : (
-          <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+          <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
             Docker replay · no replay receipt is published for this mission
           </p>
         )}

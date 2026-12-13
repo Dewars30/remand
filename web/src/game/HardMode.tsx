@@ -124,8 +124,8 @@ function Dot({ kind }: { kind: "remand" | "search" | "savant" }) {
 }
 
 function mood(t: ArmTally): { glyph: string; color: string; word: string } {
-  if (t.score === 1) return { glyph: "✓", color: "var(--verdict-real-stage)", word: "right" };
-  if (t.score === 0) return { glyph: "✗", color: "var(--verdict-fake-stage)", word: "wrong" };
+  if (t.score === 1) return { glyph: "✓", color: "var(--stage-ink)", word: "right" };
+  if (t.score === 0) return { glyph: "✗", color: "var(--stage-ink)", word: "wrong" };
   return { glyph: "½", color: "var(--stage-ink-secondary)", word: "split" };
 }
 

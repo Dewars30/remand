@@ -111,7 +111,7 @@ export function EvalStage({ evalResults, onSelectMission, missionIds }: EvalStag
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--paper-rule)] pb-5">
           <div>
-            <div className="font-mono-tabular text-[12px] font-semibold tracking-[0.04em] text-[var(--subq-cobalt)] uppercase">
+            <div className="font-mono-tabular text-[13px] font-semibold tracking-[0.04em] text-[var(--subq-cobalt)] uppercase">
               REMAND WRIT · STANDALONE PRODUCT
             </div>
             <h2 className="mt-1.5 font-display text-[30px] leading-[1.08] text-[var(--paper-ink)]">
@@ -133,14 +133,14 @@ export function EvalStage({ evalResults, onSelectMission, missionIds }: EvalStag
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-[2px] border border-[var(--paper-rule)] bg-[var(--paper-surface)] p-4">
             <div className="flex items-center justify-between gap-2 pb-2.5">
-              <span className="font-mono-tabular text-[12px] font-semibold text-[var(--paper-ink)]">
+              <span className="font-mono-tabular text-[13px] font-semibold text-[var(--paper-ink)]">
                 CLI (<code className="text-[var(--subq-cobalt)]">uvx</code>)
               </span>
               <button
                 type="button"
                 data-copy-target="cli"
                 onClick={() => handleCopy("cli", CLI_SNIPPET, "uvx CLI command")}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-2.5 py-1 text-[12px] font-semibold text-[var(--paper-ink)] transition-colors hover:border-[var(--subq-cobalt)]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-2.5 py-1 text-[13px] font-semibold text-[var(--paper-ink)] transition-colors hover:border-[var(--subq-cobalt)]"
               >
                 {copiedId === "cli" ? (
                   <>
@@ -155,21 +155,21 @@ export function EvalStage({ evalResults, onSelectMission, missionIds }: EvalStag
                 )}
               </button>
             </div>
-            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[2px] border border-[var(--paper-rule)] bg-white p-3.5 font-mono-tabular text-[12.5px] leading-[1.55] text-[var(--paper-ink)]">
+            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[2px] border border-[var(--paper-rule)] bg-white p-3.5 font-mono-tabular text-[13px] leading-[1.55] text-[var(--paper-ink)]">
               <code>{CLI_SNIPPET}</code>
             </pre>
           </div>
 
           <div className="rounded-[2px] border border-[var(--paper-rule)] bg-[var(--paper-surface)] p-4">
             <div className="flex items-center justify-between gap-2 pb-2.5">
-              <span className="font-mono-tabular text-[12px] font-semibold text-[var(--paper-ink)]">
+              <span className="font-mono-tabular text-[13px] font-semibold text-[var(--paper-ink)]">
                  Composite GitHub Action (<code className="text-[var(--subq-cobalt)]">action.yml</code>)
               </span>
               <button
                 type="button"
                 data-copy-target="action"
                 onClick={() => handleCopy("action", ACTION_SNIPPET, "GitHub Action snippet")}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-2.5 py-1 text-[12px] font-semibold text-[var(--paper-ink)] transition-colors hover:border-[var(--subq-cobalt)]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-2.5 py-1 text-[13px] font-semibold text-[var(--paper-ink)] transition-colors hover:border-[var(--subq-cobalt)]"
               >
                 {copiedId === "action" ? (
                   <>
@@ -184,7 +184,7 @@ export function EvalStage({ evalResults, onSelectMission, missionIds }: EvalStag
                 )}
               </button>
             </div>
-            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[2px] border border-[var(--paper-rule)] bg-white p-3.5 font-mono-tabular text-[12.5px] leading-[1.55] text-[var(--paper-ink)]">
+            <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-[2px] border border-[var(--paper-rule)] bg-white p-3.5 font-mono-tabular text-[13px] leading-[1.55] text-[var(--paper-ink)]">
               <code>{ACTION_SNIPPET}</code>
             </pre>
           </div>

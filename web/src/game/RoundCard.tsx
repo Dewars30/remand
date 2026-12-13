@@ -77,7 +77,7 @@ export function RoundCard({ copy, data, position }: { copy: CaseCopy; data: Roun
           {copy.title}
         </h2>
         {copy.constructed && (
-          <p className="mt-3 border-l-2 border-[var(--subq-yellow)] pl-3 text-[14.5px] leading-[1.5] text-[var(--paper-ink-secondary)]">
+          <p className="mt-3 border-l-2 border-[var(--paper-rule-strong)] pl-3 text-[14.5px] leading-[1.5] text-[var(--paper-ink-secondary)]">
             {copy.constructed}
           </p>
         )}

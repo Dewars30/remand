@@ -82,7 +82,7 @@ function CaseTabs({ cases, active, onSelect }: { cases: TraceCase[]; active: str
             style={{ backgroundColor: c.outcome === "loss" ? "var(--subq-vermilion)" : "var(--subq-emerald)" }}
           />
           {c.title}
-          <span className="ml-2 font-mono-tabular text-[11.5px] opacity-75">{c.outcome}</span>
+          <span className="ml-2 font-mono-tabular text-[13px] opacity-75">{c.outcome}</span>
         </button>
       ))}
     </div>
@@ -92,17 +92,17 @@ function CaseTabs({ cases, active, onSelect }: { cases: TraceCase[]; active: str
 function B1TouchList({ touches, file, run }: { touches: B1Touch[]; file: string; run: string }) {
   if (!touches.length) {
     return (
-      <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+      <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
         No search tool calls yet in this recording.
       </p>
     );
   }
   return (
-    <details className="text-[12px]">
-      <summary className="cursor-pointer font-mono-tabular text-[11.5px] text-[var(--stage-ink-secondary)]">
+    <details className="text-[13px]">
+      <summary className="cursor-pointer font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
         {touches.length} tool calls so far · characters returned per call
       </summary>
-      <ol className="mt-2 max-h-[220px] space-y-1 overflow-auto pr-2 font-mono-tabular text-[11.5px] text-[var(--stage-ink-secondary)]">
+      <ol className="mt-2 max-h-[220px] space-y-1 overflow-auto pr-2 font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
         {touches.map(x => (
           <li key={x.traceIndex}>
             <Src src={{ file, json: `result.tool_trace[${x.traceIndex}].{tool,touched_record_ids,output_preview_truncated_from}`, run }}>
@@ -202,7 +202,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
     <>
       <CaseTabs cases={cases} active={active?.case_id ?? ""} onSelect={setActiveId} />
       {gallery && cases.length > 1 && (
-        <p className="text-[12.5px] text-[var(--stage-ink-muted)]">
+        <p className="text-[13px] text-[var(--stage-ink-muted)]">
           Research gallery: each tab names its outcome, and wins and losses are shown on purpose.
         </p>
       )}
@@ -263,7 +263,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[1.05] text-[var(--stage-ink)]">{heading}</h2>
-            <p className="mt-2 font-mono-tabular text-[12.5px] text-[var(--stage-ink-secondary)]">
+            <p className="mt-2 font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
               {active.mission_id} · {active.mission_label} · run {active.run_id} · repeat {active.repeat}
               {active.fallback ? " · fallback rule" : ""}
             </p>
@@ -359,10 +359,10 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
                           <span className="block text-[13px] text-[var(--stage-ink-secondary)]">
                             Cited by {c.arm} as {c.e.slot}: {c.e.claim}
                           </span>
-                          <span className="mt-1 block border-l-2 border-[var(--stage-rule-strong)] pl-3 font-mono-tabular text-[12px] whitespace-pre-wrap text-[var(--stage-ink)]">
+                          <span className="mt-1 block border-l-2 border-[var(--stage-rule-strong)] pl-3 font-mono-tabular text-[13px] whitespace-pre-wrap text-[var(--stage-ink)]">
                             {c.e.verbatim_excerpt}
                           </span>
-                          <span className="mt-1 block font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+                          <span className="mt-1 block font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
                             quoted by the model · match: {MATCH_LABEL[c.e.excerpt_match ?? "none"]}
                           </span>
                         </Src>
@@ -371,7 +371,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
                   )}
                 </ul>
               ) : (
-                <p className="mt-2 text-[12.5px] text-[var(--stage-ink-muted)]">
+                <p className="mt-2 text-[13px] text-[var(--stage-ink-muted)]">
                   {savantDone && b1Done ? "Not cited by either verdict in this recording." : "Not cited by any verdict that has arrived so far."}
                 </p>
               )}
@@ -379,7 +379,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
                 <button
                   type="button"
                   onClick={() => onInspectFullRecord(openId)}
-                  className="mt-3 cursor-pointer text-[12.5px] text-[var(--stage-ink)] underline underline-offset-4"
+                  className="mt-3 cursor-pointer text-[13px] text-[var(--stage-ink)] underline underline-offset-4"
                 >
                   Open the full record text, if published
                 </button>
@@ -398,7 +398,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
         </div>
         {gallery && active.kind === "featured" && (
           <Src src={{ file: "index.json", json: `cases[case_id=${active.case_id}].arms_in_repeat`, run }} block>
-            <span className="block font-mono-tabular text-[12px] text-[var(--stage-ink-secondary)]">
+            <span className="block font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
               Every arm in this repeat:{" "}
               {Object.entries(active.arms_in_repeat)
                 .map(([arm, r]) => `${arm} ${r.verdict ?? r.status} ${r.status === "ok" ? (r.correct ? "✓" : "✗") : ""}`)

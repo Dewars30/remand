@@ -7,7 +7,9 @@ import { Src } from "./Source";
 // order, so every record is a contiguous run of cells whose area is its token count.
 // Records smaller than one cell share it (said in the legend).
 
-export const LAYER_COLORS = ["#2450D6", "#F5C518", "#E03E36", "#168A57"];
+// The four layers use hues that carry no meaning elsewhere: cobalt, grey, vermilion, emerald
+// and yellow are reserved (Remand, search agent, fake green, real green, cited record).
+export const LAYER_COLORS = ["#12a4ab", "#a778e8", "#b58d5c", "#7f8ea6"];
 const LAYER_SHORT = ["L1 repo", "L2 governance", "L3 trajectory", "L4 handoff"];
 const CELL = 3;
 const ROWS = 40;
@@ -158,7 +160,7 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
     };
     for (const c of cited) {
       const i = index.get(c.recordId);
-      if (i !== undefined) mark(i, "#FFFFFF", 2);
+      if (i !== undefined) mark(i, "#F5C518", 2);
     }
     if (hover !== null) mark(hover, "rgba(255,255,255,0.7)", 1);
   }, [layers, lit, partial, markers, cited, hover, cols, tpc, records, index]);
@@ -181,7 +183,7 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-[13.5px] font-semibold text-[var(--stage-ink)]">{title}</p>
-        <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">{caption}</p>
+        <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">{caption}</p>
       </div>
       <div ref={wrapRef} className="mt-2 w-full">
         <canvas
@@ -197,7 +199,7 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
           }}
         />
       </div>
-      <div className="mt-1.5 min-h-[20px] font-mono-tabular text-[11.5px] text-[var(--stage-ink-secondary)]">
+      <div className="mt-1.5 min-h-[20px] font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
         {h !== null ? (
           <Src src={{ file: bundleFile, json: `records[*][${h}]`, run, origin: bundle.source.file }}>
             <span>
@@ -213,7 +215,7 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
       </div>
       {cited.length > 0 && (
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span className="text-[12px] text-[var(--stage-ink-muted)]">Cited:</span>
+          <span className="text-[13px] text-[var(--stage-ink-muted)]">Cited:</span>
           {cited.map(c => {
             const i = index.get(c.recordId);
             return (
@@ -222,7 +224,7 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
                   type="button"
                   disabled={i === undefined}
                   onClick={() => i !== undefined && onOpenRecord(i)}
-                  className="cursor-pointer rounded-[2px] border border-[var(--stage-rule-strong)] px-1.5 py-0.5 font-mono-tabular text-[11.5px] text-[var(--stage-ink)] hover:border-[var(--stage-ink)] disabled:cursor-default disabled:opacity-60"
+                  className="cursor-pointer rounded-[2px] border border-[var(--stage-rule-strong)] px-1.5 py-0.5 font-mono-tabular text-[13px] text-[var(--stage-ink)] hover:border-[var(--stage-ink)] disabled:cursor-default disabled:opacity-60"
                 >
                   {c.recordId}
                 </button>
@@ -239,7 +241,7 @@ export function MapLegend({ bundle, bundleFile }: { bundle: BundleMap; bundleFil
   const sums = [0, 0, 0, 0];
   bundle.records.layer.forEach((l, i) => (sums[l] += bundle.records.tokens[i]));
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
       {LAYER_SHORT.map((name, i) => (
         <Src key={name} src={{ file: bundleFile, json: `sum(records.tokens where layer=${i})`, run: bundle.mission_id, origin: bundle.source.file }}>
           <span className="inline-flex items-center gap-2">
@@ -249,7 +251,7 @@ export function MapLegend({ bundle, bundleFile }: { bundle: BundleMap; bundleFil
           </span>
         </Src>
       ))}
-      <span className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+      <span className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
         {bundle.records.record_id.length.toLocaleString()} records in bundle order, area = tokens
       </span>
     </div>
@@ -272,18 +274,18 @@ export function RecordFinder({ bundle, onOpenRecord }: { bundle: BundleMap; onOp
   }, [q, records]);
   return (
     <div className="mt-4">
-      <label className="block text-[12.5px] text-[var(--stage-ink-secondary)]">
+      <label className="block text-[13px] text-[var(--stage-ink-secondary)]">
         Find a record on the map (id or file path)
         <input
           type="search"
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="e.g. L2-0410 or test_imagepalette"
-          className="mt-1 block w-full max-w-[420px] rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-bg)] px-2.5 py-1.5 font-mono-tabular text-[12.5px] text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)]"
+          className="mt-1 block w-full max-w-[420px] rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-bg)] px-2.5 py-1.5 font-mono-tabular text-[13px] text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)]"
         />
       </label>
       {q && (
-        <ul aria-label="Matching records" className="mt-2 max-h-[200px] space-y-0.5 overflow-auto font-mono-tabular text-[11.5px]">
+        <ul aria-label="Matching records" className="mt-2 max-h-[200px] space-y-0.5 overflow-auto font-mono-tabular text-[13px]">
           {hits.length ? (
             hits.map(i => (
               <li key={records.record_id[i]}>

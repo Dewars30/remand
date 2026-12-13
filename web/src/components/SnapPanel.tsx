@@ -29,12 +29,12 @@ function Bars({
 }) {
   return (
     <div>
-      <p className="text-[12.5px] font-semibold text-[var(--stage-ink)]">{title}</p>
+      <p className="text-[13px] font-semibold text-[var(--stage-ink)]">{title}</p>
       <ul className="mt-2 space-y-1">
         {entries.map(([key, p], i) => (
           <li key={key}>
             <Src src={{ file, json: path(key, i), run }} block>
-              <span className="grid grid-cols-[minmax(0,1fr)_64px] items-center gap-3 text-[12px]">
+              <span className="grid grid-cols-[minmax(0,1fr)_64px] items-center gap-3 text-[13px]">
                 <span className="min-w-0">
                   <span
                     className={`block truncate font-mono-tabular ${key === highlight ? "text-[var(--stage-ink)]" : "text-[var(--stage-ink-secondary)]"}`}
@@ -64,7 +64,7 @@ function Bars({
 export function SnapPanel({ snap, file, run, arrived, arrivesAtMs }: Props) {
   if (!arrived) {
     return (
-      <div className="rounded-[2px] border border-dashed border-[var(--stage-rule-strong)] p-4 font-mono-tabular text-[12.5px] text-[var(--stage-ink-muted)]">
+      <div className="rounded-[2px] border border-dashed border-[var(--stage-rule-strong)] p-4 font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
         Snap 1.3 response not yet returned in this recording
         {arrivesAtMs !== undefined ? ` (returns at ${fmtClock(arrivesAtMs)})` : ""}.
       </div>
@@ -79,7 +79,7 @@ export function SnapPanel({ snap, file, run, arrived, arrivesAtMs }: Props) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-[14px] font-semibold text-[var(--stage-ink)]">{snap.model} · trace triage</p>
         <Src src={{ file, json: "result.snap_triage.{input_tokens,latency_ms,total_questions_evaluated,total_options_evaluated}", run }}>
-          <span className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+          <span className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
             {snap.input_tokens.toLocaleString()} input tok · {snap.latency_ms.toLocaleString()} ms ·{" "}
             {snap.total_questions_evaluated} questions · {snap.total_options_evaluated} options · variant {snap.variant}
           </span>

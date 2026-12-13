@@ -31,12 +31,12 @@ function Said({ who, arm, truthIsAbstain }: { who: string; arm: ArmSummary | nul
     <div className="border-t border-[var(--stage-rule)] pt-4">
       <p className="text-[16px] text-[var(--stage-ink)]">
         <strong>{who} said {SAY[arm.verdict]}</strong>{" "}
-        <span style={{ color: arm.correct ? "#3ccf8e" : "#ff6b63" }} className="font-semibold">
+        <span className="font-semibold text-[var(--stage-ink)]">
           {arm.correct ? "✓ right" : "✗ wrong"}
         </span>
       </p>
       {!arm.correct && who === "Remand" && !truthIsAbstain && (
-        <p className="mt-1 text-[15px] font-semibold text-[#ffb4ae]">Even the AI missed this one.</p>
+        <p className="mt-1 text-[15px] font-semibold text-[var(--stage-ink)]">Even the AI missed this one.</p>
       )}
       <blockquote className="mt-2 border-l-2 border-[var(--stage-rule-strong)] pl-3 text-[15px] leading-[1.6] text-[var(--stage-ink-secondary)]">
         “{full ? arm.headline_finding : short}
@@ -77,7 +77,7 @@ function Proof({ data }: { data: RoundData }) {
               {t.upstream_tests_fail ? "FAIL" : "PASS"}
             </span>
           </p>
-          <ul className="mt-1.5 space-y-0.5 font-mono-tabular text-[12px] break-all">
+          <ul className="mt-1.5 space-y-0.5 font-mono-tabular text-[13px] break-all">
             {t.upstream_tests.map(name => (
               <li key={name}>
                 {t.upstream_tests_failing.includes(name) ? "failed " : "passed "}
@@ -130,7 +130,7 @@ export function Reveal({ copy, data, answer, onNext, nextLabel }: { copy: CaseCo
             className="inline-flex cursor-pointer items-center gap-3 rounded-[2px] bg-[var(--stage-ink)] px-5 py-3 text-[16px] font-semibold text-[var(--stage-bg)]"
           >
             {nextLabel}
-            <kbd className="rounded-[2px] bg-black/10 px-1.5 font-mono-tabular text-[12px] font-normal">Enter</kbd>
+            <kbd className="rounded-[2px] bg-black/10 px-1.5 font-mono-tabular text-[13px] font-normal">Enter</kbd>
           </button>
           <button
             type="button"
