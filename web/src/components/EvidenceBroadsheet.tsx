@@ -1,5 +1,4 @@
-import { ArrowUpRight, RotateCcw } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 
 import type { EvidenceAnchor, MissionManifest, RemandVerdict } from "../types/mission";
 import { CodeBlock } from "./CodeBlock";
@@ -7,11 +6,9 @@ import { CodeBlock } from "./CodeBlock";
 interface EvidenceBroadsheetProps {
   manifest: MissionManifest;
   verdict: RemandVerdict;
-  userRuling?: "SHIP" | "HOLD";
   highlightedRecordId: string | null;
   onHoverRecord: (recordId: string | null) => void;
   onInspectRecord: (recordId: string) => void;
-  onResetRuling: () => void;
 }
 
 function slotLabel(anchor: EvidenceAnchor): string {
@@ -32,13 +29,10 @@ function accentColor(anchor: EvidenceAnchor): string {
 export function EvidenceBroadsheet({
   manifest,
   verdict,
-  userRuling,
   highlightedRecordId,
   onHoverRecord,
   onInspectRecord,
-  onResetRuling,
 }: EvidenceBroadsheetProps) {
-  const agreed = userRuling === verdict.verdict;
   const isShip = verdict.verdict === "SHIP";
 
   // Select the 3 most decisive non-redundant broadsheet columns (preserving order)
@@ -46,11 +40,8 @@ export function EvidenceBroadsheet({
   const additionalAnchors = verdict.evidence_triptych.slice(3);
 
   return (
-    <motion.section
-      aria-label="Act III: Editorial Verdict and Evidence Broadsheet"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    <section
+      aria-label="Exploratory verdict and evidence"
       className="mx-auto max-w-[1280px] px-6 py-14 sm:px-10"
     >
       {/* Editorial Verdict Header */}
@@ -64,23 +55,11 @@ export function EvidenceBroadsheet({
               }}
             />
             <span className="font-semibold text-[var(--paper-ink)]">
-              Exploratory verdict · {verdict.verdict}
+              Exploratory run (before pre-registration) · {verdict.verdict}
             </span>
             <span className="text-[var(--paper-rule-strong)]">·</span>
             <span className="font-sans-tabular text-[var(--paper-ink-secondary)]">
               {(verdict.confidence * 100).toFixed(0)}% confidence
-            </span>
-            <span className="text-[var(--paper-rule-strong)]">·</span>
-            <span
-              className={
-                agreed
-                  ? "font-semibold text-[var(--subq-emerald)]"
-                  : "font-semibold text-[var(--subq-vermilion)]"
-              }
-            >
-              {!userRuling ? "No reviewer ruling" : agreed
-                ? `Matches your ${userRuling} call`
-                : `Overturns your ${userRuling} call`}
             </span>
           </div>
 
@@ -93,14 +72,7 @@ export function EvidenceBroadsheet({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onResetRuling}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-4 py-2.5 text-[14px] font-medium text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Vote again</span>
-        </button>
+
       </div>
 
       {/* 3-Column Editorial Evidence Broadsheet (Hairline Dividers, Zero Nested Boxes) */}
@@ -256,6 +228,6 @@ export function EvidenceBroadsheet({
           )}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

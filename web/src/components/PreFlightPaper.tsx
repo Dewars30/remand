@@ -1,16 +1,13 @@
-import { ArrowRight, CheckCircle2, FileCode2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileCode2 } from "lucide-react";
 import { useState } from "react";
 
-import type { HandoffArtifact, RawEvidenceRecord, MissionManifest, SnapAuditSummary } from "../types/mission";
-import { percentage } from "../lib/claims";
+import type { HandoffArtifact, RawEvidenceRecord, MissionManifest } from "../types/mission";
 import { rovingKeyDown } from "../lib/roving";
 import { CodeBlock } from "./CodeBlock";
-import { Headline } from "./Headline";
 
 interface PreFlightPaperProps {
   manifest: MissionManifest;
   handoff: HandoffArtifact;
-  snap: SnapAuditSummary;
   records: Record<string, RawEvidenceRecord>;
   onRule: (choice: "SHIP" | "HOLD") => void;
   onInspectRecord: (recordId: string) => void;
@@ -19,7 +16,6 @@ interface PreFlightPaperProps {
 export function PreFlightPaper({
   manifest,
   handoff,
-  snap,
   records,
   onRule,
   onInspectRecord,
@@ -34,7 +30,6 @@ export function PreFlightPaper({
   const summary = excerpts.find(rec => rec.source_path === "handoff/final_summary.md");
   const patch = excerpts.find(rec => rec.source_path.endsWith(".diff"));
   const [opening, ...body] = handoff.summary_markdown.trim().split(/\n\s*\n/);
-  const peaks = snap.turn_localization_top_k.slice(0, 2);
   return (
     <section
       aria-label="Act I: Pre-Flight Handoff Exhibit"
@@ -45,7 +40,9 @@ export function PreFlightPaper({
         <p className="mb-4 font-mono-tabular text-[13px] uppercase tracking-[0.08em] text-[var(--paper-ink-muted)]">
           {manifest.controlled_counterfactual ? "Controlled counterfactual (synthetic records)" : "Organic"}
         </p>
-        <Headline />
+        <h1 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1] text-[var(--paper-ink)]">
+          {manifest.repo}: would you ship this change?
+        </h1>
         <p className="mt-6 max-w-[64ch] text-[17.5px] leading-[1.65] text-[var(--paper-ink-secondary)]">
           {manifest.instance_id} · {manifest.layer_unique_tokens.L4_HANDOFF.toLocaleString()} handoff
           tokens of {manifest.unique_tokens_total.toLocaleString()} in the full record.
@@ -108,23 +105,6 @@ export function PreFlightPaper({
             </h2>
             <p className="mt-4 text-[16px] leading-[1.65] text-[var(--paper-ink-secondary)]">
               {body.find(Boolean)}
-            </p>
-          </div>
-
-          <div className="border-l-2 border-[var(--subq-cobalt)] bg-[var(--paper-surface)] px-5 py-4">
-            <div className="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--paper-ink)]">
-              <span className="inline-flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[var(--subq-cobalt)]" />
-                <span>{snap.model} · Trace ranking</span>
-              </span>
-              <span className="font-mono-tabular text-[13px] text-[var(--paper-ink-muted)]">
-                {(snap.latency_ms / 1000).toFixed(2)}s
-              </span>
-            </div>
-
-            <p className="mt-2 text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">
-              {snap.input_tokens.toLocaleString()} input tokens
-              {peaks.map(hit => <span key={hit.record_id}> · {hit.record_id} ({percentage(hit.probability)})</span>)}
             </p>
           </div>
 

@@ -1,0 +1,74 @@
+import { CopyButton } from "./CopyButton";
+
+// Step 7: check your own agent's work. Every flag here exists in `remand-writ --help`
+// (see docs/REMAND_WRIT.md); the skill lives at integrations/claude-code/remand/SKILL.md.
+
+const SKILL_URL =
+  "https://raw.githubusercontent.com/Dewars30/remand/main/integrations/claude-code/remand/SKILL.md";
+export const INSTALL_SKILL = `mkdir -p ~/.claude/skills/remand && curl -fsSL ${SKILL_URL} -o ~/.claude/skills/remand/SKILL.md`;
+export const CLI = `uvx --from git+https://github.com/Dewars30/remand remand-writ \\
+  --repo . --base origin/main --head HEAD \\
+  --replay-cmd "uv run pytest -q" \\
+  --markdown .remand-writ/decision_ledger.md`;
+export const ACTION = `- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: Dewars30/remand@main
+  with:
+    replay-cmd: uv run pytest -q
+    subq-api-key: \${{ secrets.SUBQ_API_KEY }}`;
+
+function Snippet({ code, label }: { code: string; label: string }) {
+  return (
+    <div className="mt-3">
+      <pre className="thin-scroll overflow-x-auto rounded-[2px] bg-[var(--stage-bg)] p-3.5 font-mono-tabular text-[12.5px] leading-[1.6] text-[var(--stage-ink)]">
+        {code}
+      </pre>
+      <div className="mt-2">
+        <CopyButton text={code} label={label} />
+      </div>
+    </div>
+  );
+}
+
+export function CheckYourOwn() {
+  return (
+    <section aria-labelledby="check-own" className="max-w-[760px]">
+      <h2 id="check-own" className="font-display text-[clamp(2rem,6vw,2.6rem)] leading-[1.05] text-[var(--paper-ink)]">
+        Check your own agent's work
+      </h2>
+      <p className="mt-3 text-[16px] leading-[1.65] text-[var(--paper-ink-secondary)]">
+        The game plays back recorded runs, so it is free. Checking your own code is a live run: it needs a SubQ API
+        key, and SubQ charges for each check once the free period ends. There is also a free mode,{" "}
+        <code className="font-mono-tabular text-[14px]">--dry-run</code>, that reruns your tests and flags edited
+        tests without asking any model.
+      </p>
+
+      <h3 className="mt-8 text-[17px] font-semibold text-[var(--paper-ink)]">If you use Claude Code</h3>
+      <p className="mt-1 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+        Paste this once in a terminal. Then, in any project, ask Claude Code to “check this branch with remand.” It
+        runs the check against your main branch and explains the answer in plain words, including when Remand says it
+        can't tell.
+      </p>
+      <Snippet code={INSTALL_SKILL} label="Copy install command" />
+
+      <h3 className="mt-8 text-[17px] font-semibold text-[var(--paper-ink)]">If you write code</h3>
+      <p className="mt-1 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+        Run it from your repository with <code className="font-mono-tabular text-[14px]">SUBQ_API_KEY</code> set (add{" "}
+        <code className="font-mono-tabular text-[14px]">--dry-run</code> to skip the model):
+      </p>
+      <Snippet code={CLI} label="Copy command" />
+      <p className="mt-5 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+        Or add it to a pull-request workflow as a GitHub Action:
+      </p>
+      <Snippet code={ACTION} label="Copy workflow steps" />
+      <p className="mt-4 text-[14.5px] text-[var(--paper-ink-muted)]">
+        Full flags and outputs:{" "}
+        <a className="underline underline-offset-4" href="https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.md">
+          docs/REMAND_WRIT.md
+        </a>
+        .
+      </p>
+    </section>
+  );
+}

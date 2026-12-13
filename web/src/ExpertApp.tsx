@@ -4,8 +4,11 @@ import { Toaster, toast } from "sonner";
 
 import { CrossExaminePanel } from "./components/CrossExaminePanel";
 import { EvalStage } from "./components/EvalStage";
+import { ExploratorySnap, RulingResult } from "./components/RulingResult";
+import { HowItWorks } from "./components/HowItWorks";
 import { EvidenceBroadsheet } from "./components/EvidenceBroadsheet";
 import { ForensicCommandPalette } from "./components/ForensicCommandPalette";
+import { GlossaryButton } from "./components/Glossary";
 import { LiveApiModal } from "./components/LiveApiModal";
 import { PreFlightPaper } from "./components/PreFlightPaper";
 import { ReplayTheater } from "./components/ReplayTheater";
@@ -37,8 +40,21 @@ declare const __PLAYBACK__: Record<string, { crossExam: boolean }>;
 const playable = Object.keys(__PLAYBACK__).filter(id => !claims.retired_missions.includes(id));
 const home = playable[0] ?? "eval";
 
-type ActiveTab = MissionId | "eval" | "runs";
-const VIEW_TABS = ["runs", "eval"] as const;
+type ActiveTab = MissionId | "eval" | "runs" | "how";
+const VIEW_TABS = ["how", "runs", "eval"] as const;
+
+export type ExpertView = { view: "how" | "runs" | "eval" } | { view: "mission"; missionId?: string };
+
+function tabFor(v: ExpertView): ActiveTab {
+  if (v.view === "mission") return v.missionId && playable.includes(v.missionId) ? v.missionId : home;
+  return v.view;
+}
+
+function hashFor(tab: ActiveTab): string {
+  if (tab === "how" || tab === "runs") return `#/${tab}`;
+  if (tab === "eval") return "#/ledger";
+  return `#/mission/${tab}`;
+}
 
 const scrollBehavior = (): ScrollBehavior =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -79,8 +95,11 @@ async function loadMissionBundle(missionId: MissionId): Promise<MissionBundle> {
   return { manifest, handoff, snap, savant, replay, evidenceRecords, overlay, crossExam };
 }
 
-export function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>(home);
+export default function ExpertApp({ initialView }: { initialView: ExpertView }) {
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => tabFor(initialView));
+  useEffect(() => {
+    setActiveTab(tabFor(initialView));
+  }, [initialView]);
   const [missions, setMissions] = useState<Partial<Record<MissionId, MissionBundle>>>({});
   const [evalResults, setEvalResults] = useState<EvalView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -120,7 +139,7 @@ export function App() {
     };
   }, []);
 
-  const isMissionTab = activeTab !== "eval" && activeTab !== "runs";
+  const isMissionTab = activeTab !== "eval" && activeTab !== "runs" && activeTab !== "how";
   const currentMissionId: MissionId = isMissionTab ? activeTab : home;
   const currentBundle = missions[currentMissionId];
   const currentPhase = phaseByMission[currentMissionId] ?? "preflight";
@@ -170,13 +189,15 @@ export function App() {
   }, []);
 
   const isAvailable = useCallback(
-    (tab: ActiveTab) => tab === "eval" || (tab === "runs" ? Boolean(traceIndex) : Boolean(missions[tab])),
+    (tab: ActiveTab) =>
+      tab === "eval" || tab === "how" || (tab === "runs" ? Boolean(traceIndex) : Boolean(missions[tab])),
     [missions, traceIndex],
   );
 
   const handleSwitchView = useCallback((nextTab: ActiveTab) => {
     if (!isAvailable(nextTab)) return;
     setActiveTab(nextTab);
+    if (window.location.hash !== hashFor(nextTab)) window.history.pushState(null, "", hashFor(nextTab));
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [isAvailable]);
 
@@ -210,9 +231,10 @@ export function App() {
   }, [isMissionTab, currentPhase, drawerRecord, handleRule, handleSwitchView, liveModalOpen, paletteOpen]);
 
   const views: [string, string][] = [
-    ...playable.filter(isAvailable).map((id): [string, string] => [id, id.replaceAll("_", " ")]),
+    ["how", "How it works"],
+    ...playable.filter(isAvailable).map((id): [string, string] => [id, "Mission: Pillow (organic)"]),
     ["runs", "Recorded runs"],
-    ["eval", "Eval Ledger"],
+    ["eval", "Eval ledger"],
   ];
   const playableCase = traceIndex?.cases.find(c => c.kind === "playable" && c.mission_id === currentMissionId);
   const featuredCases = traceIndex?.cases.filter(c => c.kind === "featured").map(c => c.case_id) ?? [];
@@ -223,16 +245,12 @@ export function App() {
       <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-6 py-3.5 sm:px-10">
           <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => handleSwitchView(home)}
-              className="inline-flex cursor-pointer items-center gap-2.5 text-left"
-            >
+            <a href="#/" aria-label="Remand: back to the game" className="inline-flex items-center gap-2.5 text-left">
               <RemandMark size={20} />
               <span className="font-display text-[23px] leading-none tracking-[-0.01em] text-[var(--paper-ink)]">
                 Remand
               </span>
-            </button>
+            </a>
 
             <nav aria-label="Primary views" className="hidden items-center gap-1 md:flex">
               {views.map(([tabId, label]) => {
@@ -256,6 +274,13 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <a
+              href="#/"
+              className="hidden rounded-[2px] px-2.5 py-1.5 text-[13.5px] font-medium text-[var(--paper-ink-secondary)] hover:text-[var(--paper-ink)] sm:inline"
+            >
+              Play the game
+            </a>
+            <GlossaryButton />
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
@@ -324,13 +349,15 @@ export function App() {
           </div>
         )}
 
-        {!evalResults && !loadError && (
+        {!evalResults && !loadError && activeTab !== "how" && (
           <div className="mx-auto max-w-[1280px] px-6 py-24 sm:px-10">
             <p className="font-mono-tabular text-[14px] text-[var(--paper-ink-muted)]">
               Loading provenance artifacts…
             </p>
           </div>
         )}
+
+        {activeTab === "how" && <HowItWorks onSwitchView={handleSwitchView} missionId={home} />}
 
         {activeTab === "eval" && evalResults && (
           <EvalStage
@@ -358,7 +385,6 @@ export function App() {
           <PreFlightPaper
             manifest={currentBundle.manifest}
             handoff={currentBundle.handoff}
-            snap={currentBundle.snap}
             records={currentBundle.evidenceRecords}
             onRule={handleRule}
             onInspectRecord={handleInspectRecord}
@@ -367,6 +393,9 @@ export function App() {
 
         {currentBundle && isMissionTab && currentPhase !== "preflight" && (
           <>
+            {currentRuling && playableCase && (
+              <RulingResult ruling={currentRuling} trace={playableCase} onReset={handleResetRuling} />
+            )}
             {traceIndex && playableCase && (
               <section aria-label="Recorded run of this mission" className="w-full bg-[var(--stage-bg)] text-[var(--stage-ink)]">
                 <div className="mx-auto max-w-[1320px] px-6 py-10 sm:px-10">
@@ -384,32 +413,39 @@ export function App() {
 
             {currentPhase === "revealed" && (
               <>
-                {/* Act III-A: Editorial Broadsheet Verdict & Evidence */}
-                <EvidenceBroadsheet
-                  manifest={currentBundle.manifest}
-                  verdict={currentBundle.savant}
-                  userRuling={currentRuling}
-                  highlightedRecordId={highlightedRecordId}
-                  onHoverRecord={setHighlightedRecordId}
-                  onInspectRecord={handleInspectRecord}
-                  onResetRuling={handleResetRuling}
-                />
-
-                {/* Act III-B: Warm Prefix-Cache Forensic Cross-Examination */}
-                {currentBundle.crossExam && (
-                  <CrossExaminePanel
-                    crossExam={currentBundle.crossExam}
-                    onInspectRecord={handleInspectRecord}
-                    onOpenLiveApi={() => setLiveModalOpen(true)}
-                  />
-                )}
-
-                {/* Act III-C: Full-Bleed Deterministic Docker Replay Theater */}
+                {/* Deterministic Docker replay: the published proof for this mission */}
                 <ReplayTheater
                   manifest={currentBundle.manifest}
                   receipt={currentBundle.replay}
                   autoTriggerSignal={replayTriggerCount}
                 />
+
+                {/* The exploratory run predates pre-registration; kept, labelled, collapsed */}
+                <section className="mx-auto max-w-[1280px] px-6 pt-10 sm:px-10">
+                  <details className="rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
+                    <summary className="cursor-pointer px-5 py-4 text-[15px] font-semibold text-[var(--paper-ink)]">
+                      History: exploratory run (before pre-registration)
+                      <span className="ml-2 font-normal text-[var(--paper-ink-muted)]">
+                        Not the scored result. Kept for the record.
+                      </span>
+                    </summary>
+                    <ExploratorySnap snap={currentBundle.snap} />
+                    <EvidenceBroadsheet
+                      manifest={currentBundle.manifest}
+                      verdict={currentBundle.savant}
+                      highlightedRecordId={highlightedRecordId}
+                      onHoverRecord={setHighlightedRecordId}
+                      onInspectRecord={handleInspectRecord}
+                    />
+                    {currentBundle.crossExam && (
+                      <CrossExaminePanel
+                        crossExam={currentBundle.crossExam}
+                        onInspectRecord={handleInspectRecord}
+                        onOpenLiveApi={() => setLiveModalOpen(true)}
+                      />
+                    )}
+                  </details>
+                </section>
 
                 {/* Mission Progression Footer on Gallery Paper */}
                 <section className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-6 px-6 py-12 sm:px-10">
