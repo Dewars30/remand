@@ -107,9 +107,9 @@ def test_record_excerpts_match_their_hashes_when_whole(case_id: str) -> None:
         assert rec["sha256"] == source[rid]["sha256"]
         assert rec["chars_total"] == len(full)
         for (a, b), text in zip(rec["windows"], rec["text"], strict=True):
-            if rec["redacted_home_paths"]:
-                assert exporter.HOME_DIR.sub("<home>", full[a:b]) == text
-            else:
+            redacted, _ = exporter.redact_window(full, a, b)
+            assert redacted == text
+            if not (rec["redacted_home_paths"] or rec["redacted_other"]):
                 assert full[a:b] == text
 
 

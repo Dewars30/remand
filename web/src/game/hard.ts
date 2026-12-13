@@ -15,6 +15,7 @@ export interface Part {
   text: string;
   cut: boolean;
   redacted_home_paths: number;
+  redacted_other: number;
 }
 
 export interface ArmTally {

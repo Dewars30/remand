@@ -183,3 +183,68 @@ def test_record_excerpt_requires_verbatim_focus() -> None:
     }
     with pytest.raises(exporter.ExportError, match="focus not found"):
         exporter.record_excerpt(rec, ["missing"])
+
+
+# --------------------------------------------------------------------------- redaction
+
+HOME_TEXT = "ran git clone in /Users/rmartin/Library/Caches/tmpl then /home/zed/.cache/x done"
+
+
+def _window(text: str, a: int, b: int) -> str:
+    return exporter.redact_window(text, a, b)[0]
+
+
+def test_redaction_hides_a_complete_home_path() -> None:
+    out = _window(HOME_TEXT, 0, len(HOME_TEXT))
+    assert "rmartin" not in out and "zed" not in out
+    assert out.count("<home>") == 2
+
+
+@pytest.mark.parametrize("name", ["rmartin", "zed"])
+def test_window_starting_inside_a_home_path_is_redacted(name: str) -> None:
+    name_start = HOME_TEXT.index(name)
+    for offset in range(-len("/Users/"), len(name)):  # from inside the prefix to inside the name
+        out = _window(HOME_TEXT, name_start + offset, len(HOME_TEXT))
+        assert name not in out, (offset, out)
+        assert out.startswith("<home>/") or offset < 0, (offset, out)
+
+
+def test_window_ending_inside_a_home_path_is_redacted() -> None:
+    name_start = HOME_TEXT.index("rmartin")
+    for end in range(name_start - len("/Users/"), name_start + len("rmartin")):
+        out = _window(HOME_TEXT, 0, end)
+        assert "rmart" not in out and "rma" not in out[-8:], (end, out)
+
+
+def test_window_starting_after_the_name_keeps_the_rest() -> None:
+    a = HOME_TEXT.index("/Library")
+    assert _window(HOME_TEXT, a, a + 8) == "/Library"
+
+
+def test_windows_starting_inside_an_email_or_token_are_redacted() -> None:
+    text = "mail jane.doe@corp.example.org now; key sk-abcdefghijklmnopqrstuvwxyz0123 end"
+    i = text.index("doe@")
+    assert "doe" not in _window(text, i, len(text)) and "corp" not in _window(text, i, len(text))
+    j = text.index("klmnop")
+    assert "klmnop" not in _window(text, j, len(text))
+    assert "abcdef" not in _window(text, 0, j + 3)
+
+
+def test_public_addresses_are_kept() -> None:
+    text = "From git@github.com and openhands@all-hands.dev and 123+a@users.noreply.github.com"
+    assert _window(text, 0, len(text)) == text
+
+
+def test_windows_cut_from_a_long_record_never_leak_the_account_name() -> None:
+    text = "x" * 983 + "/rmartin/Library/Caches/org.x" + "/Users/rmartin/b " + "y" * 50
+    # a window cut mid-"/Users/rmartin" at the front of the second path
+    a = text.index("/Users/rmartin") + 3
+    assert "rmartin" not in _window(text, a, len(text))
+
+
+def test_scan_catches_a_home_path_that_lost_its_prefix(tmp_path) -> None:
+    (tmp_path / "x.json").write_text('{"t": "/rmartin/Library/Caches/org.x"}')
+    with pytest.raises(exporter.ExportError, match="local path"):
+        exporter.scan(tmp_path)
+    (tmp_path / "x.json").write_text('{"t": "<home>/Library/Caches/org.x"}')
+    exporter.scan(tmp_path)

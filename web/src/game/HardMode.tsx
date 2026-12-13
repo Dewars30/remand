@@ -40,7 +40,7 @@ function Source({ part }: { part: Part }) {
     <p className="mt-1 font-mono-tabular text-[12px] text-[var(--paper-ink-muted)]">
       from {part.source_path}
       {part.cut ? " · trimmed" : ""}
-      {part.redacted_home_paths ? " · a home folder name is hidden" : ""}
+      {part.redacted_home_paths || part.redacted_other ? " · private details (home folder names, e-mail addresses) are hidden" : ""}
     </p>
   );
 }

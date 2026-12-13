@@ -37,7 +37,7 @@ function RecordText({ rec, focus }: { rec: RecordExcerpt; focus: string }) {
       <p className="mt-1 font-mono-tabular text-[11.5px] text-[var(--paper-ink-muted)]" title={`Record ${rec.record_id}`}>
         {rec.source_path}
         {rec.windows.length > 1 || rec.windows[0][1] - rec.windows[0][0] < rec.chars_total ? " · excerpt" : ""}
-        {rec.redacted_home_paths ? " · a home folder name is hidden" : ""}
+        {rec.redacted_home_paths || rec.redacted_other ? " · private details (home folder names, e-mail addresses) are hidden" : ""}
       </p>
     </div>
   );

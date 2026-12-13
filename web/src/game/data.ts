@@ -64,6 +64,7 @@ export interface RecordExcerpt {
   windows: [number, number][];
   text: string[];
   redacted_home_paths: number;
+  redacted_other: number;
 }
 
 export type Truth =

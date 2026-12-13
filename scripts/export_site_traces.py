@@ -635,7 +635,7 @@ def record_excerpt(rec: dict, focuses: list[str]) -> dict:
         if focus not in text:
             raise ExportError(f"{rec['record_id']}: focus not found verbatim: {focus[:60]!r}")
     if len(text) <= RECORD_FULL_MAX:
-        return _redact({**base, "windows": [[0, len(text)]], "text": [text]})
+        return _finish_excerpt(base, text, [[0, len(text)]])
     spans: list[list[int]] = []
     for focus in focuses:
         i = text.index(focus)
@@ -647,18 +647,83 @@ def record_excerpt(rec: dict, focuses: list[str]) -> dict:
     spans.sort()
     if not spans:
         spans = [[0, RECORD_FULL_MAX]]
-    return _redact({**base, "windows": spans, "text": [text[a:b] for a, b in spans]})
+    return _finish_excerpt(base, text, spans)
 
 
-HOME_DIR = re.compile(r"(/Users/|/home/)[^/\s\"']+")
+def _finish_excerpt(base: dict, text: str, windows: list[list[int]]) -> dict:
+    texts, counts = _redact_windows(text, windows)
+    return {
+        **base,
+        "windows": windows,
+        "text": texts,
+        "redacted_home_paths": counts["home"],
+        "redacted_other": counts["other"],
+    }
 
 
-def _redact(excerpt: dict) -> dict:
-    """Upstream issue text can quote a reporter's home directory; replace the user name."""
-    n = sum(len(HOME_DIR.findall(t)) for t in excerpt["text"])
-    excerpt["text"] = [HOME_DIR.sub("<home>", t) for t in excerpt["text"]]
-    excerpt["redacted_home_paths"] = n
-    return excerpt
+# Sensitive spans are found on the ORIGINAL record text and only then intersected with an
+# export window, so a window that begins or ends inside a home path, e-mail or token is
+# still redacted. (Redacting the cut-out window alone cannot see the "/Users/" it lost.)
+HOME_DIR = re.compile(r"(?:/Users/|/home/)[^/\s\"'<>`]+|[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s\"'<>`]+")
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+# Not private: the placeholder address git and the dataset's agent use, GitHub's own relay
+# and the reserved example domains.
+PUBLIC_EMAIL = re.compile(
+    r"^(git@github\.com|openhands@all-hands\.dev|noreply@github\.com"
+    r"|[^@]+@users\.noreply\.github\.com|[^@]+@(example\.(com|org|net)|localhost))$"
+)
+HOME_TOKEN, EMAIL_TOKEN, SECRET_TOKEN = "<home>", "<email>", "<secret>"
+
+
+def sensitive_spans(text: str) -> list[tuple[int, int, str, str]]:
+    """Non-overlapping (start, end, kind, replacement) spans, computed on the whole text."""
+    found: list[tuple[int, int, str, str]] = []
+    for m in HOME_DIR.finditer(text):
+        found.append((m.start(), m.end(), "home", HOME_TOKEN))
+    for m in EMAIL.finditer(text):
+        if not PUBLIC_EMAIL.match(m.group(0)):
+            found.append((m.start(), m.end(), "other", EMAIL_TOKEN))
+    for pat in SECRET_PATTERNS:
+        for m in pat.finditer(text):
+            found.append((m.start(), m.end(), "other", SECRET_TOKEN))
+    found.sort()
+    merged: list[tuple[int, int, str, str]] = []
+    for span in found:
+        if merged and span[0] < merged[-1][1]:
+            continue  # inside an earlier span; the earlier one already hides it
+        merged.append(span)
+    return merged
+
+
+def redact_window(
+    text: str, a: int, b: int, spans: list[tuple[int, int, str, str]] | None = None
+) -> tuple[str, dict[str, int]]:
+    """text[a:b] with every sensitive span that touches the window replaced, even partly."""
+    spans = sensitive_spans(text) if spans is None else spans
+    out: list[str] = []
+    counts = {"home": 0, "other": 0}
+    pos = a
+    for s, e, kind, token in spans:
+        if e <= a or s >= b:
+            continue
+        out.append(text[pos : max(s, a)])
+        out.append(token)
+        counts[kind] += 1
+        pos = min(e, b)
+    out.append(text[pos:b])
+    return "".join(out), counts
+
+
+def _redact_windows(text: str, windows: list[list[int]]) -> tuple[list[str], dict[str, int]]:
+    spans = sensitive_spans(text)
+    texts: list[str] = []
+    total = {"home": 0, "other": 0}
+    for a, b in windows:
+        t, c = redact_window(text, a, b, spans)
+        texts.append(t)
+        total["home"] += c["home"]
+        total["other"] += c["other"]
+    return texts, total
 
 
 # --------------------------------------------------------------------------- game
@@ -863,10 +928,6 @@ def _hard_key(mission: str) -> str:
     return hashlib.sha256(f"{HARD_SEED}:{mission}".encode()).hexdigest()
 
 
-def _span(text: str, start: int, end: int) -> str:
-    return text[start:end]
-
-
 def _cut_at_paragraph(text: str, start: int, limit: int) -> int:
     """End offset of a prefix of text[start:] of at most `limit` chars, ending at a paragraph break."""
     if len(text) - start <= limit:
@@ -938,15 +999,16 @@ def hard_card(raw: Path, mission: str, truth: str, run_id: str, block: dict) -> 
         }
 
     def part(rec: dict, start: int, end: int) -> dict:
-        excerpt = _redact({"text": [_span(rec["text"], start, end)]})
+        texts, counts = _redact_windows(rec["text"], [[start, end]])
         return {
             "record_id": rec["record_id"],
             "source_path": rec["source_path"],
             "chars": [start, end],
             "chars_total": len(rec["text"]),
-            "text": excerpt["text"][0],
+            "text": texts[0],
             "cut": end < len(rec["text"]),
-            "redacted_home_paths": excerpt["redacted_home_paths"],
+            "redacted_home_paths": counts["home"],
+            "redacted_other": counts["other"],
         }
 
     return {
@@ -1154,7 +1216,9 @@ SECRET_PATTERNS = [
     ),
 ]
 LOCAL_PATH = re.compile(
-    r"(/Users/[^\s\"']+|/home/[a-z][^\s\"']*|/private/(var|tmp)/|/var/folders/|[A-Z]:\\\\Users\\\\)"
+    r"(/Users/[^\s\"']+|/home/[a-z][^\s\"']*|/private/(var|tmp)/|/var/folders/|[A-Z]:\\\\Users\\\\"
+    # a home path whose "/Users/" was cut off: "/<name>/Library/", "/<name>/.cache/"
+    r"|(?<![\w<>])/[A-Za-z0-9_.-]+/(Library|AppData|\.cache|\.config|\.local)/)"
 )
 
 
