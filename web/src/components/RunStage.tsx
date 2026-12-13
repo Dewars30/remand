@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { usePlayback } from "../lib/playback";
 import { rovingKeyDown } from "../lib/roving";
@@ -134,6 +134,22 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
   const [attempt, setAttempt] = useState(0);
   const [sourceMode, setSourceMode] = useState(false);
   const [openRecord, setOpenRecord] = useState<number | null>(null);
+  // Opening a record moves focus into its detail; closing returns it to whatever opened it.
+  const detailRef = useRef<HTMLDivElement | null>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+  const openRec = useCallback((i: number) => {
+    const a = document.activeElement;
+    returnTo.current = a instanceof HTMLElement && a !== document.body ? a : null;
+    setOpenRecord(i);
+  }, []);
+  const closeRec = useCallback(() => {
+    setOpenRecord(null);
+    returnTo.current?.focus();
+    returnTo.current = null;
+  }, []);
+  useEffect(() => {
+    if (openRecord !== null) detailRef.current?.focus();
+  }, [openRecord]);
   const active = cases.find(c => c.case_id === activeId);
 
   useEffect(() => {
@@ -315,7 +331,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
                 lit={savantSent ? "all" : NO_RANGES}
                 partial={snapInput}
                 cited={cited}
-                onOpenRecord={setOpenRecord}
+                onOpenRecord={openRec}
               />
             )}
             {B1 && (
@@ -329,15 +345,21 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
                   lit={b1Handoff}
                   markers={b1Markers}
                   cited={citedB1}
-                  onOpenRecord={setOpenRecord}
+                  onOpenRecord={openRec}
                 />
                 <B1TouchList touches={model.b1Touches.slice(0, touchesSoFar)} file={B1.file} run={run} />
               </>
             )}
           </div>
-          <RecordFinder bundle={bundle} onOpenRecord={setOpenRecord} />
+          <RecordFinder bundle={bundle} onOpenRecord={openRec} />
           {open !== null && openId && (
-            <div role="dialog" aria-label={`Record ${openId}`} className="mt-5 rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-bg)] p-4">
+            <div
+              ref={detailRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-label={`Record ${openId}`}
+              onKeyDown={e => e.key === "Escape" && closeRec()}
+              className="mt-5 rounded-[2px] border outline-none focus-visible:border-[var(--stage-ink)] border-[var(--stage-rule-strong)] bg-[var(--stage-bg)] p-4">
               <div className="flex items-start justify-between gap-3">
                 <Src src={{ file: bundleFile, json: `records[*][${open}]`, run, origin: bundle.source.file }}>
                   <span className="font-mono-tabular text-[13px] text-[var(--stage-ink)]">
@@ -345,7 +367,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
                     {recs.start_token[open].toLocaleString()}
                   </span>
                 </Src>
-                <button type="button" aria-label="Close record" onClick={() => setOpenRecord(null)} className="cursor-pointer p-1 text-[var(--stage-ink-muted)] hover:text-[var(--stage-ink)]">
+                <button type="button" aria-label="Close record" onClick={closeRec} className="cursor-pointer p-1 text-[var(--stage-ink-muted)] hover:text-[var(--stage-ink)]">
                   <X className="h-4 w-4" />
                 </button>
               </div>

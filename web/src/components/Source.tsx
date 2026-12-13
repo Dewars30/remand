@@ -52,6 +52,7 @@ export function Src({ src, children, className = "", block = false, tone = "stag
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const id = useId();
+  const descId = `${id}-source`;
   const show = open || pinned;
   const Tag = block ? "div" : "span";
   const lines = sourceLines(src);
@@ -60,10 +61,13 @@ export function Src({ src, children, className = "", block = false, tone = "stag
     setPinned(false);
     setOpen(false);
   };
+  // A wrapped value keeps its own text as its accessible name; the source goes in the
+  // description. Only the separate ⓘ button, whose name would otherwise be empty, is named
+  // by the source.
   const handlers = {
-    "aria-describedby": show ? id : undefined,
+    "aria-describedby": interactiveChild ? (show ? id : undefined) : show ? `${descId} ${id}` : descId,
     "aria-expanded": pinned,
-    "aria-label": `Source: ${lines.join(" ")}`,
+    ...(interactiveChild ? { "aria-label": `Source: ${lines.join(" ")}` } : {}),
     onFocus: () => setOpen(true),
     onBlur: () => setOpen(false),
     onClick: () => setPinned(p => !p),
@@ -103,6 +107,11 @@ export function Src({ src, children, className = "", block = false, tone = "stag
         >
           {children}
         </Tag>
+      )}
+      {!interactiveChild && (
+        <span id={descId} className="sr-only">
+          Source: {lines.join(" ")}
+        </span>
       )}
       {inline && (
         <span className={`mt-1 block font-mono-tabular text-[13px] leading-[1.45] break-all ${muted}`}>
