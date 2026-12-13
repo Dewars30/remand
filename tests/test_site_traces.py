@@ -144,17 +144,17 @@ def test_rejected_export_keeps_previous_public_set(tmp_path: Path) -> None:
     (out / "index.json").write_text('{"verified": true}\n')
     bad = {"index.json": "{}\n", "leak.json": '{"k": "sk-' + "A" * 32 + '"}\n'}
     with pytest.raises(exporter.ExportError, match="secret"):
-        exporter.publish(bad, out)
+        exporter.publish(bad, out, tmp_path / "work")
     assert {p.name for p in out.iterdir()} == {"index.json"}
     assert (out / "index.json").read_text() == '{"verified": true}\n'
-    assert not [p for p in tmp_path.iterdir() if p.name.startswith(".")]
+    assert not list((tmp_path / "work").iterdir())
 
 
 def test_accepted_export_replaces_previous_set(tmp_path: Path) -> None:
     out = tmp_path / "traces"
     out.mkdir()
     (out / "stale.json").write_text("{}\n")
-    exporter.publish({"index.json": '{"ok": 1}\n'}, out)
+    exporter.publish({"index.json": '{"ok": 1}\n'}, out, tmp_path / "work")
     assert {p.name for p in out.iterdir()} == {"index.json"}
 
 
@@ -248,3 +248,34 @@ def test_scan_catches_a_home_path_that_lost_its_prefix(tmp_path) -> None:
         exporter.scan(tmp_path)
     (tmp_path / "x.json").write_text('{"t": "<home>/Library/Caches/org.x"}')
     exporter.scan(tmp_path)
+
+
+def test_interrupted_swap_is_recovered_on_the_next_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out, work = tmp_path / "traces", tmp_path / "work"
+    out.mkdir()
+    (out / "index.json").write_text('{"verified": true}\n')
+    real_rename = Path.rename
+    calls = []
+
+    def dying_rename(self: Path, target: Path) -> Path:
+        calls.append(self.name)
+        if len(calls) == 2:  # the staging -> out rename: the process dies after out moved aside
+            raise KeyboardInterrupt
+        return real_rename(self, target)
+
+    monkeypatch.setattr(Path, "rename", dying_rename)
+    with pytest.raises(KeyboardInterrupt):
+        exporter.publish({"index.json": '{"new": 1}\n'}, out, work)
+    monkeypatch.undo()
+    assert not out.exists()  # the window Codex described
+    assert (work / "traces.previous" / "index.json").exists()
+    # a later run restores the last good set before doing anything else, even a rejected one
+    bad = {"index.json": "{}\n", "leak.json": '{"k": "sk-' + "A" * 32 + '"}\n'}
+    with pytest.raises(exporter.ExportError):
+        exporter.publish(bad, out, work)
+    assert (out / "index.json").read_text() == '{"verified": true}\n'
+    exporter.publish({"index.json": '{"new": 1}\n'}, out, work)
+    assert (out / "index.json").read_text() == '{"new": 1}\n'
+    assert not (work / "traces.previous").exists()

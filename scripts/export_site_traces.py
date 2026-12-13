@@ -1171,19 +1171,38 @@ def export(raw: Path, out: Path) -> dict:
     return index
 
 
-def publish(files: dict[str, str], out: Path) -> None:
+# Staging and the previous good set live outside web/public, so a half-finished swap can
+# never be served or committed from the public tree.
+SWAP_DIR = ROOT / "web" / ".site-traces-swap"
+
+
+def recover(out: Path, work: Path = SWAP_DIR) -> bool:
+    """Put the last good set back if an interrupted swap left `out` missing."""
+    backup = work / f"{out.name}.previous"
+    if not out.exists() and backup.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        backup.rename(out)
+        return True
+    return False
+
+
+def publish(files: dict[str, str], out: Path, work: Path = SWAP_DIR) -> None:
     """Write the export to a staging directory, scan it, then swap it into `out`.
 
-    A failed scan or an interrupted write leaves the last verified set in place: the
-    previous directory is moved aside first and restored if the swap fails.
+    A failed scan or an interrupted write leaves the last verified set in place. The swap
+    moves the old set to `work` first; if the process dies between the two renames, the next
+    run (or `recover`) restores it, and the old set is only deleted once the new one is in.
     """
     out.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.staging-", dir=out.parent))
-    backup = out.parent / f".{out.name}.previous"
+    work.mkdir(parents=True, exist_ok=True)
+    recover(out, work)
+    staging = Path(tempfile.mkdtemp(prefix=f"{out.name}.staging-", dir=work))
+    backup = work / f"{out.name}.previous"
     try:
         for fname, text in sorted(files.items()):
             (staging / fname).write_text(text)
         scan(staging)
+        # `out` exists here unless this is the first export, so the old backup is stale.
         if backup.exists():
             shutil.rmtree(backup)
         if out.exists():
