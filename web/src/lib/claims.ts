@@ -2,7 +2,7 @@ import generated from "../claims.generated.json";
 import type { RetrievalOverlayMode } from "../types/mission";
 
 interface PublishedClaims {
-  regime_map?: { regime: string; evidence: string; C: string; B1: string; others: string }[];
+  regime_map?: { regime: string; evidence: string; C: string; B1: string; others: string; wins?: string }[];
   headline?: string | { lede: string; text: string };
 }
 

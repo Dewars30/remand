@@ -1,8 +1,8 @@
 import { ArrowRight } from "lucide-react";
 
-import { claims } from "../lib/claims";
 import { Headline } from "./Headline";
 import { CheckYourOwn } from "../game/CheckYourOwn";
+import { RegimeMap } from "./RegimeMap";
 
 // The two-minute read: the headline (unchanged, generated from data), the regime map
 // from claims.generated.json, and links to the evidence.
@@ -13,7 +13,6 @@ interface Props {
 }
 
 export function HowItWorks({ onSwitchView, missionId }: Props) {
-  const rows = claims.regime_map ?? [];
   return (
     <section aria-label="How Remand works" className="mx-auto max-w-[1180px] px-6 pt-12 pb-16 sm:px-10 md:pt-16">
       <p className="mb-4 font-mono-tabular text-[13px] tracking-[0.08em] text-[var(--paper-ink-muted)] uppercase">
@@ -38,31 +37,10 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
 
       <h2 className="font-display mt-14 text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.1]">Where the full record decides, and where it doesn't</h2>
       <p className="mt-2 max-w-[70ch] text-[14.5px] text-[var(--paper-ink-muted)]">
-        Every cell is rendered from the committed pre-registered analysis. C is Remand; B1 is the search agent with a small window.
+        Every dot is drawn from the committed pre-registered analysis. Remand is one Savant 1.4 pass over the whole record after a Snap 1.3 triage; the search agent is Savant with a small window and search tools; Savant alone is one pass without the Snap brief.
       </p>
-      <div className="thin-scroll mt-5 overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left text-[14px]">
-          <thead>
-            <tr className="border-b border-[var(--paper-rule-strong)] text-[12.5px] text-[var(--paper-ink-muted)]">
-              <th className="py-2 pr-4 font-medium">Regime</th>
-              <th className="py-2 pr-4 font-medium">Evidence</th>
-              <th className="py-2 pr-4 font-medium">Remand (C)</th>
-              <th className="py-2 pr-4 font-medium">Search agent (B1)</th>
-              <th className="py-2 font-medium">What wins</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(r => (
-              <tr key={r.regime} className="border-b border-[var(--paper-rule)] align-top">
-                <td className="py-3 pr-4 font-semibold">{r.regime}</td>
-                <td className="py-3 pr-4 text-[var(--paper-ink-secondary)]">{r.evidence}</td>
-                <td className="py-3 pr-4 font-mono-tabular">{r.C}</td>
-                <td className="py-3 pr-4 font-mono-tabular">{r.B1}</td>
-                <td className="py-3 text-[var(--paper-ink-secondary)]">{(r as { wins?: string }).wins}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mt-5">
+        <RegimeMap />
       </div>
 
       <div className="mt-12 flex flex-wrap gap-3">
