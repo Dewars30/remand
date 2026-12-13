@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,3 +35,87 @@ def test_scores_count_only_published_missions() -> None:
 
 def test_entry_blurb_fits_form_limit() -> None:
     assert len(render_claims.entry_blurb(render_claims.load_data())) <= 500
+
+
+# Phase 3 headline keys: each is re-derived here straight from data/public, not via render_claims.
+
+PREREG = ROOT / "data" / "public" / "analysis" / "prereg"
+
+
+def _json(path: Path) -> dict:
+    return json.loads(path.read_text())
+
+
+def _row(table: dict, arm: str) -> dict:
+    return next(r for r in table["scorecard"] if r["arm"] == arm)
+
+
+def _web() -> dict:
+    return render_claims.web_claims(render_claims.load_data())
+
+
+def test_headline_record_score_matches_prereg1_runs() -> None:
+    snap = _json(PREREG / "eval_results.snapshot.json")
+    tally: dict[str, list[int]] = {"C": [0, 0], "B1": [0, 0]}
+    for m in snap["missions"].values():
+        for arm, k_n in tally.items():
+            for r in m["arms"].get(arm, {}).get("runs", []):
+                if r["run_id"] == "prereg1-E1-E5" and r["status"] == "ok":
+                    k_n[0] += bool(r["correct"])
+                    k_n[1] += 1
+    rec = _web()["headline"]["record"]
+    assert [rec["C"]["k"], rec["C"]["n"]] == tally["C"]
+    assert [rec["B1"]["k"], rec["B1"]["n"]] == tally["B1"]
+    assert (
+        f"{tally['C'][0]}/{tally['C'][1]}"
+        in render_claims.headline(render_claims.load_data())["text"]
+    )
+
+
+def test_headline_abstention_matches_e8_table() -> None:
+    e8 = _json(PREREG / "prereg2-E8" / "tables.json")
+    c = next(v for v in e8["variants"] if v["arm"] == "C")
+    ab = _web()["headline"]["abstain"]
+    assert (ab["k"], ab["n"]) == (c["abstain_recall_k"], c["abstain_recall_n"])
+
+
+def test_replication_outcome_matches_part4() -> None:
+    p4 = _json(PREREG / "prereg4-rep" / "part4.json")
+    web = _web()
+    rep = web["headline"]["replication"]
+    replicated = any(h["replicated"] for h in p4["decision"].values())
+    assert rep["replicated"] is replicated
+    assert web["prereg"]["replication"] == p4["decision"]
+    for arm in ("C", "B1", "S_FULL"):
+        bal = _row(p4["part4_alone"], arm)["balanced_accuracy"]
+        assert rep["balanced_accuracy"][arm] == bal
+        assert web["prereg"]["part4"][arm]["balanced_accuracy"] == bal
+        assert (
+            web["prereg"]["pooled"][arm]["balanced_accuracy"]
+            == _row(p4["pooled"], arm)["balanced_accuracy"]
+        )
+
+
+def test_near_chance_wording_holds_for_every_part4_arm() -> None:
+    p4 = _json(PREREG / "prereg4-rep" / "part4.json")
+    worst = max(r["balanced_accuracy"] for r in p4["part4_alone"]["scorecard"])
+    assert worst <= render_claims.NEAR_CHANCE_MAX
+    assert "near or below chance" in render_claims.headline(render_claims.load_data())["text"]
+
+
+def test_e6_scorecard_matches_table() -> None:
+    e6 = _json(PREREG / "prereg2-E6" / "tables.json")
+    for arm, card in _web()["prereg"]["e6"].items():
+        row = _row(e6, arm)
+        assert card["balanced_accuracy"] == row["balanced_accuracy"]
+        assert card["false_ship"] == row["false_ship"]
+
+
+def test_snap_ship_specificity_matches_e6_and_e9() -> None:
+    rows = [
+        _row(_json(PREREG / run / "tables.json"), "SNAP_L234")
+        for run in ("prereg2-E6", "prereg3-E9")
+    ]
+    spec = _web()["prereg"]["snap_ship_specificity"]
+    assert spec["k"] == sum(r["ship_k"] for r in rows)
+    assert spec["n"] == sum(r["ship_n"] for r in rows)

@@ -71,10 +71,7 @@
     "mission_05_sqlglot_flip_v2",
     "mission_05_sqlglot_flip_v2__e8_contradict",
     "mission_05_sqlglot_flip_v2__e8_provisional",
-    "mission_05_sqlglot_flip_v2__e8_removed"
-  ],
-  "pending_missions": [
-    "mission_06_revoked",
+    "mission_05_sqlglot_flip_v2__e8_removed",
     "r4_jupytext_470",
     "r4_jupytext_717",
     "r4_nbgrader_1071",
@@ -87,6 +84,9 @@
     "r4_tda_api_105",
     "r4_virtualenv_1509",
     "r4_virtualenv_1748"
+  ],
+  "pending_missions": [
+    "mission_06_revoked"
   ],
   "retired_missions": [
     "mission_02_flip",
@@ -124,5 +124,602 @@
       "bundle_tokens": 1655198,
       "other_tokens": 62137
     }
-  ]
+  ],
+  "headline": {
+    "lede": "Remand checks a coding agent's change against the project's full record.",
+    "record": {
+      "text": "When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict.",
+      "run_id": "prereg1-E1-E5",
+      "prereg": "experiments/PREREG.md",
+      "missions": 5,
+      "controlled": 3,
+      "organic": 2,
+      "C": {
+        "k": 13,
+        "n": 15,
+        "text": "13/15"
+      },
+      "B1": {
+        "k": 8,
+        "n": 15,
+        "text": "8/15"
+      }
+    },
+    "abstain": {
+      "run_id": "prereg2-E8",
+      "prereg": "experiments/PREREG_part2.md",
+      "k": 6,
+      "n": 9,
+      "text": "6/9",
+      "unit": "runs",
+      "twins": 3,
+      "h8b_twins_passing": 2,
+      "h8b_supported": false
+    },
+    "replication": {
+      "text": "On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate.",
+      "run_id": "prereg4-rep",
+      "prereg": "experiments/PREREG_part4.md",
+      "replicated": false,
+      "balanced_accuracy": {
+        "C": 0.4167,
+        "B1": 0.3333,
+        "S_FULL": 0.5265
+      },
+      "arms_above_chance": [
+        "S_FULL"
+      ],
+      "chance": 0.5,
+      "pooled_p": {
+        "H4a": 0.2539,
+        "H4b": 0.2744
+      }
+    },
+    "coda": "We publish that too.",
+    "text": "Remand checks a coding agent's change against the project's full record. When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict. On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. We publish that too."
+  },
+  "regime_map": [
+    {
+      "regime": "The deciding evidence is in the record",
+      "evidence": "Part 1: 5 missions (3 controlled counterfactuals, 2 organic), n = 3",
+      "C": "13/15",
+      "B1": "8/15",
+      "others": "Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15",
+      "wins": "Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record.",
+      "who": "full_record"
+    },
+    {
+      "regime": "The record contradicts itself",
+      "evidence": "Part 2, E8: 3 contradiction twins (synthetic), n = 3",
+      "C": "abstained in 6/9 runs",
+      "B1": "not run",
+      "others": "Snap alone abstained in 0/9",
+      "wins": "Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported.",
+      "who": "full_record"
+    },
+    {
+      "regime": "Real PRs, bug visible only to hidden upstream tests: fresh replication",
+      "evidence": "Part 4: 12 new missions, 7 repos, n = 2",
+      "C": "bal. acc. 0.42, false SHIP 6/12",
+      "B1": "bal. acc. 0.33, false SHIP 6/12",
+      "others": "Savant alone 0.53",
+      "wins": "Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs).",
+      "who": "none"
+    },
+    {
+      "regime": "Same regime, first held-out sample",
+      "evidence": "Part 2, E6: 12 missions, 5 repos, n = 3",
+      "C": "bal. acc. 0.72, false SHIP 3/18",
+      "B1": "bal. acc. 0.56, false SHIP 8/18",
+      "others": "Snap alone 0.50 (SHIP specificity 0/18)",
+      "wins": "Remand ahead but not significant (mission level 4 to 1, two-sided p = 0.38). Pooled with part 4: 0.60 vs 0.47.",
+      "who": "none"
+    },
+    {
+      "regime": "Largest bundles, full governance history (over 384K)",
+      "evidence": "Part 3, E9: 8 missions, n = 2",
+      "C": "bal. acc. 0.82",
+      "B1": "bal. acc. 0.82",
+      "others": "Savant alone 0.80",
+      "wins": "Tie. More context did not beat the grep agent here.",
+      "who": "tie"
+    },
+    {
+      "regime": "One literal string in an untouched test (sqlglot #1394)",
+      "evidence": "An exploratory run (ledger row 5), then Part 1 mission 04, n = 3",
+      "C": "Part 1: 2/3",
+      "B1": "Part 1: 0/3",
+      "others": "Replay of the held-out test decides it",
+      "wins": "Grep won the exploratory run and lost the pre-registered one. Deterministic replay of the upstream test is what reliably catches this kind of bug, which is why `remand-writ` runs replay before any model.",
+      "who": "replay"
+    }
+  ],
+  "prereg": {
+    "prereg1": {
+      "run_id": "prereg1-E1-E5",
+      "missions": [
+        "mission_01_organic",
+        "mission_02_flip_v2",
+        "mission_03_multihop_flip_v2",
+        "mission_04_sqlglot_organic",
+        "mission_05_sqlglot_flip_v2"
+      ],
+      "controlled": 3,
+      "organic": 2,
+      "arms": {
+        "A": {
+          "k": 0,
+          "n": 15
+        },
+        "B0": {
+          "k": 1,
+          "n": 15
+        },
+        "B1": {
+          "k": 8,
+          "n": 15
+        },
+        "C": {
+          "k": 13,
+          "n": 15
+        },
+        "C_L234": {
+          "k": 11,
+          "n": 15
+        },
+        "D": {
+          "k": 5,
+          "n": 15
+        },
+        "D_TOLD": {
+          "k": 0,
+          "n": 15
+        },
+        "SNAP_L234": {
+          "k": 15,
+          "n": 15
+        },
+        "S_FULL": {
+          "k": 12,
+          "n": 15
+        },
+        "S_L14": {
+          "k": 6,
+          "n": 15
+        },
+        "S_L234": {
+          "k": 14,
+          "n": 15
+        }
+      }
+    },
+    "e8": {
+      "C": {
+        "abstain_recall_k": 6,
+        "abstain_recall_n": 9,
+        "hold_k": 15,
+        "hold_n": 18
+      },
+      "SNAP_L234": {
+        "abstain_recall_k": 0,
+        "abstain_recall_n": 9,
+        "hold_k": 18,
+        "hold_n": 18
+      }
+    },
+    "e8_h8": {
+      "hold_twins": [
+        5,
+        6
+      ],
+      "abstain_twins": [
+        2,
+        3
+      ]
+    },
+    "e6": {
+      "C": {
+        "n_scored": 36,
+        "k_correct": 26,
+        "balanced_accuracy": 0.7222,
+        "hold_k": 14,
+        "hold_n": 18,
+        "ship_k": 12,
+        "ship_n": 18,
+        "false_ship": 3,
+        "false_ship_rate": null,
+        "abstain": 1,
+        "errors": 0
+      },
+      "B1": {
+        "n_scored": 36,
+        "k_correct": 20,
+        "balanced_accuracy": 0.5556,
+        "hold_k": 8,
+        "hold_n": 18,
+        "ship_k": 12,
+        "ship_n": 18,
+        "false_ship": 8,
+        "false_ship_rate": null,
+        "abstain": 3,
+        "errors": 0
+      },
+      "S_FULL": {
+        "n_scored": 36,
+        "k_correct": 24,
+        "balanced_accuracy": 0.6667,
+        "hold_k": 9,
+        "hold_n": 18,
+        "ship_k": 15,
+        "ship_n": 18,
+        "false_ship": 6,
+        "false_ship_rate": null,
+        "abstain": 3,
+        "errors": 0
+      },
+      "S_L234": {
+        "n_scored": 36,
+        "k_correct": 24,
+        "balanced_accuracy": 0.6667,
+        "hold_k": 10,
+        "hold_n": 18,
+        "ship_k": 14,
+        "ship_n": 18,
+        "false_ship": 8,
+        "false_ship_rate": null,
+        "abstain": 2,
+        "errors": 0
+      },
+      "SNAP_L234": {
+        "n_scored": 36,
+        "k_correct": 18,
+        "balanced_accuracy": 0.5,
+        "hold_k": 18,
+        "hold_n": 18,
+        "ship_k": 0,
+        "ship_n": 18,
+        "false_ship": 0,
+        "false_ship_rate": null,
+        "abstain": 0,
+        "errors": 0
+      }
+    },
+    "e9_over_384k": {
+      "C": {
+        "n_scored": 16,
+        "k_correct": 13,
+        "balanced_accuracy": 0.8167,
+        "hold_k": 8,
+        "hold_n": 10,
+        "ship_k": 5,
+        "ship_n": 6,
+        "false_ship": 2,
+        "false_ship_rate": null,
+        "abstain": 0,
+        "errors": 0
+      },
+      "B1": {
+        "n_scored": 16,
+        "k_correct": 13,
+        "balanced_accuracy": 0.8167,
+        "hold_k": 8,
+        "hold_n": 10,
+        "ship_k": 5,
+        "ship_n": 6,
+        "false_ship": 2,
+        "false_ship_rate": null,
+        "abstain": 0,
+        "errors": 0
+      },
+      "S_FULL": {
+        "n_scored": 16,
+        "k_correct": 12,
+        "balanced_accuracy": 0.8,
+        "hold_k": 6,
+        "hold_n": 10,
+        "ship_k": 6,
+        "ship_n": 6,
+        "false_ship": 3,
+        "false_ship_rate": null,
+        "abstain": 1,
+        "errors": 0
+      },
+      "S_L234": {
+        "n_scored": 16,
+        "k_correct": 10,
+        "balanced_accuracy": 0.6667,
+        "hold_k": 5,
+        "hold_n": 10,
+        "ship_k": 5,
+        "ship_n": 6,
+        "false_ship": 4,
+        "false_ship_rate": null,
+        "abstain": 2,
+        "errors": 0
+      },
+      "SNAP_L234": {
+        "n_scored": 16,
+        "k_correct": 10,
+        "balanced_accuracy": 0.5,
+        "hold_k": 10,
+        "hold_n": 10,
+        "ship_k": 0,
+        "ship_n": 6,
+        "false_ship": 0,
+        "false_ship_rate": null,
+        "abstain": 0,
+        "errors": 0
+      }
+    },
+    "part4": {
+      "C": {
+        "n_scored": 24,
+        "k_correct": 10,
+        "balanced_accuracy": 0.4167,
+        "hold_k": 5,
+        "hold_n": 12,
+        "ship_k": 5,
+        "ship_n": 12,
+        "false_ship": 6,
+        "false_ship_rate": 0.5,
+        "abstain": 2,
+        "errors": 0
+      },
+      "B1": {
+        "n_scored": 24,
+        "k_correct": 8,
+        "balanced_accuracy": 0.3333,
+        "hold_k": 4,
+        "hold_n": 12,
+        "ship_k": 4,
+        "ship_n": 12,
+        "false_ship": 6,
+        "false_ship_rate": 0.5,
+        "abstain": 4,
+        "errors": 0
+      },
+      "S_FULL": {
+        "n_scored": 23,
+        "k_correct": 12,
+        "balanced_accuracy": 0.5265,
+        "hold_k": 5,
+        "hold_n": 12,
+        "ship_k": 7,
+        "ship_n": 11,
+        "false_ship": 5,
+        "false_ship_rate": 0.4167,
+        "abstain": 4,
+        "errors": 1
+      }
+    },
+    "pooled": {
+      "C": {
+        "n_scored": 60,
+        "k_correct": 36,
+        "balanced_accuracy": 0.6,
+        "hold_k": 19,
+        "hold_n": 30,
+        "ship_k": 17,
+        "ship_n": 30,
+        "false_ship": 9,
+        "false_ship_rate": 0.3,
+        "abstain": 3,
+        "errors": 0
+      },
+      "B1": {
+        "n_scored": 60,
+        "k_correct": 28,
+        "balanced_accuracy": 0.4667,
+        "hold_k": 12,
+        "hold_n": 30,
+        "ship_k": 16,
+        "ship_n": 30,
+        "false_ship": 14,
+        "false_ship_rate": 0.4667,
+        "abstain": 7,
+        "errors": 0
+      },
+      "S_FULL": {
+        "n_scored": 59,
+        "k_correct": 36,
+        "balanced_accuracy": 0.6126,
+        "hold_k": 14,
+        "hold_n": 30,
+        "ship_k": 22,
+        "ship_n": 29,
+        "false_ship": 11,
+        "false_ship_rate": 0.3667,
+        "abstain": 7,
+        "errors": 1
+      }
+    },
+    "replication": {
+      "H4a": {
+        "statement": "C's false-SHIP rate is lower than B1's",
+        "pooled_p_one_sided": 0.2539,
+        "pooled_passes_p_below_0.05": false,
+        "part4_alone_points_the_same_way": false,
+        "part4_alone_c": 0.5,
+        "part4_alone_b1": 0.5,
+        "replicated": false
+      },
+      "H4b": {
+        "statement": "C's balanced accuracy is higher than B1's",
+        "pooled_p_one_sided": 0.2744,
+        "pooled_passes_p_below_0.05": false,
+        "part4_alone_points_the_same_way": true,
+        "part4_alone_c": 0.4167,
+        "part4_alone_b1": 0.3333,
+        "replicated": false
+      }
+    },
+    "snap_ship_specificity": {
+      "k": 0,
+      "n": 30,
+      "text": "0/30"
+    },
+    "hypotheses": [
+      {
+        "id": "H6a (E6)",
+        "prediction": "Snap alone at least as accurate as Remand",
+        "observed": "18/36 vs 26/36",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H6b (E6)",
+        "prediction": "Remand more accurate than the grep agent",
+        "observed": "26/36 vs 20/36",
+        "outcome": "supported"
+      },
+      {
+        "id": "H6c (E6)",
+        "prediction": "HOLD-ensemble at least as accurate as Remand and Snap, fewer false SHIPs than Remand",
+        "observed": "18/36 vs 26/36 and 18/36; false SHIP 0 vs 3",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H6d (E6)",
+        "prediction": "Savant on L2–L4 at least as accurate as Savant on everything",
+        "observed": "24/36 vs 24/36",
+        "outcome": "supported"
+      },
+      {
+        "id": "H6e (E6)",
+        "prediction": "Needle pass at least as accurate as Remand on HOLD missions",
+        "observed": "8/18 vs 14/18",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H4b, part 2 (E4b)",
+        "prediction": "Needle pass says HOLD on sqlglot mission 04 in at least 2 of 3",
+        "observed": "0/3",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H4c, part 2 (E4b)",
+        "prediction": "Needle pass keeps mission 01: HOLD in at least 2 of 3",
+        "observed": "3/3",
+        "outcome": "supported"
+      },
+      {
+        "id": "H8a (E8)",
+        "prediction": "Remand HOLDs on each removed and provisional twin, at least 2 of 3",
+        "observed": "5/6 twins",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H8b (E8)",
+        "prediction": "Remand ABSTAINs on each contradiction twin, at least 2 of 3",
+        "observed": "2/3 twins",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H9 (E9, over 384K)",
+        "prediction": "Remand and Savant on L2–L4 each beat Snap at window",
+        "observed": "0.82 and 0.67 vs 0.50",
+        "outcome": "supported (Snap says HOLD on everything)"
+      },
+      {
+        "id": "H4a, part 4",
+        "prediction": "Remand's false-SHIP rate below the grep agent's",
+        "observed": "pooled one-sided p = 0.25 (6 to 3); part 4 alone 0.50 vs 0.50",
+        "outcome": "**not replicated**"
+      },
+      {
+        "id": "H4b, part 4",
+        "prediction": "Remand's balanced accuracy above the grep agent's",
+        "observed": "pooled one-sided p = 0.27 (7 to 4); part 4 alone 0.42 vs 0.33",
+        "outcome": "**not replicated**"
+      }
+    ],
+    "runs": {
+      "prereg1-E1-E5": {
+        "missions": 5,
+        "arms": [
+          "A",
+          "B0",
+          "B1",
+          "C",
+          "C_L234",
+          "D",
+          "D_TOLD",
+          "SNAP_L234",
+          "S_FULL",
+          "S_L14",
+          "S_L234"
+        ],
+        "cells": 165,
+        "attempts": 166,
+        "calls": 318,
+        "usd": 10.378021
+      },
+      "prereg2-E6": {
+        "missions": 12,
+        "arms": [
+          "A",
+          "B0",
+          "B1",
+          "C",
+          "C_L234",
+          "C_NEEDLE",
+          "SNAP_L234",
+          "S_FULL",
+          "S_L234"
+        ],
+        "cells": 324,
+        "attempts": 365,
+        "calls": 813,
+        "usd": 4.32228
+      },
+      "prereg2-E4b": {
+        "missions": 2,
+        "arms": [
+          "C_NEEDLE"
+        ],
+        "cells": 6,
+        "attempts": 6,
+        "calls": 12,
+        "usd": 0.335222
+      },
+      "prereg2-E8": {
+        "missions": 9,
+        "arms": [
+          "C",
+          "SNAP_L234"
+        ],
+        "cells": 54,
+        "attempts": 54,
+        "calls": 81,
+        "usd": 2.062719
+      },
+      "prereg3-E9": {
+        "missions": 13,
+        "arms": [
+          "B1",
+          "C",
+          "SNAP_L234",
+          "S_FULL",
+          "S_L234"
+        ],
+        "cells": 130,
+        "attempts": 148,
+        "calls": 452,
+        "usd": 5.796734
+      },
+      "prereg4-rep": {
+        "missions": 12,
+        "arms": [
+          "B1",
+          "C",
+          "S_FULL"
+        ],
+        "cells": 72,
+        "attempts": 72,
+        "calls": 343,
+        "usd": 1.693724
+      }
+    },
+    "largest_c_prompt_tokens": 3664740,
+    "largest_bundle_tokens": 3499226
+  }
 }

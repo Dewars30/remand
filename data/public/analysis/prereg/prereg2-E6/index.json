@@ -1,0 +1,30 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "4ef0ad0eebf1607fefd917c02356428580e503f759e30201802e302773966b51",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg2-E6",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 359,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "46d4f7ef6b3e76758fd307fa6b7a659acddb882fd2238d00ff0a1c2eda610dd3",
+    "analysis_version": "2"
+  },
+  "files": {
+    "brier.json": "5ab3cc7b4c9879047ea407b1653b7d3fdcbf529ce17a534e7b5a0c43a01f46e0",
+    "brier.png": "ae4eab72a79e8babdbd9e4e79055c7f6c69f6eba7028905549ff71baa3bf4880",
+    "context_length.json": "be8982b226ac5ee568b4c40cc349f66fd766f20012a83797f30c727b85e24592",
+    "context_length.png": "b061954b4b60fcb5f157e28750c197005ed38a607a2c60818f8dc8317d9987a8",
+    "layer_ablation.json": "20a939c28d6f18e775a7a8a93bfc752d74723df8b45162f82347ad91752e8c29",
+    "layer_ablation.png": "24e8726698a1cb0012b7c15943c8ad51ec2e4e0ba9bcf7d54d2af8c1d1dfb732",
+    "reliability.json": "461749ef0b814fa71c670a323ce27e5f73fba7c54978b901e0f5c41a856bcb58",
+    "reliability.png": "eea16f7fe74b30b99b88cf19a12a7dda0725db0a9c4f138ec2619a3b0e3cf345",
+    "risk_coverage.json": "4a65453dbd83aa51cfe1ebe1a6fa30323992e336743bdf4de1a0b553432dc515",
+    "risk_coverage.png": "831f992a421923b4d530d138b28fdeeaa626a03314a5344e44e1aa3d5cca6b17",
+    "scorecard.json": "a2dfa174ad5da17a0df2d5f28fd8151c9e89cc5b367a624c465425f003cfde62",
+    "scorecard.png": "dd89028601dacefb6b11ef6b774ef22831d7e6321b2a4fb29889805dbf54e55f",
+    "tables.json": "cc17a36c63c66cabe0be9d1d648248219c5871bad449c6569e659e14721f3568"
+  }
+}

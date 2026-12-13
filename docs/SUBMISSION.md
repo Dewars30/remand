@@ -8,13 +8,38 @@
 
 ---
 
+## 0. Headline and regime map
+
+Rendered from [`data/public/analysis/prereg/`](../data/public/analysis/prereg/) by `scripts/render_claims.py`; the full write-up, with links to every pre-registration and loss, is in the [README](../README.md#what-we-tested).
+
+<!-- claims:headline -->
+> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict.
+>
+> On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. **We publish that too.**
+<!-- /claims:headline -->
+
+<!-- claims:regime_map -->
+| Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
+|---|---|---|---|---|---|
+| **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record. |
+| **The record contradicts itself** | Part 2, E8: 3 contradiction twins (synthetic), n = 3 | abstained in 6/9 runs | not run | Snap alone abstained in 0/9 | Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported. |
+| **Real PRs, bug visible only to hidden upstream tests: fresh replication** | Part 4: 12 new missions, 7 repos, n = 2 | bal. acc. 0.42, false SHIP 6/12 | bal. acc. 0.33, false SHIP 6/12 | Savant alone 0.53 | Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs). |
+| **Same regime, first held-out sample** | Part 2, E6: 12 missions, 5 repos, n = 3 | bal. acc. 0.72, false SHIP 3/18 | bal. acc. 0.56, false SHIP 8/18 | Snap alone 0.50 (SHIP specificity 0/18) | Remand ahead but not significant (mission level 4 to 1, two-sided p = 0.38). Pooled with part 4: 0.60 vs 0.47. |
+| **Largest bundles, full governance history (over 384K)** | Part 3, E9: 8 missions, n = 2 | bal. acc. 0.82 | bal. acc. 0.82 | Savant alone 0.80 | Tie. More context did not beat the grep agent here. |
+| **One literal string in an untouched test (sqlglot #1394)** | An exploratory run (ledger row 5), then Part 1 mission 04, n = 3 | Part 1: 2/3 | Part 1: 0/3 | Replay of the held-out test decides it | Grep won the exploratory run and lost the pre-registered one. Deterministic replay of the upstream test is what reliably catches this kind of bug, which is why `remand-writ` runs replay before any model. |
+
+In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0/30 runs. It is a triage and escalation signal, not a verdict; Savant's pass is what makes a correct SHIP possible.
+<!-- /claims:regime_map -->
+
+---
+
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `401`
+> Character length: `467`
 
 ```text
-Remand is a full-record release verifier and remand-writ CLI / GitHub Action on SubQ Snap 1.3 + Savant 1.4. On Pillow PR #5564's 1.65M-token record, Snap 1.3 puts 85.7% of its turn posterior on two turns in 1.4s. Exploratory runs: Remand 2/2, 96K+rg agent 2/2, BM25 RAG 0/2; pre-registered repeats pending. 99.997% prefix-cache reuse, sealed Docker replay. Every run, including losses, is in the repo.
+Remand checks a coding agent's change against the project's full record: SubQ Snap 1.3 triage, then one Savant 1.4 pass over up to 3.7M tokens. Pre-registered: when the deciding evidence is in the record, it was right 13/15 vs 8/15 for a 96K grep agent, and it abstained in 6/9 runs on self-contradicting records. On real PRs where only hidden tests show the bug, every model we tested was near or below chance on a fresh replication. Every run and loss is published.
 ```
 <!-- /claims:entry_blurb -->
 
@@ -24,15 +49,16 @@ Remand is a full-record release verifier and remand-writ CLI / GitHub Action on 
 
 <!-- claims:x_post -->
 ```text
-13 passed in 0.07s. Green CI. Would you ship?
+Green CI. Would you ship?
 
-REMAND & `remand-writ`: full-record agent verification on @subquadratic Snap 1.3 + Savant 1.4 (4M context) with sealed execution replay.
-- 1,654,731 uncompacted o200k_base tokens (Pillow PR #5564)
-- Snap 1.3 puts 85.7% of its turn posterior on two turns in 1.4s
-- Savant 1.4: HOLD 0.97 on the organic case, SHIP 0.98 when a synthetic RFC supersedes the rule (exploratory runs)
-- Exploratory runs, correct: Remand 2/2, 96K+rg agent 2/2, BM25 RAG 0/2 (pre-registered repeats pending)
-- 99.997% prefix-cache reuse on follow-up questions
-- Every run, including the ones we lost, in docs/EXPERIMENT_LEDGER.md
+REMAND checks a coding agent's change against the project's full record, on @subquadratic Snap 1.3 + Savant 1.4 (one pass, up to 3.7M tokens).
+
+Pre-registered results:
+- Deciding evidence in the record: right 13/15 vs 8/15 for a 96K-context grep agent
+- Self-contradicting records: abstained in 6/9 runs, without being told
+- Real PRs where only hidden tests show the bug: every model we tested, ours included, near or below chance on a fresh replication (balanced accuracy 0.42 vs 0.33)
+
+We publish that too: every run, loss and amendment is in the repo.
 
 Live simulator: https://remand-theta.vercel.app
 GitHub repo: https://github.com/Dewars30/remand
@@ -49,7 +75,7 @@ GitHub repo: https://github.com/Dewars30/remand
 
 - [x] **Public GitHub repository (`Dewars30/remand`)** with Apache-2.0 license and clean git history
 - [x] **Live production simulator** verified HTTP 200 at `https://remand-theta.vercel.app` with `og-remand.png` social card & `remand-writ` 30-second install strip
-- [x] **`README.md` + `docs/REMAND_WRIT.md` + `docs/RESEARCH_LOG.md`** documenting Snap 1.3 + Savant 1.4 architecture, the generated benchmark scorecard, the experiment ledger, negative results, Docker receipts, and live `remand-writ` dogfood audit
+- [x] **`README.md` + `docs/REMAND_WRIT.md` + `docs/RESEARCH_LOG.md`** documenting Snap 1.3 + Savant 1.4 architecture, the pre-registered regime map and hypotheses, the experiment ledger, every loss including the failed part-4 replication, Docker receipts, and live `remand-writ` dogfood audit
 - [x] **Installable `remand-writ` product**: `uvx` entry point, `.remand.toml`, `action.yml`, sealed replay, sticky PR comments, `in-toto` v1 attestations (`actions/attest@v4`), and SARIF 2.1.0
 - [x] **Zero-leak hygiene verified**: no `.env*`, private author notes (`data/private/`), API keys, `.remand-writ/` scratch artifacts, or raw bundles tracked
 - [x] **Entry form description <= 500 characters** (checked by `scripts/render_claims.py`)

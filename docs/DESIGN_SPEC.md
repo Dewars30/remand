@@ -3,6 +3,8 @@
 **Design System Name:** The Split Record (Subquadratic Editorial × Sparse Attention Optics)
 **Status:** LOCKED (v2.0) — Built for maximum editorial readability, unmistakable frontier craft matching Subquadratic's own visual DNA (`subq.ai`), and zero generic AI dashboard tropes.
 
+> **Note (Dec 12, 2026).** This visual contract was written on Dec 10. Scores it quotes (`2/2`, `0/2`) and Mission 01 figures come from the Dec 10 exploratory runs, before pre-registration; they describe what the UI shows, not results. Current results are the pre-registered regime map in the [README](../README.md#headline). Record IDs such as `L2-0410` refer to Mission 02 v2's synthetic RFC (`synthetic/rfc/SYN-RFC-0042`).
+
 ---
 
 ## 1. Visual Thesis & Anti-Slop Guardrails
@@ -23,7 +25,7 @@ Remand pairs **Subquadratic's luminous editorial clarity** (vast `#FAFAFA` galle
        - **`96K + rg Agent (2/2)`**: Watch 14–15 sequential tool probes ping-ponging iteratively with zero global prefix reuse.
      - **Lower Acoustic Ridge (Snap 1.3 179-Turn Posterior Waveform):** Directly underneath the optical token strip, an interactive seismograph/waveform plots `subq-snap-1.3`'s real posterior turn-localization distribution across all 179 uncompacted OpenHands turns (`102,469` tokens in `1.43s`), towering at **`L3-0159` (`61.6%`) + `L3-0160` (`24.1%`) = `85.7%` concentration** — hover/scrub to lock an optical loupe onto any turn or click directly to open the verbatim record.
    - **Act III (Editorial Broadsheet Below the Fold):** Returns cleanly to luminous `#FAFAFA` gallery paper with spacious editorial pacing:
-     1. **The Verdict & Evidence Broadsheet:** Large serif verdict, plain-English rationale, 3-column architectural broadsheet with animated redline strike-through on Mission 02 when `PIL-RFC-042` (`+467` tokens = `0.028%`) supersedes PR #5552 and flips `HOLD → SHIP`.
+     1. **The Verdict & Evidence Broadsheet:** Large serif verdict, plain-English rationale, 3-column architectural broadsheet with animated redline strike-through on Mission 02 v2 when the synthetic RFC `SYN-RFC-0042` supersedes PR #5552 and flips `HOLD → SHIP`.
      2. **Live Docker Replay Theater:** Full-width progressive container transcript (`Step 1 Agent Local PASS` → `Step 2 Upstream PR #5552 FAIL: DID NOT RAISE ValueError` → `Step 3 Differential Probe FAIL`, `sha256:8252c98fa9b3a331`).
      3. **Contextmaxxing Eval Ledger:** Clean comparison table + scaling insight across Conditions `A`, `B0`, `B1` (transparent tie), `C` (Remand `99.997%` prefix cache hit in `14.2s`), and `D` (L2-ablation `ABSTAIN`).
 3. **Power-user craft (zero page clutter):**

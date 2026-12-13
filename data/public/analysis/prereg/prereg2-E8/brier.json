@@ -1,0 +1,36 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "4ef0ad0eebf1607fefd917c02356428580e503f759e30201802e302773966b51",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg2-E8",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 81,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "46d4f7ef6b3e76758fd307fa6b7a659acddb882fd2238d00ff0a1c2eda610dd3",
+    "analysis_version": "2",
+    "include_variants": true
+  },
+  "data": [
+    {
+      "arm": "C",
+      "exploratory": false,
+      "n": 27,
+      "brier": 0.1743
+    },
+    {
+      "arm": "ENSEMBLE_HOLD",
+      "exploratory": true,
+      "n": 27,
+      "brier": 0.2518
+    },
+    {
+      "arm": "SNAP_L234",
+      "exploratory": false,
+      "n": 27,
+      "brier": 0.2506
+    }
+  ]
+}

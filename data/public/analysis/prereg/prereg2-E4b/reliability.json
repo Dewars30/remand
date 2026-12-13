@@ -1,0 +1,58 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "4ef0ad0eebf1607fefd917c02356428580e503f759e30201802e302773966b51",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg2-E4b",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 6,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "46d4f7ef6b3e76758fd307fa6b7a659acddb882fd2238d00ff0a1c2eda610dd3",
+    "analysis_version": "2"
+  },
+  "data": {
+    "C_NEEDLE": {
+      "ece": 0.395,
+      "bins": [
+        {
+          "bin": [
+            0.5,
+            0.6
+          ],
+          "n": 1,
+          "mean_confidence": 0.57,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.6,
+            0.7
+          ],
+          "n": 1,
+          "mean_confidence": 0.6,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.7,
+            0.8
+          ],
+          "n": 1,
+          "mean_confidence": 0.74,
+          "accuracy": 0.0
+        },
+        {
+          "bin": [
+            0.8,
+            0.9
+          ],
+          "n": 3,
+          "mean_confidence": 0.8467,
+          "accuracy": 1.0
+        }
+      ]
+    }
+  }
+}

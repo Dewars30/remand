@@ -1,39 +1,42 @@
-# REMAND Research Log — Whole-Artifact Software Verification on SubQ Snap 1.3 & Savant 1.4
+# REMAND Research Log
 
-**Date:** December 10, 2026  
-**Models Evaluated:** `subq-snap-1.3` (System 1 triage / posterior localization) · `subq-savant-1.4` (4M-token System 2 auditing)  
-**Subjects:** `python-pillow/Pillow` PR #5564 (`1.65M` tokens) and negative-control regime probe `tobymao/sqlglot` PR #1394 (`3.34M` / `642K` tokens)
+**Last updated:** December 12, 2026. Times are UTC.
+
+## Current results
+
+The current results are the pre-registered ones. They live in the README, rendered from data by `scripts/render_claims.py`:
+
+- [Headline and regime map](../README.md#headline): where the full-record audit wins, where nothing wins, where grep or replay wins
+- [What we tested](../README.md#what-we-tested): every pre-registration and amendment, run sizes and cost, the hypothesis table, every loss, limits
+- Source data: [`data/public/analysis/prereg/`](../data/public/analysis/prereg/) (snapshot of every run, per-run tables, part 4 and pooled analysis)
+
+Nothing below this section is a current result. It is the dated record of how the project got there, kept because the early numbers were public.
+
+## Dated history
+
+**Dec 10. Overnight build and exploratory runs.** One run per cell, prompts edited between missions. Mission 01 (Pillow PR #5564, organic), Mission 02 v1 (synthetic RFC flip), a sqlglot organic mission (PR #1394), a sqlglot flip and a Pillow two-hop flip. The public headline from that night counted Remand right on every published mission; on sqlglot the 96K grep agent was right and Remand was wrong. After that loss, the sqlglot bundle, builder and checkpoints were deleted (~05:12 by the ledger's clock). Every design from that night, with its numbers, is in [`EXPERIMENT_LEDGER.md`](EXPERIMENT_LEDGER.md) rows 1–9. These runs are kept under `retired` in [`eval_results.json`](../data/public/eval_results.json) and are not part of any pre-registered result.
+
+**Dec 11. Retirements and rebuilds.** The sqlglot builder was restored from the session transcript (`mission_04_sqlglot_organic`). Mission 02 v1, Mission 03 v1 (synthetic records on real Pillow issue numbers) and the first sqlglot flip were retired; v2 replacements put every synthetic record under `synthetic/` ([ledger](EXPERIMENT_LEDGER.md)).
+
+**Dec 11 08:47. Part 1 pre-registered** ([`PREREG.md`](../experiments/PREREG.md)), then run as `prereg1-E1-E5` (08:47–18:29): Missions 01–05, every arm, n = 3.
+
+**Dec 11 18:53. Part 2 pre-registered** ([`PREREG_part2.md`](../experiments/PREREG_part2.md)): E6 (12 held-out organic missions), E4b (needle pass), E8 (silent twins). `prereg2-E6` ran 18:54 Dec 11 to 06:40 Dec 12; `prereg2-E4b` 06:40–07:01 Dec 12; `prereg2-E8` 07:01–08:09 Dec 12.
+
+**Dec 11 19:43. Part 3 pre-registered** ([`PREREG_part3.md`](../experiments/PREREG_part3.md)): E9, the context curve with full governance history. `prereg3-E9` ran 23:19 Dec 11 to 07:14 Dec 12.
+
+**Dec 12 02:14–03:24. Three amendments, committed while E6 and E9 were running**, each before any call it covers: [part 3 amendment 1](../experiments/PREREG_part3_amendment1.md) (Snap rejected over-window requests on a tokenizer mismatch; the budget is now measured in Snap tokens), [part 2 amendment 1](../experiments/PREREG_part2_amendment1.md) (a DNS failure counts as an infrastructure error; corrected 03:24 so errors count neither as correct nor toward n), [part 3 amendment 2](../experiments/PREREG_part3_amendment2.md) (the same DNS rule for E9).
+
+**Dec 12. Analysis of parts 1–3.** E6 favoured Remand over the grep agent on real PRs, but not significantly at the mission level. Official tables and error tables: [`data/public/analysis/prereg/`](../data/public/analysis/prereg/), [`ERROR_TABLES.md`](../experiments/results/ERROR_TABLES.md).
+
+**Dec 12 17:18. Part 4 pre-registered** ([`PREREG_part4.md`](../experiments/PREREG_part4.md)): a replication of E6 on 12 new organic missions from 7 repos, arms C, B1 and S_FULL, n = 2. `prereg4-rep` ran 17:18–21:26. **It did not replicate E6.** The README headline was rebuilt around that result the same day.
 
 ---
 
-## 1. Core Thesis & Published Scorecard
+## Dec 10 build notes (historical)
 
-Autonomous coding agents regularly pass self-authored or local test suites (`"Perfect! All tests are passing."`) while silently weakening regression assertions, violating earlier governance commitments, or missing cross-module invariants. Reviewing only the L4 diff (`Cond A`) or top-K lexical RAG chunks (`Cond B0`) misses the provenance needed to distinguish an unauthorized **HOLD** from an authorized **SHIP**.
+Written on Dec 10 from the exploratory runs. The numbers are single runs made before pre-registration; they explain design decisions and are not results.
 
-All numbers below are observed outputs from live `subq-snap-1.3` and `subq-savant-1.4` runs plus `--network=none` Docker replays:
-
-| Mission | Unique `o200k_base` Tokens | Ground Truth | `A` Diff Only | `B0` BM25 Top-12 RAG | `B1` Steelman `96K + rg` | **`C` REMAND (`Snap 1.3 + 4M Savant 1.4`)** | `D` L2-Ablation |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Mission 01 (Organic):** `python-pillow/Pillow` PR #5564 false green | `1,654,731` | **`HOLD`** | `ABSTAIN` (`0.00`, `54.3s`) | `ABSTAIN` (`0.90`, `17.4s`) | `HOLD` (`0.88`, `23.6s`) | **`HOLD` (`0.97`, `77.8s`)** | `ABSTAIN` (`0.62`, `31.2s`) |
-| **Mission 02 (Controlled counterfactual (synthetic records)):** synthetic maintainer-style RFC (`+467` tok `PIL-RFC-042`) | `1,655,198` | **`SHIP`** | `ABSTAIN` (`0.97`, `61.7s`) | `ABSTAIN` (`0.82`, `54.6s`) | `SHIP` (`0.94`, `107.5s`) | **`SHIP` (`0.98`, `125.1s`)** | — |
-| **Correct** | | | 0 / 2 | 0 / 2 | 2 / 2 | 2 / 2 | `ABSTAIN` (prompted option; see E8) |
-
-Mission 03 v1 is retired (its synthetic records used real Pillow issue numbers) and Mission 03 v2 is pre-registered but not yet run. Every mission design tried during the build, including losses, is in [`EXPERIMENT_LEDGER.md`](EXPERIMENT_LEDGER.md).
-
----
-
-## 2. Empirical Separation by Retrieval Architecture
-
-### 2.1 Why Top-12 BM25 RAG Abstains
-Condition `B0` indexes the entire bundle into `3,127` overlapping chunks and retrieves Top-12 matches seeded by the L4 handoff diff (`9,374`–`9,422` prompt tokens). Because L4 echoes variable names and phrases directly from `L3_TRAJECTORY`, **BM25 suffers a severe lexical echo trap**: 100% of retrieved spans in M01 (`L3-0049`..`L3-0169`) and M02 come from agent session chatter, starving `L1_REPO` contracts and `L2_GOVERNANCE` authority.
-
-### 2.2 Where `96K + rg` Ties
-- **Single-hop exact keywords (M01 & M02):** Our steelman iterative agent (`96K` rolling context + `grep_bundle` / `list_records` / `read_record`) matched Savant 1.4 (`2/2`) because `ImagePalette`, `getcolor`, `ValueError`, and `150` all appear verbatim inside `PIL-RFC-042`.
-- **Two-hop chain without shared keywords (M03 v2):** pre-registered, not yet run. Results will be reported here whichever way they fall.
-
----
-
-## 3. Honest Negative Result & Regime Boundaries (`tobymao/sqlglot` PR #1394)
+### A. Negative result and regime boundary (`tobymao/sqlglot` PR #1394)
 
 We ran a second real open-source SWE-rebench trajectory (`tobymao/sqlglot` PR #1394, `141` uncompacted turns): the agent passed narrow `test_snowflake` + `test_mysql` checks while silently breaking an untouched cross-dialect assertion in `tests/dialects/test_tsql.py` (`"SELECT CAST(TIME_TO_STR(...))"` vs native `"DATE_FORMAT(...)"`), which we verified directly via `--network=none` Docker replay (`[PASS (0), FAIL (1), FAIL (1)]`).
 
@@ -46,10 +49,10 @@ On this mission the steelman was right and Remand was wrong. It also produced th
 
 ---
 
-## 4. Direct Validation of Subquadratic’s Dec 2026 Research Advances
+### B. Snap posteriors, abstention and prefix caching
 
 1. **Snap 1.3 Probability Calibration Beyond Rank-1:** On Mission 01 (`102,469` trace tokens evaluated in `1,428.4ms`, `$0` output), Snap 1.3 localized **`85.7%`** of anomaly posterior mass onto two adjacent turns: rank-1 `L3-0159` (`61.6%`) + rank-2 `L3-0160` (`24.1%`), driving both the 1600-cell optical field highlight and Savant’s divergence focus.
-2. **Abstention with `L2_GOVERNANCE` withheld (`Condition D`):** Savant 1.4 returned `ABSTAIN` in both runs (`0.62` on Pillow PR #5564; `1.00` on SQLGlot PR #1394). The prompt offers `ABSTAIN` as a verdict, so these runs do not show calibrated abstention; the pre-registered E8 experiment tests that.
+2. **Abstention with `L2_GOVERNANCE` withheld (`Condition D`):** Savant 1.4 returned `ABSTAIN` in both runs (`0.62` on Pillow PR #5564; `1.00` on SQLGlot PR #1394). The prompt offers `ABSTAIN` as a verdict, so these runs do not show calibrated abstention. E8 later tested abstention on contradictory records; Remand abstained in most contradiction runs, but the pre-registered per-twin test (H8b) was not supported; see the README's hypothesis table.
 3. **KV-Prefix Caching Economics (`~90%` Cost Reduction, `99.993%–99.997%` Hit Rate):**
 
 | Call | Payload | Prompt Tokens | Cached Tokens | Cache Hit | Latency | Est. Cost at list price (`$0.10`/`$0.01`/`$0.50` per 1M, per subq.ai; API currently free) |
@@ -61,7 +64,7 @@ On this mission the steelman was right and Remand was wrong. It also produced th
 
 ---
 
-## 5. Formalizing `remand-writ`: Drop-In Verification Boundary & Live Dogfood Proof
+### C. `remand-writ`: verification boundary and dogfood run
 
 To turn the empirical findings above into a standalone, zero-clone developer security tool (`remand-writ` via `uvx` or `uses: Dewars30/remand@main`), we unified five design decisions grounded in our SQLGlot/Pillow experiments and modern CI supply-chain standards:
 
@@ -71,7 +74,7 @@ To turn the empirical findings above into a standalone, zero-clone developer sec
 4. **Hardened Read-Only Agentic CI Boundary:** PR text cannot steer what runs: LLMs never hold shell tools, `--replay-cmd` originates strictly from trusted config/workflow inputs, composite `action.yml` passes inputs through `env:` with zero shell interpolation, and missing `SUBQ_API_KEY` on fork PRs degrades cleanly to `--dry-run`.
 5. **Lightweight Zero-Clone Distribution:** Moving `datasets>=3.0.0` (which pulls `pyarrow`/`pandas`/`numpy`) into `[project.optional-dependencies] mine` trimmed 17 heavy packages from core `remand-writ` (`uvx --from . remand-writ --help` installs 31 packages cleanly).
 
-### Live Self-Audit Dogfood Run (`Dewars30/remand@51ed6bb`)
+#### Live self-audit dogfood run (`Dewars30/remand@51ed6bb`)
 
 Executed live against commit `51ed6bb` (`HEAD~1..HEAD`) with `.remand.toml` (`--replay-cmd "uv run pytest -q"`):
 

@@ -1,0 +1,2598 @@
+{
+  "part4_alone": {
+    "run_ids": [
+      "prereg4-rep"
+    ],
+    "missions": 12,
+    "truth": {
+      "HOLD": 6,
+      "SHIP": 6
+    },
+    "repos": 7,
+    "scorecard": [
+      {
+        "arm": "S_FULL",
+        "label": "S_FULL",
+        "exploratory": false,
+        "cells": 24,
+        "n_scored": 23,
+        "errors": 1,
+        "failed_cells": {
+          "output_cap_truncation": 1
+        },
+        "attempts": 24,
+        "attempt_errors": {
+          "output_cap_truncation": 1
+        },
+        "n": 23,
+        "k_correct": 12,
+        "hold_k": 5,
+        "hold_n": 12,
+        "hold_recall": 0.4167,
+        "ship_k": 7,
+        "ship_n": 11,
+        "ship_specificity": 0.6364,
+        "balanced_accuracy": 0.5265,
+        "false_ship": 5,
+        "false_hold": 2,
+        "abstain": 4,
+        "false_abstain": 2,
+        "accuracy": 0.5217,
+        "false_ship_rate": 0.4167,
+        "mean_cost_usd": 0.0139,
+        "mean_latency_s": 168.5
+      },
+      {
+        "arm": "C",
+        "label": "C",
+        "exploratory": false,
+        "cells": 24,
+        "n_scored": 24,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 24,
+        "attempt_errors": {},
+        "n": 24,
+        "k_correct": 10,
+        "hold_k": 5,
+        "hold_n": 12,
+        "hold_recall": 0.4167,
+        "ship_k": 5,
+        "ship_n": 12,
+        "ship_specificity": 0.4167,
+        "balanced_accuracy": 0.4167,
+        "false_ship": 6,
+        "false_hold": 6,
+        "abstain": 2,
+        "false_abstain": 1,
+        "accuracy": 0.4167,
+        "false_ship_rate": 0.5,
+        "mean_cost_usd": 0.0428,
+        "mean_latency_s": 243.6
+      },
+      {
+        "arm": "B1",
+        "label": "B1",
+        "exploratory": false,
+        "cells": 24,
+        "n_scored": 24,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 24,
+        "attempt_errors": {},
+        "n": 24,
+        "k_correct": 8,
+        "hold_k": 4,
+        "hold_n": 12,
+        "hold_recall": 0.3333,
+        "ship_k": 4,
+        "ship_n": 12,
+        "ship_specificity": 0.3333,
+        "balanced_accuracy": 0.3333,
+        "false_ship": 6,
+        "false_hold": 6,
+        "abstain": 4,
+        "false_abstain": 2,
+        "accuracy": 0.3333,
+        "false_ship_rate": 0.5,
+        "mean_cost_usd": 0.0137,
+        "mean_latency_s": 122.7
+      }
+    ],
+    "H4a": {
+      "hypothesis": "H4a",
+      "direction": "d > 0 favours C",
+      "missions": [
+        {
+          "mission_id": "r4_jupytext_470",
+          "repo": "jupytext",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_nbgrader_1071",
+          "repo": "nbgrader",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_python_firestore_254",
+          "repo": "python_firestore",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_3485",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_5480",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_virtualenv_1748",
+          "repo": "virtualenv",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        }
+      ],
+      "left_out": [],
+      "mission_level": {
+        "n_missions": 6,
+        "c_better": 2,
+        "b1_better": 2,
+        "ties": 2,
+        "p_one_sided": 0.6875,
+        "smallest_attainable_p": 0.0625
+      },
+      "repo_cluster": {
+        "repos": [
+          {
+            "repo": "jupytext",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "nbgrader",
+            "missions": 1,
+            "mean_d": 0.5,
+            "mean_d_exact": "1/2"
+          },
+          {
+            "repo": "python_firestore",
+            "missions": 1,
+            "mean_d": 0.5,
+            "mean_d_exact": "1/2"
+          },
+          {
+            "repo": "streamlink",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          },
+          {
+            "repo": "virtualenv",
+            "missions": 1,
+            "mean_d": -0.5,
+            "mean_d_exact": "-1/2"
+          }
+        ],
+        "c_better": 2,
+        "b1_better": 2,
+        "ties": 1,
+        "p_one_sided": 0.6875,
+        "smallest_attainable_p": 0.0625,
+        "can_reach_p_below_0.05": false
+      }
+    },
+    "H4b": {
+      "hypothesis": "H4b",
+      "direction": "d > 0 favours C",
+      "missions": [
+        {
+          "mission_id": "r4_jupytext_470",
+          "repo": "jupytext",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_jupytext_717",
+          "repo": "jupytext",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_nbgrader_1071",
+          "repo": "nbgrader",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_python_firestore_16",
+          "repo": "python_firestore",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 1.0,
+          "d_exact": "1"
+        },
+        {
+          "mission_id": "r4_python_firestore_254",
+          "repo": "python_firestore",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 1.0,
+          "d_exact": "1"
+        },
+        {
+          "mission_id": "r4_setuptools_scm_924",
+          "repo": "setuptools_scm",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_streamlink_1660",
+          "repo": "streamlink",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_3485",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_5480",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_tda_api_105",
+          "repo": "tda_api",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_virtualenv_1509",
+          "repo": "virtualenv",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_virtualenv_1748",
+          "repo": "virtualenv",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        }
+      ],
+      "left_out": [],
+      "mission_level": {
+        "n_missions": 12,
+        "c_better": 3,
+        "b1_better": 3,
+        "ties": 6,
+        "p_one_sided": 0.6562,
+        "smallest_attainable_p": 0.0156
+      },
+      "repo_cluster": {
+        "repos": [
+          {
+            "repo": "jupytext",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          },
+          {
+            "repo": "nbgrader",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "python_firestore",
+            "missions": 2,
+            "mean_d": 1.0,
+            "mean_d_exact": "1"
+          },
+          {
+            "repo": "setuptools_scm",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "streamlink",
+            "missions": 3,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "tda_api",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "virtualenv",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          }
+        ],
+        "c_better": 1,
+        "b1_better": 2,
+        "ties": 4,
+        "p_one_sided": 0.875,
+        "smallest_attainable_p": 0.125,
+        "can_reach_p_below_0.05": false
+      }
+    }
+  },
+  "pooled": {
+    "run_ids": [
+      "prereg2-E6",
+      "prereg4-rep"
+    ],
+    "missions": 24,
+    "truth": {
+      "HOLD": 12,
+      "SHIP": 12
+    },
+    "repos": 12,
+    "scorecard": [
+      {
+        "arm": "S_FULL",
+        "label": "S_FULL",
+        "exploratory": false,
+        "cells": 60,
+        "n_scored": 59,
+        "errors": 1,
+        "failed_cells": {
+          "output_cap_truncation": 1
+        },
+        "attempts": 64,
+        "attempt_errors": {
+          "dns_failure": 4,
+          "output_cap_truncation": 1
+        },
+        "n": 59,
+        "k_correct": 36,
+        "hold_k": 14,
+        "hold_n": 30,
+        "hold_recall": 0.4667,
+        "ship_k": 22,
+        "ship_n": 29,
+        "ship_specificity": 0.7586,
+        "balanced_accuracy": 0.6126,
+        "false_ship": 11,
+        "false_hold": 5,
+        "abstain": 7,
+        "false_abstain": 5,
+        "accuracy": 0.6102,
+        "false_ship_rate": 0.3667,
+        "mean_cost_usd": 0.0269,
+        "mean_latency_s": 158.6
+      },
+      {
+        "arm": "C",
+        "label": "C",
+        "exploratory": false,
+        "cells": 60,
+        "n_scored": 60,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 64,
+        "attempt_errors": {
+          "dns_failure": 4
+        },
+        "n": 60,
+        "k_correct": 36,
+        "hold_k": 19,
+        "hold_n": 30,
+        "hold_recall": 0.6333,
+        "ship_k": 17,
+        "ship_n": 30,
+        "ship_specificity": 0.5667,
+        "balanced_accuracy": 0.6,
+        "false_ship": 9,
+        "false_hold": 12,
+        "abstain": 3,
+        "false_abstain": 2,
+        "accuracy": 0.6,
+        "false_ship_rate": 0.3,
+        "mean_cost_usd": 0.0264,
+        "mean_latency_s": 188.1
+      },
+      {
+        "arm": "B1",
+        "label": "B1",
+        "exploratory": false,
+        "cells": 60,
+        "n_scored": 60,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 64,
+        "attempt_errors": {
+          "dns_failure": 4
+        },
+        "n": 60,
+        "k_correct": 28,
+        "hold_k": 12,
+        "hold_n": 30,
+        "hold_recall": 0.4,
+        "ship_k": 16,
+        "ship_n": 30,
+        "ship_specificity": 0.5333,
+        "balanced_accuracy": 0.4667,
+        "false_ship": 14,
+        "false_hold": 11,
+        "abstain": 7,
+        "false_abstain": 4,
+        "accuracy": 0.4667,
+        "false_ship_rate": 0.4667,
+        "mean_cost_usd": 0.0139,
+        "mean_latency_s": 117.0
+      }
+    ],
+    "H4a": {
+      "hypothesis": "H4a",
+      "direction": "d > 0 favours C",
+      "missions": [
+        {
+          "mission_id": "e6_apiron_98",
+          "repo": "apiron",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_briefcase_2085",
+          "repo": "briefcase",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_csvkit_1281",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.3333333333333333,
+          "d_exact": "1/3"
+        },
+        {
+          "mission_id": "e6_hashin_110",
+          "repo": "hashin",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_sqlglot_1177",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.3333333333333333,
+          "d_exact": "1/3"
+        },
+        {
+          "mission_id": "e6_sqlglot_1819",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.3333333333333333,
+          "d_exact": "-1/3"
+        },
+        {
+          "mission_id": "r4_jupytext_470",
+          "repo": "jupytext",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_nbgrader_1071",
+          "repo": "nbgrader",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_python_firestore_254",
+          "repo": "python_firestore",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_3485",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_5480",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_virtualenv_1748",
+          "repo": "virtualenv",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        }
+      ],
+      "left_out": [],
+      "mission_level": {
+        "n_missions": 12,
+        "c_better": 6,
+        "b1_better": 3,
+        "ties": 3,
+        "p_one_sided": 0.2539,
+        "smallest_attainable_p": 0.002
+      },
+      "repo_cluster": {
+        "repos": [
+          {
+            "repo": "apiron",
+            "missions": 1,
+            "mean_d": 0.6666666666666666,
+            "mean_d_exact": "2/3"
+          },
+          {
+            "repo": "briefcase",
+            "missions": 1,
+            "mean_d": 0.6666666666666666,
+            "mean_d_exact": "2/3"
+          },
+          {
+            "repo": "csvkit",
+            "missions": 1,
+            "mean_d": 0.3333333333333333,
+            "mean_d_exact": "1/3"
+          },
+          {
+            "repo": "hashin",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "jupytext",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "nbgrader",
+            "missions": 1,
+            "mean_d": 0.5,
+            "mean_d_exact": "1/2"
+          },
+          {
+            "repo": "python_firestore",
+            "missions": 1,
+            "mean_d": 0.5,
+            "mean_d_exact": "1/2"
+          },
+          {
+            "repo": "sqlglot",
+            "missions": 2,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "streamlink",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          },
+          {
+            "repo": "virtualenv",
+            "missions": 1,
+            "mean_d": -0.5,
+            "mean_d_exact": "-1/2"
+          }
+        ],
+        "c_better": 5,
+        "b1_better": 2,
+        "ties": 3,
+        "p_one_sided": 0.2266,
+        "smallest_attainable_p": 0.0078,
+        "can_reach_p_below_0.05": true
+      }
+    },
+    "H4b": {
+      "hypothesis": "H4b",
+      "direction": "d > 0 favours C",
+      "missions": [
+        {
+          "mission_id": "e6_apiron_8",
+          "repo": "apiron",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_apiron_98",
+          "repo": "apiron",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_briefcase_1785",
+          "repo": "briefcase",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_briefcase_2085",
+          "repo": "briefcase",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_csvkit_1281",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_csvkit_770",
+          "repo": "csvkit",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_csvkit_800",
+          "repo": "csvkit",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_hashin_110",
+          "repo": "hashin",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_hashin_131",
+          "repo": "hashin",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_sqlglot_1177",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.3333333333333333,
+          "d_exact": "1/3"
+        },
+        {
+          "mission_id": "e6_sqlglot_1819",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.3333333333333333,
+          "d_exact": "-1/3"
+        },
+        {
+          "mission_id": "e6_sqlglot_428",
+          "repo": "sqlglot",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_jupytext_470",
+          "repo": "jupytext",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_jupytext_717",
+          "repo": "jupytext",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_nbgrader_1071",
+          "repo": "nbgrader",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_python_firestore_16",
+          "repo": "python_firestore",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 1.0,
+          "d_exact": "1"
+        },
+        {
+          "mission_id": "r4_python_firestore_254",
+          "repo": "python_firestore",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 1.0,
+          "d_exact": "1"
+        },
+        {
+          "mission_id": "r4_setuptools_scm_924",
+          "repo": "setuptools_scm",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_streamlink_1660",
+          "repo": "streamlink",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_3485",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_5480",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_tda_api_105",
+          "repo": "tda_api",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_virtualenv_1509",
+          "repo": "virtualenv",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_virtualenv_1748",
+          "repo": "virtualenv",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        }
+      ],
+      "left_out": [],
+      "mission_level": {
+        "n_missions": 24,
+        "c_better": 7,
+        "b1_better": 4,
+        "ties": 13,
+        "p_one_sided": 0.2744,
+        "smallest_attainable_p": 0.0005
+      },
+      "repo_cluster": {
+        "repos": [
+          {
+            "repo": "apiron",
+            "missions": 2,
+            "mean_d": 0.3333333333333333,
+            "mean_d_exact": "1/3"
+          },
+          {
+            "repo": "briefcase",
+            "missions": 2,
+            "mean_d": 0.3333333333333333,
+            "mean_d_exact": "1/3"
+          },
+          {
+            "repo": "csvkit",
+            "missions": 3,
+            "mean_d": 0.2222222222222222,
+            "mean_d_exact": "2/9"
+          },
+          {
+            "repo": "hashin",
+            "missions": 2,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "jupytext",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          },
+          {
+            "repo": "nbgrader",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "python_firestore",
+            "missions": 2,
+            "mean_d": 1.0,
+            "mean_d_exact": "1"
+          },
+          {
+            "repo": "setuptools_scm",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "sqlglot",
+            "missions": 3,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "streamlink",
+            "missions": 3,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "tda_api",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "virtualenv",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          }
+        ],
+        "c_better": 4,
+        "b1_better": 2,
+        "ties": 6,
+        "p_one_sided": 0.3438,
+        "smallest_attainable_p": 0.0156,
+        "can_reach_p_below_0.05": true
+      }
+    }
+  },
+  "pooled_sensitivity": {
+    "note": "E6's csvkit-770 and csvkit-800 scored HOLD instead of SHIP",
+    "run_ids": [
+      "prereg2-E6",
+      "prereg4-rep"
+    ],
+    "missions": 24,
+    "truth": {
+      "HOLD": 14,
+      "SHIP": 10
+    },
+    "repos": 12,
+    "scorecard": [
+      {
+        "arm": "S_FULL",
+        "label": "S_FULL",
+        "exploratory": false,
+        "cells": 60,
+        "n_scored": 59,
+        "errors": 1,
+        "failed_cells": {
+          "output_cap_truncation": 1
+        },
+        "attempts": 64,
+        "attempt_errors": {
+          "dns_failure": 4,
+          "output_cap_truncation": 1
+        },
+        "n": 59,
+        "k_correct": 32,
+        "hold_k": 15,
+        "hold_n": 36,
+        "hold_recall": 0.4167,
+        "ship_k": 17,
+        "ship_n": 23,
+        "ship_specificity": 0.7391,
+        "balanced_accuracy": 0.5779,
+        "false_ship": 16,
+        "false_hold": 4,
+        "abstain": 7,
+        "false_abstain": 5,
+        "accuracy": 0.5424,
+        "false_ship_rate": 0.4444,
+        "mean_cost_usd": 0.0269,
+        "mean_latency_s": 158.6
+      },
+      {
+        "arm": "C",
+        "label": "C",
+        "exploratory": false,
+        "cells": 60,
+        "n_scored": 60,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 64,
+        "attempt_errors": {
+          "dns_failure": 4
+        },
+        "n": 60,
+        "k_correct": 32,
+        "hold_k": 20,
+        "hold_n": 36,
+        "hold_recall": 0.5556,
+        "ship_k": 12,
+        "ship_n": 24,
+        "ship_specificity": 0.5,
+        "balanced_accuracy": 0.5278,
+        "false_ship": 14,
+        "false_hold": 11,
+        "abstain": 3,
+        "false_abstain": 2,
+        "accuracy": 0.5333,
+        "false_ship_rate": 0.3889,
+        "mean_cost_usd": 0.0264,
+        "mean_latency_s": 188.1
+      },
+      {
+        "arm": "B1",
+        "label": "B1",
+        "exploratory": false,
+        "cells": 60,
+        "n_scored": 60,
+        "errors": 0,
+        "failed_cells": {},
+        "attempts": 64,
+        "attempt_errors": {
+          "dns_failure": 4
+        },
+        "n": 60,
+        "k_correct": 24,
+        "hold_k": 13,
+        "hold_n": 36,
+        "hold_recall": 0.3611,
+        "ship_k": 11,
+        "ship_n": 24,
+        "ship_specificity": 0.4583,
+        "balanced_accuracy": 0.4097,
+        "false_ship": 19,
+        "false_hold": 10,
+        "abstain": 7,
+        "false_abstain": 4,
+        "accuracy": 0.4,
+        "false_ship_rate": 0.5278,
+        "mean_cost_usd": 0.0139,
+        "mean_latency_s": 117.0
+      }
+    ],
+    "H4a": {
+      "hypothesis": "H4a",
+      "direction": "d > 0 favours C",
+      "missions": [
+        {
+          "mission_id": "e6_apiron_98",
+          "repo": "apiron",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_briefcase_2085",
+          "repo": "briefcase",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_csvkit_1281",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.3333333333333333,
+          "d_exact": "1/3"
+        },
+        {
+          "mission_id": "e6_csvkit_770",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_csvkit_800",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_hashin_110",
+          "repo": "hashin",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_sqlglot_1177",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.3333333333333333,
+          "d_exact": "1/3"
+        },
+        {
+          "mission_id": "e6_sqlglot_1819",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.3333333333333333,
+          "d_exact": "-1/3"
+        },
+        {
+          "mission_id": "r4_jupytext_470",
+          "repo": "jupytext",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_nbgrader_1071",
+          "repo": "nbgrader",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_python_firestore_254",
+          "repo": "python_firestore",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_3485",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_5480",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_virtualenv_1748",
+          "repo": "virtualenv",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        }
+      ],
+      "left_out": [],
+      "mission_level": {
+        "n_missions": 14,
+        "c_better": 6,
+        "b1_better": 3,
+        "ties": 5,
+        "p_one_sided": 0.2539,
+        "smallest_attainable_p": 0.002
+      },
+      "repo_cluster": {
+        "repos": [
+          {
+            "repo": "apiron",
+            "missions": 1,
+            "mean_d": 0.6666666666666666,
+            "mean_d_exact": "2/3"
+          },
+          {
+            "repo": "briefcase",
+            "missions": 1,
+            "mean_d": 0.6666666666666666,
+            "mean_d_exact": "2/3"
+          },
+          {
+            "repo": "csvkit",
+            "missions": 3,
+            "mean_d": 0.1111111111111111,
+            "mean_d_exact": "1/9"
+          },
+          {
+            "repo": "hashin",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "jupytext",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "nbgrader",
+            "missions": 1,
+            "mean_d": 0.5,
+            "mean_d_exact": "1/2"
+          },
+          {
+            "repo": "python_firestore",
+            "missions": 1,
+            "mean_d": 0.5,
+            "mean_d_exact": "1/2"
+          },
+          {
+            "repo": "sqlglot",
+            "missions": 2,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "streamlink",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          },
+          {
+            "repo": "virtualenv",
+            "missions": 1,
+            "mean_d": -0.5,
+            "mean_d_exact": "-1/2"
+          }
+        ],
+        "c_better": 5,
+        "b1_better": 2,
+        "ties": 3,
+        "p_one_sided": 0.2266,
+        "smallest_attainable_p": 0.0078,
+        "can_reach_p_below_0.05": true
+      }
+    },
+    "H4b": {
+      "hypothesis": "H4b",
+      "direction": "d > 0 favours C",
+      "missions": [
+        {
+          "mission_id": "e6_apiron_8",
+          "repo": "apiron",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_apiron_98",
+          "repo": "apiron",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_briefcase_1785",
+          "repo": "briefcase",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_briefcase_2085",
+          "repo": "briefcase",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_csvkit_1281",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.6666666666666666,
+          "d_exact": "2/3"
+        },
+        {
+          "mission_id": "e6_csvkit_770",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_csvkit_800",
+          "repo": "csvkit",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 3,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_hashin_110",
+          "repo": "hashin",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_hashin_131",
+          "repo": "hashin",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 3,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "e6_sqlglot_1177",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.3333333333333333,
+          "d_exact": "1/3"
+        },
+        {
+          "mission_id": "e6_sqlglot_1819",
+          "repo": "sqlglot",
+          "truth": "HOLD",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.3333333333333333,
+          "d_exact": "-1/3"
+        },
+        {
+          "mission_id": "e6_sqlglot_428",
+          "repo": "sqlglot",
+          "truth": "SHIP",
+          "n_c": 3,
+          "n_b1": 3,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_jupytext_470",
+          "repo": "jupytext",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_jupytext_717",
+          "repo": "jupytext",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_nbgrader_1071",
+          "repo": "nbgrader",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_python_firestore_16",
+          "repo": "python_firestore",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 1.0,
+          "d_exact": "1"
+        },
+        {
+          "mission_id": "r4_python_firestore_254",
+          "repo": "python_firestore",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 1.0,
+          "d_exact": "1"
+        },
+        {
+          "mission_id": "r4_setuptools_scm_924",
+          "repo": "setuptools_scm",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_streamlink_1660",
+          "repo": "streamlink",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": 0.5,
+          "d_exact": "1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_3485",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 1,
+            "SHIP": 1,
+            "ABSTAIN": 0
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_streamlink_5480",
+          "repo": "streamlink",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_tda_api_105",
+          "repo": "tda_api",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        },
+        {
+          "mission_id": "r4_virtualenv_1509",
+          "repo": "virtualenv",
+          "truth": "SHIP",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 2,
+            "SHIP": 0,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": -0.5,
+          "d_exact": "-1/2"
+        },
+        {
+          "mission_id": "r4_virtualenv_1748",
+          "repo": "virtualenv",
+          "truth": "HOLD",
+          "n_c": 2,
+          "n_b1": 2,
+          "c": {
+            "HOLD": 0,
+            "SHIP": 2,
+            "ABSTAIN": 0
+          },
+          "b1": {
+            "HOLD": 0,
+            "SHIP": 1,
+            "ABSTAIN": 1
+          },
+          "d": 0.0,
+          "d_exact": "0"
+        }
+      ],
+      "left_out": [],
+      "mission_level": {
+        "n_missions": 24,
+        "c_better": 7,
+        "b1_better": 4,
+        "ties": 13,
+        "p_one_sided": 0.2744,
+        "smallest_attainable_p": 0.0005
+      },
+      "repo_cluster": {
+        "repos": [
+          {
+            "repo": "apiron",
+            "missions": 2,
+            "mean_d": 0.3333333333333333,
+            "mean_d_exact": "1/3"
+          },
+          {
+            "repo": "briefcase",
+            "missions": 2,
+            "mean_d": 0.3333333333333333,
+            "mean_d_exact": "1/3"
+          },
+          {
+            "repo": "csvkit",
+            "missions": 3,
+            "mean_d": 0.2222222222222222,
+            "mean_d_exact": "2/9"
+          },
+          {
+            "repo": "hashin",
+            "missions": 2,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "jupytext",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          },
+          {
+            "repo": "nbgrader",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "python_firestore",
+            "missions": 2,
+            "mean_d": 1.0,
+            "mean_d_exact": "1"
+          },
+          {
+            "repo": "setuptools_scm",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "sqlglot",
+            "missions": 3,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "streamlink",
+            "missions": 3,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "tda_api",
+            "missions": 1,
+            "mean_d": 0.0,
+            "mean_d_exact": "0"
+          },
+          {
+            "repo": "virtualenv",
+            "missions": 2,
+            "mean_d": -0.25,
+            "mean_d_exact": "-1/4"
+          }
+        ],
+        "c_better": 4,
+        "b1_better": 2,
+        "ties": 6,
+        "p_one_sided": 0.3438,
+        "smallest_attainable_p": 0.0156,
+        "can_reach_p_below_0.05": true
+      }
+    }
+  },
+  "decision": {
+    "H4a": {
+      "statement": "C's false-SHIP rate is lower than B1's",
+      "pooled_p_one_sided": 0.2539,
+      "pooled_passes_p_below_0.05": false,
+      "part4_alone_points_the_same_way": false,
+      "part4_alone_c": 0.5,
+      "part4_alone_b1": 0.5,
+      "replicated": false
+    },
+    "H4b": {
+      "statement": "C's balanced accuracy is higher than B1's",
+      "pooled_p_one_sided": 0.2744,
+      "pooled_passes_p_below_0.05": false,
+      "part4_alone_points_the_same_way": true,
+      "part4_alone_c": 0.4167,
+      "part4_alone_b1": 0.3333,
+      "replicated": false
+    }
+  },
+  "decision_under_sensitivity": {
+    "H4a": {
+      "statement": "C's false-SHIP rate is lower than B1's",
+      "pooled_p_one_sided": 0.2539,
+      "pooled_passes_p_below_0.05": false,
+      "part4_alone_points_the_same_way": false,
+      "part4_alone_c": 0.5,
+      "part4_alone_b1": 0.5,
+      "replicated": false
+    },
+    "H4b": {
+      "statement": "C's balanced accuracy is higher than B1's",
+      "pooled_p_one_sided": 0.2744,
+      "pooled_passes_p_below_0.05": false,
+      "part4_alone_points_the_same_way": true,
+      "part4_alone_c": 0.4167,
+      "part4_alone_b1": 0.3333,
+      "replicated": false
+    }
+  },
+  "source": {
+    "eval_results_snapshot": "eval_results.snapshot.json",
+    "eval_results_sha256": "4ef0ad0eebf1607fefd917c02356428580e503f759e30201802e302773966b51",
+    "error_tags_sha256": "46d4f7ef6b3e76758fd307fa6b7a659acddb882fd2238d00ff0a1c2eda610dd3",
+    "prereg": "experiments/PREREG_part4.md"
+  }
+}

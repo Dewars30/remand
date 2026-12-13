@@ -1,0 +1,218 @@
+{
+  "source": {
+    "eval_results": "eval_results.snapshot.json",
+    "eval_results_sha256": "4ef0ad0eebf1607fefd917c02356428580e503f759e30201802e302773966b51",
+    "prompt_bundle_sha256": "2dc24498c14b56bed2c385322425d23fe3054cb699637e19306470054585381e",
+    "run_id": "prereg4-rep",
+    "exploratory_arms": [
+      "ENSEMBLE_HOLD"
+    ],
+    "n_runs": 71,
+    "error_tags": "error_tags.json",
+    "error_tags_sha256": "46d4f7ef6b3e76758fd307fa6b7a659acddb882fd2238d00ff0a1c2eda610dd3",
+    "analysis_version": "2"
+  },
+  "data": {
+    "B1": {
+      "n": 24,
+      "abstained": 4,
+      "aurc": 0.5674,
+      "points": [
+        {
+          "threshold": 0.9,
+          "coverage": 0.0417,
+          "risk": 1.0
+        },
+        {
+          "threshold": 0.87,
+          "coverage": 0.0833,
+          "risk": 0.5
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.2083,
+          "risk": 0.4
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 0.4583,
+          "risk": 0.5455
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.5417,
+          "risk": 0.5385
+        },
+        {
+          "threshold": 0.78,
+          "coverage": 0.5833,
+          "risk": 0.5
+        },
+        {
+          "threshold": 0.75,
+          "coverage": 0.625,
+          "risk": 0.4667
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.75,
+          "risk": 0.5556
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.8333,
+          "risk": 0.6
+        }
+      ]
+    },
+    "C": {
+      "n": 24,
+      "abstained": 2,
+      "aurc": 0.661,
+      "points": [
+        {
+          "threshold": 0.97,
+          "coverage": 0.0417,
+          "risk": 1.0
+        },
+        {
+          "threshold": 0.88,
+          "coverage": 0.0833,
+          "risk": 1.0
+        },
+        {
+          "threshold": 0.87,
+          "coverage": 0.125,
+          "risk": 0.6667
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.2083,
+          "risk": 0.8
+        },
+        {
+          "threshold": 0.83,
+          "coverage": 0.25,
+          "risk": 0.8333
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.3333,
+          "risk": 0.625
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.375,
+          "risk": 0.5556
+        },
+        {
+          "threshold": 0.78,
+          "coverage": 0.4167,
+          "risk": 0.6
+        },
+        {
+          "threshold": 0.74,
+          "coverage": 0.4583,
+          "risk": 0.5455
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.7083,
+          "risk": 0.5882
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.75,
+          "risk": 0.5556
+        },
+        {
+          "threshold": 0.66,
+          "coverage": 0.7917,
+          "risk": 0.5263
+        },
+        {
+          "threshold": 0.63,
+          "coverage": 0.8333,
+          "risk": 0.55
+        },
+        {
+          "threshold": 0.62,
+          "coverage": 0.875,
+          "risk": 0.5238
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 0.9167,
+          "risk": 0.5455
+        }
+      ]
+    },
+    "S_FULL": {
+      "n": 23,
+      "abstained": 4,
+      "aurc": 0.408,
+      "points": [
+        {
+          "threshold": 0.98,
+          "coverage": 0.0435,
+          "risk": 1.0
+        },
+        {
+          "threshold": 0.93,
+          "coverage": 0.087,
+          "risk": 0.5
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.1739,
+          "risk": 0.25
+        },
+        {
+          "threshold": 0.88,
+          "coverage": 0.2174,
+          "risk": 0.4
+        },
+        {
+          "threshold": 0.86,
+          "coverage": 0.2609,
+          "risk": 0.3333
+        },
+        {
+          "threshold": 0.82,
+          "coverage": 0.3478,
+          "risk": 0.25
+        },
+        {
+          "threshold": 0.74,
+          "coverage": 0.3913,
+          "risk": 0.3333
+        },
+        {
+          "threshold": 0.72,
+          "coverage": 0.6522,
+          "risk": 0.4
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.6957,
+          "risk": 0.375
+        },
+        {
+          "threshold": 0.67,
+          "coverage": 0.7391,
+          "risk": 0.3529
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 0.7826,
+          "risk": 0.3333
+        },
+        {
+          "threshold": 0.55,
+          "coverage": 0.8261,
+          "risk": 0.3684
+        }
+      ]
+    }
+  }
+}

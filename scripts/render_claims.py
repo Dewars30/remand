@@ -1,8 +1,10 @@
 """Render every public number from committed data into marker blocks.
 
 Sources: data/public/eval_results.json, data/public/missions/*/{manifest,handoff,snap,
-replay_receipt,cross_exam}.json. Targets: README.md, docs/SUBMISSION.md and
-web/src/claims.generated.json.
+replay_receipt,cross_exam}.json, and the official pre-registered analysis in
+data/public/analysis/prereg/ (Lane B's tables.json per run, part4.json and the eval_results
+snapshot they were computed from). Targets: README.md, docs/SUBMISSION.md,
+docs/RESULTS_BY_CELL.md and web/src/claims.generated.json.
 
 A block is the text between `<!-- claims:NAME -->` and `<!-- /claims:NAME -->`. The script
 rewrites only those spans, so prose around them stays hand-written while numbers stay generated.
@@ -17,6 +19,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -28,6 +31,13 @@ MISSIONS_DIR = PUBLIC / "missions"
 EVAL_RESULTS = PUBLIC / "eval_results.json"
 ERROR_TAGS = PUBLIC / "error_tags.json"
 WEB_CLAIMS = ROOT / "web" / "src" / "claims.generated.json"
+PREREG_ANALYSIS = PUBLIC / "analysis" / "prereg"
+PREREG_SNAPSHOT = PREREG_ANALYSIS / "eval_results.snapshot.json"
+PREREG1_RUN = "prereg1-E1-E5"
+PREREG_TABLE_RUNS = ("prereg2-E6", "prereg2-E4b", "prereg2-E8", "prereg3-E9")
+PART4_RUN = "prereg4-rep"
+CHANCE = 0.5
+NEAR_CHANCE_MAX = 0.6  # the headline's "near or below chance" must stay true of every part-4 arm
 ENTRY_BLURB_MAX_CHARS = 500
 
 SCORED_ARMS = ("A", "B0", "B1", "C")
@@ -94,11 +104,10 @@ def mission_status(mid: str, manifest: dict[str, Any]) -> str:
 
 def load_data() -> dict[str, Any]:
     results = _load(EVAL_RESULTS)
-    v2 = (
-        results.get("missions", {})
-        if str(results.get("schema_version", "")).startswith("2.")
-        else {}
-    )
+    snapshot = _load(PREREG_SNAPSHOT)
+    # Pre-registered aggregates come from the analysis snapshot, which holds every pre-registered
+    # run (eval_results.json rebuilt from the raw checkpoints, committed with the official tables).
+    v2 = snapshot.get("missions", {})
     exploratory = exploratory_results(results)
     missions: dict[str, dict[str, Any]] = {}
     for mdir in sorted(p for p in MISSIONS_DIR.iterdir() if (p / "manifest.json").exists()):
@@ -117,7 +126,10 @@ def load_data() -> dict[str, Any]:
     return {
         "results": results,
         "missions": missions,
-        "error_tags": _load_optional(ERROR_TAGS) or {},
+        "error_tags": _load_optional(PREREG_ANALYSIS / "error_tags.json") or {},
+        "snapshot": snapshot,
+        "tables": {r: _load(PREREG_ANALYSIS / r / "tables.json") for r in PREREG_TABLE_RUNS},
+        "part4": _load(PREREG_ANALYSIS / PART4_RUN / "part4.json"),
     }
 
 
@@ -164,7 +176,27 @@ def usd(x: float | None) -> str:
 
 
 def mission_number(mid: str) -> str:
-    return mid.split("_")[1]
+    """'mission_04_x' -> '04'; benchmark ids ('r4_python_firestore_16') -> the repo name."""
+    parts = mid.split("_")
+    if parts[0] == "mission":
+        return parts[1]
+    repo = []
+    for part in parts[1:]:
+        if part.isdigit():
+            break
+        repo.append(part)
+    return "-".join(repo) or parts[1]
+
+
+def mission_name(data: dict[str, Any], mid: str) -> str:
+    """'Mission 01'; a retired mission says so ('Mission 02 v1 (retired)')."""
+    if data["missions"][mid]["status"] == "retired":
+        return f"Mission {mission_number(mid)} v1 (retired)"
+    return f"Mission {mission_number(mid)}"
+
+
+def plural(k: int, word: str) -> str:
+    return f"{k} {word}" if k == 1 else f"{k} {word}s"
 
 
 def mission_label(manifest: dict[str, Any]) -> str:
@@ -298,7 +330,515 @@ def cache_facts(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# --------------------------------------------------------------------------- pre-registered facts
+#
+# Every number in the headline, the regime map and the "What we tested" block comes from the
+# official analysis in data/public/analysis/prereg/ (computed by Lane B's analysis code from the
+# committed eval_results snapshot). Prereg1 has no tables.json there, so its tally is computed
+# from that same snapshot, over ok runs only (errors are out of n, PREREG part 2 line 148).
+
+PREREG_DOCS = {
+    PREREG1_RUN: "experiments/PREREG.md",
+    "prereg2-E6": "experiments/PREREG_part2.md",
+    "prereg2-E4b": "experiments/PREREG_part2.md",
+    "prereg2-E8": "experiments/PREREG_part2.md",
+    "prereg3-E9": "experiments/PREREG_part3.md",
+    PART4_RUN: "experiments/PREREG_part4.md",
+}
+
+
+def frac(k: int, n_: int) -> str:
+    return f"{k}/{n_}"
+
+
+def ratio(x: float | None) -> str:
+    return "—" if x is None else f"{x:.2f}"
+
+
+def table_row(table: dict[str, Any], arm: str) -> dict[str, Any]:
+    return next(r for r in table["scorecard"] if r["arm"] == arm)
+
+
+def run_cells(data: dict[str, Any], run_id: str) -> list[tuple[str, str, dict[str, Any]]]:
+    """(mission, arm, run) for every attempt of run_id in the snapshot, derived arms excluded."""
+    out = []
+    for mid, m in data["snapshot"]["missions"].items():
+        for arm, a in m["arms"].items():
+            for r in a["runs"]:
+                if r["run_id"] == run_id and not r.get("derived_from"):
+                    out.append((mid, arm, r))
+    return out
+
+
+def prereg1_tally(data: dict[str, Any]) -> dict[str, Any]:
+    """Prereg1 (E1-E5) correct / n scored per arm and per mission, from the snapshot's ok runs."""
+    arms: dict[str, dict[str, int]] = {}
+    per_mission: dict[str, dict[str, dict[str, int]]] = {}
+    for mid, arm, r in run_cells(data, PREREG1_RUN):
+        if r["status"] != "ok":
+            continue
+        for bucket in (
+            arms.setdefault(arm, {"k": 0, "n": 0}),
+            per_mission.setdefault(mid, {}).setdefault(arm, {"k": 0, "n": 0}),
+        ):
+            bucket["k"] += bool(r["correct"])
+            bucket["n"] += 1
+    mids = sorted(per_mission)
+    controlled = [
+        m for m in mids if data["missions"][m]["manifest"].get("controlled_counterfactual")
+    ]
+    return {
+        "run_id": PREREG1_RUN,
+        "missions": mids,
+        "controlled": len(controlled),
+        "organic": len(mids) - len(controlled),
+        "repeats": max(per_mission[mids[0]]["C"]["n"], 1),
+        "arms": arms,
+        "per_mission": per_mission,
+    }
+
+
+def run_size(data: dict[str, Any], run_id: str) -> dict[str, Any]:
+    cells = run_cells(data, run_id)
+    ledger = data["snapshot"]["ledger"].get(run_id, {})
+    return {
+        "missions": len({m for m, _, _ in cells}),
+        "arms": sorted({a for _, a, _ in cells}),
+        "cells": len({(m, a, r["repeat"]) for m, a, r in cells}),
+        "attempts": len(cells),
+        "calls": ledger.get("calls", 0),
+        "usd": ledger.get("usd", 0.0),
+    }
+
+
+def h8_twins(e8: dict[str, Any]) -> dict[str, Any]:
+    """H8a/H8b: C's verdict counts per twin (at least 2 of 3 per twin to pass)."""
+    out: dict[str, Any] = {"hold_twins": [0, 0], "abstain_twins": [0, 0]}
+    for m in e8["mission_majority"]["missions"].values():
+        c = m["arms"]["C"]
+        want = m["truth"]
+        k = c["counts"].get(want, 0)
+        key = "abstain_twins" if want == "ABSTAIN" else "hold_twins"
+        out[key][0] += k >= 2
+        out[key][1] += 1
+    return out
+
+
+def prereg_facts(data: dict[str, Any]) -> dict[str, Any]:
+    t = data["tables"]
+    e6, e8, e9, e4b = t["prereg2-E6"], t["prereg2-E8"], t["prereg3-E9"], t["prereg2-E4b"]
+    p4 = data["part4"]
+    p1 = prereg1_tally(data)
+    e8v = {v["arm"]: v for v in e8["variants"]}
+    over = e9["size_groups"]["over_384k"]
+    snap_rows = [table_row(e6, "SNAP_L234"), table_row(e9, "SNAP_L234")]
+    m04 = p1["per_mission"].get("mission_04_sqlglot_organic", {})
+    sizes = [
+        m["manifest"]["unique_tokens_total"]
+        for m in data["missions"].values()
+        if m["prereg"] or m["manifest"]["mission_id"].startswith(("e6_", "r4_"))
+    ]
+    c_prompts = [
+        r["prompt_tokens"]
+        for rid in (PREREG1_RUN, *PREREG_TABLE_RUNS, PART4_RUN)
+        for _, arm, r in run_cells(data, rid)
+        if arm == "C" and r["status"] == "ok" and r.get("prompt_tokens")
+    ]
+    return {
+        "prereg1": p1,
+        "e6": {r["arm"]: r for r in e6["scorecard"]},
+        "e6_sign_test": e6["sign_test"]["all"],
+        "e8": {
+            "C": e8v["C"],
+            "SNAP_L234": e8v["SNAP_L234"],
+            "twins": len(e8["missions"]),
+            "contradict_twins": sum(
+                1 for m in e8["mission_majority"]["missions"].values() if m["truth"] == "ABSTAIN"
+            ),
+            "h8": h8_twins(e8),
+        },
+        "e4b": {
+            "C_NEEDLE": table_row(e4b, "C_NEEDLE"),
+            "missions": e4b["mission_majority"]["missions"],
+        },
+        "e9": {r["arm"]: r for r in e9["scorecard"]},
+        "e9_over": {
+            "missions": len(over["missions"]),
+            "truth": over["truth"],
+            **{r["arm"]: r for r in over["scorecard"]},
+        },
+        "part4": {r["arm"]: r for r in p4["part4_alone"]["scorecard"]},
+        "part4_meta": {k: p4["part4_alone"][k] for k in ("missions", "truth", "repos")},
+        "pooled": {r["arm"]: r for r in p4["pooled"]["scorecard"]},
+        "pooled_meta": {k: p4["pooled"][k] for k in ("missions", "truth", "repos")},
+        "decision": p4["decision"],
+        "h4": {
+            h: {"part4": p4["part4_alone"][h], "pooled": p4["pooled"][h]} for h in ("H4a", "H4b")
+        },
+        "snap_ship": {
+            "k": sum(r["ship_k"] for r in snap_rows),
+            "n": sum(r["ship_n"] for r in snap_rows),
+        },
+        "m04": m04,
+        "runs": {rid: run_size(data, rid) for rid in (PREREG1_RUN, *PREREG_TABLE_RUNS, PART4_RUN)},
+        "largest_bundle": max(sizes),
+        "largest_c_prompt": max(c_prompts),
+    }
+
+
+def headline(data: dict[str, Any]) -> dict[str, Any]:
+    f = prereg_facts(data)
+    p1 = f["prereg1"]
+    c, b1 = p1["arms"]["C"], p1["arms"]["B1"]
+    e8c = f["e8"]["C"]
+    p4 = f["part4"]
+    dec = f["decision"]
+    replicated = dec["H4a"]["replicated"] or dec["H4b"]["replicated"]
+    bal = {arm: p4[arm]["balanced_accuracy"] for arm in ("C", "B1", "S_FULL")}
+    beat_chance = [arm for arm, x in bal.items() if x > CHANCE]
+    lede = "Remand checks a coding agent's change against the project's full record."
+    record = (
+        f"When the deciding evidence is in that record, it was right {frac(c['k'], c['n'])} vs "
+        f"{frac(b1['k'], b1['n'])} for a 96K-context grep agent (pre-registered; "
+        f"{len(p1['missions'])} missions, {p1['controlled']} of them controlled counterfactuals) "
+        f"and abstained in {frac(e8c['abstain_recall_k'], e8c['abstain_recall_n'])} runs on records "
+        "that contradict themselves, without being told they conflict."
+    )
+    if max(bal.values()) > NEAR_CHANCE_MAX:
+        raise SystemExit("headline: 'near or below chance' no longer matches the part-4 data")
+    replication = (
+        "On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours "
+        "included, was near or below chance on a fresh pre-registered replication (balanced accuracy "
+        f"Remand {ratio(bal['C'])}, grep agent {ratio(bal['B1'])}, Savant alone {ratio(bal['S_FULL'])}; "
+        f"chance is {ratio(CHANCE)}). "
+        + ("It replicated." if replicated else "It did not replicate.")
+    )
+    coda = "We publish that too."
+    return {
+        "lede": lede,
+        "record": {
+            "text": record,
+            "run_id": p1["run_id"],
+            "prereg": PREREG_DOCS[p1["run_id"]],
+            "missions": len(p1["missions"]),
+            "controlled": p1["controlled"],
+            "organic": p1["organic"],
+            "C": {**c, "text": frac(c["k"], c["n"])},
+            "B1": {**b1, "text": frac(b1["k"], b1["n"])},
+        },
+        "abstain": {
+            "run_id": "prereg2-E8",
+            "prereg": PREREG_DOCS["prereg2-E8"],
+            "k": e8c["abstain_recall_k"],
+            "n": e8c["abstain_recall_n"],
+            "text": frac(e8c["abstain_recall_k"], e8c["abstain_recall_n"]),
+            "unit": "runs",
+            "twins": f["e8"]["contradict_twins"],
+            "h8b_twins_passing": f["e8"]["h8"]["abstain_twins"][0],
+            "h8b_supported": f["e8"]["h8"]["abstain_twins"][0] == f["e8"]["h8"]["abstain_twins"][1],
+        },
+        "replication": {
+            "text": replication,
+            "run_id": PART4_RUN,
+            "prereg": PREREG_DOCS[PART4_RUN],
+            "replicated": replicated,
+            "balanced_accuracy": bal,
+            "arms_above_chance": beat_chance,
+            "chance": CHANCE,
+            "pooled_p": {h: dec[h]["pooled_p_one_sided"] for h in ("H4a", "H4b")},
+        },
+        "coda": coda,
+        "text": " ".join((lede, record, replication, coda)),
+    }
+
+
+def regime_rows(data: dict[str, Any]) -> list[dict[str, str]]:
+    f = prereg_facts(data)
+    p1 = f["prereg1"]["arms"]
+    e6, e9o, p4, pooled = f["e6"], f["e9_over"], f["part4"], f["pooled"]
+    e8c, e8s = f["e8"]["C"], f["e8"]["SNAP_L234"]
+    st = f["e6_sign_test"]
+    m04 = f["m04"]
+    dec = f["decision"]
+    p1_meta = f["prereg1"]
+    return [
+        {
+            "regime": "The deciding evidence is in the record",
+            "evidence": f"Part 1: {len(p1_meta['missions'])} missions ({p1_meta['controlled']} controlled "
+            f"counterfactuals, {p1_meta['organic']} organic), n = {p1_meta['repeats']}",
+            "C": frac(p1["C"]["k"], p1["C"]["n"]),
+            "B1": frac(p1["B1"]["k"], p1["B1"]["n"]),
+            "others": f"Snap alone {frac(p1['SNAP_L234']['k'], p1['SNAP_L234']['n'])}, "
+            f"Savant on L2–L4 {frac(p1['S_L234']['k'], p1['S_L234']['n'])}, "
+            f"Savant on everything {frac(p1['S_FULL']['k'], p1['S_FULL']['n'])}",
+            "wins": "Full-record reading beats the grep agent. Snap alone does best here, because each "
+            "case has an explicit authorizing or forbidding record.",
+            "who": "full_record",
+        },
+        {
+            "regime": "The record contradicts itself",
+            "evidence": f"Part 2, E8: {f['e8']['contradict_twins']} contradiction twins (synthetic), n = 3",
+            "C": f"abstained in {frac(e8c['abstain_recall_k'], e8c['abstain_recall_n'])} runs",
+            "B1": "not run",
+            "others": f"Snap alone abstained in {frac(e8s['abstain_recall_k'], e8s['abstain_recall_n'])}",
+            "wins": "Full-record audit, the only arm that abstained; no prompt said the records conflict. "
+            f"The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on "
+            f"{frac(*f['e8']['h8']['abstain_twins'])} twins, so it is not supported.",
+            "who": "full_record",
+        },
+        {
+            "regime": "Real PRs, bug visible only to hidden upstream tests: fresh replication",
+            "evidence": f"Part 4: {f['part4_meta']['missions']} new missions, "
+            f"{f['part4_meta']['repos']} repos, n = 2",
+            "C": f"bal. acc. {ratio(p4['C']['balanced_accuracy'])}, "
+            f"false SHIP {frac(p4['C']['false_ship'], p4['C']['hold_n'])}",
+            "B1": f"bal. acc. {ratio(p4['B1']['balanced_accuracy'])}, "
+            f"false SHIP {frac(p4['B1']['false_ship'], p4['B1']['hold_n'])}",
+            "others": f"Savant alone {ratio(p4['S_FULL']['balanced_accuracy'])}",
+            "wins": "Nothing: every arm is near or below chance. "
+            + (
+                "Replicated."
+                if dec["H4a"]["replicated"]
+                else f"Not replicated (pooled one-sided p = {ratio(dec['H4a']['pooled_p_one_sided'])} "
+                "for false SHIPs)."
+            ),
+            "who": "none",
+        },
+        {
+            "regime": "Same regime, first held-out sample",
+            "evidence": "Part 2, E6: 12 missions, 5 repos, n = 3",
+            "C": f"bal. acc. {ratio(e6['C']['balanced_accuracy'])}, "
+            f"false SHIP {frac(e6['C']['false_ship'], e6['C']['hold_n'])}",
+            "B1": f"bal. acc. {ratio(e6['B1']['balanced_accuracy'])}, "
+            f"false SHIP {frac(e6['B1']['false_ship'], e6['B1']['hold_n'])}",
+            "others": f"Snap alone {ratio(e6['SNAP_L234']['balanced_accuracy'])} "
+            f"(SHIP specificity {frac(e6['SNAP_L234']['ship_k'], e6['SNAP_L234']['ship_n'])})",
+            "wins": f"Remand ahead but not significant (mission level {len(st['a_only'])} to "
+            f"{len(st['b_only'])}, two-sided p = {ratio(st['p_two_sided'])}). Pooled with part 4: "
+            f"{ratio(pooled['C']['balanced_accuracy'])} vs {ratio(pooled['B1']['balanced_accuracy'])}.",
+            "who": "none",
+        },
+        {
+            "regime": "Largest bundles, full governance history (over 384K)",
+            "evidence": f"Part 3, E9: {e9o['missions']} missions, n = 2",
+            "C": f"bal. acc. {ratio(e9o['C']['balanced_accuracy'])}",
+            "B1": f"bal. acc. {ratio(e9o['B1']['balanced_accuracy'])}",
+            "others": f"Savant alone {ratio(e9o['S_FULL']['balanced_accuracy'])}",
+            "wins": "Tie. More context did not beat the grep agent here.",
+            "who": "tie",
+        },
+        {
+            "regime": "One literal string in an untouched test (sqlglot #1394)",
+            "evidence": "An exploratory run (ledger row 5), then Part 1 mission 04, n = 3",
+            "C": f"Part 1: {frac(m04['C']['k'], m04['C']['n'])}",
+            "B1": f"Part 1: {frac(m04['B1']['k'], m04['B1']['n'])}",
+            "others": "Replay of the held-out test decides it",
+            "wins": "Grep won the exploratory run and lost the pre-registered one. Deterministic replay "
+            "of the upstream test is what reliably catches this kind of bug, which is why "
+            "`remand-writ` runs replay before any model.",
+            "who": "replay",
+        },
+    ]
+
+
+def hypothesis_rows(data: dict[str, Any]) -> list[tuple[str, str, str, str]]:
+    """(hypothesis, prediction, observed, outcome) for every pre-registered hypothesis in parts 2-4."""
+    f = prereg_facts(data)
+    e6, e9o, e8 = f["e6"], f["e9_over"], f["e8"]
+    m = f["e4b"]["missions"]
+    needle = {k: v["arms"]["C_NEEDLE"]["counts"].get("HOLD", 0) for k, v in m.items()}
+    h8 = e8["h8"]
+    acc = lambda r: f"{r['k_correct']}/{r['n']}"  # noqa: E731
+    yes, no = "supported", "**not supported**"
+    rows = [
+        (
+            "H6a (E6)",
+            "Snap alone at least as accurate as Remand",
+            f"{acc(e6['SNAP_L234'])} vs {acc(e6['C'])}",
+            yes if e6["SNAP_L234"]["k_correct"] >= e6["C"]["k_correct"] else no,
+        ),
+        (
+            "H6b (E6)",
+            "Remand more accurate than the grep agent",
+            f"{acc(e6['C'])} vs {acc(e6['B1'])}",
+            yes if e6["C"]["k_correct"] > e6["B1"]["k_correct"] else no,
+        ),
+        (
+            "H6c (E6)",
+            "HOLD-ensemble at least as accurate as Remand and Snap, fewer false SHIPs than Remand",
+            f"{acc(e6['ENSEMBLE_HOLD'])} vs {acc(e6['C'])} and {acc(e6['SNAP_L234'])}; false SHIP "
+            f"{e6['ENSEMBLE_HOLD']['false_ship']} vs {e6['C']['false_ship']}",
+            yes
+            if (
+                e6["ENSEMBLE_HOLD"]["k_correct"]
+                >= max(e6["C"]["k_correct"], e6["SNAP_L234"]["k_correct"])
+                and e6["ENSEMBLE_HOLD"]["false_ship"] < e6["C"]["false_ship"]
+            )
+            else no,
+        ),
+        (
+            "H6d (E6)",
+            "Savant on L2–L4 at least as accurate as Savant on everything",
+            f"{acc(e6['S_L234'])} vs {acc(e6['S_FULL'])}",
+            yes if e6["S_L234"]["k_correct"] >= e6["S_FULL"]["k_correct"] else no,
+        ),
+        (
+            "H6e (E6)",
+            "Needle pass at least as accurate as Remand on HOLD missions",
+            f"{frac(e6['C_NEEDLE']['hold_k'], e6['C_NEEDLE']['hold_n'])} vs "
+            f"{frac(e6['C']['hold_k'], e6['C']['hold_n'])}",
+            yes if e6["C_NEEDLE"]["hold_k"] >= e6["C"]["hold_k"] else no,
+        ),
+        (
+            "H4b, part 2 (E4b)",
+            "Needle pass says HOLD on sqlglot mission 04 in at least 2 of 3",
+            f"{needle['mission_04_sqlglot_organic']}/3",
+            yes if needle["mission_04_sqlglot_organic"] >= 2 else no,
+        ),
+        (
+            "H4c, part 2 (E4b)",
+            "Needle pass keeps mission 01: HOLD in at least 2 of 3",
+            f"{needle['mission_01_organic']}/3",
+            yes if needle["mission_01_organic"] >= 2 else no,
+        ),
+        (
+            "H8a (E8)",
+            "Remand HOLDs on each removed and provisional twin, at least 2 of 3",
+            f"{frac(*h8['hold_twins'])} twins",
+            yes if h8["hold_twins"][0] == h8["hold_twins"][1] else no,
+        ),
+        (
+            "H8b (E8)",
+            "Remand ABSTAINs on each contradiction twin, at least 2 of 3",
+            f"{frac(*h8['abstain_twins'])} twins",
+            yes if h8["abstain_twins"][0] == h8["abstain_twins"][1] else no,
+        ),
+        (
+            "H9 (E9, over 384K)",
+            "Remand and Savant on L2–L4 each beat Snap at window",
+            f"{ratio(e9o['C']['balanced_accuracy'])} and {ratio(e9o['S_L234']['balanced_accuracy'])} vs "
+            f"{ratio(e9o['SNAP_L234']['balanced_accuracy'])}",
+            yes + " (Snap says HOLD on everything)"
+            if min(e9o["C"]["balanced_accuracy"], e9o["S_L234"]["balanced_accuracy"])
+            > e9o["SNAP_L234"]["balanced_accuracy"]
+            else no,
+        ),
+    ]
+    for h, label in (
+        ("H4a", "Remand's false-SHIP rate below the grep agent's"),
+        ("H4b", "Remand's balanced accuracy above the grep agent's"),
+    ):
+        d = f["decision"][h]
+        hp = f["h4"][h]
+        rows.append(
+            (
+                f"{h}, part 4",
+                label,
+                f"pooled one-sided p = {ratio(d['pooled_p_one_sided'])} "
+                f"({hp['pooled']['mission_level']['c_better']} to {hp['pooled']['mission_level']['b1_better']}); "
+                f"part 4 alone {ratio(d['part4_alone_c'])} vs {ratio(d['part4_alone_b1'])}",
+                "replicated" if d["replicated"] else "**not replicated**",
+            )
+        )
+    return rows
+
+
 # --------------------------------------------------------------------------- blocks
+
+
+def block_headline(data: dict[str, Any]) -> str:
+    h = headline(data)
+    return (
+        f"\n> **{h['lede']}** {h['record']['text']}\n>\n> {h['replication']['text']} "
+        f"**{h['coda']}**\n"
+    )
+
+
+def block_regime_map(data: dict[str, Any]) -> str:
+    rows = [
+        "| Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in regime_rows(data):
+        rows.append(
+            f"| **{r['regime']}** | {r['evidence']} | {r['C']} | {r['B1']} | {r['others']} | {r['wins']} |"
+        )
+    f = prereg_facts(data)
+    rows += [
+        "",
+        "In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity "
+        f"{frac(f['snap_ship']['k'], f['snap_ship']['n'])} runs. It is a triage and escalation signal, not a verdict; Savant's pass is what "
+        "makes a correct SHIP possible.",
+    ]
+    return "\n" + "\n".join(rows) + "\n"
+
+
+def block_tested(data: dict[str, Any]) -> str:
+    f = prereg_facts(data)
+    names = {
+        PREREG1_RUN: "Part 1, E1–E5: Missions 01–05, every arm",
+        "prereg2-E6": "Part 2, E6: 12 organic Remand-Bench missions (held out)",
+        "prereg2-E4b": "Part 2, E4b: needle pass on Missions 01 and 04",
+        "prereg2-E8": "Part 2, E8: silent twins of the controlled flips",
+        "prereg3-E9": "Part 3, E9: full governance history, 61K to 3.5M tokens",
+        PART4_RUN: "Part 4: replication of E6 on 12 new missions",
+    }
+    lines = []
+    for rid, label in names.items():
+        r = f["runs"][rid]
+        lines.append(
+            f"- **{label}** ([pre-registration]({PREREG_DOCS[rid]}), run `{rid}`): "
+            f"{r['missions']} missions, {plural(len(r['arms']), 'arm')}, {n(r['cells'])} cells, "
+            f"{n(r['attempts'])} attempts, {n(r['calls'])} API calls, ${r['usd']:.2f} at list price."
+        )
+    total_calls = sum(r["calls"] for r in f["runs"].values())
+    total_usd = sum(r["usd"] for r in f["runs"].values())
+    lines += [
+        "",
+        f"In all: {n(total_calls)} API calls, ${total_usd:.2f} at list price (the API was free "
+        "during the contest).",
+    ]
+    return "\n" + "\n".join(lines) + "\n"
+
+
+def block_hypotheses(data: dict[str, Any]) -> str:
+    rows = ["| Hypothesis | Prediction | Observed | Outcome |", "|---|---|---|---|"]
+    rows += [f"| {h} | {p} | {o} | {res} |" for h, p, o, res in hypothesis_rows(data)]
+    return "\n" + "\n".join(rows) + "\n"
+
+
+def inline_context_use(data: dict[str, Any]) -> str:
+    f = prereg_facts(data)
+    return (
+        f"up to **`{n(f['largest_c_prompt'])}`** prompt tokens in a single Savant request "
+        f"(largest bundle: `{n(f['largest_bundle'])}` `o200k_base` tokens)"
+    )
+
+
+def block_limits(data: dict[str, Any]) -> str:
+    f = prereg_facts(data)
+    p1 = f["prereg1"]
+    organic = f["runs"]["prereg2-E6"]["missions"] + f["runs"][PART4_RUN]["missions"]
+    return (
+        "\n"
+        + "\n".join(
+            [
+                f"- **Small n.** Two or three repeats per cell. The organic false-green test has {organic} "
+                f"missions in all (E6 and part 4), and its largest pre-registered contrast has pooled "
+                f"one-sided p = {ratio(f['decision']['H4a']['pooled_p_one_sided'])}.",
+                f"- **Synthetic controlled cases.** The strongest results rest on constructed records: "
+                f"{p1['controlled']} of the {len(p1['missions'])} part-1 missions and all "
+                f"{f['e8']['twins']} E8 twins add synthetic governance records (under `synthetic/`) to real "
+                "repositories.",
+                "- **One model family.** Every arm, including the 96K grep agent, runs on SubQ Savant 1.4 "
+                "and Snap 1.3. Nothing here says how other models would do.",
+                "- **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict "
+                "(`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the "
+                "full suite; they are scored both ways.",
+            ]
+        )
+        + "\n"
+    )
 
 
 def block_scorecard(data: dict[str, Any]) -> str:
@@ -341,7 +881,7 @@ def block_scorecard(data: dict[str, Any]) -> str:
         "",
         f"Correct verdicts in these exploratory runs: {summary}. "
         f"L2 ablation (D) abstained on {score_text(scores['D'])}; ABSTAIN is a prompted option, "
-        "so this is not a calibration result until E8 runs.",
+        "so this alone is not a calibration result. E8 tests abstention on contradictory records.",
         "",
         *prereg_lines(data),
     ]
@@ -376,7 +916,7 @@ def prereg_lines(data: dict[str, Any]) -> list[str]:
         "",
         "Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells that failed "
         "count neither as correct nor toward n (PREREG part 2). Errors are failed cells, by the tag of "
-        "their final attempt ([`data/public/error_tags.json`](data/public/error_tags.json)). Attempts "
+        "their final attempt ([`data/public/analysis/prereg/error_tags.json`](data/public/analysis/prereg/error_tags.json)). Attempts "
         "counts every attempt, retries included.",
         "",
         "| Mission | Arm | Correct / n scored | Accuracy | Mean conf | False SHIP | Abstain | Errors (cells, by tag) | Attempts |",
@@ -423,7 +963,7 @@ def block_replay(data: dict[str, Any]) -> str:
         if r is None:
             if m["result"] is None:
                 continue
-            lines.append(f"   - **Mission {mission_number(mid)}**: no replay receipt.")
+            lines.append(f"   - **{mission_name(data, mid)}**: no replay receipt.")
             continue
         steps = []
         for i, s in enumerate(r["steps"], start=1):
@@ -433,7 +973,7 @@ def block_replay(data: dict[str, Any]) -> str:
             steps.append(f"Step {i} ({s['label']}) **`{s['status']}`** (`{detail}`)")
         rel = f"data/public/missions/{mid}/replay_receipt.json"
         lines.append(
-            f"   - **Mission {mission_number(mid)}** ([replay_receipt.json]({rel}), "
+            f"   - **{mission_name(data, mid)}** ([replay_receipt.json]({rel}), "
             f"`sha256:{r['receipt_sha256'][:16]}`): " + " → ".join(steps)
         )
     return "\n" + "\n".join(lines) + "\n"
@@ -456,12 +996,22 @@ def block_arm_c_tokens(data: dict[str, Any]) -> str:
     lines = []
     for row in arm_c_breakdown(data):
         lines.append(
-            f"   - Mission {mission_number(row['mission_id'])}: `{n(row['prompt_tokens'])}` prompt tokens "
+            f"   - {mission_name(data, row['mission_id'])}: `{n(row['prompt_tokens'])}` prompt tokens "
             f"= `{n(row['bundle_tokens'])}` bundle (`o200k_base`) + `{n(row['other_tokens'])}` other "
             "(system prompt, JSON schema, Snap brief, message framing, and tokenizer difference; "
             "prompt tokens are counted by the SubQ API)."
         )
     return "\n" + "\n".join(lines) + "\n"
+
+
+def inline_m02_delta(data: dict[str, Any]) -> str:
+    base = data["missions"]["mission_01_organic"]["manifest"]
+    flip = data["missions"]["mission_02_flip_v2"]["manifest"]
+    added = flip["unique_tokens_total"] - base["unique_tokens_total"]
+    return (
+        f"`+{n(added)}` tokens, `{pct(added / flip['unique_tokens_total'], 3)}` of the "
+        f"`{n(flip['unique_tokens_total'])}`-token bundle"
+    )
 
 
 def inline_cache(data: dict[str, Any]) -> str:
@@ -480,18 +1030,17 @@ def inline_cache(data: dict[str, Any]) -> str:
 
 
 def entry_blurb(data: dict[str, Any]) -> str:
-    s = arm_scores(data)
-    t = snap_turns(data)
-    c = cache_facts(data)
-    tok = m01(data)["manifest"]["unique_tokens_total"]
+    h = headline(data)
+    f = prereg_facts(data)
+    rec, ab = h["record"], h["abstain"]
     return (
-        "Remand is a full-record release verifier and remand-writ CLI / GitHub Action on SubQ Snap 1.3 "
-        f"+ Savant 1.4. On Pillow PR #5564's {tok / 1e6:.2f}M-token record, Snap 1.3 puts "
-        f"{pct(t['top2_mass'])} of its turn posterior on two turns in {secs(t['latency_ms'])}. "
-        f"Exploratory runs: Remand {score_text(s['C'])}, 96K+rg agent {score_text(s['B1'])}, "
-        f"BM25 RAG {score_text(s['B0'])}; pre-registered repeats pending. "
-        f"{pct(c['followup']['ratio'], 3)} prefix-cache reuse, sealed Docker replay. "
-        "Every run, including losses, is in the repo."
+        "Remand checks a coding agent's change against the project's full record: SubQ Snap 1.3 "
+        f"triage, then one Savant 1.4 pass over up to {f['largest_c_prompt'] / 1e6:.1f}M tokens. "
+        "Pre-registered: when the deciding evidence is in the record, it was right "
+        f"{rec['C']['text']} vs {rec['B1']['text']} for a 96K grep agent, and it abstained in "
+        f"{ab['text']} runs on self-contradicting records. On real PRs where only hidden tests show "
+        "the bug, every model we tested was near or below chance on a fresh replication. Every run "
+        "and loss is published."
     )
 
 
@@ -503,26 +1052,23 @@ def block_entry_blurb(data: dict[str, Any]) -> str:
 
 
 def block_x_post(data: dict[str, Any]) -> str:
-    s = arm_scores(data)
-    t = snap_turns(data)
-    c = cache_facts(data)
-    man = m01(data)["manifest"]
-    m01c = m01(data)["result"]["conditions"]["C"]["verdict"]
-    m02c = data["missions"]["mission_02_flip"]["result"]["conditions"]["C"]["verdict"]
-    p = agent_pytest(data)
+    h = headline(data)
+    f = prereg_facts(data)
+    rec, ab, rep = h["record"], h["abstain"], h["replication"]
+    bal = rep["balanced_accuracy"]
     return (
         "\n```text\n"
-        f"{p['agent_log']}. Green CI. Would you ship?\n\n"
-        "REMAND & `remand-writ`: full-record agent verification on @subquadratic Snap 1.3 + Savant 1.4 "
-        "(4M context) with sealed execution replay.\n"
-        f"- {n(man['unique_tokens_total'])} uncompacted o200k_base tokens (Pillow PR #5564)\n"
-        f"- Snap 1.3 puts {pct(t['top2_mass'])} of its turn posterior on two turns in {secs(t['latency_ms'])}\n"
-        f"- Savant 1.4: HOLD {m01c['confidence']:.2f} on the organic case, SHIP {m02c['confidence']:.2f} "
-        "when a synthetic RFC supersedes the rule (exploratory runs)\n"
-        f"- Exploratory runs, correct: Remand {score_text(s['C'])}, 96K+rg agent "
-        f"{score_text(s['B1'])}, BM25 RAG {score_text(s['B0'])} (pre-registered repeats pending)\n"
-        f"- {pct(c['followup']['ratio'], 3)} prefix-cache reuse on follow-up questions\n"
-        "- Every run, including the ones we lost, in docs/EXPERIMENT_LEDGER.md\n\n"
+        "Green CI. Would you ship?\n\n"
+        "REMAND checks a coding agent's change against the project's full record, on @subquadratic "
+        f"Snap 1.3 + Savant 1.4 (one pass, up to {f['largest_c_prompt'] / 1e6:.1f}M tokens).\n\n"
+        "Pre-registered results:\n"
+        f"- Deciding evidence in the record: right {rec['C']['text']} vs {rec['B1']['text']} for a "
+        "96K-context grep agent\n"
+        f"- Self-contradicting records: abstained in {ab['text']} runs, without being told\n"
+        "- Real PRs where only hidden tests show the bug: every model we tested, ours included, near "
+        f"or below chance on a fresh replication (balanced accuracy {ratio(bal['C'])} vs "
+        f"{ratio(bal['B1'])})\n\n"
+        "We publish that too: every run, loss and amendment is in the repo.\n\n"
         "Live simulator: https://remand-theta.vercel.app\n"
         "GitHub repo: https://github.com/Dewars30/remand\n\n"
         "#BuiltWithSavant #contest\n"
@@ -543,10 +1089,72 @@ def web_claims(data: dict[str, Any]) -> dict[str, Any]:
         "agent_pytest": agent_pytest(data),
         "snap_turns": snap_turns(data),
         "arm_c_breakdown": arm_c_breakdown(data),
+        "headline": headline(data),
+        "regime_map": regime_rows(data),
+        "prereg": prereg_web(data),
+    }
+
+
+SCORE_FIELDS = (
+    "n_scored",
+    "k_correct",
+    "balanced_accuracy",
+    "hold_k",
+    "hold_n",
+    "ship_k",
+    "ship_n",
+    "false_ship",
+    "false_ship_rate",
+    "abstain",
+    "errors",
+)
+
+
+def prereg_web(data: dict[str, Any]) -> dict[str, Any]:
+    f = prereg_facts(data)
+
+    def card(rows: dict[str, Any], arms: tuple[str, ...]) -> dict[str, Any]:
+        return {a: {k: rows[a].get(k) for k in SCORE_FIELDS} for a in arms if a in rows}
+
+    main = ("C", "B1", "S_FULL")
+    return {
+        "prereg1": {
+            k: f["prereg1"][k] for k in ("run_id", "missions", "controlled", "organic", "arms")
+        },
+        "e8": {
+            arm: {
+                k: f["e8"][arm][k]
+                for k in ("abstain_recall_k", "abstain_recall_n", "hold_k", "hold_n")
+            }
+            for arm in ("C", "SNAP_L234")
+        },
+        "e8_h8": f["e8"]["h8"],
+        "e6": card(f["e6"], ("C", "B1", "S_FULL", "S_L234", "SNAP_L234")),
+        "e9_over_384k": card(f["e9_over"], ("C", "B1", "S_FULL", "S_L234", "SNAP_L234")),
+        "part4": card(f["part4"], main),
+        "pooled": card(f["pooled"], main),
+        "replication": f["decision"],
+        "snap_ship_specificity": {
+            **f["snap_ship"],
+            "text": frac(f["snap_ship"]["k"], f["snap_ship"]["n"]),
+        },
+        "hypotheses": [
+            dict(zip(("id", "prediction", "observed", "outcome"), r, strict=True))
+            for r in hypothesis_rows(data)
+        ],
+        "runs": f["runs"],
+        "largest_c_prompt_tokens": f["largest_c_prompt"],
+        "largest_bundle_tokens": f["largest_bundle"],
     }
 
 
 BLOCKS = {
+    "headline": block_headline,
+    "regime_map": block_regime_map,
+    "tested": block_tested,
+    "hypotheses": block_hypotheses,
+    "context_use": inline_context_use,
+    "limits": block_limits,
     "scorecard": block_scorecard,
     "layers": block_layers,
     "replay": block_replay,
@@ -554,21 +1162,34 @@ BLOCKS = {
     "snap_turns": inline_snap_turns,
     "arm_c_tokens": block_arm_c_tokens,
     "cache": inline_cache,
+    "m02_delta": inline_m02_delta,
     "entry_blurb": block_entry_blurb,
     "x_post": block_x_post,
 }
-TEXT_TARGETS = (ROOT / "README.md", ROOT / "docs" / "SUBMISSION.md")
+RESULTS_BY_CELL = ROOT / "docs" / "RESULTS_BY_CELL.md"
+TEXT_TARGETS = (ROOT / "README.md", ROOT / "docs" / "SUBMISSION.md", RESULTS_BY_CELL)
+REPO_LINK = re.compile(r"\]\((?!https?:|#|\.\./|mailto:)([^)\s]+)\)")
+
+
+def rebase_links(body: str, target: Path) -> str:
+    """Blocks link from the repo root; rewrite those links for a target in a subdirectory."""
+    prefix = os.path.relpath(ROOT, target.parent)
+    if prefix == ".":
+        return body
+    return REPO_LINK.sub(lambda m: f"]({prefix}/{m.group(1)})", body)
 
 
 # --------------------------------------------------------------------------- rendering
 
 
-def render_text(text: str, data: dict[str, Any], source: str) -> str:
+def render_text(text: str, data: dict[str, Any], target: Path) -> str:
+    source = target.name
+
     def sub(m: re.Match[str]) -> str:
         name = m.group("name")
         if name not in BLOCKS:
             raise SystemExit(f"{source}: unknown claims block '{name}'")
-        body = BLOCKS[name](data)
+        body = rebase_links(BLOCKS[name](data), target)
         if body.endswith("\n"):
             # Keep a multi-line block's closing marker at the opening marker's indentation, so a
             # block inside a Markdown list does not end the list.
@@ -580,7 +1201,7 @@ def render_text(text: str, data: dict[str, Any], source: str) -> str:
 
 
 def render_all(data: dict[str, Any]) -> dict[Path, str]:
-    out = {p: render_text(p.read_text(encoding="utf-8"), data, p.name) for p in TEXT_TARGETS}
+    out = {p: render_text(p.read_text(encoding="utf-8"), data, p) for p in TEXT_TARGETS}
     out[WEB_CLAIMS] = json.dumps(web_claims(data), indent=2, ensure_ascii=False) + "\n"
     return out
 
