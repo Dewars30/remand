@@ -43,6 +43,10 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
         <RegimeMap />
       </div>
 
+      <div className="mt-14 border-t border-[var(--paper-ink)] pt-10">
+        <CheckYourOwn lead="dev" heading="Run it on your PR" />
+      </div>
+
       <div className="mt-12 flex flex-wrap gap-3">
         <button type="button" onClick={() => onSwitchView("runs")} className="inline-flex cursor-pointer items-center gap-2 bg-[var(--paper-ink)] px-5 py-3 text-[15px] font-semibold text-white">
           Recorded runs, wins and losses <ArrowRight className="h-4 w-4" />
@@ -58,9 +62,6 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
         </a>
       </div>
 
-      <div className="mt-16 border-t border-[var(--paper-rule)] pt-10">
-        <CheckYourOwn />
-      </div>
     </section>
   );
 }

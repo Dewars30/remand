@@ -31,19 +31,9 @@ function Snippet({ code, label }: { code: string; label: string }) {
   );
 }
 
-export function CheckYourOwn() {
+function Claude() {
   return (
-    <section aria-labelledby="check-own" className="max-w-[760px]">
-      <h2 id="check-own" className="font-display text-[clamp(2rem,6vw,2.6rem)] leading-[1.05] text-[var(--paper-ink)]">
-        Check your own agent's work
-      </h2>
-      <p className="mt-3 text-[16px] leading-[1.65] text-[var(--paper-ink-secondary)]">
-        The game plays back recorded runs, so it is free. Checking your own code is a live run: it needs a SubQ API
-        key, and SubQ charges for each check once the free period ends. There is also a free mode,{" "}
-        <code className="font-mono-tabular text-[14px]">--dry-run</code>, that reruns your tests and flags edited
-        tests without asking any model.
-      </p>
-
+    <>
       <h3 className="mt-8 text-[17px] font-semibold text-[var(--paper-ink)]">If you use Claude Code</h3>
       <p className="mt-1 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
         Paste this once in a terminal. Then, in any project, ask Claude Code to “check this branch with remand.” It
@@ -51,7 +41,13 @@ export function CheckYourOwn() {
         can't tell.
       </p>
       <Snippet code={INSTALL_SKILL} label="Copy install command" />
+    </>
+  );
+}
 
+function Developer() {
+  return (
+    <>
       <h3 className="mt-8 text-[17px] font-semibold text-[var(--paper-ink)]">If you write code</h3>
       <p className="mt-1 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
         Run it from your repository with <code className="font-mono-tabular text-[14px]">SUBQ_API_KEY</code> set (add{" "}
@@ -62,6 +58,35 @@ export function CheckYourOwn() {
         Or add it to a pull-request workflow as a GitHub Action:
       </p>
       <Snippet code={ACTION} label="Copy workflow steps" />
+    </>
+  );
+}
+
+// "dev" leads with the one-line command and the Action (the How it works band, for readers who
+// write code); the default leads with the Claude Code skill (the score screen, for everyone).
+export function CheckYourOwn({ lead = "claude", heading = "Check your own agent's work" }: { lead?: "claude" | "dev"; heading?: string }) {
+  return (
+    <section aria-labelledby="check-own" className="max-w-[760px]">
+      <h2 id="check-own" className="font-display text-[clamp(2rem,6vw,2.6rem)] leading-[1.05] text-[var(--paper-ink)]">
+        {heading}
+      </h2>
+      <p className="mt-3 text-[16px] leading-[1.65] text-[var(--paper-ink-secondary)]">
+        The game plays back recorded runs, so it is free. Checking your own code is a live run: it needs a SubQ API
+        key, and SubQ charges for each check once the free period ends. There is also a free mode,{" "}
+        <code className="font-mono-tabular text-[14px]">--dry-run</code>, that reruns your tests and flags edited
+        tests without asking any model.
+      </p>
+      {lead === "dev" ? (
+        <>
+          <Developer />
+          <Claude />
+        </>
+      ) : (
+        <>
+          <Claude />
+          <Developer />
+        </>
+      )}
       <p className="mt-4 text-[14.5px] text-[var(--paper-ink-muted)]">
         Full flags and outputs:{" "}
         <a className="underline underline-offset-4" href="https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.md">
