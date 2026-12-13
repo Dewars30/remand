@@ -40,7 +40,9 @@ def check() -> list[str]:
     game = json.loads(GAME.read_text())
     total = game["scores"]["rounds"]
     manifest = json.loads((SHARE / "manifest.json").read_text())
-    rounds = [[r["case_id"], r["remand"], r["grep_agent"], r["ground_truth"]] for r in game["rounds"]]
+    rounds = [
+        [r["case_id"], r["remand"], r["grep_agent"], r["ground_truth"]] for r in game["rounds"]
+    ]
     if manifest["scores"] != game["scores"] or manifest["rounds"] != rounds:
         errors.append("share images were rendered from other scores: run make share-images")
 
