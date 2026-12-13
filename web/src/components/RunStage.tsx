@@ -120,6 +120,9 @@ function B1TouchList({ touches, file, run }: { touches: B1Touch[]; file: string;
   );
 }
 
+// A stable empty range: a new array every frame would redraw the canvas without any change.
+const NO_RANGES: LitRange[] = [];
+
 export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote, onInspectFullRecord, heading, gallery = false }: Props) {
   const cases = useMemo(
     () => caseIds.flatMap(id => index.cases.filter(c => c.case_id === id)),
@@ -309,7 +312,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
                         ? `Snap 1.3 returned at ${fmtClock(model.snapDoneMs ?? 0)} (its input L3+L4 at half strength) · Savant request sent at ${fmtClock(model.savantSentMs ?? 0)}`
                         : `Savant request not yet sent (sent at ${fmtClock(model.savantSentMs ?? 0)})`
                 }
-                lit={savantSent ? "all" : []}
+                lit={savantSent ? "all" : NO_RANGES}
                 partial={snapInput}
                 cited={cited}
                 onOpenRecord={setOpenRecord}
