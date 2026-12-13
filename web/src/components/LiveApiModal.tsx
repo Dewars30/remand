@@ -73,6 +73,16 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
     setLoading(false);
   }, [open]);
 
+  // Leaving the page while the dialog is open unmounts it without `open` ever becoming
+  // false: abort there too, so no request or late callback outlives the component.
+  useEffect(
+    () => () => {
+      controller.current?.abort();
+      controller.current = null;
+    },
+    [],
+  );
+
   const runLiveSnap = async () => {
     const trimmed = apiKey.trim();
     if (!trimmed) {
@@ -229,6 +239,12 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
               </p>
             )}
             {live?.done !== undefined && <LiveTimeline events={live} />}
+            {!loading && live?.headers !== undefined && live.done === undefined && (
+              <p className="font-mono-tabular text-[13px] text-[var(--paper-ink-secondary)]">
+                Response headers arrived {Math.round(live.headers - live.sent).toLocaleString()} ms after the request
+                {live.status !== undefined ? ` (HTTP ${live.status})` : ""}; the body did not finish.
+              </p>
+            )}
 
             {error && (
               <div className="rounded-[2px] border border-[var(--subq-vermilion)]/40 bg-[var(--subq-vermilion-soft)] p-3.5 font-mono-tabular text-[13px] text-[var(--subq-vermilion)]">
