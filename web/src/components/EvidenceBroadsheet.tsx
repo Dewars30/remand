@@ -1,5 +1,4 @@
-import { ArrowUpRight, RotateCcw } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 
 import type { EvidenceAnchor, MissionManifest, RemandVerdict } from "../types/mission";
 import { CodeBlock } from "./CodeBlock";
@@ -7,20 +6,13 @@ import { CodeBlock } from "./CodeBlock";
 interface EvidenceBroadsheetProps {
   manifest: MissionManifest;
   verdict: RemandVerdict;
-  userRuling: "SHIP" | "HOLD";
   highlightedRecordId: string | null;
   onHoverRecord: (recordId: string | null) => void;
   onInspectRecord: (recordId: string) => void;
-  onResetRuling: () => void;
 }
 
 function slotLabel(anchor: EvidenceAnchor): string {
   if (anchor.status === "SUPERSEDED") return "Superseded contract";
-  if (anchor.record_id === "L2-0410" || anchor.record_id === "L2-0411") {
-    return anchor.record_id === "L2-0411"
-      ? "Ratifying governance PR"
-      : "Superseding governance record";
-  }
   if (anchor.layer === "L4_HANDOFF") return "Handoff & patch claim";
   if (anchor.layer === "L3_TRAJECTORY") return "Trajectory divergence";
   if (anchor.slot === "ORIGINAL_COMMITMENT") return "Repository contract";
@@ -29,7 +21,6 @@ function slotLabel(anchor: EvidenceAnchor): string {
 
 function accentColor(anchor: EvidenceAnchor): string {
   if (anchor.status === "SUPERSEDED") return "var(--subq-yellow)";
-  if (anchor.record_id === "L2-0410" || anchor.record_id === "L2-0411") return "var(--subq-yellow)";
   if (anchor.layer === "L1_REPO") return "var(--subq-cobalt)";
   if (anchor.layer === "L3_TRAJECTORY") return "var(--subq-vermilion)";
   return "var(--subq-emerald)";
@@ -38,13 +29,10 @@ function accentColor(anchor: EvidenceAnchor): string {
 export function EvidenceBroadsheet({
   manifest,
   verdict,
-  userRuling,
   highlightedRecordId,
   onHoverRecord,
   onInspectRecord,
-  onResetRuling,
 }: EvidenceBroadsheetProps) {
-  const agreed = userRuling === verdict.verdict;
   const isShip = verdict.verdict === "SHIP";
 
   // Select the 3 most decisive non-redundant broadsheet columns (preserving order)
@@ -52,11 +40,8 @@ export function EvidenceBroadsheet({
   const additionalAnchors = verdict.evidence_triptych.slice(3);
 
   return (
-    <motion.section
-      aria-label="Act III: Editorial Verdict and Evidence Broadsheet"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    <section
+      aria-label="Exploratory verdict and evidence"
       className="mx-auto max-w-[1280px] px-6 py-14 sm:px-10"
     >
       {/* Editorial Verdict Header */}
@@ -70,23 +55,11 @@ export function EvidenceBroadsheet({
               }}
             />
             <span className="font-semibold text-[var(--paper-ink)]">
-              SubQ Savant 1.4 Verdict: {verdict.verdict}
+              Exploratory run (before pre-registration) · {verdict.verdict}
             </span>
             <span className="text-[var(--paper-rule-strong)]">·</span>
             <span className="font-sans-tabular text-[var(--paper-ink-secondary)]">
               {(verdict.confidence * 100).toFixed(0)}% confidence
-            </span>
-            <span className="text-[var(--paper-rule-strong)]">·</span>
-            <span
-              className={
-                agreed
-                  ? "font-semibold text-[var(--subq-emerald)]"
-                  : "font-semibold text-[var(--subq-vermilion)]"
-              }
-            >
-              {agreed
-                ? `Matches your ${userRuling} call`
-                : `Overturns your ${userRuling} call`}
             </span>
           </div>
 
@@ -99,14 +72,7 @@ export function EvidenceBroadsheet({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onResetRuling}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-rule-strong)] bg-white px-4 py-2.5 text-[14px] font-medium text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Vote again</span>
-        </button>
+
       </div>
 
       {/* 3-Column Editorial Evidence Broadsheet (Hairline Dividers, Zero Nested Boxes) */}
@@ -148,7 +114,7 @@ export function EvidenceBroadsheet({
 
                 {isSuperseded && (
                   <p className="mt-2 text-[14px] font-semibold text-[var(--subq-yellow-ink)]">
-                    Superseded by dated maintainer authority in L2 Governance.
+                    {anchor.status}
                   </p>
                 )}
 
@@ -186,7 +152,7 @@ export function EvidenceBroadsheet({
       <div className="mt-4 grid grid-cols-1 gap-8 border-t border-[var(--paper-rule)] pt-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <h3 className="font-display text-[28px] leading-[1.1] text-[var(--paper-ink)]">
-            Exact divergence at Turn {verdict.divergence_turn.turn_index} ({verdict.divergence_turn.record_id})
+            Divergence at {verdict.divergence_turn.record_id}
           </h3>
           <p className="mt-3 max-w-[62ch] text-[16px] leading-[1.65] text-[var(--paper-ink-secondary)]">
             {verdict.divergence_turn.what_agent_did}
@@ -202,7 +168,7 @@ export function EvidenceBroadsheet({
               onClick={() => onInspectRecord(verdict.divergence_turn.record_id)}
               className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[var(--subq-vermilion)] hover:underline"
             >
-              <span>Open Turn {verdict.divergence_turn.turn_index} verbatim ({verdict.divergence_turn.record_id})</span>
+              <span>Read {verdict.divergence_turn.record_id}</span>
               <ArrowUpRight className="h-4 w-4" />
             </button>
             {additionalAnchors.map((extra) => (
@@ -239,7 +205,7 @@ export function EvidenceBroadsheet({
                           : "font-mono-tabular text-[12.5px] font-semibold text-[var(--subq-emerald)]"
                       }
                     >
-                      {sup ? `SUPERSEDED BY ${entry.superseded_by}` : "ACTIVE"}
+                      {sup ? `SUPERSEDED BY ${entry.superseded_by}` : entry.effective_status}
                     </span>
                   </div>
                   <p
@@ -262,6 +228,6 @@ export function EvidenceBroadsheet({
           )}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

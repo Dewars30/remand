@@ -4,7 +4,7 @@ RUN_WITH ?=
 # web/ needs pnpm 9. On a newer pnpm: make web-install web-build PNPM="npx --yes pnpm@9"
 PNPM ?= pnpm
 
-.PHONY: sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build verify
+.PHONY: traces motion-check sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build share-images share-check verify
 
 sync:
 	uv sync
@@ -51,6 +51,14 @@ claims:
 claims-check:
 	uv run python scripts/render_claims.py --check
 
+# Export the public run-trace subset the site plays back (reads the main checkout's data/raw).
+traces:
+	uv run python scripts/export_site_traces.py
+
+# Fail on decorative or invented motion in the site (see scripts/check_truthful_motion.sh).
+motion-check:
+	bash scripts/check_truthful_motion.sh
+
 web-install:
 	cd web && $(PNPM) install --frozen-lockfile || $(PNPM) install
 
@@ -60,4 +68,15 @@ web-dev:
 web-build:
 	cd web && $(PNPM) build
 
-verify: lint test claims-check web-build
+# Re-render the share images from the real score card (needs a local Chromium).
+share-images:
+	cd web && SHARE_IMAGES_OPTIONAL=1 pnpm build
+	node scripts/render_og.mjs --serve
+	cd web && pnpm build
+
+# Each /s/<n>.html points at its own score image; the landing preview stays spoiler-free.
+share-check:
+	uv run python scripts/check_share_pages.py
+	uv run python scripts/check_clean_urls.py
+
+verify: lint test claims-check motion-check web-build share-check

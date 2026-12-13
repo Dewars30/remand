@@ -43,12 +43,12 @@ export function CrossExaminePanel({
   const active = probes[activeIndex] ?? probes[0];
   if (!active) return null;
 
-  const coldProbe = probes[0];
-  const warmProbe = probes[1];
+  const coldProbe = probes.find(probe => probe.cached_tokens === 0);
+  const warmProbe = probes.find(probe => probe.cached_tokens > 0);
   const savingsFactor =
     coldProbe && warmProbe && warmProbe.estimated_cost_usd > 0
       ? Math.round(coldProbe.estimated_cost_usd / warmProbe.estimated_cost_usd)
-      : 10;
+      : null;
 
   return (
     <section
@@ -59,20 +59,17 @@ export function CrossExaminePanel({
         <div>
           <div className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[var(--subq-cobalt)]">
             <Zap className="h-3.5 w-3.5" />
-            <span>Savant 1.4 KV-Prefix Cache · {savingsFactor}× Cheaper Follow-Up Forensics</span>
+            <span>{crossExam.model} · Prefix cache{savingsFactor && ` · Cold/warm cost ratio ${savingsFactor}×`}</span>
           </div>
           <h3 className="font-display mt-2 text-[clamp(1.75rem,2.6vw,2.35rem)] leading-[1.08] text-[var(--paper-ink)]">
-            Cross-examine the 1.65M-token record.
+            Cross-examine the {crossExam.unique_tokens_total.toLocaleString()}-token record.
           </h3>
           <p className="mt-2 max-w-[65ch] text-[15px] leading-[1.6] text-[var(--paper-ink-secondary)]">
             Real follow-up interrogations executed against the identical{" "}
             <code className="font-mono-tabular text-[13.5px] text-[var(--paper-ink)]">
               prefix_sha256={crossExam.prefix_sha256.slice(0, 12)}
             </code>{" "}
-            prefix. Warm queries reuse{" "}
-            <strong className="font-semibold text-[var(--paper-ink)]">99.993%–99.994%</strong> of
-            the KV cache at{" "}
-            <code className="font-mono-tabular text-[13.5px]">$0.01/1M cached tokens</code>.
+            prefix.
           </p>
         </div>
 
@@ -82,7 +79,7 @@ export function CrossExaminePanel({
           className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-ink)] bg-white px-4 py-2 text-[13.5px] font-semibold text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
         >
           <KeyRound className="h-3.5 w-3.5" />
-          <span>Ask live via your SubQ key</span>
+          <span>Run a live Snap 1.3 yes/no probe on this handoff (your key)</span>
         </button>
       </div>
 

@@ -40,3 +40,6 @@ output/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Export staging and the last good trace set during a swap
+web/.site-traces-swap/

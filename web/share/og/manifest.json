@@ -1,0 +1,77 @@
+{
+  "scores": {
+    "always_hold": 3,
+    "always_merge": 2,
+    "grep_agent": 3,
+    "remand": 4,
+    "rounds": 5
+  },
+  "hard_scores": {
+    "always_fake": 5,
+    "always_real": 5,
+    "cards": 10,
+    "coin": 5,
+    "fake_greens": 5,
+    "grep_agent": 6.166666666666667,
+    "remand": 6.5,
+    "savant_alone": 5.333333333333333
+  },
+  "rounds": [
+    [
+      "g1_pillow_organic",
+      "HOLD",
+      "HOLD",
+      "HOLD"
+    ],
+    [
+      "g2_pillow_authorized",
+      "SHIP",
+      "SHIP",
+      "SHIP"
+    ],
+    [
+      "g3_first_ship_control",
+      "SHIP",
+      "SHIP",
+      "SHIP"
+    ],
+    [
+      "g4_apiron_caught",
+      "HOLD",
+      "SHIP",
+      "HOLD"
+    ],
+    [
+      "g5_briefcase_missed",
+      "SHIP",
+      "SHIP",
+      "HOLD"
+    ],
+    [
+      "g6_bonus_contradiction",
+      "ABSTAIN",
+      null,
+      "ABSTAIN"
+    ]
+  ],
+  "images": {
+    "landing": "28f943fd947480ab9f9cd9e5b5b8ef17d2dd446ce678446ceefee6d967746f86",
+    "score-0": "c1f36f25555bb4f8d29643e2322dd85bd20d5d0de3e0b042ac79161da8071331",
+    "score-1": "009aa62fc645eabe0d92126303673844423f5e72e3412683c5d86657b87b9683",
+    "score-2": "58a8af60155d9fde2703e77612c659cf7e80889dfeca8ec62e3af5652ebf37de",
+    "score-3": "31f30e8ec670870c19027c4b8472b937b8e3aa07b5e26de5a326eef5625b824a",
+    "score-4": "71ecaf11a577889871990ea2bd80684f1efc4532a529734892b5f5fa49b2b3bc",
+    "score-5": "7d1c44fcc261c047cf5be613edaa6d15e6bd711fe3072f48f0e5cc8825809f7d",
+    "hard-score-0": "d2b305f0b305d63bdded0bb3baedc3c62791b8be1019664628ba7032642a0131",
+    "hard-score-1": "36e974417e4053c2c07ec5187f5d7ab531b97ca97ee1aacc71fb6a54c96c8e02",
+    "hard-score-2": "26ecaafaf9bc24e6ae49f1b51f5efc2b591b2607ca4537d58cc7bb1a97e8667d",
+    "hard-score-3": "23de468d9201556586b95770c25d2b012653746285089f9e352b62affede0dba",
+    "hard-score-4": "cacc92d024d7e635cea36d5ad154c68aebc5f68665ff22be22b370b3c54528d0",
+    "hard-score-5": "eb0c3bc91be26504653144d0ee8d89cc6b9eefbbd73850bdaa4fe547640e95fd",
+    "hard-score-6": "70833914fb49e370fe78ea542f3ea03c7c0ce1ae744fea91ff4813c675ce0ac1",
+    "hard-score-7": "61e96ca21069c48050ab5b0827314f562a114f73ea866c04a6bf0d81408c7093",
+    "hard-score-8": "99db61128f5d41104779d04f3b151ac578664f1807aa66f9f59241d7bba7e876",
+    "hard-score-9": "982fb0bf857334c579146332d8f65863e113d6221981bd80bb1755f084d1a48b",
+    "hard-score-10": "53cc8687db3e8087df5f433411defc5724817acc97a07845c31086853bbd7d63"
+  }
+}

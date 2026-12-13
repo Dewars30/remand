@@ -134,7 +134,6 @@ class RemandSoundEngine {
     });
   }
 
-  /** Gentle mechanical typing riffle as the scanline sweeps across 1.65M tokens */
   public playPixelFracture(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
@@ -154,8 +153,8 @@ class RemandSoundEngine {
     });
   }
 
-  /** Soft double-tap wooden confirmation when SubQ SSA settles onto anchors */
-  public playSsaLock(isShip: boolean): void {
+  /** Soft double-tap wooden confirmation when the evidence anchors appear */
+  public playAnchorLock(isShip: boolean): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -176,7 +175,7 @@ class RemandSoundEngine {
     });
   }
 
-  /** Soft muted double-bump when toggling BM25 RAG lexical echo trap */
+  /** Soft muted double-bump when toggling the retrieval overlay */
   public playRagEcho(): void {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
