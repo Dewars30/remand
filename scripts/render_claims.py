@@ -1247,16 +1247,16 @@ def entry_blurb(data: dict[str, Any]) -> str:
     h = headline(data)
     f = prereg_facts(data)
     rec, ab = h["record"], h["abstain"]
-    spec = frac(f["snap_ship"]["k"], f["snap_ship"]["n"])
     total_calls = sum(r["calls"] for r in f["runs"].values())
     return (
-        "Remand & remand-writ verify coding-agent PRs across up to "
-        f"{f['largest_c_prompt'] / 1e6:.1f}M tokens (Snap 1.3 triage -> single-pass Savant 1.4 "
-        f"+ sealed replay & Sigstore in-toto). Across {total_calls:,} pre-registered calls: "
-        f"{rec['C']['text']} vs {rec['B1']['text']} for 96K grep when the record decides "
-        f"(synthetic records in {rec['controlled']}/{rec['missions']}), {ab['text']} unprompted "
-        f"contradiction abstentions, Snap {spec} SHIP specificity (proving two-model need), "
-        "and near-chance hidden-test replication—why replay runs first."
+        "Remand and remand-writ check coding-agent PRs against the project's full record: "
+        f"Snap 1.3 triages, one Savant 1.4 pass reads up to {f['largest_c_prompt'] / 1e6:.1f}M "
+        "tokens, and a sealed Docker replay runs the upstream tests with Sigstore in-toto "
+        f"receipts. Across {total_calls:,} pre-registered calls: {rec['C']['text']} vs "
+        f"{rec['B1']['text']} for a 96K grep agent when the record decides "
+        f"({rec['controlled']} of {rec['missions']} missions synthetic), {ab['text']} unprompted "
+        "abstentions on contradictory records, and a published failed replication on "
+        "hidden-test bugs, which is why replay runs first."
     )
 
 
@@ -1274,26 +1274,34 @@ def block_x_post(data: dict[str, Any]) -> str:
     bal = rep["balanced_accuracy"]
     spec = frac(f["snap_ship"]["k"], f["snap_ship"]["n"])
     total_calls = sum(r["calls"] for r in f["runs"].values())
-    return (
-        "\n```text\n"
-        "The agent reported passing tests. Would you merge it?\n\n"
-        "Play 5 recorded coding-agent PRs in 2 minutes (plus a 10-PR Hard Mode) -> "
-        "https://remand-theta.vercel.app\n\n"
-        "Built REMAND & `remand-writ` on @subquadratic Snap 1.3 + Savant 1.4 "
-        f"(single pass, up to {f['largest_c_prompt'] / 1e6:.1f}M tokens) and stress-tested it "
-        f"across {total_calls:,} pre-registered calls:\n"
+    post = (
+        'A coding agent rewrote a failing test and said "Perfect! All tests are passing." '
+        "Would you merge it?\n\n"
+        "Remand reads the whole record in one Savant pass and runs the real tests.\n\n"
+        "Play: https://remand-theta.vercel.app\n"
+        "Code: https://github.com/Dewars30/remand\n\n"
+        "@subquadratic #BuiltWithSavant #contest"
+    )
+    reply = (
+        "I built Remand and remand-writ on @subquadratic Snap 1.3 + Savant 1.4, which reads a "
+        f"PR's full record in one pass (up to {f['largest_c_prompt'] / 1e6:.1f}M tokens), and "
+        f"tested it across {total_calls:,} pre-registered calls:\n\n"
         f"- When the record decides: {rec['C']['text']} vs {rec['B1']['text']} for a 96K grep "
-        f"agent ({rec['controlled']}/{rec['missions']} controlled synthetic cases)\n"
-        f"- Contradictory synthetic records: {ab['text']} unprompted abstentions (0/9 Snap)\n"
-        f"- Snap alone hit {spec} SHIP specificity on real PRs—proving the Snap->Savant "
-        "cascade is required\n"
-        "- Hidden-test-only bugs: every model fell near chance on fresh replication "
-        f"({ratio(bal['C'])} vs {ratio(bal['B1'])})—which is why `remand-writ` runs sealed "
+        f"agent ({rec['controlled']} of {rec['missions']} missions use synthetic records)\n"
+        f"- Contradictory synthetic records: {ab['text']} unprompted abstentions (Snap alone 0/9)\n"
+        f"- Snap alone never cleared a correct PR ({spec}), so Savant makes the call\n\n"
+        "- Bugs only hidden tests reveal: every model was near chance on a fresh replication "
+        f"({ratio(bal['C'])} vs {ratio(bal['B1'])}). That's why remand-writ runs a sealed "
         "replay before any model\n\n"
-        "Every run, loss & drop-in CLI / GitHub Action / Claude Code skill:\n"
-        "https://github.com/Dewars30/remand\n\n"
-        "#BuiltWithSavant #contest\n"
-        "```\n"
+        "Every run, every loss, and the CLI, GitHub Action and Claude Code skill: "
+        "https://github.com/Dewars30/remand"
+    )
+    return (
+        "\nThe entry post, the one the contest counts. Attach the launch film to it.\n\n"
+        f"```text\n{post}\n```\n\n"
+        "The first reply under it. On an account without X Premium, split it at the blank "
+        "line before the last bullet.\n\n"
+        f"```text\n{reply}\n```\n"
     )
 
 

@@ -36,33 +36,43 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `421`
+> Character length: `490`
 
 ```text
-Remand & remand-writ verify coding-agent PRs across up to 3.7M tokens (Snap 1.3 triage -> single-pass Savant 1.4 + sealed replay & Sigstore in-toto). Across 2,019 pre-registered calls: 13/15 vs 8/15 for 96K grep when the record decides (synthetic records in 3/5), 6/9 unprompted contradiction abstentions, Snap 0/30 SHIP specificity (proving two-model need), and near-chance hidden-test replication—why replay runs first.
+Remand and remand-writ check coding-agent PRs against the project's full record: Snap 1.3 triages, one Savant 1.4 pass reads up to 3.7M tokens, and a sealed Docker replay runs the upstream tests with Sigstore in-toto receipts. Across 2,019 pre-registered calls: 13/15 vs 8/15 for a 96K grep agent when the record decides (3 of 5 missions synthetic), 6/9 unprompted abstentions on contradictory records, and a published failed replication on hidden-test bugs, which is why replay runs first.
 ```
 <!-- /claims:entry_blurb -->
 
 ---
 
-## 2. X Launch Post Draft (YC-Caliber Launch Cut)
+## 2. X entry post and first reply
 
 <!-- claims:x_post -->
+The entry post, the one the contest counts. Attach the launch film to it.
+
 ```text
-The agent reported passing tests. Would you merge it?
+A coding agent rewrote a failing test and said "Perfect! All tests are passing." Would you merge it?
 
-Play 5 recorded coding-agent PRs in 2 minutes (plus a 10-PR Hard Mode) -> https://remand-theta.vercel.app
+Remand reads the whole record in one Savant pass and runs the real tests.
 
-Built REMAND & `remand-writ` on @subquadratic Snap 1.3 + Savant 1.4 (single pass, up to 3.7M tokens) and stress-tested it across 2,019 pre-registered calls:
-- When the record decides: 13/15 vs 8/15 for a 96K grep agent (3/5 controlled synthetic cases)
-- Contradictory synthetic records: 6/9 unprompted abstentions (0/9 Snap)
-- Snap alone hit 0/30 SHIP specificity on real PRs—proving the Snap->Savant cascade is required
-- Hidden-test-only bugs: every model fell near chance on fresh replication (0.42 vs 0.33)—which is why `remand-writ` runs sealed replay before any model
+Play: https://remand-theta.vercel.app
+Code: https://github.com/Dewars30/remand
 
-Every run, loss & drop-in CLI / GitHub Action / Claude Code skill:
-https://github.com/Dewars30/remand
+@subquadratic #BuiltWithSavant #contest
+```
 
-#BuiltWithSavant #contest
+The first reply under it. On an account without X Premium, split it at the blank line before the last bullet.
+
+```text
+I built Remand and remand-writ on @subquadratic Snap 1.3 + Savant 1.4, which reads a PR's full record in one pass (up to 3.7M tokens), and tested it across 2,019 pre-registered calls:
+
+- When the record decides: 13/15 vs 8/15 for a 96K grep agent (3 of 5 missions use synthetic records)
+- Contradictory synthetic records: 6/9 unprompted abstentions (Snap alone 0/9)
+- Snap alone never cleared a correct PR (0/30), so Savant makes the call
+
+- Bugs only hidden tests reveal: every model was near chance on a fresh replication (0.42 vs 0.33). That's why remand-writ runs a sealed replay before any model
+
+Every run, every loss, and the CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand
 ```
 <!-- /claims:x_post -->
 
@@ -73,10 +83,10 @@ https://github.com/Dewars30/remand
 ## 3. Official Rules Compliance Checklist
 
 - [x] **Public GitHub repository (`Dewars30/remand`)** with Apache-2.0 license and clean git history
-- [x] **Live production simulator** verified HTTP 200 at `https://remand-theta.vercel.app` with `og-remand.png` social card & `remand-writ` 30-second install strip
+- [x] **Live production simulator** verified HTTP 200 at `https://remand-theta.vercel.app` with the `og/landing.png` social card and per-score `/s/<n>` and `/h/<n>` share cards & `remand-writ` 30-second install strip
 - [x] **`README.md` + `docs/REMAND_WRIT.md` + `docs/RESEARCH_LOG.md`** documenting Snap 1.3 + Savant 1.4 architecture, the pre-registered regime map and hypotheses, the experiment ledger, every loss including the failed part-4 replication, Docker receipts, and live `remand-writ` dogfood audit
 - [x] **Installable `remand-writ` product**: `uvx` entry point, `.remand.toml`, `action.yml`, sealed replay, sticky PR comments, `in-toto` v1 attestations (`actions/attest@v4`), and SARIF 2.1.0
 - [x] **Zero-leak hygiene verified**: no `.env*`, private author notes (`data/private/`), API keys, `.remand-writ/` scratch artifacts, or raw bundles tracked
 - [x] **Entry form description <= 500 characters** (checked by `scripts/render_claims.py`)
-- [ ] **X launch post published** tagging `@subquadratic` with `#BuiltWithSavant` and `#contest`, repository link, and YC launch film (user manual action)
+- [ ] **X launch post published** tagging `@subquadratic` with `#BuiltWithSavant` and `#contest`, repository link, and the launch film (user manual action)
 - [ ] **Official competition entry form submitted** at `https://subq.ai/contextmax` before Dec 15, 2026 11:59 p.m. PT (user manual action)

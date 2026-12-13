@@ -37,8 +37,8 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 
 ### Four empirical findings that shaped the architecture
 
-1. **Full-record reading beats iterative search when authority is dispersed (`13/15` vs `8/15`),** including `3/3` vs `0/3` on two-hop vocabulary-gap chains where grep has no shared identifier to search for.
-2. **Snap alone cannot clear a real PR (`0/30` SHIP specificity across E6 and E9):** on organic repos without planted authorization memos, Snap defaulted to HOLD on every true SHIP. The two-model Snap → Savant cascade is not optional — Snap triages, Savant makes a valid `SHIP` possible.
+1. **Full-record reading beats iterative search when authority is dispersed (`13/15` vs `8/15`),** including `3/3` vs `0/3` on one synthetic two-hop mission where grep has no shared identifier to search for.
+2. **Snap alone cannot clear a real PR (`0/30` SHIP specificity across E6 and E9):** on organic repos without planted authorization memos, Snap defaulted to HOLD on every true SHIP. So Snap is a triage and escalation signal, not a verdict: Savant's pass is what makes a correct `SHIP` possible. (This shows Snap alone is not enough; it does not show the cascade beats Savant alone, which scored 0.53 to Remand's 0.42 in part 4.)
 3. **Unprompted contradiction abstention is real (`6/9` vs `0/9` Snap):** Savant abstained on contradictory synthetic records without being told they conflict (though inconsistently across twins, failing strict per-twin threshold H8b).
 4. **No static LLM pass replaces deterministic execution on hidden-test bugs:** when a fresh replication tested 12 new organic PRs where only hidden upstream tests reveal the bug, every model fell near or below chance (`0.42–0.53`). That negative result is why `remand-writ` runs sealed replay **before** any model and overrides `SHIP -> HOLD` on any non-zero replay exit.
 
