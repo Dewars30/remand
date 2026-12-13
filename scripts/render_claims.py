@@ -4,7 +4,7 @@ Sources: data/public/eval_results.json, data/public/missions/*/{manifest,handoff
 replay_receipt,cross_exam}.json, and the official pre-registered analysis in
 data/public/analysis/prereg/ (Lane B's tables.json per run, part4.json and the eval_results
 snapshot they were computed from). Targets: README.md, docs/SUBMISSION.md,
-docs/RESULTS_BY_CELL.md and web/src/claims.generated.json.
+docs/RESULTS_BY_CELL.md, docs/REMAND_WRIT.md and web/src/claims.generated.json.
 
 A block is the text between `<!-- claims:NAME -->` and `<!-- /claims:NAME -->`. The script
 rewrites only those spans, so prose around them stays hand-written while numbers stay generated.
@@ -801,6 +801,46 @@ def block_tested(data: dict[str, Any]) -> str:
     return "\n" + "\n".join(lines) + "\n"
 
 
+def parse_action_io(text: str) -> dict[str, list[dict[str, str]]]:
+    """Inputs and outputs from action.yml's top-level `inputs:` and `outputs:` maps (no YAML dep)."""
+    out: dict[str, list[dict[str, str]]] = {"inputs": [], "outputs": []}
+    section = ""
+    item: dict[str, str] | None = None
+    for line in text.splitlines():
+        top = re.match(r"^([a-z]+):\s*$", line)
+        if top:
+            section = top.group(1)
+            item = None
+            continue
+        if section not in out:
+            continue
+        key = re.match(r"^  ([a-z0-9-]+):\s*$", line)
+        if key:
+            item = {"name": key.group(1)}
+            out[section].append(item)
+            continue
+        field = re.match(r"^    (description|default|required):\s*(.*)$", line)
+        if field and item is not None:
+            item[field.group(1)] = field.group(2).strip().strip('"')
+    return out
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
+def block_action_io(data: dict[str, Any]) -> str:
+    io = parse_action_io((ROOT / "action.yml").read_text(encoding="utf-8"))
+    rows = ["| Input | Default | Description |", "|---|---|---|"]
+    for i in io["inputs"]:
+        default = i.get("default", "")
+        shown = f"`{_cell(default)}`" if default else "(empty)"
+        rows.append(f"| `{i['name']}` | {shown} | {_cell(i.get('description', ''))} |")
+    rows += ["", "| Output | Description |", "|---|---|"]
+    rows += [f"| `{o['name']}` | {_cell(o.get('description', ''))} |" for o in io["outputs"]]
+    return "\n" + "\n".join(rows) + "\n"
+
+
 def block_hypotheses(data: dict[str, Any]) -> str:
     rows = ["| Hypothesis | Prediction | Observed | Outcome |", "|---|---|---|---|"]
     rows += [f"| {h} | {p} | {o} | {res} |" for h, p, o, res in hypothesis_rows(data)]
@@ -1163,11 +1203,18 @@ BLOCKS = {
     "arm_c_tokens": block_arm_c_tokens,
     "cache": inline_cache,
     "m02_delta": inline_m02_delta,
+    "action_io": block_action_io,
     "entry_blurb": block_entry_blurb,
     "x_post": block_x_post,
 }
 RESULTS_BY_CELL = ROOT / "docs" / "RESULTS_BY_CELL.md"
-TEXT_TARGETS = (ROOT / "README.md", ROOT / "docs" / "SUBMISSION.md", RESULTS_BY_CELL)
+REMAND_WRIT_DOC = ROOT / "docs" / "REMAND_WRIT.md"
+TEXT_TARGETS = (
+    ROOT / "README.md",
+    ROOT / "docs" / "SUBMISSION.md",
+    RESULTS_BY_CELL,
+    REMAND_WRIT_DOC,
+)
 REPO_LINK = re.compile(r"\]\((?!https?:|#|\.\./|mailto:)([^)\s]+)\)")
 
 
