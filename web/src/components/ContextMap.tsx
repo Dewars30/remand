@@ -59,11 +59,23 @@ export function recordAt(bundle: BundleMap, token: number): number {
   return lo;
 }
 
+// Every record whose token range touches [t0, t1): a cell can hold several small records.
+export function recordsInCell(bundle: BundleMap, t0: number, t1: number): number[] {
+  const { start_token: starts, tokens } = bundle.records;
+  const out: number[] = [];
+  for (let i = recordAt(bundle, t0); i < starts.length && starts[i] < t1; i++) {
+    if (starts[i] + tokens[i] > t0 || starts[i] >= t0) out.push(i);
+  }
+  return out;
+}
+
 export function ContextMap({ bundle, bundleFile, run, title, caption, lit, partial, markers, cited, onOpenRecord }: Props) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
+  // Records sharing the clicked cell, offered as a list instead of guessing one of them.
+  const [choices, setChoices] = useState<number[] | null>(null);
   const { records } = bundle;
   const total = useMemo(
     () => records.start_token[records.start_token.length - 1] + records.tokens[records.tokens.length - 1],
@@ -165,16 +177,24 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
     if (hover !== null) mark(hover, "rgba(255,255,255,0.7)", 1);
   }, [layers, lit, partial, markers, cited, hover, cols, tpc, records, index]);
 
+  const preferred = useMemo(
+    () => new Set([...(markers ?? []), ...cited.map(c => index.get(c.recordId)).filter((i): i is number => i !== undefined)]),
+    [markers, cited, index],
+  );
   const pick = useCallback(
-    (e: React.MouseEvent<HTMLCanvasElement>) => {
+    (e: React.MouseEvent<HTMLCanvasElement>): { best: number; all: number[] } | null => {
       const rect = e.currentTarget.getBoundingClientRect();
       const col = Math.floor((e.clientX - rect.left) / CELL);
       const row = Math.floor((e.clientY - rect.top) / CELL);
       if (col < 0 || col >= cols || row < 0 || row >= ROWS) return null;
-      const token = (row * cols + col + 0.5) * tpc;
-      return token < total ? recordAt(bundle, token) : null;
+      const t0 = (row * cols + col) * tpc;
+      if (t0 >= total) return null;
+      const all = recordsInCell(bundle, t0, t0 + tpc);
+      if (!all.length) return null;
+      // A marked or cited record under the pointer wins over a neighbour that merely shares the cell.
+      return { best: all.find(i => preferred.has(i)) ?? all[0], all };
     },
-    [bundle, cols, tpc, total],
+    [bundle, cols, tpc, total, preferred],
   );
 
   const h = hover;
@@ -191,14 +211,41 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
           role="img"
           aria-label={`${title}. ${caption}`}
           className="block cursor-crosshair"
-          onMouseMove={e => setHover(pick(e))}
+          onMouseMove={e => setHover(pick(e)?.best ?? null)}
           onMouseLeave={() => setHover(null)}
           onClick={e => {
-            const i = pick(e);
-            if (i !== null) onOpenRecord(i);
+            const hit = pick(e);
+            if (!hit) return setChoices(null);
+            if (hit.all.length > 1) setChoices(hit.all);
+            else {
+              setChoices(null);
+              onOpenRecord(hit.best);
+            }
           }}
         />
       </div>
+      {choices && (
+        <div role="group" aria-label="Records sharing this cell" className="mt-2 rounded-[2px] border border-[var(--stage-rule-strong)] p-2">
+          <p className="text-[13px] text-[var(--stage-ink-secondary)]">{choices.length} records share the cell you clicked. Pick one:</p>
+          <ul className="mt-1 max-h-[160px] space-y-0.5 overflow-auto font-mono-tabular text-[13px]">
+            {choices.slice(0, 12).map(i => (
+              <li key={records.record_id[i]}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChoices(null);
+                    onOpenRecord(i);
+                  }}
+                  className="cursor-pointer text-left text-[var(--stage-ink-secondary)] hover:text-[var(--stage-ink)] focus-visible:text-[var(--stage-ink)]"
+                >
+                  {records.record_id[i]} · {LAYER_SHORT[records.layer[i]]} · {records.source_path[i]}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {choices.length > 12 && <p className="mt-1 text-[13px] text-[var(--stage-ink-muted)]">and {choices.length - 12} more: use the record finder below.</p>}
+        </div>
+      )}
       <div className="mt-1.5 min-h-[20px] font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
         {h !== null ? (
           <Src src={{ file: bundleFile, json: `records[*][${h}]`, run, origin: bundle.source.file }}>
