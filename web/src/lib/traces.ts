@@ -323,10 +323,14 @@ export function buildTimeline(loaded: LoadedCase): TimelineModel {
       model.b1DoneMs = end;
     } else {
       for (const { l, i } of lines) {
-        const s = iso(l.ts) - t0;
+        const isSnap = l.kind === "snap";
+        // Ledger timestamps are whole seconds, so a dependent Savant request can land before
+        // Snap's measured latency has elapsed. Savant needs Snap's answer, so it is drawn
+        // as sent no earlier than Snap's return (duration unchanged).
+        const stamped = iso(l.ts) - t0;
+        const s = !isSnap && model.snapDoneMs !== undefined ? Math.max(stamped, model.snapDoneMs) : stamped;
         const e = s + l.latency_ms;
         end = Math.max(end, e);
-        const isSnap = l.kind === "snap";
         events.push({
           id: `${arm}-${l.kind}`,
           arm,

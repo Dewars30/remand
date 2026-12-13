@@ -157,6 +157,7 @@ export function RunTimeline({ model, playback, runId, live, replay, noReplayNote
         <PlaybackLabel model={model} playback={playback} runId={runId} live={live} />
         <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
           {arms.length > 1 ? "Each arm on its own recorded clock, aligned at its first call" : "One recorded clock"}
+          {!live && " · ledger start times are whole seconds; latencies are measured. A dependent request is drawn no earlier than the call it waited for"}
         </p>
       </div>
       <div className="mt-3">
