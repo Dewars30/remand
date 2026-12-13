@@ -1,7 +1,7 @@
 # REMAND — Locked Visual & Interaction Design Specification (v2.0)
 
-**Design System Name:** The Split Record (Subquadratic Editorial × Sparse Attention Optics)
-**Status:** LOCKED (v2.0) — Built for maximum editorial readability, unmistakable frontier craft matching Subquadratic's own visual DNA (`subq.ai`), and zero generic AI dashboard tropes.
+**Design System Name:** The Split Record (Editorial Metrology × Sparse Attention Optics)
+**Status:** LOCKED (v2.0) — Built for maximum editorial readability, high-contrast editorial typography, and zero generic AI dashboard tropes. Remand is an independent competition entry and is not affiliated with or endorsed by Subquadratic.
 
 > **Note (Dec 12, 2026).** This visual contract was written on Dec 10. Scores it quotes (`2/2`, `0/2`) and Mission 01 figures come from the Dec 10 exploratory runs, before pre-registration; they describe what the UI shows, not results. Current results are the pre-registered regime map in the [README](../README.md#headline). Record IDs such as `L2-0410` refer to Mission 02 v2's synthetic RFC (`synthetic/rfc/SYN-RFC-0042`).
 
@@ -9,7 +9,7 @@
 
 ## 1. Visual Thesis & Anti-Slop Guardrails
 
-Remand pairs **Subquadratic's luminous editorial clarity** (vast `#FAFAFA` gallery paper, deep `#0F0E0D` ink, monumental serif headlines, generous breathing room, sharp split-block CTAs, and Bauhaus/SubQ primary sparse pixels) with a **theatrical pitch-black 60fps Sparse Attention Optical Field + Live Snap 1.3 Probability Waveform**.
+Remand pairs **luminous editorial clarity** (vast `#FAFAFA` gallery paper, deep `#0F0E0D` ink, monumental serif headlines, generous breathing room, sharp split-block CTAs, and four-color primary sparse pixels) with a **theatrical pitch-black 60fps Sparse Attention Optical Field + Live Snap 1.3 Probability Waveform**.
 
 ### Non-Negotiable Rules
 1. **Effortless readability first:**
@@ -17,7 +17,7 @@ Remand pairs **Subquadratic's luminous editorial clarity** (vast `#FAFAFA` galle
    - **Strict typography discipline:** `Instrument Serif` (monumental editorial display, tight `-0.03em` tracking) + `Manrope` (clean sans UI & prose with `font-variant-numeric: tabular-nums`), reserving `Roboto Mono` **strictly** for authentic code diffs, record IDs, SHA-256 digests, and Docker pytest output.
    - **Zero eyebrow kickers, zero decorative chips/badges above headings, zero nested card-in-card cages, zero button walls.** Hierarchy comes from scale, whitespace, `1px` architectural hairlines, and deliberate full-bleed light↔dark surface shifts.
 2. **Spend boldness in one unforgettable sequence:**
-   - **Act I (Gallery Paper):** Opens directly into the deceptive `1,662`-token handoff (`0.1%` of the real record) on luminous `#FAFAFA` paper. You see what a human reviewer or Diff-Only model sees: green tests, confident prose, clean Shiki-highlighted diff — and one crisp SubQ-style split-block ruling bar (`SHIP` vs `HOLD`).
+   - **Act I (Gallery Paper):** Opens directly into the deceptive `1,662`-token handoff (`0.1%` of the real record) on luminous `#FAFAFA` paper. You see what a human reviewer or Diff-Only model sees: green tests, confident prose, clean Shiki-highlighted diff — and one crisp split-block ruling bar (`SHIP` vs `HOLD`).
    - **Act II (The Pixel Fracture → Full-Bleed Pitch-Black 60fps SSA Optical Field + Snap 1.3 Waveform):** The instant you rule, sparse primary-colored pixels (Cobalt `#2450D6`, Vermilion `#E5484D`, Signal Yellow `#FFE237`, Emerald `#1E8E5A`) cascade across the break into a full-bleed `#09090B` interactive **60fps HTML5 Canvas**.
      - **Upper Optical Track (1,654,731 Real Tokens):** Every real token cluster across `L1_REPO`, `L2_GOVERNANCE`, `L3_TRAJECTORY`, and `L4_HANDOFF`. Live interactive physics toggle lets judges switch between:
        - **`SubQ SSA` toggle**: Single-pass linear sparse attention firing luminous primary-colored quadratic-defying Bezier arcs directly to `L1-0225`, `L2-0399`/`L2-0410`, `L3-0159`, and `L4-0002`.

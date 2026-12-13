@@ -87,6 +87,9 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         Each case is a change an AI agent made, with the tests it ran passing. You decide: merge it, or hold it for a
         person to check. Then see what happened when the project's own checks were run, and what two AI reviewers said.
       </p>
+      <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.55] font-medium text-[var(--paper-ink)]">
+        Remand reads the whole 1.65M-token record in one Savant 1.4 pass, then runs the real tests.
+      </p>
       <button
         type="button"
         onClick={onStart}
