@@ -157,6 +157,13 @@ function Score({ answers, onReplay }: { answers: Record<string, Ruling>; onRepla
         </div>
       </section>
       <section className="mx-auto max-w-[760px] px-5 py-8 sm:px-8">
+        <a
+          href="#/hard"
+          className="mb-6 block border border-[var(--paper-ink)] bg-white p-4 text-[17px] font-semibold leading-[1.4] text-[var(--paper-ink)]"
+        >
+          Hard mode: {GAME.hard_mode_cards} real PRs where every model was near a coin flip
+          <span className="mt-1 block text-[14px] font-normal text-[var(--paper-ink-secondary)]">Can you beat a coin? Free, about three minutes.</span>
+        </a>
         <NextSteps onCheck={() => setCheck(true)} />
         {check && (
           <div ref={checkRef} className="mt-10">

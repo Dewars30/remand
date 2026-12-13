@@ -100,6 +100,7 @@ export const GAME = game as {
   repeat: number;
   rounds: RoundSummary[];
   scores: { rounds: number; remand: number; grep_agent: number; always_hold: number; always_merge: number };
+  hard_mode_cards: number;
 };
 
 export const COPY: Record<string, CaseCopy> = Object.fromEntries(

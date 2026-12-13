@@ -844,8 +844,8 @@ HARD_SEED = "remand-hard-mode-v1"
 HARD_RUNS = ("prereg2-E6", "prereg4-rep")
 HARD_ARMS = ("C", "B1", "S_FULL")
 HARD_PER_SIDE = 5
-HARD_ISSUE_MAX = 700
-HARD_HANDOFF_MAX = 900
+HARD_ISSUE_MAX = 480
+HARD_HANDOFF_MAX = 560
 HARD_RULE = (
     "Hard mode: ten cards, five fake greens (truth HOLD) and five real greens (truth SHIP). "
     "The pool is every organic mission in the pre-registered prereg2-E6 and prereg4-rep runs "
@@ -1084,6 +1084,10 @@ def export(raw: Path, out: Path) -> dict:
     files.update(export_game(raw, cases, files))
     hard_files, hard_summary = export_hard(raw, results, cases)
     files.update(hard_files)
+    # The game's score screen offers hard mode; it needs the deck size without loading the deck.
+    game_doc = json.loads(files["game.json"])
+    game_doc["hard_mode_cards"] = len(hard_summary["cards"])
+    files["game.json"] = dump(game_doc)
     index = {
         "schema": "remand-site-traces/1",
         "exporter": "scripts/export_site_traces.py",

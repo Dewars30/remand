@@ -38,6 +38,19 @@
   --subq-emerald: #168a57;
   --subq-emerald-soft: rgba(22, 138, 87, 0.11);
 
+/* Fixed colour meaning, used everywhere: cobalt = Remand, ink grey = the search agent,
+   vermilion = fake green / Hold, emerald = real green / Merge, yellow = the record being
+   cited. The -stage variants are the same meanings, lightened to read on the dark stage. */
+--arm-remand: var(--subq-cobalt);
+--arm-remand-stage: #7b9bff;
+--arm-search: #6b6b73;
+--arm-search-stage: #b4b4be;
+--verdict-fake: var(--subq-vermilion);
+--verdict-fake-stage: #ff6b63;
+--verdict-real: var(--subq-emerald);
+--verdict-real-stage: #3ccf8e;
+--cite: var(--subq-yellow);
+
   /* Typography */
   --font-display: "Instrument Serif", Georgia, serif;
   --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
