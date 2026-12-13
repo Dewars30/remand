@@ -441,7 +441,7 @@ async function main() {
       page,
       "#3ccf8e",
       "BEAT 05 · SAME WEIGHTS, FULL RECORD",
-      "Mission 03 (1.66M tok, zero shared keywords): Savant full-record SHIP vs 96K search HOLD",
+      "Mission 03 (1.66M tok, no identifiers shared with the diff): Savant full-record SHIP vs 96K search HOLD",
       "Savant alone 3/3 · Remand 2/3 · 96K search 0/3",
     );
     await smoothClick(page, 'button:has-text("60x")', 100);
