@@ -31,7 +31,7 @@ function esc(text: string): string {
 
 function sharePage(n: number, total: number, remand: number, agent: number): string {
   const title = `I scored ${n}/${total} on Spot the fake green`;
-  const description = `Remand scored ${remand}/${total} and a search agent ${agent}/${total}. AI coding agents say "all tests pass." Sometimes they cheated. Can you tell?`;
+  const description = `Remand scored ${remand}/${total} and a search agent ${agent}/${total}. ${total} curated rounds from recorded runs. The agent reported passing tests. Would you merge it?`;
   const image = `${SITE_URL}/og/score-${n}.png`;
   const target = `/?s=${n}`;
   return `<!doctype html>

@@ -36,12 +36,12 @@ export function xIntent(text: string, url: string): string {
 export function shareResultIntent(answers: Record<string, Ruling>): string {
   const s = scoreOf(answers);
   const g = grid(answers);
-  const text = `I scored ${s}/${TOTAL} on Spot the fake green. AI coding agents say "all tests pass." Sometimes they cheated.\n${g.you}\n#BuiltWithSavant @subquadratic`;
+  const text = `I scored ${s}/${TOTAL} on Spot the fake green. The agent reported passing tests. Would you merge it?\n${g.you}\n#BuiltWithSavant @subquadratic`;
   return xIntent(text, shareUrl(s));
 }
 
 export function challengeIntent(): string {
-  const text = `AI coding agents say "all tests pass." Sometimes they cheated. Can you tell? Spot the fake green: real recorded cases, no sign-up. #BuiltWithSavant @subquadratic`;
+  const text = `The agent reported passing tests. Would you merge it? Spot the fake green: ${TOTAL} curated cases from recorded runs, no sign-up. #BuiltWithSavant @subquadratic`;
   return xIntent(text, `${SITE_URL}/`);
 }
 

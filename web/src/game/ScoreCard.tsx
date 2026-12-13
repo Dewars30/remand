@@ -51,8 +51,8 @@ export function ScoreCard({ you, answers, variant = "page" }: Props) {
       {og ? (
         <div>
           <p className="text-[28px] leading-[1.35] text-[var(--stage-ink-secondary)]">
-            AI coding agents say “all tests pass.” Sometimes they cheated. Real recorded cases, including one Remand got
-            wrong. Can you tell?
+            The agent reported passing tests. {TOTAL} curated rounds from recorded runs, including one Remand got wrong.
+            Would you merge it?
           </p>
           <p className="mt-4 font-mono-tabular text-[22px] text-[var(--stage-ink-muted)]">remand-theta.vercel.app</p>
         </div>

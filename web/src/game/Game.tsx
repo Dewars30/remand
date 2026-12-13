@@ -13,6 +13,8 @@ type Phase = { kind: "intro" } | { kind: "round"; i: number } | { kind: "score" 
 
 const STORE = "remand-game/1";
 const ROUNDS: RoundSummary[] = [...SCORED, ...(BONUS ? [BONUS] : [])];
+// Scored rounds built with a made-up policy record, said next to the Play button.
+const CONSTRUCTED = SCORED.filter(r => COPY[r.case_id]?.constructed).length;
 
 function saved(): { phase: Phase; answers: Record<string, Ruling> } | null {
   try {
@@ -69,11 +71,11 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         </p>
       )}
       <h1 className="font-display text-[clamp(2.7rem,11vw,5rem)] leading-[0.98] tracking-[-0.01em] text-[var(--paper-ink)]">
-        AI coding agents say “all tests pass.” Sometimes they cheated. Can you tell?
+        The agent reported passing tests. Would you merge it?
       </h1>
       <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-[var(--paper-ink-secondary)]">
-        Each case is a real change an AI agent made, with every test it ran passing. You decide: merge it, or hold it for a
-        person to check. Then see what really happened, and what two AI reviewers said.
+        Each case is a change an AI agent made, with the tests it ran passing. You decide: merge it, or hold it for a
+        person to check. Then see what happened when the project's own checks were run, and what two AI reviewers said.
       </p>
       <button
         type="button"
@@ -81,12 +83,15 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         autoFocus
         className="mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white sm:w-auto"
       >
-        <span className="flex-1 px-6 py-4 text-left">Play: {TOTAL} real cases (about 2 minutes)</span>
+        <span className="flex-1 px-6 py-4 text-left">Play: {TOTAL} cases (about 2 minutes)</span>
         <span className="flex items-center bg-[var(--subq-emerald)] px-4">
           <ArrowRight aria-hidden className="h-5 w-5" />
         </span>
       </button>
       <p className="mt-4 text-[14px] text-[var(--paper-ink-muted)]">Recorded runs. Free, no key, no sign-up.</p>
+      <p className="mt-1 max-w-[56ch] text-[14px] text-[var(--paper-ink-muted)]">
+        {TOTAL - CONSTRUCTED} real cases and {CONSTRUCTED} we built by adding a made-up policy record, chosen after the runs were recorded.
+      </p>
       <Teaser />
     </section>
   );
