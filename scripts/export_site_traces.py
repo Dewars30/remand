@@ -477,6 +477,16 @@ def rep_is(rows: dict, rep: int) -> bool:
     return any(r["repeat"] == rep for r in rows.values())
 
 
+def _run_has_rows(results: dict, run_id: str) -> bool:
+    """True when at least one mission row carries this run. A ledger key alone is not enough."""
+    return any(
+        r["run_id"] == run_id
+        for mission in results["missions"].values()
+        for arm in mission["arms"].values()
+        for r in arm["runs"]
+    )
+
+
 def select(results: dict) -> list[dict]:
     selected = []
     for case in CASES:
@@ -485,7 +495,7 @@ def select(results: dict) -> list[dict]:
         for i, (run_id, mission_ok, repeat_ok, *when) in enumerate(case["search"]):
             if when == ["if_missing"] and not missing:
                 break
-            if run_id not in results["ledger"]:
+            if run_id not in results["ledger"] or not _run_has_rows(results, run_id):
                 missing.append(run_id)
                 continue
             found = _first(results, run_id, mission_ok, repeat_ok)

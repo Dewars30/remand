@@ -279,3 +279,14 @@ def test_interrupted_swap_is_recovered_on_the_next_run(
     exporter.publish({"index.json": '{"new": 1}\n'}, out, work)
     assert (out / "index.json").read_text() == '{"new": 1}\n'
     assert not (work / "traces.previous").exists()
+
+
+def test_fallback_applies_when_a_run_has_a_ledger_key_but_no_rows() -> None:
+    results = json.loads(json.dumps(RESULTS))
+    for mission in results["missions"].values():
+        for arm in mission["arms"].values():
+            arm["runs"] = [r for r in arm["runs"] if r["run_id"] != "prereg4-rep"]
+    assert "prereg4-rep" in results["ledger"]  # the key remains; only the rows are gone
+    case = next(c for c in exporter.select(results) if c["case_id"] == "f5_every_arm_missed")
+    assert case.get("run_id") != "prereg4-rep"
+    assert case["status"] == "unavailable" or case["fallback"] is True
