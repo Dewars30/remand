@@ -1,6 +1,6 @@
 """E6 Remand-Bench organic missions: one mechanical recipe for every scouted instance.
 
-Inputs are Lane C's scout outputs (``data/raw/bench_scout/<instance>/truth.json``, written
+Inputs are the scout worktree's scout outputs (``data/raw/bench_scout/<instance>/truth.json``, written
 before any container ran). Every mission is built the same way, with no per-case choices:
 
 - L1: repo at the base commit, minus writ's default excludes (generated docs, HTML, globs).

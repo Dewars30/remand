@@ -37,7 +37,7 @@ def test_entry_blurb_fits_form_limit() -> None:
     assert len(render_claims.entry_blurb(render_claims.load_data())) <= 500
 
 
-# Phase 3 headline keys: each is re-derived here straight from data/public, not via render_claims.
+# Headline keys: each is re-derived here straight from data/public, not via render_claims.
 
 PREREG = ROOT / "data" / "public" / "analysis" / "prereg"
 

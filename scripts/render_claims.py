@@ -2,7 +2,7 @@
 
 Sources: data/public/eval_results.json, data/public/missions/*/{manifest,handoff,snap,
 replay_receipt,cross_exam}.json, and the official pre-registered analysis in
-data/public/analysis/prereg/ (Lane B's tables.json per run, part4.json and the eval_results
+data/public/analysis/prereg/ (the harness worktree's tables.json per run, part4.json and the eval_results
 snapshot they were computed from). Targets: README.md, docs/SUBMISSION.md,
 docs/RESULTS_BY_CELL.md, docs/REMAND_WRIT.md and web/src/claims.generated.json.
 
@@ -333,7 +333,7 @@ def cache_facts(data: dict[str, Any]) -> dict[str, Any]:
 # --------------------------------------------------------------------------- pre-registered facts
 #
 # Every number in the headline, the regime map and the "What we tested" block comes from the
-# official analysis in data/public/analysis/prereg/ (computed by Lane B's analysis code from the
+# official analysis in data/public/analysis/prereg/ (computed by the harness worktree's analysis code from the
 # committed eval_results snapshot). Prereg1 has no tables.json there, so its tally is computed
 # from that same snapshot, over ok runs only (errors are out of n, PREREG part 2 line 148).
 
