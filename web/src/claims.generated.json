@@ -560,6 +560,30 @@
     },
     "hypotheses": [
       {
+        "id": "H1a (E1)",
+        "prediction": "On the controlled missions the deciding records are in L2, so Savant without L2 (`S_L14`) is less accurate than Savant on everything",
+        "observed": "2/9 vs 9/9",
+        "outcome": "supported"
+      },
+      {
+        "id": "H1b (E1)",
+        "prediction": "On the organic missions the broken contract is in L1, so Savant on L2-L4 (`S_L234`) is less accurate than Savant on everything",
+        "observed": "5/6 vs 3/6",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H1c (E1)",
+        "prediction": "Snap alone on L2-L4 is less accurate than Snap plus Savant on L2-L4",
+        "observed": "15/15 vs 11/15",
+        "outcome": "**not supported**"
+      },
+      {
+        "id": "H1d (E1)",
+        "prediction": "Adding Snap does not lower accuracy: Remand and Snap plus Savant on L2-L4 are each at least as accurate as Savant on everything",
+        "observed": "13/15 and 11/15 vs 12/15",
+        "outcome": "**not supported**"
+      },
+      {
         "id": "H6a (E6)",
         "prediction": "Snap alone at least as accurate as Remand",
         "observed": "18/36 vs 26/36",

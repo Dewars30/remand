@@ -68,6 +68,10 @@ Results and audit trail:
 <!-- claims:hypotheses -->
 | Hypothesis | Prediction | Observed | Outcome |
 |---|---|---|---|
+| H1a (E1) | On the controlled missions the deciding records are in L2, so Savant without L2 (`S_L14`) is less accurate than Savant on everything | 2/9 vs 9/9 | supported |
+| H1b (E1) | On the organic missions the broken contract is in L1, so Savant on L2-L4 (`S_L234`) is less accurate than Savant on everything | 5/6 vs 3/6 | **not supported** |
+| H1c (E1) | Snap alone on L2-L4 is less accurate than Snap plus Savant on L2-L4 | 15/15 vs 11/15 | **not supported** |
+| H1d (E1) | Adding Snap does not lower accuracy: Remand and Snap plus Savant on L2-L4 are each at least as accurate as Savant on everything | 13/15 and 11/15 vs 12/15 | **not supported** |
 | H6a (E6) | Snap alone at least as accurate as Remand | 18/36 vs 26/36 | **not supported** |
 | H6b (E6) | Remand more accurate than the grep agent | 26/36 vs 20/36 | supported |
 | H6c (E6) | HOLD-ensemble at least as accurate as Remand and Snap, fewer false SHIPs than Remand | 18/36 vs 26/36 and 18/36; false SHIP 0 vs 3 | **not supported** |
@@ -80,6 +84,8 @@ Results and audit trail:
 | H9 (E9, over 384K) | Remand and Savant on L2–L4 each beat Snap at window | 0.82 and 0.67 vs 0.50 | supported (Snap says HOLD on everything) |
 | H4a, part 4 | Remand's false-SHIP rate below the grep agent's | pooled one-sided p = 0.25 (6 to 3); part 4 alone 0.50 vs 0.50 | **not replicated** |
 | H4b, part 4 | Remand's balanced accuracy above the grep agent's | pooled one-sided p = 0.27 (7 to 4); part 4 alone 0.42 vs 0.33 | **not replicated** |
+
+Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 384K window, matches `S_FULL` on every mission, the long-context claim fails on these missions, and we say so. Observed: `S_L234` was at least as accurate as `S_FULL` on 5 of 5 missions (14/15 vs 12/15 overall), and the largest L2 + L3 + L4 is 167,819 tokens, under Snap's 393,216-token limit. The condition is met: on these missions the long-context claim does not hold.
 <!-- /claims:hypotheses -->
 
 ### Every loss, in one place
@@ -118,6 +124,15 @@ It silently rewrote the regression assertion, ran `pytest` (<!-- claims:agent_py
 ---
 
 ## How Savant's 4M context is used
+
+<!-- claims:long_context -->
+**Would this work on a small-context model?** For the cases in part 1, largely yes. We did not run a different small-context model; the closest comparison we have is the 96K grep agent (the same Savant weights with the window capped at 96K and search tools).
+
+- **On these missions the deciding evidence was the project's history, not its code.** Savant on L2–L4 alone (governance record, trajectory, handoff; at most 167,819 tokens, which fits Snap's 384K window) was correct on 14/15 runs, against 12/15 for Savant on the whole bundle. H1b predicted the opposite for the two organic missions (the contract is in the code) and was not supported. Where the history fits in a window that size, the 4M window was not what mattered.
+- **Reading the whole history beat searching it.** Remand was right on 13/15 runs and the 96K grep agent on 8/15. The grep agent has a small window and has to find the deciding record by keyword; Mission 03's records share no identifiers with the diff, and the grep agent was right on 0/3 there.
+- **Where the history does not fit, more context did not help either.** On the 8 E9 bundles over 384K (full governance history), Remand scored 0.82 balanced accuracy, the grep agent 0.82 and Savant alone 0.80.
+- **Where the evidence is in the hidden tests, context size did not matter.** See the third row of the regime map.
+<!-- /claims:long_context -->
 
 Remand sends the whole bundle to Savant 1.4 in one request: no chunking, no retrieval, no summarisation. In the pre-registered runs that was <!-- claims:context_use -->up to **`3,664,740`** prompt tokens in a single Savant request (largest bundle: `3,499,226` `o200k_base` tokens)<!-- /claims:context_use -->. Snap 1.3 (384K) reads only the agent's trajectory and handoff and decides what Savant should look at; Savant reads the repository, the governance record, the trajectory and the handoff together, so a commitment made in an old issue and the test the agent edited sit in the same context. Where that matters is the first two rows of the regime map; where it does not (deciding evidence only in hidden tests) is the third.
 
