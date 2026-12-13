@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, KeyRound, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { usePlayback } from "../lib/playback";
@@ -62,6 +62,16 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
   const [error, setError] = useState<string | null>(null);
   const [resultJson, setResultJson] = useState<string | null>(null);
   const [live, setLive] = useState<LiveEvents | null>(null);
+  const controller = useRef<AbortController | null>(null);
+
+  // Closing the dialog clears the key, aborts a pending request and drops its results.
+  useEffect(() => {
+    if (open) return;
+    controller.current?.abort();
+    controller.current = null;
+    setApiKey("");
+    setLoading(false);
+  }, [open]);
 
   const runLiveSnap = async () => {
     const trimmed = apiKey.trim();
@@ -69,6 +79,11 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
       setError("Enter a SubQ API key (held in browser memory for this single request only).");
       return;
     }
+    setApiKey("");
+    controller.current?.abort();
+    const ctl = new AbortController();
+    controller.current = ctl;
+    const current = () => controller.current === ctl && !ctl.signal.aborted;
     setLoading(true);
     setError(null);
     setResultJson(null);
@@ -78,6 +93,7 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
     try {
       const resp = await fetch("https://api.subq.ai/v1/systemone", {
         method: "POST",
+        signal: ctl.signal,
         headers: {
           Authorization: `Bearer ${trimmed}`,
           "Content-Type": "application/json",
@@ -103,8 +119,18 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
       });
       ev.headers = performance.now();
       ev.status = resp.status;
-      const body = await resp.text();
+      if (!current()) return;
+      setLive({ ...ev });
+      let body: string;
+      try {
+        body = await resp.text();
+      } catch (bodyErr) {
+        if (!current()) return;
+        setError(`HTTP ${resp.status}: headers arrived, then the body failed (${bodyErr instanceof Error ? bodyErr.message : String(bodyErr)}).`);
+        return;
+      }
       ev.done = performance.now();
+      if (!current()) return;
       let data: { usage?: Record<string, unknown> } & Record<string, unknown>;
       try {
         data = JSON.parse(body);
@@ -121,6 +147,7 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
         toast.success(`Live ${model} probe completed.`);
       }
     } catch (err) {
+      if (!current()) return;
       setLive(null);
       setError(
         "Live mode unavailable: no response events were received, so no progress is shown. " +
@@ -129,7 +156,7 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
       );
       toast.error("Browser request blocked (CORS/network) — use CLI for server-side runs.");
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
   };
 
@@ -137,18 +164,18 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(580px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-[2px] border border-[var(--paper-rule-strong)] bg-[var(--paper-bg)] text-[var(--paper-ink)] shadow-[0_24px_80px_rgba(0,0,0,0.22)]">
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[min(90dvh,900px)] w-[min(580px,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[2px] border border-[var(--paper-rule-strong)] bg-[var(--paper-bg)] text-[var(--paper-ink)] shadow-[0_24px_80px_rgba(0,0,0,0.22)]">
           <div className="flex items-center justify-between border-b border-[var(--paper-rule)] px-6 py-4">
             <div className="flex items-center gap-2.5">
               <KeyRound className="h-4 w-4 text-[var(--subq-cobalt)]" />
               <Dialog.Title className="text-[16px] font-semibold">
-                Live SubQ API Probe (BYOK)
+                Live Snap 1.3 probe on this handoff (your key)
               </Dialog.Title>
             </div>
             <Dialog.Close asChild>
               <button
                 type="button"
-                aria-label="Close Live API modal"
+                aria-label="Close the live probe"
                 className="cursor-pointer rounded-[2px] p-1.5 text-[var(--paper-ink-muted)] transition-colors hover:bg-[var(--paper-surface)] hover:text-[var(--paper-ink)]"
               >
                 <X className="h-4 w-4" />
@@ -156,14 +183,15 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
             </Dialog.Close>
           </div>
 
-          <div className="space-y-4 p-6 text-[15px] leading-relaxed">
+          <div className="thin-scroll min-h-0 flex-1 space-y-4 overflow-y-auto p-6 text-[15px] leading-relaxed">
             <p className="text-[var(--paper-ink-secondary)]">
-              Playback uses published artifacts. To run a live{" "}
+              Everything else on this site plays back recorded runs. This sends one real{" "}
               <code className="font-mono-tabular rounded-[2px] bg-[var(--paper-surface)] px-1.5 py-0.5 text-[13.5px] text-[var(--paper-ink)]">
                 {model}
               </code>{" "}
-              triage probe directly from your browser, paste a SubQ key below. Keys are never stored
-              or logged.
+              request from your browser with two fixed yes/no questions about this mission's handoff. It
+              does not read your repository. The key field is cleared when you send or close; the key is
+              never stored or logged, and SubQ may bill the request.
             </p>
 
             <input

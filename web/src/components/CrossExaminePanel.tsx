@@ -79,7 +79,7 @@ export function CrossExaminePanel({
           className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--paper-ink)] bg-white px-4 py-2 text-[13.5px] font-semibold text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
         >
           <KeyRound className="h-3.5 w-3.5" />
-          <span>Ask live via your SubQ key</span>
+          <span>Run a live Snap 1.3 yes/no probe on this handoff (your key)</span>
         </button>
       </div>
 
