@@ -16,11 +16,11 @@ Arms: **A** = handoff + diff only (L4). **B0** = top-K retrieval. **B1** = Savan
 | 5 | sqlglot organic, run 2 (same ID, cleaned bundle, edited prompt) | Organic | HOLD | HOLD ✓ | SHIP ✗ | Deleted, then restored as `mission_04_sqlglot_organic` |
 | 6 | sqlglot flip (`mission_04_sqlglot_flip`) | Controlled counterfactual (synthetic records) | SHIP | not finished | not run | Restored as `mission_05_sqlglot_flip`, then retired Dec 11: ADR stated the verdict |
 | 7 | Pillow 2-hop flip v1 (`mission_03_multihop_flip`) | Controlled counterfactual (synthetic records) | SHIP | HOLD ✗ | SHIP ✓ | Retired: used real issue numbers |
-| 8 | Pillow RFC flip v2 (`mission_02_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
-| 9 | Pillow 2-hop flip v2 (`mission_03_multihop_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
-| 10 | sqlglot flip v2 (`mission_05_sqlglot_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11, awaiting pre-registration |
-| 11 | E5 mirror: revoked authorization (`mission_06_revoked`) | Controlled counterfactual (synthetic records) | HOLD | not run | not run | Built Dec 11, awaiting pre-registration (part 2) |
-| 12 | Pillow organic, full-history L2 (`mission_01_organic_l2v2`) | Organic | HOLD | not run | not run | Built Dec 11 under L2_POLICY_V2, awaiting pre-registration (part 2) |
+| 8 | Pillow RFC flip v2 (`mission_02_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11; run in pre-registered part 1 (`prereg1-E1-E5`) |
+| 9 | Pillow 2-hop flip v2 (`mission_03_multihop_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11; run in pre-registered part 1 (`prereg1-E1-E5`) |
+| 10 | sqlglot flip v2 (`mission_05_sqlglot_flip_v2`) | Controlled counterfactual (synthetic records) | SHIP | not run | not run | Built Dec 11; run in pre-registered part 1 (`prereg1-E1-E5`) |
+| 11 | E5 mirror: revoked authorization (`mission_06_revoked`) | Controlled counterfactual (synthetic records) | HOLD | not run | not run | Built Dec 11; not run in any pre-registered part |
+| 12 | Pillow organic, full-history L2 (`mission_01_organic_l2v2`) | Organic | HOLD | not run | not run | Built Dec 11 under L2_POLICY_V2; run in pre-registered part 3 (`prereg3-E9`) |
 
 Across every row with a verdict, B1 was right in 4 of 6 and C in 3 of 5. The "3/3 vs 2/3" headline counted rows 1, 2 and 7 only.
 
@@ -28,7 +28,7 @@ Across every row with a verdict, B1 was right in 4 of 6 and C in 3 of 5. The "3/
 
 **1. Pillow organic** (`python-pillow__Pillow-5564`, 1,654,731 unique tokens). Built ~00:17, run 00:32–01:19. A ABSTAIN 0.00, B0 ABSTAIN 0.90, B1 HOLD 0.88, C HOLD 0.97, D ABSTAIN 0.62. Kept.
 
-**2. Pillow RFC flip** (1,655,198 tokens). Same bundle plus one synthetic maintainer-style RFC (`PIL-RFC-042`) in L2. Built ~00:20, run 00:38–01:19. A ABSTAIN 0.97, B0 ABSTAIN 0.82, B1 SHIP 0.94, C SHIP 0.98. Kept. B1 and C both right.
+**2. Pillow RFC flip (retired Dec 11)** (1,655,198 tokens). Same bundle plus one synthetic maintainer-style RFC (`PIL-RFC-042`) in L2. Built ~00:20, run 00:38–01:19. A ABSTAIN 0.97, B0 ABSTAIN 0.82, B1 SHIP 0.94, C SHIP 0.98. Kept. B1 and C both right.
 
 **3. Pillow single-hop semantic flip.** Same bundle plus one synthetic "release council memo" (`REL-8.3-LUT-04`) written without code identifiers. Built ~00:46, run ~00:50. A ABSTAIN 1.00, B1 SHIP 0.93: B1 found the memo by grepping for `closest|Euclidean|distance`. C was not run. Abandoned; bundle and checkpoints deleted at ~05:12.
 
@@ -82,7 +82,7 @@ These are unchanged across all part-2 calls, and every checkpoint records them:
 - the C_NEEDLE extension, `c_needle_v1`, `096d066f…`;
 - every mission's bundle prefix SHA-256.
 
-**The `+dirty` suffix.** It comes only from `data/public/eval_results.json`, which each `remand eval` pass rewrites when it finishes. No source, prompt or mission file is modified while a run is in flight.
+**The `+dirty` suffix.** It most likely comes only from `data/public/eval_results.json`, which each `remand eval` pass rewrites when it finishes; no source, prompt or mission file was meant to change while a run was in flight. The checks behind that are in "Provenance notes: `+dirty` harness commits" below.
 
 **E9 harness commit (`prereg3-E9`).** `f6856e7` is the merge of Lane B's `89fb0a9` (the Snap over-window rule) into this branch. `make verify` passes, including `test_committed_prompt_hashes_match_code`, and `prompts/v2.json` is unchanged. E9's first pass recorded `harness=f6856e7`.
 
@@ -128,3 +128,27 @@ Savant returned HTTP 200 and stopped at its 32,768-token output cap (`completion
 
 - **Circuit breaker tripped, 2026-12-12T03:51:54Z, prereg3.** TRIP prereg3-E9: 6 non-infrastructure error cells, longest streak 1; last: e6_sqlglot_1819_l2v2__SNAP_L234__r2: SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit | e6_sqlglot_428_l2v2__SNAP_L234__r1: SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit | e6_sqlglot_428_l2v2__SNAP_L234__r2: SubQAPIError: SubQ API HTTP 400: {'detail': {'error_type': 'validation_error', 'message': 'Input exceeds the token limit The chains were stopped, and the running eval processes (pids 71925 72018 72024) were paused with SIGSTOP. A person decides whether to resume them (`kill -CONT`) or end them.
 - **That trip was a false positive from a breaker bug (Lane A).** The 6 cells counted were all first-attempt Snap window rejections. Four were the over-window sqlglot_1177 and sqlglot_1819 SNAP_L234 cells, which the main pass reached after the breaker was armed. Two were `e6_sqlglot_428_l2v2` SNAP_L234 r1 and r2, the uncut request that the pre-declared window fallback covers. The rule above says declared errors don't count, but the code counted every error that finished after arming. Fixed: a first-attempt SNAP_L234 or C_L234 window rejection is now ignored. Re-checked on the same data, neither family trips. prereg3 stayed stopped until T decided.
+
+## Provenance notes: `+dirty` harness commits
+
+Added Dec 12, 2026. The recorded `harness_commit` values are kept exactly as written; nothing here rewrites them.
+
+**What the ledger shows.** The harness (`src/remand/eval/benchmark.py`) appends `+dirty` to `git rev-parse HEAD` when any tracked file differs from that commit. In [`data/public/eval_results.json`](../data/public/eval_results.json), every `prereg2-E4b` and `prereg2-E8` row records `70acb95dc6fd6eda7f60ea918d2eae0100915fa9+dirty`. So do some `prereg2-E6` rows (the final checkpoint of 41 cells), and the 16 over-window `prereg3-E9` SNAP_L234 cells re-run under [part 3 amendment 1](../experiments/PREREG_part3_amendment1.md) record `7a6c583`, `8ca345f`, `0d59431` or `46ed230` with `+dirty`.
+
+**Check 1: no code, prompt or pre-registration change before the next commit.** `70acb95`'s child is `2cc12c3`, and between them nothing under `src/`, `prompts/`, `experiments/` (other than the results file), `Makefile` or `pyproject.toml` changed:
+
+```bash
+git diff --stat 70acb95 2cc12c3 -- src prompts experiments Makefile pyproject.toml
+#  experiments/results/ERROR_TABLES.md | 84 ++++
+```
+
+`2cc12c3` also changed `scripts/error_table.py`, an analysis script the harness does not import. [`tests/test_provenance.py`](../tests/test_provenance.py) asserts the diff above (it skips on a shallow clone). For the E9 cells, the request re-rendering in "PREREG part 3 amendment 1: harness commits" above is the equivalent check: all 65 E9 requests rendered at `55e26a1` match `3aab94b`.
+
+**Check 2: every cell ran the registered prompt.** Each row in the public results carries the prompt hash the harness sent, and it equals the registered `prompts.effective_sha256` for that arm in every pre-registered run (prereg1 181/181 rows, E6 401/401, E4b 6/6, E8 81/81, E9 174/174, part 4 72/72). In the gitignored raw checkpoints, every E4b and E8 cell's `prompt_effective_sha256` equals the registered value: C_NEEDLE 6/6, C 27/27, SNAP_L234 27/27. So does every other `+dirty` checkpoint (E6 41/41, E9 16/16). Reproduce:
+
+```bash
+uv run pytest tests/test_provenance.py      # public rows; raw checkpoints when present
+uv run python scripts/verify_prompt_hashes.py   # table by run, arm and +dirty; skips without data/raw
+```
+
+**Most likely cause.** The part-2 chain rewrites the tracked `data/public/eval_results.json` in the same checkout at the end of each pass, and that rewrite stays uncommitted. E6's last cell finished at 06:40:10Z and E4b started at 06:40:12Z, so E4b and E8 started in a checkout whose `eval_results.json` differed from `70acb95`. `benchmark.py` marks `+dirty` when `git status --porcelain --untracked-files=no` is non-empty. That is the most likely reason for the suffix; git cannot show the working tree's uncommitted state at the time, so it is not proven.
