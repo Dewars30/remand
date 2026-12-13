@@ -4,10 +4,7 @@
 
 Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md)
 
-<!-- TODO(Phase 4): refresh these screenshots after the site rebuild on hardening/site. -->
-| Handoff, before the ruling | Verdict, evidence and replay | Eval ledger |
-| :---: | :---: | :---: |
-| ![Remand handoff screen](docs/assets/remand-preflight.png) | ![Remand verdict and replay screen](docs/assets/remand-verdict-replay.png) | ![Remand eval ledger screen](docs/assets/remand-eval-ledger.png) |
+<!-- Screenshots of the rebuilt simulator go here (docs/assets/). -->
 
 ---
 
@@ -173,38 +170,52 @@ Every mission × arm row, exploratory and pre-registered, is in [`docs/RESULTS_B
 ## Quick Start
 
 ### Prerequisites
-- Python 3.12+ with [`uv`](https://docs.astral.sh/uv/)
-- Node 22+ with [`pnpm`](https://pnpm.io/)
-- Docker (for deterministic local replay)
-- [SubQ API key](https://console.subq.ai/) injected via `SUBQ_API_KEY` (we use [Doppler CLI](https://docs.doppler.com/docs/cli); zero `.env` files)
+- [`uv`](https://docs.astral.sh/uv/); it installs the pinned Python 3.13 itself (`.python-version`)
+- Node 22+ and pnpm 9 for the web simulator (the repo's lockfile is pnpm 9; pnpm 12 refuses to run esbuild's install script)
+- Docker, only for `remand replay`
+- A [SubQ API key](https://console.subq.ai/), only for the live model calls: `export SUBQ_API_KEY=...`. Secrets managers work too (for example `doppler run -- <command>`, or `make smoke RUN_WITH="doppler run --"`); the repo never needs a `.env` file.
+
+### Without a key (offline)
+These need no key and no network beyond installing dependencies: `uv run remand-writ ... --dry-run`, `make estimate RUN_ID=x` (planned calls and list-price cost), `make verify`, and the web simulator. Without `--dry-run`, `remand-writ` stops immediately and says so if `SUBQ_API_KEY` is unset.
 
 ### Launch the Playable Web Simulator
 ```bash
-cd web && pnpm install && pnpm dev
-# Opens http://127.0.0.1:5173 (zero API key needed for verified playback)
+cd web && npx --yes pnpm@9 install && npx --yes pnpm@9 dev
+# Opens http://127.0.0.1:5173. Playback of recorded runs needs no key; the optional
+# live probe asks for your own key and sends one request from your browser.
 ```
 
 ### Run Remand Writ (`remand-writ`) on Any Repository or PR
 See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
 
 ```bash
-# Zero-clone CLI via uvx (fast install — excludes optional dataset-mining deps)
-uvx --from git+https://github.com/Dewars30/remand remand-writ \
+# Zero-clone CLI via uvx (add --dry-run to run without SUBQ_API_KEY)
+uvx --from git+https://github.com/Dewars30/remand@main remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
   --intoto .remand-writ/decision_ledger.intoto.json \
   --sarif .remand-writ/remand_writ.sarif
-
-# Or inside this repo:
-uv sync
-make verify                              # ruff + pytest + tsc + vite build
-uv run remand-writ --repo . --dry-run    # offline ledger + diff-integrity + replay
-doppler run -- uv run remand-writ --repo . --base HEAD~1 --head HEAD
-uv run remand replay                     # reproduce Mission 01, 02 & 03 SHA-256 Docker receipts
-doppler run -- uv run remand smoke       # live Savant 1.4 + Snap 1.3 smoke test
-doppler run -- uv run remand eval        # reproduce 4-arm + L2-ablation benchmark
 ```
+
+Inside a clone of this repo:
+
+```bash
+uv sync
+make verify                              # ruff + pytest + claims drift check + web build (pnpm 9; or PNPM="npx --yes pnpm@9")
+uv run remand-writ --repo . --dry-run    # offline: ledger, diff-integrity checks, replay command
+
+export SUBQ_API_KEY=...                  # needed from here on
+uv run remand-writ --repo . --base HEAD~1 --head HEAD
+uv run remand smoke                      # live Savant 1.4 + Snap 1.3 smoke test
+
+# Reproduce the Docker replay receipts (needs Docker, no key). data/raw is not in the repository:
+# download the public dataset rows and clone the upstream repos first.
+uv sync --extra mine && uv run remand mine && uv run remand bundle
+uv run remand replay
+```
+
+The pre-registered results are not re-run by these commands (that is about $25 at list price and many hours); they are in [`data/public/analysis/prereg/`](data/public/analysis/prereg/). `make estimate RUN_ID=x ARGS="--repeat 3"` prints a run's planned calls and cost without calling the API.
 
 **Drop-in GitHub Action ([`action.yml`](action.yml)):**
 ```yaml
