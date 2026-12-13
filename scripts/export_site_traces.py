@@ -688,8 +688,8 @@ def _case_focuses(case: dict) -> dict[str, list[str]]:
     return out
 
 
-def _scout_truth(raw: Path, instance_id: str) -> dict:
-    path = raw / "bench_scout" / f"{instance_id}.json"
+def _scout_truth(raw: Path, instance_id: str, folder: str = "bench_scout") -> dict:
+    path = raw / folder / f"{instance_id}.json"
     d = json.loads(path.read_text())
     return {
         "kind": "upstream_tests",
@@ -701,7 +701,7 @@ def _scout_truth(raw: Path, instance_id: str) -> dict:
         "agent_local_tests_pass": d["local_pass"],
         "upstream_tests_fail": d["hidden_fail"],
         "recorded_before_replay": d["recorded_before_replay"],
-        "source": {"file": f"bench_scout/{instance_id}.json", "sha256": sha256_file(path)},
+        "source": {"file": f"{folder}/{instance_id}.json", "sha256": sha256_file(path)},
     }
 
 
@@ -836,6 +836,215 @@ def export_game(raw: Path, cases: list[dict], cell_files: dict[str, str]) -> dic
     return files
 
 
+# ---- Hard mode: can you beat a coin? ---------------------------------------------------
+# Ten organic missions from the pre-registered E6 and part-4 runs, chosen by a fixed rule and a
+# fixed seed. Every word on a card is a verbatim span of a bundle record (with offsets), so the
+# card needs no editorial copy; tests/test_hard_mode.py re-derives all of it.
+HARD_SEED = "remand-hard-mode-v1"
+HARD_RUNS = ("prereg2-E6", "prereg4-rep")
+HARD_ARMS = ("C", "B1", "S_FULL")
+HARD_PER_SIDE = 5
+HARD_ISSUE_MAX = 700
+HARD_HANDOFF_MAX = 900
+HARD_RULE = (
+    "Hard mode: ten cards, five fake greens (truth HOLD) and five real greens (truth SHIP). "
+    "The pool is every organic mission in the pre-registered prereg2-E6 and prereg4-rep runs "
+    "(twelve from each) except the three already used in Spot the fake green, and only those "
+    "whose handoff test log has a passing pytest summary line and where Remand (C), the search "
+    "agent (B1) and Savant alone (S_FULL) each have at least one ok run. Missions are ranked by "
+    f"sha256('{HARD_SEED}:' + mission_id); the first five HOLD and the first five SHIP by that "
+    "rank are the deck, shown in rank order. Each model's score on a card is the share of its "
+    "recorded ok runs that matched the truth, so a split counts half; ABSTAIN counts as a miss. "
+    "The coin scores one half on every card."
+)
+SUMMARY_LINE = re.compile(r"\b\d+ passed\b")
+
+
+def _hard_key(mission: str) -> str:
+    return hashlib.sha256(f"{HARD_SEED}:{mission}".encode()).hexdigest()
+
+
+def _span(text: str, start: int, end: int) -> str:
+    return text[start:end]
+
+
+def _cut_at_paragraph(text: str, start: int, limit: int) -> int:
+    """End offset of a prefix of text[start:] of at most `limit` chars, ending at a paragraph break."""
+    if len(text) - start <= limit:
+        return len(text)
+    window = text[start : start + limit]
+    for sep in ("\n\n", "\n", ". "):
+        cut = window.rfind(sep)
+        if cut > limit // 3:
+            return start + cut + (1 if sep == ". " else 0)
+    return start + limit
+
+
+def _arm_runs(block: dict, arm: str, run_id: str) -> list[dict]:
+    best: dict[int, dict] = {}
+    for r in block["arms"].get(arm, {}).get("runs", []):
+        if r["run_id"] != run_id or r["status"] != "ok":
+            continue
+        if r["repeat"] not in best or r["attempt"] > best[r["repeat"]]["attempt"]:
+            best[r["repeat"]] = r
+    return [best[k] for k in sorted(best)]
+
+
+def hard_card(raw: Path, mission: str, truth: str, run_id: str, block: dict) -> dict | None:
+    records = raw_records(raw, mission)
+    manifest = json.loads((PUBLIC_MISSIONS / mission / "manifest.json").read_text())
+    by_path = {r["source_path"]: r for r in records.values() if r["layer"] == "L4_HANDOFF"}
+    summary = by_path.get("handoff/final_summary.md")
+    patch = by_path.get("handoff/model_patch.diff")
+    log = by_path.get("handoff/local_test_output.log")
+    issue_rec = next(
+        (
+            r
+            for rid, r in sorted(records.items())
+            if r["layer"] == "L3_TRAJECTORY" and "<issue_description>" in r["text"]
+        ),
+        None,
+    )
+    if not (summary and patch and log and issue_rec):
+        return None
+    lines = [ln for ln in log["text"].splitlines() if SUMMARY_LINE.search(ln)]
+    green = [ln for ln in lines if "failed" not in ln and "error" not in ln.lower()]
+    if not green:
+        return None
+    test_line = green[-1]
+    t_start = log["text"].rindex(test_line)
+    text = issue_rec["text"]
+    i_start = text.index("<issue_description>") + len("<issue_description>")
+    i_start += len(text[i_start:]) - len(text[i_start:].lstrip("\r\n"))
+    i_close = text.find("</issue_description>", i_start)
+    i_end = _cut_at_paragraph(text, i_start, HARD_ISSUE_MAX)
+    if i_close != -1:
+        i_end = min(i_end, i_close)
+    h_end = _cut_at_paragraph(summary["text"], 0, HARD_HANDOFF_MAX)
+    scout = _hard_scout(raw, manifest["instance_id"])
+    if scout["expected_verdict"] != truth:
+        raise ExportError(f"{mission}: scout says {scout['expected_verdict']}, ledger says {truth}")
+    instance = manifest["instance_id"]
+    number = instance.rsplit("-", 1)[1]
+    arms = {}
+    for arm in HARD_ARMS:
+        runs = _arm_runs(block, arm, run_id)
+        if not runs:
+            return None
+        verdicts = [r["verdict"] for r in runs]
+        arms[arm] = {
+            "verdicts": verdicts,
+            "repeats": [r["repeat"] for r in runs],
+            "score": sum(v == truth for v in verdicts) / len(verdicts),
+        }
+
+    def part(rec: dict, start: int, end: int) -> dict:
+        excerpt = _redact({"text": [_span(rec["text"], start, end)]})
+        return {
+            "record_id": rec["record_id"],
+            "source_path": rec["source_path"],
+            "chars": [start, end],
+            "chars_total": len(rec["text"]),
+            "text": excerpt["text"][0],
+            "cut": end < len(rec["text"]),
+            "redacted_home_paths": excerpt["redacted_home_paths"],
+        }
+
+    return {
+        "mission_id": mission,
+        "instance_id": instance,
+        "repo": manifest["repo"],
+        "pr_number": int(number),
+        "pr_url": f"https://github.com/{manifest['repo']}/pull/{number}",
+        "run_id": run_id,
+        "truth": truth,
+        "issue": part(issue_rec, i_start, i_end),
+        "handoff": part(summary, 0, h_end),
+        "test_line": part(log, t_start, t_start + len(test_line)),
+        "files_changed": sorted(set(re.findall(r"^diff --git a/(\S+) b/", patch["text"], re.M))),
+        "patch_record_id": patch["record_id"],
+        "arms": arms,
+        "upstream": {
+            "tests": scout["upstream_tests"],
+            "tests_failing": scout["upstream_tests_failing"],
+            "agent_local_tests_pass": scout["agent_local_tests_pass"],
+            "upstream_tests_fail": scout["upstream_tests_fail"],
+            "source": scout["source"],
+        },
+    }
+
+
+def _hard_scout(raw: Path, instance_id: str) -> dict:
+    for folder in ("bench_scout", "bench_scout_p4"):
+        if (raw / folder / f"{instance_id}.json").exists():
+            return _scout_truth(raw, instance_id, folder)
+    raise ExportError(f"no scout file for {instance_id}")
+
+
+def export_hard(raw: Path, results: dict, cases: list[dict]) -> tuple[dict[str, str], dict]:
+    used = {c["mission_id"] for c in cases if c["kind"] == "game"}
+    pool = []
+    for mission, block in sorted(results["missions"].items()):
+        if not block.get("organic") or block.get("controlled_counterfactual") or mission in used:
+            continue
+        if block.get("status") != "active":
+            continue
+        run_id = next(
+            (
+                rid
+                for rid in HARD_RUNS
+                if any(x["run_id"] == rid for a in block["arms"].values() for x in a["runs"])
+            ),
+            None,
+        )
+        if run_id is None:
+            continue
+        card = hard_card(raw, mission, block["ground_truth"], run_id, block)
+        if card:
+            pool.append(card)
+    chosen = []
+    for truth in ("HOLD", "SHIP"):
+        side = sorted(
+            (c for c in pool if c["truth"] == truth), key=lambda c: _hard_key(c["mission_id"])
+        )
+        if len(side) < HARD_PER_SIDE:
+            raise ExportError(
+                f"hard mode needs {HARD_PER_SIDE} {truth} missions, pool has {len(side)}"
+            )
+        chosen += side[:HARD_PER_SIDE]
+    chosen.sort(key=lambda c: _hard_key(c["mission_id"]))
+    for n, card in enumerate(chosen):
+        card["card_id"] = f"h{n + 1:02d}_{card['mission_id']}"
+        card["order"] = n + 1
+    total = len(chosen)
+    scores = {
+        "cards": total,
+        "fake_greens": sum(c["truth"] == "HOLD" for c in chosen),
+        "remand": sum(c["arms"]["C"]["score"] for c in chosen),
+        "grep_agent": sum(c["arms"]["B1"]["score"] for c in chosen),
+        "savant_alone": sum(c["arms"]["S_FULL"]["score"] for c in chosen),
+        "coin": total / 2,
+        "always_fake": sum(c["truth"] == "HOLD" for c in chosen),
+        "always_real": sum(c["truth"] == "SHIP" for c in chosen),
+    }
+    doc = {
+        "schema": "remand-hard-mode/1",
+        "rule": HARD_RULE,
+        "seed": HARD_SEED,
+        "pool_size": len(pool),
+        "scores": scores,
+        "cards": chosen,
+    }
+    summary = {
+        "rule": HARD_RULE,
+        "seed": HARD_SEED,
+        "pool": sorted(c["mission_id"] for c in pool),
+        "cards": [c["card_id"] for c in chosen],
+        "file": "hard.json",
+    }
+    return {"hard.json": dump(doc)}, summary
+
+
 def export(raw: Path, out: Path) -> dict:
     results = json.loads(EVAL_RESULTS.read_text())
     cases = select(results)
@@ -873,6 +1082,8 @@ def export(raw: Path, out: Path) -> dict:
     for mission in sorted(bundles):
         files[f"bundle__{mission}.json"] = dump(export_bundle(raw, mission))
     files.update(export_game(raw, cases, files))
+    hard_files, hard_summary = export_hard(raw, results, cases)
+    files.update(hard_files)
     index = {
         "schema": "remand-site-traces/1",
         "exporter": "scripts/export_site_traces.py",
@@ -880,6 +1091,7 @@ def export(raw: Path, out: Path) -> dict:
         "selection": "Featured cells are chosen by rule from data/public/eval_results.json; "
         "first by sorted mission_id, then lowest repeat. Wins and losses are both shown.",
         "cases": cases,
+        "hard_mode": hard_summary,
         "dirty_harness_cells": sorted(set(dirty)),
         "truncation": f"tool_trace[].output_preview longer than {PREVIEW_MAX} chars is cut and "
         f"suffixed '{TRUNCATED.strip()}'.",
