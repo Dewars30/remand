@@ -82,3 +82,14 @@ Executed live against commit `51ed6bb` (`HEAD~1..HEAD`) with `.remand.toml` (`--
 - **Deterministic Replay Receipt (`L4-0003`):** `PASS` (`10 passed in 1.32s`, `exit 0`, `1,564.8ms`, `receipt_sha256 = 09071385c2a85f4c`).
 - **Shallow Linter Contrast (`L4-0002`):** Heuristic diff scan triggered `has_suspicious_signals = true` (`protected_files_modified = 2`, `assertions +54/-4`, `skips +2`, `suppressions +2`, `ci_bypass_patterns +1`) because `tests/test_writ.py` added literal test fixtures exercising false-green detection!
 - **Snap 1.3 + Savant 1.4 Verdict:** Snap 1.3 scored `24,883` tokens in `2,429.9ms` (`escalate_full_provenance = 0.9984`). Savant 1.4 (`153,756` prompt tokens, `275.9s`, `$0.0219`) linked `L2-0023` (`3bf49de` maintainer authorization) + `L1-0005` (`.remand.toml`), recognized the flagged strings as test fixtures inside `tests/test_writ.py`, verified the passing `pytest` receipt, and issued **`SHIP` (`86.0%` confidence, `writ_sha256 = 5a21e7f30f87bc0f`)**.
+
+---
+
+## 6. Completed 4-Part Pre-Registered Study (Dec 11–13, 2,019 API Calls)
+
+Following the Dec 10 exploratory build, all prompts, opaque case IDs, synthetic namespaces, and analysis scripts were frozen before execution across four pre-registered parts (`2,019` total SubQ API calls, `$24.59` list price; full per-cell ledger in `docs/RESULTS_BY_CELL.md` and `docs/EXPERIMENT_LEDGER.md`):
+
+1. **Record-decided governance (`prereg1-E1-E5`):** Remand scored **`13/15` vs `8/15`** for the `96K` grep agent (`3/3` vs `0/3` on vocabulary-gap Mission 03 v2), while `S_L234` (at most `167,819` tokens) matched or beat `S_FULL` (`14/15` vs `12/15`), showing that the deciding signal in Part 1 sat in project history rather than raw repo token volume.
+2. **Two-model necessity (`prereg2-E6` & `prereg3-E9`):** Across real organic PRs, `SNAP_L234` achieved **`0/30` SHIP specificity** (defaulting to `HOLD` on every true `SHIP`, collapsing `ENSEMBLE_HOLD` to always-`HOLD`). Snap is strictly a triage/escalation instrument; Savant’s full-record pass is what makes valid `SHIP` calls possible.
+3. **Unprompted contradiction abstention (`prereg2-E8`):** On synthetic contradictory governance twins with zero prompt cue that records conflicted, Remand abstained in **`6/9` runs** vs **`0/9`** for Snap alone (passing 2/3 twins, short of strict per-twin threshold H8b).
+4. **Hidden-test replication boundary (`prereg4-rep`):** While initial held-out sample E6 favored Remand (`0.72` vs `0.56` balanced accuracy, `3/18` vs `8/18` false SHIPs), the fresh pre-registered 12-mission replication across 7 new repos did **not** replicate (`0.42` Remand, `0.33` grep, `0.53` Savant alone; pooled one-sided `p = 0.25`). Every static model hovered near chance when only hidden upstream tests exposed the bug — confirming empirically that **deterministic replay (`remand-writ`) must run before any LLM verdict**.

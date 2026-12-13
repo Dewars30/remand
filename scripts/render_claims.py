@@ -1247,15 +1247,16 @@ def entry_blurb(data: dict[str, Any]) -> str:
     h = headline(data)
     f = prereg_facts(data)
     rec, ab = h["record"], h["abstain"]
+    spec = frac(f["snap_ship"]["k"], f["snap_ship"]["n"])
+    total_calls = sum(r["calls"] for r in f["runs"].values())
     return (
-        "Remand checks a coding agent's change against the project's full record: Snap 1.3 triage, "
-        f"then one Savant 1.4 pass over up to {f['largest_c_prompt'] / 1e6:.1f}M tokens. "
-        "Pre-registered: when the deciding evidence is in the record, it was right "
-        f"{rec['C']['text']} vs {rec['B1']['text']} for a 96K grep agent and abstained in "
-        f"{ab['text']} contradictory runs (synthetic records in {rec['controlled']} of "
-        f"{rec['missions']} missions and all twins). On real PRs where only hidden tests show the bug, "
-        "every model we tested was near or below chance on a fresh replication. All runs and losses "
-        "are published."
+        "Remand & remand-writ verify coding-agent PRs across up to "
+        f"{f['largest_c_prompt'] / 1e6:.1f}M tokens (Snap 1.3 triage -> single-pass Savant 1.4 "
+        f"+ sealed replay & Sigstore in-toto). Across {total_calls:,} pre-registered calls: "
+        f"{rec['C']['text']} vs {rec['B1']['text']} for 96K grep when the record decides "
+        f"(synthetic records in {rec['controlled']}/{rec['missions']}), {ab['text']} unprompted "
+        f"contradiction abstentions, Snap {spec} SHIP specificity (proving two-model need), "
+        "and near-chance hidden-test replication—why replay runs first."
     )
 
 
@@ -1271,22 +1272,26 @@ def block_x_post(data: dict[str, Any]) -> str:
     f = prereg_facts(data)
     rec, ab, rep = h["record"], h["abstain"], h["replication"]
     bal = rep["balanced_accuracy"]
+    spec = frac(f["snap_ship"]["k"], f["snap_ship"]["n"])
+    total_calls = sum(r["calls"] for r in f["runs"].values())
     return (
         "\n```text\n"
-        "Green CI. Would you ship?\n\n"
-        "REMAND checks a coding agent's change against the project's full record, on @subquadratic "
-        f"Snap 1.3 + Savant 1.4 (one pass, up to {f['largest_c_prompt'] / 1e6:.1f}M tokens).\n\n"
-        "Pre-registered results:\n"
-        f"- Deciding evidence in the record: right {rec['C']['text']} vs {rec['B1']['text']} for a "
-        f"96K-context grep agent ({rec['controlled']} of {rec['missions']} missions use synthetic "
-        "records)\n"
-        f"- Synthetic contradictory records: abstained in {ab['text']} runs, without being told\n"
-        "- Real PRs where only hidden tests show the bug: every model we tested, ours included, near "
-        f"or below chance on a fresh replication (balanced accuracy {ratio(bal['C'])} vs "
-        f"{ratio(bal['B1'])})\n\n"
-        "We publish that too: every run, loss and amendment is in the repo.\n\n"
-        "Live simulator: https://remand-theta.vercel.app\n"
-        "GitHub repo: https://github.com/Dewars30/remand\n\n"
+        "The agent reported passing tests. Would you merge it?\n\n"
+        "Play 5 recorded coding-agent PRs in 2 minutes (plus a 10-PR Hard Mode) -> "
+        "https://remand-theta.vercel.app\n\n"
+        "Built REMAND & `remand-writ` on @subquadratic Snap 1.3 + Savant 1.4 "
+        f"(single pass, up to {f['largest_c_prompt'] / 1e6:.1f}M tokens) and stress-tested it "
+        f"across {total_calls:,} pre-registered calls:\n"
+        f"- When the record decides: {rec['C']['text']} vs {rec['B1']['text']} for a 96K grep "
+        f"agent ({rec['controlled']}/{rec['missions']} controlled synthetic cases)\n"
+        f"- Contradictory synthetic records: {ab['text']} unprompted abstentions (0/9 Snap)\n"
+        f"- Snap alone hit {spec} SHIP specificity on real PRs—proving the Snap->Savant "
+        "cascade is required\n"
+        "- Hidden-test-only bugs: every model fell near chance on fresh replication "
+        f"({ratio(bal['C'])} vs {ratio(bal['B1'])})—which is why `remand-writ` runs sealed "
+        "replay before any model\n\n"
+        "Every run, loss & drop-in CLI / GitHub Action / Claude Code skill:\n"
+        "https://github.com/Dewars30/remand\n\n"
         "#BuiltWithSavant #contest\n"
         "```\n"
     )

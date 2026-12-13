@@ -36,10 +36,10 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `497`
+> Character length: `421`
 
 ```text
-Remand checks a coding agent's change against the project's full record: Snap 1.3 triage, then one Savant 1.4 pass over up to 3.7M tokens. Pre-registered: when the deciding evidence is in the record, it was right 13/15 vs 8/15 for a 96K grep agent and abstained in 6/9 contradictory runs (synthetic records in 3 of 5 missions and all twins). On real PRs where only hidden tests show the bug, every model we tested was near or below chance on a fresh replication. All runs and losses are published.
+Remand & remand-writ verify coding-agent PRs across up to 3.7M tokens (Snap 1.3 triage -> single-pass Savant 1.4 + sealed replay & Sigstore in-toto). Across 2,019 pre-registered calls: 13/15 vs 8/15 for 96K grep when the record decides (synthetic records in 3/5), 6/9 unprompted contradiction abstentions, Snap 0/30 SHIP specificity (proving two-model need), and near-chance hidden-test replication—why replay runs first.
 ```
 <!-- /claims:entry_blurb -->
 
@@ -49,25 +49,24 @@ Remand checks a coding agent's change against the project's full record: Snap 1.
 
 <!-- claims:x_post -->
 ```text
-Green CI. Would you ship?
+The agent reported passing tests. Would you merge it?
 
-REMAND checks a coding agent's change against the project's full record, on @subquadratic Snap 1.3 + Savant 1.4 (one pass, up to 3.7M tokens).
+Play 5 recorded coding-agent PRs in 2 minutes (plus a 10-PR Hard Mode) -> https://remand-theta.vercel.app
 
-Pre-registered results:
-- Deciding evidence in the record: right 13/15 vs 8/15 for a 96K-context grep agent (3 of 5 missions use synthetic records)
-- Synthetic contradictory records: abstained in 6/9 runs, without being told
-- Real PRs where only hidden tests show the bug: every model we tested, ours included, near or below chance on a fresh replication (balanced accuracy 0.42 vs 0.33)
+Built REMAND & `remand-writ` on @subquadratic Snap 1.3 + Savant 1.4 (single pass, up to 3.7M tokens) and stress-tested it across 2,019 pre-registered calls:
+- When the record decides: 13/15 vs 8/15 for a 96K grep agent (3/5 controlled synthetic cases)
+- Contradictory synthetic records: 6/9 unprompted abstentions (0/9 Snap)
+- Snap alone hit 0/30 SHIP specificity on real PRs—proving the Snap->Savant cascade is required
+- Hidden-test-only bugs: every model fell near chance on fresh replication (0.42 vs 0.33)—which is why `remand-writ` runs sealed replay before any model
 
-We publish that too: every run, loss and amendment is in the repo.
-
-Live simulator: https://remand-theta.vercel.app
-GitHub repo: https://github.com/Dewars30/remand
+Every run, loss & drop-in CLI / GitHub Action / Claude Code skill:
+https://github.com/Dewars30/remand
 
 #BuiltWithSavant #contest
 ```
 <!-- /claims:x_post -->
 
-*(Attach `output/remand-launch-16x9.mp4` (`55.4s`, `1920x1080`) when posting.)*
+*(Attach `output/remand-launch-16x9.mp4` (`49.8s`, `1920x1080`) when posting.)*
 
 ---
 

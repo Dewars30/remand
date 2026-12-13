@@ -4,7 +4,9 @@
 
 Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md)
 
-<!-- Screenshots of the rebuilt simulator go here (docs/assets/). -->
+| Spot the Fake Green (Front Door) | Sealed Replay + Truthful Trace Playback | 2,019-Call Regime Map & `remand-writ` |
+| :---: | :---: | :---: |
+| ![Remand Spot the Fake Green](docs/assets/remand-game-front.png) | ![Remand Reveal and Trace Playback](docs/assets/remand-reveal-playback.png) | ![Remand Regime Map and CLI](docs/assets/remand-how-regime.png) |
 
 ---
 
@@ -32,6 +34,13 @@ Every cell below is rendered by [`scripts/render_claims.py`](scripts/render_clai
 
 In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0/30 runs. It is a triage and escalation signal, not a verdict; Savant's pass is what makes a correct SHIP possible.
 <!-- /claims:regime_map -->
+
+### Four empirical findings that shaped the architecture
+
+1. **Full-record reading beats iterative search when authority is dispersed (`13/15` vs `8/15`),** including `3/3` vs `0/3` on two-hop vocabulary-gap chains where grep has no shared identifier to search for.
+2. **Snap alone cannot clear a real PR (`0/30` SHIP specificity across E6 and E9):** on organic repos without planted authorization memos, Snap defaulted to HOLD on every true SHIP. The two-model Snap → Savant cascade is not optional — Snap triages, Savant makes a valid `SHIP` possible.
+3. **Unprompted contradiction abstention is real (`6/9` vs `0/9` Snap):** Savant abstained on contradictory synthetic records without being told they conflict (though inconsistently across twins, failing strict per-twin threshold H8b).
+4. **No static LLM pass replaces deterministic execution on hidden-test bugs:** when a fresh replication tested 12 new organic PRs where only hidden upstream tests reveal the bug, every model fell near or below chance (`0.42–0.53`). That negative result is why `remand-writ` runs sealed replay **before** any model and overrides `SHIP -> HOLD` on any non-zero replay exit.
 
 ## What we tested
 
@@ -239,6 +248,12 @@ The pre-registered results are not re-run by these commands (that is about $25 a
     replay-cmd: uv run pytest -q
     subq-api-key: ${{ secrets.SUBQ_API_KEY }}
 ```
+
+**Claude Code Skill ([`integrations/claude-code/remand/SKILL.md`](integrations/claude-code/remand/SKILL.md)):**
+```bash
+mkdir -p ~/.claude/skills/remand && curl -fsSL https://raw.githubusercontent.com/Dewars30/remand/main/integrations/claude-code/remand/SKILL.md -o ~/.claude/skills/remand/SKILL.md
+```
+
 Configured via [`.remand.toml`](.remand.toml), issuing a hash-bound `decision_ledger.json` (signable with Sigstore via `actions/attest`, opt-in `attest: true`) + sticky PR comments (`<!-- remand-writ:sticky-comment -->`) + an `in-toto` v1 Statement + SARIF 2.1.0 (`remand_writ.sarif`). See [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).
 
 ---

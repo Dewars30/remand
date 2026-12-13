@@ -1,3 +1,4 @@
+import { RemandMark } from "../components/RemandMark";
 import { GAME, SAY, SCORED, TOTAL, type Ruling } from "./data";
 import { titleOf } from "./share";
 
@@ -14,7 +15,11 @@ interface Props {
 function Tick({ ok, label }: { ok: boolean | null; label: string }) {
   if (ok === null) return <span className="text-[var(--stage-ink-muted)]" aria-label={`${label}: not answered`}>–</span>;
   return (
-    <span aria-label={`${label}: ${ok ? "right" : "wrong"}`} className="font-semibold text-[var(--stage-ink)]">
+    <span
+      aria-label={`${label}: ${ok ? "right" : "wrong"}`}
+      className="font-mono-tabular font-semibold"
+      style={{ color: ok ? "var(--verdict-real-stage)" : "var(--verdict-fake-stage)" }}
+    >
       {ok ? "✓" : "✗"}
     </span>
   );
@@ -23,23 +28,49 @@ function Tick({ ok, label }: { ok: boolean | null; label: string }) {
 export function ScoreCard({ you, answers, variant = "page" }: Props) {
   const og = variant === "og";
   const big = og ? "text-[112px]" : "text-[clamp(3.2rem,15vw,5.5rem)]";
-  const scores: [string, number | undefined, string][] = [
-    ["You", you, "you"],
-    ["Remand", GAME.scores.remand, "remand"],
-    ["Search agent", GAME.scores.grep_agent, "agent"],
+  const scores: [string, number | undefined, string, string][] = [
+    ["You", you, "you", "var(--stage-ink)"],
+    ["Remand", GAME.scores.remand, "remand", "var(--arm-remand-stage)"],
+    ["Search agent", GAME.scores.grep_agent, "agent", "var(--arm-search-stage)"],
   ];
   return (
-    <div className={og ? "flex h-[630px] w-[1200px] flex-col justify-between bg-[var(--stage-bg)] px-[72px] py-[60px] text-[var(--stage-ink)]" : "text-[var(--stage-ink)]"}>
-      <div>
-        <p className={og ? "font-display text-[46px] leading-none" : "font-display text-[28px] leading-none"}>Spot the fake green</p>
+    <div
+      className={
+        og
+          ? "relative flex h-[630px] w-[1200px] flex-col justify-between overflow-hidden bg-[var(--stage-bg)] px-[72px] py-[60px] text-[var(--stage-ink)]"
+          : "text-[var(--stage-ink)]"
+      }
+    >
+      {og && (
         <div
-          className={`mt-6 grid grid-cols-3 gap-4 ${og ? "max-w-[980px]" : ""}`}
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[4px]"
+          style={{
+            background: "linear-gradient(90deg, #2450D6 0%, #168A57 42%, #F5C518 72%, #E03E36 100%)",
+          }}
+        />
+      )}
+      <div>
+        <div className="flex items-center gap-3.5">
+          <RemandMark size={og ? 30 : 22} tone="stage" />
+          <p className={og ? "font-display text-[46px] leading-none" : "font-display text-[28px] leading-none"}>
+            Spot the fake green
+          </p>
+        </div>
+        <div
+          className={`mt-6 grid grid-cols-3 gap-5 ${og ? "max-w-[980px]" : ""}`}
           role="group"
           aria-label={`Scores out of ${TOTAL}: ${scores.map(([n, v]) => `${n} ${v ?? "not played"}`).join(", ")}`}
         >
-          {scores.map(([name, value, key]) => (
-            <div key={key} className="border-t border-[var(--stage-rule-strong)] pt-3">
-              <p className={og ? "text-[26px] text-[var(--stage-ink-secondary)]" : "text-[14px] text-[var(--stage-ink-secondary)]"}>{name}</p>
+          {scores.map(([name, value, key, accent]) => (
+            <div
+              key={key}
+              className="border-t-2 pt-3"
+              style={{ borderColor: key === "remand" ? "var(--arm-remand-stage)" : "var(--stage-rule-strong)" }}
+            >
+              <p className={og ? "text-[26px] font-medium" : "text-[14px] font-medium"} style={{ color: accent }}>
+                {name}
+              </p>
               <p className={`font-display leading-[0.95] tabular-nums ${big}`}>
                 {value ?? "?"}
                 <span className="text-[0.45em] text-[var(--stage-ink-muted)]">/{TOTAL}</span>
@@ -64,7 +95,7 @@ export function ScoreCard({ you, answers, variant = "page" }: Props) {
               <th className="py-2 pr-2 font-medium">Case</th>
               <th className="py-2 pr-2 font-medium">Right call</th>
               <th className="py-2 pr-2 text-center font-medium">You</th>
-              <th className="py-2 pr-2 text-center font-medium">Remand</th>
+              <th className="py-2 pr-2 text-center font-medium text-[var(--arm-remand-stage)]">Remand</th>
               <th className="py-2 text-center font-medium">Search agent</th>
             </tr>
           </thead>

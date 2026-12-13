@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
+import { RemandMark } from "./components/RemandMark";
 import type { ExpertView } from "./ExpertApp";
 import { TOTAL } from "./game/data";
 import { Game } from "./game/Game";
@@ -90,13 +91,21 @@ export function Root() {
     case "game":
       return (
         <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
-          <header className="mx-auto flex max-w-[760px] items-center justify-between px-5 pt-4 sm:px-8">
-            <a href="#/" className="font-display text-[22px] leading-none">
-              Remand
-            </a>
-            <a href="#/how" className="text-[14px] text-[var(--paper-ink-secondary)] underline-offset-4 hover:underline">
-              How it works · for judges
-            </a>
+          <header className="border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95">
+            <div className="mx-auto flex max-w-[760px] items-center justify-between px-5 py-3.5 sm:px-8">
+              <a href="#/" className="inline-flex items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
+                <RemandMark size={19} />
+                <span>Remand</span>
+              </a>
+              <nav aria-label="Site navigation" className="flex items-center gap-4 text-[13.5px]">
+                <a href="#/hard" className="text-[var(--paper-ink-muted)] underline-offset-4 transition-colors hover:text-[var(--paper-ink)] hover:underline">
+                  Hard mode
+                </a>
+                <a href="#/how" className="font-medium text-[var(--paper-ink-secondary)] underline-offset-4 transition-colors hover:text-[var(--subq-cobalt)] hover:underline">
+                  How it works · for judges
+                </a>
+              </nav>
+            </div>
           </header>
           <main>
             <Game friend={friend} />
@@ -106,13 +115,21 @@ export function Root() {
     case "hard":
       return (
         <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
-          <header className="mx-auto flex max-w-[760px] items-center justify-between px-5 pt-4 sm:px-8">
-            <a href="#/" className="font-display text-[22px] leading-none">
-              Remand
-            </a>
-            <a href="#/how" className="text-[14px] text-[var(--paper-ink-secondary)] underline-offset-4 hover:underline">
-              How it works · for judges
-            </a>
+          <header className="border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95">
+            <div className="mx-auto flex max-w-[760px] items-center justify-between px-5 py-3.5 sm:px-8">
+              <a href="#/" className="inline-flex items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
+                <RemandMark size={19} />
+                <span>Remand</span>
+              </a>
+              <nav aria-label="Site navigation" className="flex items-center gap-4 text-[13.5px]">
+                <a href="#/" className="text-[var(--paper-ink-muted)] underline-offset-4 transition-colors hover:text-[var(--paper-ink)] hover:underline">
+                  {TOTAL}-case game
+                </a>
+                <a href="#/how" className="font-medium text-[var(--paper-ink-secondary)] underline-offset-4 transition-colors hover:text-[var(--subq-cobalt)] hover:underline">
+                  How it works · for judges
+                </a>
+              </nav>
+            </div>
           </header>
           <main>
             <Suspense fallback={<Loading />}>

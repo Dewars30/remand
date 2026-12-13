@@ -27,18 +27,21 @@ function Said({ who, arm, truthIsAbstain }: { who: string; arm: ArmSummary | nul
     );
   }
   const { short, cut } = firstSentences(arm.headline_finding);
+  const nameColor = who === "Remand" ? "var(--arm-remand-stage)" : "var(--arm-search-stage)";
+  const tickColor = arm.correct ? "var(--verdict-real-stage)" : "var(--verdict-fake-stage)";
   return (
     <div className="border-t border-[var(--stage-rule)] pt-4">
       <p className="text-[16px] text-[var(--stage-ink)]">
-        <strong>{who} said {SAY[arm.verdict]}</strong>{" "}
-        <span className="font-semibold text-[var(--stage-ink)]">
+        <strong style={{ color: nameColor }}>{who}</strong>{" "}
+        <strong>said {SAY[arm.verdict]}</strong>{" "}
+        <span className="ml-1 font-mono-tabular text-[14px] font-semibold" style={{ color: tickColor }}>
           {arm.correct ? "✓ right" : "✗ wrong"}
         </span>
       </p>
       {!arm.correct && who === "Remand" && !truthIsAbstain && (
         <p className="mt-1 text-[15px] font-semibold text-[var(--stage-ink)]">Even the AI missed this one.</p>
       )}
-      <blockquote className="mt-2 border-l-2 border-[var(--stage-rule-strong)] pl-3 text-[15px] leading-[1.6] text-[var(--stage-ink-secondary)]">
+      <blockquote className="mt-2 border-l-2 pl-3 text-[15px] leading-[1.6] text-[var(--stage-ink-secondary)]" style={{ borderColor: nameColor }}>
         “{full ? arm.headline_finding : short}
         {cut && !full ? " …" : ""}”
       </blockquote>
@@ -105,11 +108,16 @@ export function Reveal({ copy, data, answer, onNext, nextLabel }: { copy: CaseCo
     <section aria-labelledby={`reveal-${copy.case_id}`} className="bg-[var(--stage-bg)] text-[var(--stage-ink)]">
       <div className="mx-auto max-w-[760px] px-5 py-8 sm:px-8 sm:py-10">
         <h2 id={`reveal-${copy.case_id}`} tabIndex={-1} className="font-display text-[clamp(2rem,8vw,3rem)] leading-[1.05] outline-none">
-          {right ? "You got it." : "Not this time."}{" "}
-          <span className="text-[var(--stage-ink-secondary)]">The right call: {SAY[data.ground_truth]}.</span>
+          <span style={{ color: right ? "var(--verdict-real-stage)" : "var(--verdict-fake-stage)" }}>
+            {right ? "You got it." : "Not this time."}
+          </span>{" "}
+          <span className="text-[var(--stage-ink)]">The right call: {SAY[data.ground_truth]}.</span>
         </h2>
         <p className="mt-2 text-[15px] text-[var(--stage-ink-secondary)]">
-          You said {SAY[answer]}. {right ? "✓" : "✗"}
+          You said {SAY[answer]}.{" "}
+          <span className="font-mono-tabular font-semibold" style={{ color: right ? "var(--verdict-real-stage)" : "var(--verdict-fake-stage)" }}>
+            {right ? "✓" : "✗"}
+          </span>
         </p>
         <p className="mt-4 text-[17px] leading-[1.6] text-[var(--stage-ink)]">{copy.truth_explainer.text}</p>
         <Proof data={data} />

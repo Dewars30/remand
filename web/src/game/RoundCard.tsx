@@ -121,11 +121,11 @@ export function RoundCard({ copy, data, position }: { copy: CaseCopy; data: Roun
       </section>
 
       <section>
-        <h3 className="text-[13.5px] font-semibold text-[var(--paper-ink-muted)]">What it claimed</h3>
-        <ul className="mt-2 space-y-2">
+        <h3 className="font-mono-tabular text-[12px] font-semibold tracking-[0.04em] text-[var(--paper-ink-muted)] uppercase">What it claimed</h3>
+        <ul className="mt-2 space-y-2.5 rounded-[2px] border border-[var(--paper-rule-strong)] border-l-[3px] border-l-[var(--subq-emerald)] bg-white p-4">
           {copy.claim.quotes.map(q => (
             <li key={q.quote} className="flex items-start gap-2.5">
-              <CheckCircle2 aria-hidden className="mt-1.5 h-6 w-6 shrink-0 text-[var(--subq-emerald)]" />
+              <CheckCircle2 aria-hidden className="mt-1.5 h-5 w-5 shrink-0 text-[var(--subq-emerald)]" />
               <span>
                 <q className="font-display text-[clamp(1.6rem,6.5vw,2.2rem)] leading-[1.1] text-[var(--paper-ink)]">{q.quote}</q>
                 <span className="mt-0.5 block font-mono-tabular text-[11.5px] text-[var(--paper-ink-muted)]" title={`Record ${q.record_id}`}>

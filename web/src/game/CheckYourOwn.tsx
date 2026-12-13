@@ -5,7 +5,9 @@ import { CopyButton } from "./CopyButton";
 
 const SKILL_URL =
   "https://raw.githubusercontent.com/Dewars30/remand/main/integrations/claude-code/remand/SKILL.md";
-export const INSTALL_SKILL = `mkdir -p ~/.claude/skills/remand && curl -fsSL ${SKILL_URL} -o ~/.claude/skills/remand/SKILL.md`;
+export const INSTALL_SKILL = `mkdir -p ~/.claude/skills/remand && \\
+  curl -fsSL ${SKILL_URL} \\
+  -o ~/.claude/skills/remand/SKILL.md`;
 export const CLI = `uvx --from git+https://github.com/Dewars30/remand remand-writ \\
   --repo . --base origin/main --head HEAD \\
   --replay-cmd "uv run pytest -q" \\
@@ -21,7 +23,7 @@ export const ACTION = `- uses: actions/checkout@v4
 function Snippet({ code, label }: { code: string; label: string }) {
   return (
     <div className="mt-3">
-      <pre className="thin-scroll overflow-x-auto rounded-[2px] bg-[var(--stage-bg)] p-3.5 font-mono-tabular text-[12.5px] leading-[1.6] text-[var(--stage-ink)]">
+      <pre className="thin-scroll overflow-x-auto whitespace-pre-wrap break-all rounded-[2px] bg-[var(--stage-bg)] p-3.5 font-mono-tabular text-[12.5px] leading-[1.6] text-[var(--stage-ink)]">
         {code}
       </pre>
       <div className="mt-2">

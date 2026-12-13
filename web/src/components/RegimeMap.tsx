@@ -169,9 +169,16 @@ export function RegimeMap() {
           <span aria-hidden className="inline-block h-3.5 border-l border-dashed border-[var(--paper-ink-muted)]" /> chance
         </li>
       </ul>
-      <ol className="mt-4">
-        {ROWS.map(r => (
-          <li key={r.key} className="grid gap-x-8 gap-y-2 border-t border-[var(--paper-rule-strong)] py-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,18rem)]">
+      <ol className="mt-4 overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
+        {ROWS.map((r, idx) => {
+          const highlight = r.key === "part1" || r.key === "e8";
+          return (
+            <li
+              key={r.key}
+              className={`grid gap-x-8 gap-y-2 px-5 py-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,18rem)] ${
+                idx > 0 ? "border-t border-[var(--paper-rule)]" : ""
+              } ${highlight ? "bg-[var(--subq-cobalt-soft)]/55" : ""}`}
+            >
             <div>
               <h3 className="text-[15.5px] leading-[1.35] font-semibold">{r.regime}</h3>
               <p className="mt-1 text-[13.5px] leading-[1.45] text-[var(--paper-ink-muted)]">{r.evidence}</p>
@@ -199,8 +206,9 @@ export function RegimeMap() {
               <strong className="text-[var(--paper-ink)]">What wins: </strong>
               {r.wins}
             </p>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
       <Hypotheses />
     </div>

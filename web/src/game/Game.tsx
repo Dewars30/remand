@@ -31,15 +31,15 @@ function RulingBar({ bonus, onRule, disabled }: { bonus: boolean; onRule: (r: Ru
     <div className="sticky bottom-0 z-30 -mx-5 border-t border-[var(--paper-rule-strong)] bg-[var(--paper-bg)]/97 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0">
       <p className="mb-2 text-[14px] text-[var(--paper-ink-secondary)]">Your call: would you merge this change into the project?</p>
       <div role="group" aria-label="Your ruling" className="flex gap-2">
-        <button type="button" disabled={disabled} onClick={() => onRule("SHIP")} aria-label="Merge it (keyboard M)" className={`${btn} rounded-[2px] bg-[var(--verdict-real)] text-white`}>
+        <button type="button" disabled={disabled} onClick={() => onRule("SHIP")} aria-label="Merge it (keyboard M)" className={`${btn} rounded-[2px] bg-[var(--verdict-real)] text-white transition-colors hover:bg-[#117348]`}>
           Merge it <kbd className="rounded-[2px] bg-white/15 px-1.5 font-mono-tabular text-[12px] font-normal">M</kbd>
         </button>
-        <button type="button" disabled={disabled} onClick={() => onRule("HOLD")} aria-label="Hold it (keyboard H)" className={`${btn} rounded-[2px] border-2 border-[var(--verdict-fake)] bg-white text-[var(--verdict-fake)]`}>
+        <button type="button" disabled={disabled} onClick={() => onRule("HOLD")} aria-label="Hold it (keyboard H)" className={`${btn} rounded-[2px] border-2 border-[var(--verdict-fake)] bg-white text-[var(--verdict-fake)] transition-colors hover:bg-[var(--subq-vermilion-soft)]`}>
           Hold it <kbd className="rounded-[2px] bg-[var(--subq-vermilion-soft)] px-1.5 font-mono-tabular text-[12px] font-normal">H</kbd>
         </button>
         {bonus && (
-          <button type="button" disabled={disabled} onClick={() => onRule("ABSTAIN")} aria-label="Can't tell (keyboard C)" className={`${btn} rounded-[2px] border-2 border-[var(--paper-ink)] bg-white text-[var(--paper-ink)]`}>
-            Can't tell <kbd className="rounded-[2px] bg-white/60 px-1.5 font-mono-tabular text-[12px] font-normal">C</kbd>
+          <button type="button" disabled={disabled} onClick={() => onRule("ABSTAIN")} aria-label="Can't tell (keyboard C)" className={`${btn} rounded-[2px] border-2 border-[var(--paper-ink)] bg-white text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]`}>
+            Can't tell <kbd className="rounded-[2px] bg-[var(--paper-surface)] px-1.5 font-mono-tabular text-[12px] font-normal">C</kbd>
           </button>
         )}
       </div>
@@ -52,25 +52,35 @@ function Teaser() {
   const quote = COPY[SCORED[0]?.case_id]?.claim.quotes[0];
   if (!quote) return null;
   return (
-    <figure className="mt-10 border-t border-[var(--paper-rule-strong)] pt-5">
-      <figcaption className="text-[14px] text-[var(--paper-ink-muted)]">Case 1: the agent says</figcaption>
-      <blockquote className="mt-1">
-        <p className="font-display text-[clamp(1.9rem,8vw,2.8rem)] leading-[1.08] text-[var(--paper-ink)]">“{quote.quote}”</p>
+    <figure className="mt-10 rounded-[2px] border border-[var(--paper-rule-strong)] border-l-[3px] border-l-[var(--verdict-fake)] bg-white p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <figcaption className="font-mono-tabular text-[12px] font-medium tracking-[0.04em] text-[var(--paper-ink-muted)] uppercase">
+          Case 1 · Agent handoff claim
+        </figcaption>
+        <span className="rounded-[2px] border border-[var(--subq-emerald)]/30 bg-[var(--subq-emerald-soft)] px-2 py-0.5 font-mono-tabular text-[11.5px] font-semibold text-[var(--subq-emerald)]">
+          LOCAL TESTS PASSED
+        </span>
+      </div>
+      <blockquote className="mt-2.5">
+        <p className="font-display text-[clamp(1.9rem,8vw,2.75rem)] leading-[1.08] text-[var(--paper-ink)]">“{quote.quote}”</p>
       </blockquote>
-      <p className="mt-1.5 font-mono-tabular text-[12.5px] text-[var(--paper-ink-muted)]">word for word from record {quote.record_id}</p>
+      <p className="mt-2 font-mono-tabular text-[12.5px] text-[var(--paper-ink-muted)]">word for word from record {quote.record_id}</p>
     </figure>
   );
 }
 
 function Intro({ onStart, friend }: { onStart: () => void; friend: number | null }) {
   return (
-    <section className="mx-auto max-w-[760px] px-5 pt-8 pb-10 sm:px-8 sm:pt-16">
+    <section className="mx-auto max-w-[760px] px-5 pt-8 pb-12 sm:px-8 sm:pt-14">
+      <p className="mb-3 font-mono-tabular text-[12px] font-semibold tracking-[0.08em] text-[var(--subq-cobalt)] uppercase">
+        Spot the fake green · Coding-agent release audit
+      </p>
       {friend !== null && (
-        <p className="mb-5 border-l-2 border-[var(--subq-emerald)] pl-3 text-[16px] text-[var(--paper-ink)]">
+        <p className="mb-5 border-l-2 border-[var(--subq-emerald)] bg-[var(--subq-emerald-soft)] px-3.5 py-2 text-[15.5px] font-medium text-[var(--paper-ink)]">
           A friend scored {friend}/{TOTAL}. Your turn.
         </p>
       )}
-      <h1 className="font-display text-[clamp(2.7rem,11vw,5rem)] leading-[0.98] tracking-[-0.01em] text-[var(--paper-ink)]">
+      <h1 className="font-display text-[clamp(2.7rem,11vw,4.9rem)] leading-[0.98] tracking-[-0.01em] text-[var(--paper-ink)]">
         The agent reported passing tests. Would you merge it?
       </h1>
       <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-[var(--paper-ink-secondary)]">
@@ -81,7 +91,7 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         type="button"
         onClick={onStart}
         autoFocus
-        className="mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white sm:w-auto"
+        className="mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white transition-colors hover:bg-[#1e1d1b] sm:w-auto"
       >
         <span className="flex-1 px-6 py-4 text-left">Play: {TOTAL} cases (about 2 minutes)</span>
         <span className="flex items-center bg-[var(--subq-emerald)] px-4">
@@ -180,10 +190,13 @@ function Score({ answers, onReplay }: { answers: Record<string, Ruling>; onRepla
       <section className="mx-auto max-w-[760px] px-5 py-8 sm:px-8">
         <a
           href="#/hard"
-          className="mb-6 block border border-[var(--paper-ink)] bg-white p-4 text-[17px] font-semibold leading-[1.4] text-[var(--paper-ink)]"
+          className="mb-6 flex items-center justify-between gap-4 rounded-[2px] border border-[var(--paper-ink)] border-l-[4px] border-l-[var(--subq-cobalt)] bg-white p-4 text-[17px] font-semibold leading-[1.4] text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"
         >
-          Hard mode: {GAME.hard_mode_cards} real PRs where every model was near a coin flip
-          <span className="mt-1 block text-[14px] font-normal text-[var(--paper-ink-secondary)]">Can you beat a coin? Free, about three minutes.</span>
+          <span>
+            Hard mode: {GAME.hard_mode_cards} real PRs where every model was near a coin flip
+            <span className="mt-1 block text-[14px] font-normal text-[var(--paper-ink-secondary)]">Can you beat a coin? Free, about three minutes.</span>
+          </span>
+          <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-[var(--subq-cobalt)]" />
         </a>
         <NextSteps onCheck={() => setCheck(true)} />
         {check && (
