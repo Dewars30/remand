@@ -1069,6 +1069,41 @@ def inline_cache(data: dict[str, Any]) -> str:
     )
 
 
+def inline_snap_call(data: dict[str, Any]) -> str:
+    snap = m01(data)["snap"]
+    return f"**`{n(snap['input_tokens'])}` tokens** in **one `{secs(snap['latency_ms'])}` request**"
+
+
+def inline_snap_shape(data: dict[str, Any]) -> str:
+    snap = m01(data)["snap"]
+    return (
+        f"**{len(snap['noul_predicates'])} release-safety `noul` predicates**, a "
+        f"**{len(snap['risk_probabilities'])}-level risk `score`** and a "
+        f"**{len(snap['hypothesis_probabilities'])}-way failure-hypothesis `choice`**"
+    )
+
+
+def inline_snap_lag(data: dict[str, Any]) -> str:
+    p = m01(data)["snap"]["noul_predicates"]
+    return f"`termination_lag_observed: {p['termination_lag_observed']:.3f}`"
+
+
+def inline_snap_ceiling(data: dict[str, Any]) -> str:
+    man = m01(data)["manifest"]["layer_unique_tokens"]
+    p = m01(data)["snap"]["noul_predicates"]
+    l12 = man["L1_REPO"] + man["L2_GOVERNANCE"]
+    return (
+        f"`L1 + L2` (`{l12 / 1e6:.2f}M` tokens) exceeds `384K`, so Snap escalates to Savant 1.4 "
+        f"(`escalate_full_provenance: {p['escalate_full_provenance']}`, "
+        f"`multi_hop_governance_check_required: {p['multi_hop_governance_check_required']}`)"
+    )
+
+
+def inline_savant_prompt(data: dict[str, Any]) -> str:
+    row = next(r for r in arm_c_breakdown(data) if r["mission_id"] == "mission_01_organic")
+    return f"**`{row['prompt_tokens'] / 1e6:.2f}M` prompt tokens**"
+
+
 def entry_blurb(data: dict[str, Any]) -> str:
     h = headline(data)
     f = prereg_facts(data)
@@ -1203,6 +1238,11 @@ BLOCKS = {
     "arm_c_tokens": block_arm_c_tokens,
     "cache": inline_cache,
     "m02_delta": inline_m02_delta,
+    "snap_call": inline_snap_call,
+    "snap_shape": inline_snap_shape,
+    "snap_lag": inline_snap_lag,
+    "snap_ceiling": inline_snap_ceiling,
+    "savant_prompt": inline_savant_prompt,
     "action_io": block_action_io,
     "entry_blurb": block_entry_blurb,
     "x_post": block_x_post,
