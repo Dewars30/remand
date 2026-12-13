@@ -119,8 +119,10 @@ export function Reveal({ copy, data, answer, onNext, nextLabel }: { copy: CaseCo
           <Said who="The search agent" arm={data.arms.B1} truthIsAbstain={data.ground_truth === "ABSTAIN"} />
         </div>
         <p className="mt-4 text-[13.5px] leading-[1.5] text-[var(--stage-ink-muted)]">
-          Remand read the whole project record in one request. The search agent looked through the same record a few
-          pieces at a time. Both answers are from the pre-registered recording ({data.run_id}, repeat {data.repeat}).
+          {data.arms.B1
+            ? "Remand sent the whole project record to the model in one request (the log shows what was sent, not what the model attended to). The search agent worked through the same record with search tools, a few pieces at a time. Both answers are from the pre-registered recording"
+            : "Remand sent the whole project record to the model in one request (the log shows what was sent, not what the model attended to). The search agent did not run on this case, so only Remand's answer was recorded. It comes from the recording"}{" "}
+          ({data.run_id}, repeat {data.repeat}).
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">

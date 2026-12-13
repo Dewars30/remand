@@ -27,6 +27,7 @@ export interface CaseCopy {
   title: string;
   project: string;
   constructed?: string;
+  constructed_source_files?: string[];
   lead?: Evidence;
   task: Field;
   change_caption: Field;
