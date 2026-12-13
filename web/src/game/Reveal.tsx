@@ -146,7 +146,7 @@ export function Reveal({ copy, data, answer, onNext, nextLabel }: { copy: CaseCo
         <div className="border-t border-[var(--stage-rule)]">
           <div className="mx-auto max-w-[1320px] px-5 py-8 sm:px-8">
             <Suspense fallback={<p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">Loading the recording…</p>}>
-              <WatchRun caseId={copy.case_id} />
+              <WatchRun caseId={copy.case_id} missionId={data.mission_id} hasReceipt={data.truth.kind === "replay"} />
             </Suspense>
           </div>
         </div>

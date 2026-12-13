@@ -27,6 +27,8 @@ interface Props {
   caseIds: string[];
   armDescriptions: Record<string, string>;
   replay?: { receipt: ReplayReceipt; file: string; missionId: string };
+  // Said in the replay row when this surface has no receipt for the case.
+  noReplayNote?: string;
   onInspectFullRecord?: (recordId: string) => void;
   heading: string;
   // The research gallery shows outcomes (tab names, selection rules, every arm's answer)
@@ -118,7 +120,7 @@ function B1TouchList({ touches, file, run }: { touches: B1Touch[]; file: string;
   );
 }
 
-export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFullRecord, heading, gallery = false }: Props) {
+export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote, onInspectFullRecord, heading, gallery = false }: Props) {
   const cases = useMemo(
     () => caseIds.flatMap(id => index.cases.filter(c => c.case_id === id)),
     [index, caseIds],
@@ -285,6 +287,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
           model={model}
           playback={playback}
           runId={run}
+          noReplayNote={noReplayNote}
           replay={replayHere ? { receipt: replayHere.receipt, file: `data/public/missions/${replayHere.missionId}/replay_receipt.json` } : undefined}
         />
 

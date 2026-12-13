@@ -23,9 +23,11 @@ interface Props {
   runId: string;
   live?: boolean;
   replay?: { receipt: ReplayReceipt; file: string };
+  // What to say when no receipt is attached. Absent means this surface publishes none.
+  noReplayNote?: string;
 }
 
-export function PlaybackLabel({ model, playback, runId, live }: Omit<Props, "replay">) {
+export function PlaybackLabel({ model, playback, runId, live }: Omit<Props, "replay" | "noReplayNote">) {
   const start = model.clocks.map(c => c.t0).sort()[0];
   const state = playback.reduced
     ? "reduced motion: static timeline"
@@ -144,7 +146,7 @@ function SourceList({ events }: { events: TimelineEvent[] }) {
   );
 }
 
-export function RunTimeline({ model, playback, runId, live, replay }: Props) {
+export function RunTimeline({ model, playback, runId, live, replay, noReplayNote }: Props) {
   const { t } = playback;
   const sourceMode = useContext(SourceModeContext);
   const duration = Math.max(1, model.durationMs);
@@ -213,7 +215,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
           </div>
         ) : (
           <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
-            Docker replay · no replay receipt is published for this mission
+            {noReplayNote ?? "Docker replay · no replay receipt is published for this mission"}
           </p>
         )}
       </div>

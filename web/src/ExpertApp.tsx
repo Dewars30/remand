@@ -40,14 +40,17 @@ declare const __PLAYBACK__: Record<string, { crossExam: boolean }>;
 const playable = Object.keys(__PLAYBACK__).filter(id => !claims.retired_missions.includes(id));
 const home = playable[0] ?? "eval";
 
-type ActiveTab = MissionId | "eval" | "runs" | "how";
+type ActiveTab = MissionId | "eval" | "runs" | "how" | "unavailable";
 const VIEW_TABS = ["how", "runs", "eval"] as const;
 
 export type ExpertView = { view: "how" | "runs" | "eval" } | { view: "mission"; missionId?: string };
 
+// An unspecified mission opens the default one. A named mission that has no expert playback
+// here never falls back to another mission's proof: it gets the "not available" panel.
 function tabFor(v: ExpertView): ActiveTab {
-  if (v.view === "mission") return v.missionId && playable.includes(v.missionId) ? v.missionId : home;
-  return v.view;
+  if (v.view !== "mission") return v.view;
+  if (!v.missionId) return home;
+  return playable.includes(v.missionId) ? v.missionId : "unavailable";
 }
 
 function hashFor(tab: ActiveTab): string {
@@ -95,6 +98,33 @@ async function loadMissionBundle(missionId: MissionId): Promise<MissionBundle> {
   return { manifest, handoff, snap, savant, replay, evidenceRecords, overlay, crossExam };
 }
 
+function NotAvailable({ requested }: { requested?: string }) {
+  const link = "underline underline-offset-2 hover:text-[var(--paper-ink)]";
+  return (
+    <section aria-labelledby="not-available" className="mx-auto max-w-[720px] px-6 py-20 sm:px-10">
+      <h1 id="not-available" className="font-display text-[34px] leading-tight">
+        This record isn't available here
+      </h1>
+      <p className="mt-3 text-[16px] text-[var(--paper-ink-secondary)]">
+        {requested ? (
+          <>
+            There is no expert playback for <code className="font-mono-tabular text-[14px]">{requested}</code>, so
+            nothing is shown in its place.
+          </>
+        ) : (
+          "There is no expert playback for this mission."
+        )}
+      </p>
+      <ul className="mt-5 space-y-2 text-[16px] text-[var(--paper-ink-secondary)]">
+        <li><a className={link} href="#/">Play the game</a></li>
+        <li><a className={link} href="#/runs">Browse the recorded runs</a></li>
+        <li><a className={link} href={`#/mission/${home}`}>Open the playable mission</a></li>
+        <li><a className={link} href="#/how">How it works</a></li>
+      </ul>
+    </section>
+  );
+}
+
 export default function ExpertApp({ initialView }: { initialView: ExpertView }) {
   const [activeTab, setActiveTab] = useState<ActiveTab>(() => tabFor(initialView));
   useEffect(() => {
@@ -139,7 +169,8 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
     };
   }, []);
 
-  const isMissionTab = activeTab !== "eval" && activeTab !== "runs" && activeTab !== "how";
+  const isMissionTab =
+    activeTab !== "eval" && activeTab !== "runs" && activeTab !== "how" && activeTab !== "unavailable";
   const currentMissionId: MissionId = isMissionTab ? activeTab : home;
   const currentBundle = missions[currentMissionId];
   const currentPhase = phaseByMission[currentMissionId] ?? "preflight";
@@ -349,12 +380,16 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
           </div>
         )}
 
-        {!evalResults && !loadError && activeTab !== "how" && (
+        {!evalResults && !loadError && activeTab !== "how" && activeTab !== "unavailable" && (
           <div className="mx-auto max-w-[1280px] px-6 py-24 sm:px-10">
             <p className="font-mono-tabular text-[14px] text-[var(--paper-ink-muted)]">
               Loading provenance artifacts…
             </p>
           </div>
+        )}
+
+        {activeTab === "unavailable" && (
+          <NotAvailable requested={initialView.view === "mission" ? initialView.missionId : undefined} />
         )}
 
         {activeTab === "how" && <HowItWorks onSwitchView={handleSwitchView} missionId={home} />}

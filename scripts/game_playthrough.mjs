@@ -102,7 +102,7 @@ async function play(browser, { width, strategy, shots, video, keyboard }) {
     await shot(`${n}-reveal`);
     if (shots && i === 0) {
       await page.getByRole("button", { name: /Watch how each AI decided/ }).click();
-      await page.getByText(/records the search agent touched/).first().waitFor({ timeout: 15000 });
+      await page.getByText(/record the search agent's tool hit/).first().waitFor({ timeout: 15000 });
       await page.waitForTimeout(800);
       await shot(`${n}-reveal-watch`);
     }
