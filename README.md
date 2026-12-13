@@ -245,7 +245,7 @@ Configured via [`.remand.toml`](.remand.toml), issuing a hash-bound `decision_le
 
 ## How this was built
 
-Built in one overnight session with an AI coding agent. Commits are grouped by subsystem, so several share a timestamp. Every mission design tried during and after that session, including abandoned and losing ones, is in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
+The first version was built in one overnight session. Its commits are grouped by subsystem, so several share a timestamp. Every mission design tried during and after that session, including abandoned and losing ones, is in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 
 ---
 
