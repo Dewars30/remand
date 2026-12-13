@@ -1,9 +1,11 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
+import { useContext } from "react";
 
 import { SPEEDS, type Playback } from "../lib/playback";
 import { fmtClock, fmtUtc, type TimelineEvent, type TimelineModel } from "../lib/traces";
 import type { ReplayReceipt } from "../types/mission";
-import { Src } from "./Source";
+import { rovingKeyDown } from "../lib/roving";
+import { sourceLines, Src, SourceModeContext } from "./Source";
 
 // Lanes positioned by recorded timestamps and latencies. Each arm runs on its own
 // recorded clock, aligned at its first call; the label names the real start times.
@@ -55,13 +57,19 @@ export function PlaybackControls({ playback, durationMs }: { playback: Playback;
         {playing ? <Pause className="h-3.5 w-3.5" /> : t >= durationMs && t > 0 && !reduced ? <RotateCcw className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         {playing ? "Pause" : t >= durationMs && t > 0 && !reduced ? "Replay" : "Play recording"}
       </button>
-      <div role="radiogroup" aria-label="Playback speed" className="inline-flex rounded-[2px] border border-[var(--stage-rule-strong)] p-0.5">
+      <div
+        role="radiogroup"
+        aria-label="Playback speed"
+        onKeyDown={e => !reduced && rovingKeyDown(e, SPEEDS, playback.speed, playback.setSpeed)}
+        className="inline-flex rounded-[2px] border border-[var(--stage-rule-strong)] p-0.5"
+      >
         {SPEEDS.map(s => (
           <button
             key={s}
             type="button"
             role="radio"
             aria-checked={playback.speed === s}
+            tabIndex={playback.speed === s ? 0 : -1}
             disabled={reduced}
             onClick={() => playback.setSpeed(s)}
             className={`cursor-pointer rounded-[2px] px-2.5 py-1 font-mono-tabular text-[12.5px] disabled:cursor-not-allowed ${
@@ -109,7 +117,7 @@ function Bar({ ev, t, duration }: { ev: TimelineEvent; t: number; duration: numb
       className="absolute top-1/2 -translate-y-1/2"
       style={{ left: `${left}%`, width: point ? 3 : `max(3px, ${width}%)` }}
     >
-      <Src src={ev.source} block>
+      <Src src={ev.source} block noInline>
         <span
           aria-label={title}
           title={title}
@@ -121,8 +129,24 @@ function Bar({ ev, t, duration }: { ev: TimelineEvent; t: number; duration: numb
   );
 }
 
+function SourceList({ events }: { events: TimelineEvent[] }) {
+  return (
+    <div className="border-t border-[var(--stage-rule)] pt-3">
+      <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">Sources for the bars above</p>
+      <ol className="mt-1.5 space-y-1.5 font-mono-tabular text-[11px] leading-[1.45] break-all text-[var(--stage-ink-secondary)]">
+        {events.map(ev => (
+          <li key={ev.id}>
+            <span className="text-[var(--stage-ink)]">{ev.arm} · {ev.label}</span> · {sourceLines(ev.source).slice(0, 2).join(" ")}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function RunTimeline({ model, playback, runId, live, replay }: Props) {
   const { t } = playback;
+  const sourceMode = useContext(SourceModeContext);
   const duration = Math.max(1, model.durationMs);
   const arms = model.clocks.map(c => c.arm);
   return (
@@ -165,6 +189,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
             </div>
           );
         })}
+        {sourceMode && <SourceList events={model.events.filter(e => e.startMs <= t)} />}
         {live ? null : replay ? (
           <div>
             <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">

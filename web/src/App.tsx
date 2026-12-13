@@ -40,6 +40,9 @@ const home = playable[0] ?? "eval";
 type ActiveTab = MissionId | "eval" | "runs";
 const VIEW_TABS = ["runs", "eval"] as const;
 
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
@@ -128,7 +131,7 @@ export function App() {
       soundEngine.playRuleStamp();
       setRulingByMission((prev) => ({ ...prev, [currentMissionId]: choice }));
       setPhaseByMission((prev) => ({ ...prev, [currentMissionId]: "revealed" }));
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
       toast(`Ruling locked: ${choice}`);
     },
     [currentMissionId],
@@ -141,7 +144,7 @@ export function App() {
       delete copy[currentMissionId];
       return copy;
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [currentMissionId]);
 
   const handleInspectRecord = useCallback(
@@ -174,7 +177,7 @@ export function App() {
   const handleSwitchView = useCallback((nextTab: ActiveTab) => {
     if (!isAvailable(nextTab)) return;
     setActiveTab(nextTab);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [isAvailable]);
 
   // Palette, view selection, ruling and replay shortcuts.
@@ -345,6 +348,7 @@ export function App() {
                 caseIds={featuredCases}
                 armDescriptions={evalResults?.arms ?? {}}
                 heading="Recorded runs, wins and losses"
+                gallery
               />
             </div>
           </section>

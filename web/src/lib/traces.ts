@@ -30,6 +30,7 @@ export interface TriptychEntry {
   claim: string;
   verbatim_excerpt: string;
   status: string;
+  excerpt_match?: "exact" | "whitespace" | "none" | "no_record";
 }
 
 export interface RankedHit {
@@ -114,10 +115,11 @@ export interface TraceCell {
 
 export interface TraceCase {
   case_id: string;
-  kind: "playable" | "featured";
+  kind: "playable" | "featured" | "game";
   title: string;
   rule: string;
-  outcome: "win" | "loss" | "playable";
+  outcome: "win" | "loss" | "playable" | "game";
+  round?: number | null;
   status: "ok" | "unavailable";
   reason?: string;
   run_id: string;

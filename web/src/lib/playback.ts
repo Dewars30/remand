@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // Playback clock for a recorded timeline. Paused by default. Frames run only while
 // playing and stop at the end of the recording; nothing loops. Under
-// prefers-reduced-motion the clock is pinned to the end (a static timeline).
+// prefers-reduced-motion the clock starts at the end (a static timeline), playback is
+// disabled, and seeking anywhere, including zero, still works.
 
 export const SPEEDS = [1, 10, 60] as const;
 export type Speed = (typeof SPEEDS)[number];
@@ -42,10 +43,19 @@ export function usePlayback(durationMs: number, initialSpeed: Speed = 10): Playb
     setT(ms);
   }, []);
 
+  // A new recording starts at 0, or at its end under reduced motion. Set once per
+  // recording; after that every seek, including to 0, is honoured.
+  const reducedAtLoad = useRef(reduced);
+  reducedAtLoad.current = reduced;
   useEffect(() => {
     setPlaying(false);
-    update(0);
+    update(reducedAtLoad.current ? durationMs : 0);
   }, [durationMs, update]);
+
+  // Switching the preference pauses explicitly; nothing resumes without a Play.
+  useEffect(() => {
+    setPlaying(false);
+  }, [reduced]);
 
   useEffect(() => {
     if (!playing || reduced) return;
@@ -74,7 +84,7 @@ export function usePlayback(durationMs: number, initialSpeed: Speed = 10): Playb
   );
 
   return {
-    t: reduced && !playing && t === 0 ? durationMs : t,
+    t,
     playing: playing && !reduced,
     speed,
     reduced,

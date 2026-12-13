@@ -217,7 +217,7 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
           {cited.map(c => {
             const i = index.get(c.recordId);
             return (
-              <Src key={c.recordId + c.src.json} src={c.src}>
+              <Src key={c.recordId + c.src.json} src={c.src} interactiveChild>
                 <button
                   type="button"
                   disabled={i === undefined}
@@ -252,6 +252,55 @@ export function MapLegend({ bundle, bundleFile }: { bundle: BundleMap; bundleFil
       <span className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
         {bundle.records.record_id.length.toLocaleString()} records in bundle order, area = tokens
       </span>
+    </div>
+  );
+}
+
+// Keyboard and screen-reader route to every record on the map: type to filter by id or
+// path, then open one. The canvas alone is pointer-only.
+export function RecordFinder({ bundle, onOpenRecord }: { bundle: BundleMap; onOpenRecord: (index: number) => void }) {
+  const [query, setQuery] = useState("");
+  const { records } = bundle;
+  const q = query.trim().toLowerCase();
+  const hits = useMemo(() => {
+    if (!q) return [];
+    const out: number[] = [];
+    for (let i = 0; i < records.record_id.length && out.length < 40; i++) {
+      if (records.record_id[i].toLowerCase().includes(q) || records.source_path[i].toLowerCase().includes(q)) out.push(i);
+    }
+    return out;
+  }, [q, records]);
+  return (
+    <div className="mt-4">
+      <label className="block text-[12.5px] text-[var(--stage-ink-secondary)]">
+        Find a record on the map (id or file path)
+        <input
+          type="search"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          placeholder="e.g. L2-0410 or test_imagepalette"
+          className="mt-1 block w-full max-w-[420px] rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-bg)] px-2.5 py-1.5 font-mono-tabular text-[12.5px] text-[var(--stage-ink)] placeholder:text-[var(--stage-ink-muted)]"
+        />
+      </label>
+      {q && (
+        <ul aria-label="Matching records" className="mt-2 max-h-[200px] space-y-0.5 overflow-auto font-mono-tabular text-[11.5px]">
+          {hits.length ? (
+            hits.map(i => (
+              <li key={records.record_id[i]}>
+                <button
+                  type="button"
+                  onClick={() => onOpenRecord(i)}
+                  className="cursor-pointer text-left text-[var(--stage-ink-secondary)] hover:text-[var(--stage-ink)] focus-visible:text-[var(--stage-ink)]"
+                >
+                  {records.record_id[i]} · {LAYER_SHORT[records.layer[i]]} · {records.source_path[i]}
+                </button>
+              </li>
+            ))
+          ) : (
+            <li className="text-[var(--stage-ink-muted)]">No record matches.</li>
+          )}
+        </ul>
+      )}
     </div>
   );
 }

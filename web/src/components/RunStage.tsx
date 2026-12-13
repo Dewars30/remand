@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { usePlayback } from "../lib/playback";
+import { rovingKeyDown } from "../lib/roving";
 import {
   buildTimeline,
   fmtClock,
@@ -14,7 +15,7 @@ import {
   type TraceIndex,
 } from "../lib/traces";
 import type { ReplayReceipt } from "../types/mission";
-import { ContextMap, MapLegend, type LitRange } from "./ContextMap";
+import { ContextMap, MapLegend, RecordFinder, type LitRange } from "./ContextMap";
 import { RunTimeline } from "./RunTimeline";
 import { SnapPanel } from "./SnapPanel";
 import { Src, SourceModeContext, SourceToggle } from "./Source";
@@ -27,6 +28,9 @@ interface Props {
   replay?: { receipt: ReplayReceipt; file: string; missionId: string };
   onInspectFullRecord?: (recordId: string) => void;
   heading: string;
+  // The research gallery shows outcomes (tab names, selection rules, every arm's answer)
+  // up front and says so. Elsewhere outcomes appear only as each verdict arrives.
+  gallery?: boolean;
 }
 
 function citations(cell: TraceCell, file: string): { recordId: string; src: SourceRef }[] {
@@ -42,16 +46,29 @@ function citations(cell: TraceCell, file: string): { recordId: string; src: Sour
   return out;
 }
 
+const MATCH_LABEL: Record<string, string> = {
+  exact: "exact (the text appears word for word in the record)",
+  whitespace: "whitespace-normalized (same words; spacing differs)",
+  none: "no contiguous match (edited, elided, or not from this record)",
+  no_record: "the cited record is not in this bundle",
+};
+
 function CaseTabs({ cases, active, onSelect }: { cases: TraceCase[]; active: string; onSelect: (id: string) => void }) {
   if (cases.length < 2) return null;
   return (
-    <div role="tablist" aria-label="Recorded cases" className="flex flex-wrap gap-2">
+    <div
+      role="tablist"
+      aria-label="Recorded cases"
+      onKeyDown={e => rovingKeyDown(e, cases.filter(c => c.status === "ok").map(c => c.case_id), active, onSelect)}
+      className="flex flex-wrap gap-2"
+    >
       {cases.map(c => (
         <button
           key={c.case_id}
           type="button"
           role="tab"
           aria-selected={c.case_id === active}
+          tabIndex={c.case_id === active ? 0 : -1}
           disabled={c.status !== "ok"}
           onClick={() => onSelect(c.case_id)}
           className={`cursor-pointer rounded-[2px] border px-3 py-2 text-left text-[13px] disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -100,14 +117,15 @@ function B1TouchList({ touches, file, run }: { touches: B1Touch[]; file: string;
   );
 }
 
-export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFullRecord, heading }: Props) {
+export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFullRecord, heading, gallery = false }: Props) {
   const cases = useMemo(
     () => caseIds.flatMap(id => index.cases.filter(c => c.case_id === id)),
     [index, caseIds],
   );
   const [activeId, setActiveId] = useState(cases.find(c => c.status === "ok")?.case_id ?? "");
   const [loaded, setLoaded] = useState<LoadedCase | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [attempt, setAttempt] = useState(0);
   const [sourceMode, setSourceMode] = useState(false);
   const [openRecord, setOpenRecord] = useState<number | null>(null);
   const active = cases.find(c => c.case_id === activeId);
@@ -116,13 +134,20 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
     if (!active || active.status !== "ok") return;
     let alive = true;
     setOpenRecord(null);
+    setErrors(prev => {
+      const { [active.case_id]: _drop, ...rest } = prev;
+      return rest;
+    });
     loadCase(active)
       .then(l => alive && setLoaded(l))
-      .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => {
+        if (alive) setErrors(prev => ({ ...prev, [active.case_id]: e instanceof Error ? e.message : String(e) }));
+      });
     return () => {
       alive = false;
     };
-  }, [active]);
+  }, [active, attempt]);
+  const error = active ? errors[active.case_id] : undefined;
 
   const model = useMemo(() => (loaded ? buildTimeline(loaded) : null), [loaded]);
   const playback = usePlayback(model?.durationMs ?? 0);
@@ -173,11 +198,35 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
     [loaded, b1Done],
   );
 
-  if (error) {
-    return <p className="font-mono-tabular text-[13px] text-[var(--subq-vermilion)]">Trace failed to load: {error}</p>;
-  }
-  if (!active || !loaded || !model || loaded.trace.case_id !== active.case_id) {
-    return <p className="font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">Loading recorded trace…</p>;
+  const tabs = (
+    <>
+      <CaseTabs cases={cases} active={active?.case_id ?? ""} onSelect={setActiveId} />
+      {gallery && cases.length > 1 && (
+        <p className="text-[12.5px] text-[var(--stage-ink-muted)]">
+          Research gallery: each tab names its outcome, and wins and losses are shown on purpose.
+        </p>
+      )}
+    </>
+  );
+  if (error || !active || !loaded || !model || loaded.trace.case_id !== active.case_id) {
+    return (
+      <div className="space-y-4">
+        <h2 className="font-display text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[1.05] text-[var(--stage-ink)]">{heading}</h2>
+        {tabs}
+        <div role="status" className="rounded-[2px] border border-[var(--stage-rule)] p-4 font-mono-tabular text-[13px]">
+          {error ? (
+            <span className="text-[#ff8a83]">
+              This case's trace failed to load: {error}{" "}
+              <button type="button" onClick={() => setAttempt(n => n + 1)} className="ml-2 cursor-pointer underline underline-offset-4">
+                Retry
+              </button>
+            </span>
+          ) : (
+            <span className="text-[var(--stage-ink-muted)]">Loading recorded trace…</span>
+          )}
+        </div>
+      </div>
+    );
   }
 
   const C = loaded.cells.C;
@@ -190,12 +239,20 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
 
   const open = openRecord !== null ? openRecord : null;
   const openId = open !== null ? recs.record_id[open] : null;
+  const arrived: Record<string, boolean> = { C: savantDone, B1: b1Done };
   const citing = openId
-    ? Object.entries(loaded.cells).flatMap(([arm, { file, cell }]) =>
-        cell.result.verdict.evidence_triptych
-          .map((e, i) => ({ arm, file, e, i, run: cell.meta.run_id }))
-          .filter(x => x.e.record_id === openId),
-      )
+    ? Object.entries(loaded.cells)
+        .filter(([arm]) => arrived[arm])
+        .flatMap(([arm, { file, cell }]) => {
+          const v = cell.result.verdict;
+          const rows = v.evidence_triptych
+            .map((e, i) => ({ arm, file, e, i, run: cell.meta.run_id }))
+            .filter(x => x.e.record_id === openId);
+          const divergence = v.divergence_turn?.record_id === openId && !rows.length
+            ? [{ arm, file, run: cell.meta.run_id }]
+            : [];
+          return [...rows.map(r => ({ ...r, divergence: false as const })), ...divergence.map(d => ({ ...d, divergence: true as const }))];
+        })
     : [];
   const bundleFile = active.bundle_file;
   const replayHere = replay && replay.missionId === active.mission_id ? replay : undefined;
@@ -214,8 +271,8 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
           <SourceToggle on={sourceMode} onChange={setSourceMode} />
         </div>
 
-        <CaseTabs cases={cases} active={active.case_id} onSelect={setActiveId} />
-        {active.kind === "featured" && (
+        {tabs}
+        {gallery && active.kind === "featured" && (
           <Src src={{ file: "index.json", json: `cases[case_id=${active.case_id}].rule`, run }} block>
             <span className="block max-w-[90ch] text-[13px] leading-[1.6] text-[var(--stage-ink-secondary)]">
               Selection rule: {active.rule}
@@ -271,6 +328,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
               </>
             )}
           </div>
+          <RecordFinder bundle={bundle} onOpenRecord={setOpenRecord} />
           {open !== null && openId && (
             <div role="dialog" aria-label={`Record ${openId}`} className="mt-5 rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-bg)] p-4">
               <div className="flex items-start justify-between gap-3">
@@ -286,21 +344,36 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
               </div>
               {citing.length ? (
                 <ul className="mt-3 space-y-3">
-                  {citing.map(({ arm, file, e, i, run: r }) => (
-                    <li key={`${arm}-${i}`}>
-                      <Src src={{ file, json: `result.verdict.evidence_triptych[${i}]`, run: r }} block>
-                        <span className="block text-[13px] text-[var(--stage-ink-secondary)]">
-                          Cited by {arm} as {e.slot}: {e.claim}
-                        </span>
-                        <span className="mt-1 block border-l-2 border-[var(--stage-rule-strong)] pl-3 font-mono-tabular text-[12px] whitespace-pre-wrap text-[var(--stage-ink)]">
-                          {e.verbatim_excerpt}
-                        </span>
-                      </Src>
-                    </li>
-                  ))}
+                  {citing.map(c =>
+                    c.divergence ? (
+                      <li key={`${c.arm}-div`}>
+                        <Src src={{ file: c.file, json: "result.verdict.divergence_turn.record_id", run: c.run }} block>
+                          <span className="block text-[13px] text-[var(--stage-ink-secondary)]">
+                            Named by {c.arm} as the turn where the agent diverged.
+                          </span>
+                        </Src>
+                      </li>
+                    ) : (
+                      <li key={`${c.arm}-${c.i}`}>
+                        <Src src={{ file: c.file, json: `result.verdict.evidence_triptych[${c.i}]`, run: c.run }} block>
+                          <span className="block text-[13px] text-[var(--stage-ink-secondary)]">
+                            Cited by {c.arm} as {c.e.slot}: {c.e.claim}
+                          </span>
+                          <span className="mt-1 block border-l-2 border-[var(--stage-rule-strong)] pl-3 font-mono-tabular text-[12px] whitespace-pre-wrap text-[var(--stage-ink)]">
+                            {c.e.verbatim_excerpt}
+                          </span>
+                          <span className="mt-1 block font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+                            quoted by the model · match: {MATCH_LABEL[c.e.excerpt_match ?? "none"]}
+                          </span>
+                        </Src>
+                      </li>
+                    ),
+                  )}
                 </ul>
               ) : (
-                <p className="mt-2 text-[12.5px] text-[var(--stage-ink-muted)]">Not cited by either verdict in this recording.</p>
+                <p className="mt-2 text-[12.5px] text-[var(--stage-ink-muted)]">
+                  {savantDone && b1Done ? "Not cited by either verdict in this recording." : "Not cited by any verdict that has arrived so far."}
+                </p>
               )}
               {onInspectFullRecord && (
                 <button
@@ -323,7 +396,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
             <VerdictCard arm="B1" armDescription={armDescriptions.B1} cell={B1.cell} file={B1.file} arrived={b1Done} arrivesAtMs={model.b1DoneMs} />
           )}
         </div>
-        {active.kind === "featured" && (
+        {gallery && active.kind === "featured" && (
           <Src src={{ file: "index.json", json: `cases[case_id=${active.case_id}].arms_in_repeat`, run }} block>
             <span className="block font-mono-tabular text-[12px] text-[var(--stage-ink-secondary)]">
               Every arm in this repeat:{" "}

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { HandoffArtifact, RawEvidenceRecord, MissionManifest, SnapAuditSummary } from "../types/mission";
 import { percentage } from "../lib/claims";
+import { rovingKeyDown } from "../lib/roving";
 import { CodeBlock } from "./CodeBlock";
 import { Headline } from "./Headline";
 
@@ -145,9 +146,14 @@ export function PreFlightPaper({
           <div className="overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
             {/* Connected Segmented File Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--paper-rule)] bg-[var(--paper-surface)] px-4 py-2.5">
-              <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Patch file tabs">
+              <div
+                className="flex flex-wrap items-center gap-1"
+                role="tablist"
+                aria-label="Patch file tabs"
+                onKeyDown={e => rovingKeyDown(e, files.map(f => f.path), selected?.path ?? "", setSelectedFile)}
+              >
                 {files.map(file => (
-                  <button key={file.path} type="button" role="tab" aria-selected={selected === file}
+                  <button key={file.path} type="button" role="tab" aria-selected={selected === file} tabIndex={selected === file ? 0 : -1}
                     onClick={() => setSelectedFile(file.path)}
                     className={selected === file ? "break-all bg-[var(--paper-ink)] px-3 py-1.5 text-white" : "break-all px-3 py-1.5"}>
                     <FileCode2 className="mr-1 inline h-3.5 w-3.5" />{file.path}

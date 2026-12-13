@@ -39,10 +39,16 @@ interface SrcProps {
   className?: string;
   block?: boolean;
   tone?: "stage" | "paper";
+  // The child is itself a control (a button or link): Src then adds a separate small
+  // source button beside it instead of turning the child into a nested button.
+  interactiveChild?: boolean;
+  // Never print the inline annotation here (e.g. 3 px timeline markers); the parent
+  // lists the sources in a full-width panel instead.
+  noInline?: boolean;
 }
 
-export function Src({ src, children, className = "", block = false, tone = "stage" }: SrcProps) {
-  const inline = useContext(SourceModeContext);
+export function Src({ src, children, className = "", block = false, tone = "stage", interactiveChild = false, noInline = false }: SrcProps) {
+  const inline = useContext(SourceModeContext) && !noInline;
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const id = useId();
@@ -50,28 +56,54 @@ export function Src({ src, children, className = "", block = false, tone = "stag
   const Tag = block ? "div" : "span";
   const lines = sourceLines(src);
   const muted = tone === "stage" ? "text-[var(--stage-ink-muted)]" : "text-[var(--paper-ink-muted)]";
+  const close = () => {
+    setPinned(false);
+    setOpen(false);
+  };
+  const handlers = {
+    "aria-describedby": show ? id : undefined,
+    "aria-expanded": pinned,
+    "aria-label": `Source: ${lines.join(" ")}`,
+    onFocus: () => setOpen(true),
+    onBlur: () => setOpen(false),
+    onClick: () => setPinned(p => !p),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        close();
+      } else if (!interactiveChild && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        setPinned(p => !p);
+      }
+    },
+  };
   return (
     <Tag
       className={`relative ${block ? "block" : "inline-block"} ${className}`}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
-      <Tag
-        role="button"
-        tabIndex={0}
-        aria-describedby={show ? id : undefined}
-        aria-expanded={pinned}
-        aria-label={`Source: ${lines.join(" ")}`}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onClick={() => setPinned(p => !p)}
-        onKeyDown={e => {
-          if (e.key === "Escape") setPinned(false);
-        }}
-        className={`${block ? "block" : "inline-block"} cursor-help rounded-[2px] focus-visible:outline-2`}
-      >
-        {children}
-      </Tag>
+      {interactiveChild ? (
+        <>
+          {children}
+          <button
+            type="button"
+            {...handlers}
+            className="ml-0.5 inline-flex h-4 w-4 cursor-help items-center justify-center rounded-[2px] align-middle font-mono-tabular text-[10px] opacity-60 hover:opacity-100 focus-visible:opacity-100"
+          >
+            <span aria-hidden>ⓘ</span>
+          </button>
+        </>
+      ) : (
+        <Tag
+          role="button"
+          tabIndex={0}
+          {...handlers}
+          className={`${block ? "block" : "inline-block"} cursor-help rounded-[2px] focus-visible:outline-2`}
+        >
+          {children}
+        </Tag>
+      )}
       {inline && (
         <span className={`mt-1 block font-mono-tabular text-[10.5px] leading-[1.45] break-all ${muted}`}>
           {lines.slice(0, 2).join(" ")}
@@ -84,7 +116,7 @@ export function Src({ src, children, className = "", block = false, tone = "stag
           className="absolute top-full left-0 z-30 mt-1 block w-[min(420px,80vw)] rounded-[2px] border border-[var(--stage-rule-strong)] bg-[#17171c] p-3 text-left font-mono-tabular text-[11.5px] leading-[1.55] break-all text-[var(--stage-ink-secondary)] shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
         >
           <span className="mb-1 block text-[10.5px] tracking-[0.08em] text-[var(--stage-ink-muted)] uppercase">
-            Source{pinned ? " · pinned (click to close)" : ""}
+            Source{pinned ? " · pinned (Escape or click to close)" : ""}
           </span>
           {lines.map(l => (
             <span key={l} className="block text-[var(--stage-ink)]">
