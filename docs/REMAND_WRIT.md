@@ -15,7 +15,7 @@
 
 ### Zero-Clone CLI (`uvx`)
 
-Requires only Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) (core CLI excludes heavy dataset-mining dependencies):
+Requires only Python 3.13 (uv fetches it; see `.python-version`) and [`uv`](https://docs.astral.sh/uv/) (core CLI excludes heavy dataset-mining dependencies):
 
 ```bash
 uvx --from git+https://github.com/Dewars30/remand remand-writ \

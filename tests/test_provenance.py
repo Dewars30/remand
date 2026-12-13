@@ -70,3 +70,18 @@ def test_raw_checkpoints_match_registered_prompts_when_present() -> None:
     if not mod.CHECKPOINTS.is_dir():
         pytest.skip("data/raw is gitignored and not present")
     assert mod.check(["prereg2-E4b", "prereg2-E8"]) == 0
+
+
+def test_interpreter_is_pinned_to_the_one_the_prompt_hashes_were_computed_on() -> None:
+    """The needle prompt hashes include Python's keyword and builtin names, which differ by version.
+
+    The committed hashes match CPython 3.13 and 3.14 and not 3.12 or 3.15, so the project pins 3.13.
+    """
+    pin = (ROOT / ".python-version").read_text().strip()
+    requires = next(
+        line
+        for line in (ROOT / "pyproject.toml").read_text().splitlines()
+        if "requires-python" in line
+    )
+    assert pin == "3.13"
+    assert ">=3.13,<3.14" in requires

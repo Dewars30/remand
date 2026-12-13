@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Full Record. Final Verdict. Live Execution. Playable release-verification simulator and CLI audit instrument for autonomous coding agents on SubQ Snap 1.3 and Savant 1.4."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.12"
+requires-python = ">=3.13,<3.14"
 dependencies = [
     "httpx>=0.28.0",
     "openai>=1.60.0",
@@ -45,7 +45,7 @@ packages = ["src/remand"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
