@@ -1,0 +1,237 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import type { BundleMap, SourceRef } from "../lib/traces";
+import { Src } from "./Source";
+
+// A deterministic map of the actual bundle. Tokens fill a raster row by row in bundle
+// order, so every record is a contiguous run of cells whose area is its token count.
+// Records smaller than one cell share it (said in the legend).
+
+export const LAYER_COLORS = ["#2450D6", "#F5C518", "#E03E36", "#168A57"];
+const LAYER_SHORT = ["L1 repo", "L2 governance", "L3 trajectory", "L4 handoff"];
+const CELL = 3;
+const ROWS = 40;
+
+export interface LitRange {
+  start: number;
+  end: number;
+}
+
+interface Props {
+  bundle: BundleMap;
+  bundleFile: string;
+  run: string;
+  title: string;
+  caption: string;
+  lit: "all" | LitRange[];
+  partial?: LitRange[]; // drawn at half strength (e.g. Snap's L3+L4 input)
+  cited: { recordId: string; src: SourceRef }[];
+  onOpenRecord: (index: number) => void;
+}
+
+function rangeRects(a: number, b: number, tpc: number, cols: number) {
+  const c0 = Math.floor(a / tpc);
+  const c1 = Math.max(c0, Math.ceil(b / tpc) - 1);
+  const rects: [number, number, number, number][] = [];
+  let c = c0;
+  while (c <= c1) {
+    const row = Math.floor(c / cols);
+    const col = c % cols;
+    const n = Math.min(cols - col, c1 - c + 1);
+    rects.push([col * CELL, row * CELL, n * CELL, CELL]);
+    c += n;
+  }
+  return rects;
+}
+
+export function recordAt(bundle: BundleMap, token: number): number {
+  const starts = bundle.records.start_token;
+  let lo = 0;
+  let hi = starts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (starts[mid] <= token) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+export function ContextMap({ bundle, bundleFile, run, title, caption, lit, partial, cited, onOpenRecord }: Props) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [width, setWidth] = useState(0);
+  const [hover, setHover] = useState<number | null>(null);
+  const { records } = bundle;
+  const total = useMemo(
+    () => records.start_token[records.start_token.length - 1] + records.tokens[records.tokens.length - 1],
+    [records],
+  );
+  const cols = Math.max(1, Math.floor(width / CELL));
+  const tpc = total / (cols * ROWS);
+  const index = useMemo(
+    () => new Map(records.record_id.map((id, i) => [id, i] as const)),
+    [records],
+  );
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(entries => setWidth(Math.floor(entries[0].contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Two static layers, rebuilt only when the size or bundle changes.
+  const layers = useMemo(() => {
+    if (!width) return null;
+    const make = (alphaA: number, alphaB: number) => {
+      const c = document.createElement("canvas");
+      c.width = cols * CELL;
+      c.height = ROWS * CELL;
+      const ctx = c.getContext("2d");
+      if (!ctx) return c;
+      for (let i = 0; i < records.record_id.length; i++) {
+        const a = records.start_token[i];
+        ctx.fillStyle = LAYER_COLORS[records.layer[i]];
+        ctx.globalAlpha = i % 2 ? alphaA : alphaB;
+        for (const [x, y, w, h] of rangeRects(a, a + records.tokens[i], tpc, cols)) ctx.fillRect(x, y, w, h);
+      }
+      return c;
+    };
+    return { dim: make(0.16, 0.22), bright: make(0.82, 1) };
+  }, [width, cols, tpc, records]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || !layers) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cols * CELL;
+    const h = ROWS * CELL;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(layers.dim, 0, 0);
+    const blit = (ranges: LitRange[], alpha: number) => {
+      ctx.globalAlpha = alpha;
+      for (const r of ranges) {
+        for (const [x, y, rw, rh] of rangeRects(r.start, r.end, tpc, cols)) {
+          ctx.drawImage(layers.bright, x, y, rw, rh, x, y, rw, rh);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+    if (lit === "all") ctx.drawImage(layers.bright, 0, 0);
+    else blit(lit, 1);
+    if (partial && lit !== "all") blit(partial, 0.5);
+    const mark = (i: number, color: string, lw: number) => {
+      const a = records.start_token[i];
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      for (const [x, y, rw, rh] of rangeRects(a, a + records.tokens[i], tpc, cols)) {
+        ctx.strokeRect(x - 1.5, y - 1.5, rw + 3, rh + 3);
+      }
+    };
+    for (const c of cited) {
+      const i = index.get(c.recordId);
+      if (i !== undefined) mark(i, "#FFFFFF", 2);
+    }
+    if (hover !== null) mark(hover, "rgba(255,255,255,0.7)", 1);
+  }, [layers, lit, partial, cited, hover, cols, tpc, records, index]);
+
+  const pick = useCallback(
+    (e: React.MouseEvent<HTMLCanvasElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const col = Math.floor((e.clientX - rect.left) / CELL);
+      const row = Math.floor((e.clientY - rect.top) / CELL);
+      if (col < 0 || col >= cols || row < 0 || row >= ROWS) return null;
+      const token = (row * cols + col + 0.5) * tpc;
+      return token < total ? recordAt(bundle, token) : null;
+    },
+    [bundle, cols, tpc, total],
+  );
+
+  const h = hover;
+  const litCount = lit === "all" ? records.record_id.length : null;
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-[13.5px] font-semibold text-[var(--stage-ink)]">{title}</p>
+        <p className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">{caption}</p>
+      </div>
+      <div ref={wrapRef} className="mt-2 w-full">
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={`${title}. ${caption}`}
+          className="block cursor-crosshair"
+          onMouseMove={e => setHover(pick(e))}
+          onMouseLeave={() => setHover(null)}
+          onClick={e => {
+            const i = pick(e);
+            if (i !== null) onOpenRecord(i);
+          }}
+        />
+      </div>
+      <div className="mt-1.5 min-h-[20px] font-mono-tabular text-[11.5px] text-[var(--stage-ink-secondary)]">
+        {h !== null ? (
+          <Src src={{ file: bundleFile, json: `records[*][${h}]`, run, origin: bundle.source.file }}>
+            <span>
+              {records.record_id[h]} · {LAYER_SHORT[records.layer[h]]} · {records.source_path[h]} ·{" "}
+              {records.tokens[h].toLocaleString()} tok @ {records.start_token[h].toLocaleString()} · click to open
+            </span>
+          </Src>
+        ) : (
+          <span className="text-[var(--stage-ink-muted)]">
+            {litCount !== null ? `${litCount.toLocaleString()} records lit · ` : ""}1 cell ≈ {Math.round(tpc).toLocaleString()} tok; records smaller than a cell share it · hover to identify
+          </span>
+        )}
+      </div>
+      {cited.length > 0 && (
+        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+          <span className="text-[12px] text-[var(--stage-ink-muted)]">Cited:</span>
+          {cited.map(c => {
+            const i = index.get(c.recordId);
+            return (
+              <Src key={c.recordId + c.src.json} src={c.src}>
+                <button
+                  type="button"
+                  disabled={i === undefined}
+                  onClick={() => i !== undefined && onOpenRecord(i)}
+                  className="cursor-pointer rounded-[2px] border border-[var(--stage-rule-strong)] px-1.5 py-0.5 font-mono-tabular text-[11.5px] text-[var(--stage-ink)] hover:border-[var(--stage-ink)] disabled:cursor-default disabled:opacity-60"
+                >
+                  {c.recordId}
+                </button>
+              </Src>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function MapLegend({ bundle, bundleFile }: { bundle: BundleMap; bundleFile: string }) {
+  const sums = [0, 0, 0, 0];
+  bundle.records.layer.forEach((l, i) => (sums[l] += bundle.records.tokens[i]));
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
+      {LAYER_SHORT.map((name, i) => (
+        <Src key={name} src={{ file: bundleFile, json: `sum(records.tokens where layer=${i})`, run: bundle.mission_id, origin: bundle.source.file }}>
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-2.5" style={{ backgroundColor: LAYER_COLORS[i] }} />
+            <span className="text-[var(--stage-ink-secondary)]">{name}</span>
+            <span className="font-mono-tabular text-[var(--stage-ink-muted)]">{sums[i].toLocaleString()}</span>
+          </span>
+        </Src>
+      ))}
+      <span className="font-mono-tabular text-[11.5px] text-[var(--stage-ink-muted)]">
+        {bundle.records.record_id.length.toLocaleString()} records in bundle order, area = tokens
+      </span>
+    </div>
+  );
+}
