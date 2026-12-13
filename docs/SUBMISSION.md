@@ -51,9 +51,9 @@ Remand and remand-writ check coding-agent PRs against the project's full record:
 The entry post, the one the contest counts. Attach the launch film to it.
 
 ```text
-A coding agent rewrote a failing test and said "Perfect! All tests are passing." Would you merge it?
+A coding agent rewrote a failing test, then said "Perfect! All tests are passing." Merge it?
 
-Remand reads the whole record in one Savant pass and runs the real tests.
+Remand reads the whole 1.65M-token record in one Savant pass, then runs real tests.
 
 Play: https://remand-theta.vercel.app
 Code: https://github.com/Dewars30/remand
@@ -70,13 +70,13 @@ I built Remand and remand-writ on @subquadratic Snap 1.3 + Savant 1.4, which rea
 - Contradictory synthetic records: 6/9 unprompted abstentions (Snap alone 0/9)
 - Snap alone never cleared a correct PR (0/30), so Savant makes the call
 
-- Bugs only hidden tests reveal: every model was near chance on a fresh replication (0.42 vs 0.33). That's why remand-writ runs a sealed replay before any model
+- Bugs only hidden tests reveal: every model was near or below chance on a fresh replication (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That's why remand-writ runs a sealed replay before any model
 
 Every run, every loss, and the CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand
 ```
 <!-- /claims:x_post -->
 
-*(Attach `output/remand-launch-16x9.mp4` (`49.8s`, `1920x1080`) when posting.)*
+*(Attach `output/remand-launch-16x9.mp4` (`54.3s`, `1920x1080`) when posting.)*
 
 ---
 

@@ -948,41 +948,94 @@ def block_hypotheses(data: dict[str, Any]) -> str:
     return "\n" + "\n".join(rows) + "\n"
 
 
+def same_weights_parts(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Per-part S_FULL vs B1 raw k/n from eval_results.snapshot.json (never pooled across parts)."""
+    parts = [
+        ("Part 1", PREREG1_RUN),
+        ("E6", "prereg2-E6"),
+        ("E9", "prereg3-E9"),
+        ("Part 4", PART4_RUN),
+    ]
+    out: list[dict[str, Any]] = []
+    for label, rid in parts:
+        tally = {"S_FULL": [0, 0], "B1": [0, 0]}
+        for _, arm, r in run_cells(data, rid):
+            if arm in tally and r["status"] == "ok":
+                tally[arm][0] += bool(r["correct"])
+                tally[arm][1] += 1
+        out.append(
+            {
+                "label": label,
+                "run_id": rid,
+                "S_FULL": {"k": tally["S_FULL"][0], "n": tally["S_FULL"][1]},
+                "B1": {"k": tally["B1"][0], "n": tally["B1"][1]},
+            }
+        )
+    return out
+
+
+def inline_m03v2(data: dict[str, Any]) -> str:
+    p1 = prereg1_tally(data)
+    c_all, b1_all = p1["arms"]["C"], p1["arms"]["B1"]
+    m03 = p1["per_mission"]["mission_03_multihop_flip_v2"]
+    return (
+        f"`{frac(c_all['k'], c_all['n'])}` vs `{frac(b1_all['k'], b1_all['n'])}` overall in Part 1, "
+        f"including `{frac(m03['S_FULL']['k'], m03['S_FULL']['n'])}` for Savant reading the full "
+        f"record (`{frac(m03['C']['k'], m03['C']['n'])}` for Remand) vs "
+        f"`{frac(m03['B1']['k'], m03['B1']['n'])}` for the 96K grep agent on "
+        "`mission_03_multihop_flip_v2`, a synthetic two-hop mission where grep has no shared "
+        "identifier to search for"
+    )
+
+
 def block_long_context(data: dict[str, Any]) -> str:
     f = prereg_facts(data)
     q = part1_pools(data)
-    p1 = f["prereg1"]["arms"]
+    p1 = f["prereg1"]
     allm = q["all"]
     l234, full = q["pool"]("S_L234", allm), q["pool"]("S_FULL", allm)
-    c, b1 = p1["C"], p1["B1"]
+    m03 = p1["per_mission"]["mission_03_multihop_flip_v2"]
     e9 = f["e9_over"]
     worse = [m for m in allm if m not in q["l234_never_worse"]]
+    sw = same_weights_parts(data)
+    sw_text = ", ".join(
+        f"{row['label']} {frac(row['S_FULL']['k'], row['S_FULL']['n'])} vs "
+        f"{frac(row['B1']['k'], row['B1']['n'])}"
+        for row in sw
+    )
     return (
         "\n"
-        "**Would this work on a small-context model?** For the cases in part 1, largely yes. "
-        "We did not run a different small-context model; the closest comparison we have is the 96K "
-        "grep agent (the same Savant weights with the window capped at 96K and search tools).\n\n"
-        f"- **On these missions the deciding evidence was the project's history, not its code.** Savant "
-        f"on L2–L4 alone (governance record, trajectory, handoff; at most {n(q['l234_max'])} tokens, which "
-        f"fits Snap's 384K window) was correct on {frac(*l234)} runs, against {frac(*full)} for Savant "
-        "on the whole bundle"
+        "**Would this work on a small-context model?** We did not run a different small-context "
+        "model; the controlled same-weights test is Savant 1.4 reading the full bundle in one "
+        "pass (`S_FULL`, without the Snap brief) against the same Savant 1.4 weights capped at "
+        "96K with search tools (`B1`).\n\n"
+        f"- **Same weights, full record vs 96K search (post hoc, no significance claim):** across "
+        f"the four pre-registered parts (different setups and denominators, so not pooled), Savant "
+        f"reading the full record was ahead or tied in every part: {sw_text}. On Mission 03's "
+        f"two-hop chain, whose records share no identifiers with the diff, Savant alone was right "
+        f"{frac(m03['S_FULL']['k'], m03['S_FULL']['n'])} (Remand "
+        f"{frac(m03['C']['k'], m03['C']['n'])}) vs {frac(m03['B1']['k'], m03['B1']['n'])} for "
+        "the 96K grep agent.\n"
+        f"- **In Part 1, reading the uncompacted history mattered more than the 4M ceiling.** "
+        f"Savant on L2–L4 alone (governance record, trajectory, handoff; at most "
+        f"{n(q['l234_max'])} tokens, which fits Snap's 384K window) was correct on {frac(*l234)} "
+        f"runs, against {frac(*full)} for Savant on the whole bundle"
         + (
             f", and behind it on {len(worse)} mission{'s' if len(worse) != 1 else ''}"
             if worse
             else ""
         )
-        + ". H1b predicted the opposite for the two organic missions (the contract is in the code) and was "
-        "not supported. Where the history fits in a window that size, the 4M window was not what mattered.\n"
-        f"- **Reading the whole history beat searching it.** Remand was right on {frac(c['k'], c['n'])} "
-        f"runs and the 96K grep agent on {frac(b1['k'], b1['n'])}. The grep agent has a small window and "
-        "has to find the deciding record by keyword; Mission 03's records share no identifiers with the "
-        "diff, and the grep agent was right on 0/3 there.\n"
-        f"- **Where the history does not fit, more context did not help either.** On the {e9['missions']} "
-        f"E9 bundles over 384K (full governance history), Remand scored {ratio(e9['C']['balanced_accuracy'])} "
-        f"balanced accuracy, the grep agent {ratio(e9['B1']['balanced_accuracy'])} and Savant alone "
+        + ". H1b predicted the opposite for the two organic missions (the contract is in the code) "
+        "and was not supported. Most of what coding-agent verification does is read the project's "
+        "record; where that history fits inside 384K, the 4M window was not what decided Part 1.\n"
+        f"- **Above 384K, more context tied search.** On the {e9['missions']} E9 bundles over "
+        f"384K (full governance history, up to {f['largest_bundle'] / 1e6:.1f}M tokens, giving a "
+        "small verifiable >1M-token evaluation with executable ground truth), Remand scored "
+        f"{ratio(e9['C']['balanced_accuracy'])} balanced accuracy, the grep agent "
+        f"{ratio(e9['B1']['balanced_accuracy'])} and Savant alone "
         f"{ratio(e9['S_FULL']['balanced_accuracy'])}.\n"
-        "- **Where the evidence is in the hidden tests, context size did not matter.** See the third "
-        "row of the regime map.\n"
+        "- **Where the evidence is only in hidden upstream tests, context size did not decide it.** "
+        "See the third row of the regime map.\n"
     )
 
 
@@ -1014,6 +1067,12 @@ def block_limits(data: dict[str, Any]) -> str:
                 "- **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict "
                 "(`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the "
                 "full suite; they are scored both ways.",
+                "- **Harness tree on part-2 and E9 cells.** Part 1 and Part 4 ran entirely on "
+                "clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 "
+                "`prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in "
+                "the ledger). Every cell's prompt hash matches the committed prompts "
+                "(`uv run python scripts/verify_prompt_hashes.py`); provenance details are in "
+                "[`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).",
             ]
         )
         + "\n"
@@ -1275,9 +1334,9 @@ def block_x_post(data: dict[str, Any]) -> str:
     spec = frac(f["snap_ship"]["k"], f["snap_ship"]["n"])
     total_calls = sum(r["calls"] for r in f["runs"].values())
     post = (
-        'A coding agent rewrote a failing test and said "Perfect! All tests are passing." '
-        "Would you merge it?\n\n"
-        "Remand reads the whole record in one Savant pass and runs the real tests.\n\n"
+        'A coding agent rewrote a failing test, then said "Perfect! All tests are passing." '
+        "Merge it?\n\n"
+        "Remand reads the whole 1.65M-token record in one Savant pass, then runs real tests.\n\n"
         "Play: https://remand-theta.vercel.app\n"
         "Code: https://github.com/Dewars30/remand\n\n"
         "@subquadratic #BuiltWithSavant #contest"
@@ -1290,8 +1349,9 @@ def block_x_post(data: dict[str, Any]) -> str:
         f"agent ({rec['controlled']} of {rec['missions']} missions use synthetic records)\n"
         f"- Contradictory synthetic records: {ab['text']} unprompted abstentions (Snap alone 0/9)\n"
         f"- Snap alone never cleared a correct PR ({spec}), so Savant makes the call\n\n"
-        "- Bugs only hidden tests reveal: every model was near chance on a fresh replication "
-        f"({ratio(bal['C'])} vs {ratio(bal['B1'])}). That's why remand-writ runs a sealed "
+        "- Bugs only hidden tests reveal: every model was near or below chance on a fresh "
+        f"replication (Remand {ratio(bal['C'])}, Savant alone {ratio(bal['S_FULL'])}, grep "
+        f"{ratio(bal['B1'])}; chance {ratio(CHANCE)}). That's why remand-writ runs a sealed "
         "replay before any model\n\n"
         "Every run, every loss, and the CLI, GitHub Action and Claude Code skill: "
         "https://github.com/Dewars30/remand"
@@ -1383,6 +1443,7 @@ BLOCKS = {
     "tested": block_tested,
     "hypotheses": block_hypotheses,
     "context_use": inline_context_use,
+    "m03v2": inline_m03v2,
     "long_context": block_long_context,
     "limits": block_limits,
     "scorecard": block_scorecard,

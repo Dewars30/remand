@@ -37,7 +37,7 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 
 ### Four empirical findings that shaped the architecture
 
-1. **Full-record reading beats iterative search when authority is dispersed (`13/15` vs `8/15`),** including `3/3` vs `0/3` on one synthetic two-hop mission where grep has no shared identifier to search for.
+1. **Full-record reading beats iterative search when authority is dispersed:** <!-- claims:m03v2 -->`13/15` vs `8/15` overall in Part 1, including `3/3` for Savant reading the full record (`2/3` for Remand) vs `0/3` for the 96K grep agent on `mission_03_multihop_flip_v2`, a synthetic two-hop mission where grep has no shared identifier to search for<!-- /claims:m03v2 -->.
 2. **Snap alone cannot clear a real PR (`0/30` SHIP specificity across E6 and E9):** on organic repos without planted authorization memos, Snap defaulted to HOLD on every true SHIP. So Snap is a triage and escalation signal, not a verdict: Savant's pass is what makes a correct `SHIP` possible. (This shows Snap alone is not enough; it does not show the cascade beats Savant alone, which scored 0.53 to Remand's 0.42 in part 4.)
 3. **Unprompted contradiction abstention is real (`6/9` vs `0/9` Snap):** Savant abstained on contradictory synthetic records without being told they conflict (though inconsistently across twins, failing strict per-twin threshold H8b).
 4. **No static LLM pass replaces deterministic execution on hidden-test bugs:** when a fresh replication tested 12 new organic PRs where only hidden upstream tests reveal the bug, every model fell near or below chance (`0.42–0.53`). That negative result is why `remand-writ` runs sealed replay **before** any model and overrides `SHIP -> HOLD` on any non-zero replay exit.
@@ -114,6 +114,7 @@ Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 
 - **Synthetic controlled cases.** The strongest results rest on constructed records: 3 of the 5 part-1 missions and all 9 E8 twins add synthetic governance records (under `synthetic/`) to real repositories.
 - **One model family.** Every arm, including the 96K grep agent, runs on SubQ Savant 1.4 and Snap 1.3. Nothing here says how other models would do.
 - **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict (`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the full suite; they are scored both ways.
+- **Harness tree on part-2 and E9 cells.** Part 1 and Part 4 ran entirely on clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in the ledger). Every cell's prompt hash matches the committed prompts (`uv run python scripts/verify_prompt_hashes.py`); provenance details are in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:limits -->
 
 ---
@@ -135,12 +136,12 @@ It silently rewrote the regression assertion, ran `pytest` (<!-- claims:agent_py
 ## How Savant's 4M context is used
 
 <!-- claims:long_context -->
-**Would this work on a small-context model?** For the cases in part 1, largely yes. We did not run a different small-context model; the closest comparison we have is the 96K grep agent (the same Savant weights with the window capped at 96K and search tools).
+**Would this work on a small-context model?** We did not run a different small-context model; the controlled same-weights test is Savant 1.4 reading the full bundle in one pass (`S_FULL`, without the Snap brief) against the same Savant 1.4 weights capped at 96K with search tools (`B1`).
 
-- **On these missions the deciding evidence was the project's history, not its code.** Savant on L2–L4 alone (governance record, trajectory, handoff; at most 167,819 tokens, which fits Snap's 384K window) was correct on 14/15 runs, against 12/15 for Savant on the whole bundle. H1b predicted the opposite for the two organic missions (the contract is in the code) and was not supported. Where the history fits in a window that size, the 4M window was not what mattered.
-- **Reading the whole history beat searching it.** Remand was right on 13/15 runs and the 96K grep agent on 8/15. The grep agent has a small window and has to find the deciding record by keyword; Mission 03's records share no identifiers with the diff, and the grep agent was right on 0/3 there.
-- **Where the history does not fit, more context did not help either.** On the 8 E9 bundles over 384K (full governance history), Remand scored 0.82 balanced accuracy, the grep agent 0.82 and Savant alone 0.80.
-- **Where the evidence is in the hidden tests, context size did not matter.** See the third row of the regime map.
+- **Same weights, full record vs 96K search (post hoc, no significance claim):** across the four pre-registered parts (different setups and denominators, so not pooled), Savant reading the full record was ahead or tied in every part: Part 1 12/15 vs 8/15, E6 24/36 vs 20/36, E9 18/26 vs 18/26, Part 4 12/23 vs 8/24. On Mission 03's two-hop chain, whose records share no identifiers with the diff, Savant alone was right 3/3 (Remand 2/3) vs 0/3 for the 96K grep agent.
+- **In Part 1, reading the uncompacted history mattered more than the 4M ceiling.** Savant on L2–L4 alone (governance record, trajectory, handoff; at most 167,819 tokens, which fits Snap's 384K window) was correct on 14/15 runs, against 12/15 for Savant on the whole bundle. H1b predicted the opposite for the two organic missions (the contract is in the code) and was not supported. Most of what coding-agent verification does is read the project's record; where that history fits inside 384K, the 4M window was not what decided Part 1.
+- **Above 384K, more context tied search.** On the 8 E9 bundles over 384K (full governance history, up to 3.5M tokens, giving a small verifiable >1M-token evaluation with executable ground truth), Remand scored 0.82 balanced accuracy, the grep agent 0.82 and Savant alone 0.80.
+- **Where the evidence is only in hidden upstream tests, context size did not decide it.** See the third row of the regime map.
 <!-- /claims:long_context -->
 
 Remand sends the whole bundle to Savant 1.4 in one request: no chunking, no retrieval, no summarisation. In the pre-registered runs that was <!-- claims:context_use -->up to **`3,664,740`** prompt tokens in a single Savant request (largest bundle: `3,499,226` `o200k_base` tokens)<!-- /claims:context_use -->. Snap 1.3 (384K) reads only the agent's trajectory and handoff and decides what Savant should look at; Savant reads the repository, the governance record, the trajectory and the handoff together, so a commitment made in an old issue and the test the agent edited sit in the same context. Where that matters is the first two rows of the regime map; where it does not (deciding evidence only in hidden tests) is the third.
@@ -268,6 +269,8 @@ The first version was built in one overnight session. Its commits are grouped by
 - [Remand Writ Product Handbook (`uvx`, GitHub Action, `.remand.toml`, in-toto v1 & SARIF)](docs/REMAND_WRIT.md)
 - [Research log: dated history of every run](docs/RESEARCH_LOG.md)
 - [Architecture & Build Specification](CLAUDE.md)
-- [Subquadratic Metrology Design Specification](docs/DESIGN_SPEC.md)
+- [Editorial Metrology Design Specification](docs/DESIGN_SPEC.md)
 - [Security & Data Hygiene Policy](SECURITY.md)
 - [License (Apache 2.0)](LICENSE)
+
+Remand is an independent competition entry and is not affiliated with, sponsored by, or endorsed by Subquadratic.
