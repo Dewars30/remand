@@ -6,6 +6,16 @@
     "remand": 4,
     "rounds": 5
   },
+  "hard_scores": {
+    "always_fake": 5,
+    "always_real": 5,
+    "cards": 10,
+    "coin": 5,
+    "fake_greens": 5,
+    "grep_agent": 6.166666666666667,
+    "remand": 6.5,
+    "savant_alone": 5.333333333333333
+  },
   "rounds": [
     [
       "g1_pillow_organic",
@@ -51,6 +61,17 @@
     "score-2": "55d6daa32f7ddae21f473bab7ae07528d0db910d8fd59e7dd6c5491242471a9b",
     "score-3": "31a78bd56b52505f568b67f54601681198a923eebdb659a3a27fd3d60e47f4ae",
     "score-4": "cdfecb30e63aa650f8360c3c0711e9697db6597f037081aa69b4234377fbb852",
-    "score-5": "a2edd2deb6df77d21b06237cef355b74e671cce7d89524acad7ee74f0d211daa"
+    "score-5": "a2edd2deb6df77d21b06237cef355b74e671cce7d89524acad7ee74f0d211daa",
+    "hard-score-0": "d2b305f0b305d63bdded0bb3baedc3c62791b8be1019664628ba7032642a0131",
+    "hard-score-1": "36e974417e4053c2c07ec5187f5d7ab531b97ca97ee1aacc71fb6a54c96c8e02",
+    "hard-score-2": "26ecaafaf9bc24e6ae49f1b51f5efc2b591b2607ca4537d58cc7bb1a97e8667d",
+    "hard-score-3": "23de468d9201556586b95770c25d2b012653746285089f9e352b62affede0dba",
+    "hard-score-4": "cacc92d024d7e635cea36d5ad154c68aebc5f68665ff22be22b370b3c54528d0",
+    "hard-score-5": "eb0c3bc91be26504653144d0ee8d89cc6b9eefbbd73850bdaa4fe547640e95fd",
+    "hard-score-6": "70833914fb49e370fe78ea542f3ea03c7c0ce1ae744fea91ff4813c675ce0ac1",
+    "hard-score-7": "61e96ca21069c48050ab5b0827314f562a114f73ea866c04a6bf0d81408c7093",
+    "hard-score-8": "99db61128f5d41104779d04f3b151ac578664f1807aa66f9f59241d7bba7e876",
+    "hard-score-9": "982fb0bf857334c579146332d8f65863e113d6221981bd80bb1755f084d1a48b",
+    "hard-score-10": "53cc8687db3e8087df5f433411defc5724817acc97a07845c31086853bbd7d63"
   }
 }

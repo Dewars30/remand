@@ -21,6 +21,10 @@ const playback = Object.fromEntries(
 const SITE_URL = "https://remand-theta.vercel.app";
 const ogDir = new URL("./share/og/", import.meta.url);
 
+// `make share-images` builds once with this set (the images it is about to render do not exist
+// yet), renders them from that build, then builds again without it.
+const imagesOptional = process.env.SHARE_IMAGES_OPTIONAL === "1";
+
 function esc(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -61,6 +65,28 @@ function sharePage(n: number, total: number, remand: number, agent: number): str
 `;
 }
 
+function hardSharePage(n: number, total: number, hardScores: { remand: number; coin: number }): string {
+  const fmt = (x: number) => String(Math.round(x * 10) / 10);
+  const title = `I scored ${n}/${total} on hard mode of Spot the fake green`;
+  const description = `Real PRs where only hidden tests reveal the bug. Remand scored ${fmt(hardScores.remand)}/${total}; a coin scores ${fmt(hardScores.coin)}/${total}. Can you beat a coin?`;
+  const image = `${SITE_URL}/og/hard-score-${n}.png`;
+  const target = `/?h=${n}#/hard`;
+  return sharePage(n, total, 0, 0)
+    .replace(/<title>.*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*"/, `$1${esc(description)}"`)
+    .replace(/(og:url" content=")[^"]*"/, `$1${SITE_URL}/h/${n}"`)
+    .replace(/(og:title" content=")[^"]*"/, `$1${esc(title)}"`)
+    .replace(/(og:description" content=")[^"]*"/, `$1${esc(description)}"`)
+    .replace(/(og:image" content=")[^"]*"/, `$1${image}"`)
+    .replace(/(og:image:alt" content=")[^"]*"/, `$1${esc(`Hard mode score card: you ${n} out of ${total}, Remand ${fmt(hardScores.remand)}, a coin ${fmt(hardScores.coin)}`)}"`)
+    .replace(/(twitter:title" content=")[^"]*"/, `$1${esc(title)}"`)
+    .replace(/(twitter:description" content=")[^"]*"/, `$1${esc(description)}"`)
+    .replace(/(twitter:image" content=")[^"]*"/, `$1${image}"`)
+    .replace(/url=\/\?s=\d+/, `url=${target}`)
+    .replace(/location\.replace\("[^"]*"\)/, `location.replace(${JSON.stringify(target)})`)
+    .replace(/<a href="[^"]*">Play Spot the fake green<\/a>/, `<a href="${target}">Play hard mode</a>`);
+}
+
 function sharePages(): Plugin {
   return {
     name: "remand-share-pages",
@@ -71,11 +97,25 @@ function sharePages(): Plugin {
       const names = ["landing", ...Array.from({ length: total + 1 }, (_, n) => `score-${n}`)];
       for (const name of names) {
         const file = new URL(`${name}.png`, ogDir);
-        if (!existsSync(file)) this.error(`web/share/og/${name}.png is missing: run node scripts/render_og.mjs`);
+        if (!existsSync(file)) {
+          if (!imagesOptional) this.error(`web/share/og/${name}.png is missing: run make share-images`);
+          continue;
+        }
         this.emitFile({ type: "asset", fileName: `og/${name}.png`, source: readFileSync(file) });
       }
       for (let n = 0; n <= total; n++) {
         this.emitFile({ type: "asset", fileName: `s/${n}.html`, source: sharePage(n, total, game.scores.remand, game.scores.grep_agent) });
+      }
+      const hard = JSON.parse(readFileSync(new URL("./public/traces/hard.json", import.meta.url), "utf8"));
+      const hardTotal: number = hard.cards.length;
+      for (let n = 0; n <= hardTotal; n++) {
+        const file = new URL(`hard-score-${n}.png`, ogDir);
+        if (!existsSync(file)) {
+          if (!imagesOptional) this.error(`web/share/og/hard-score-${n}.png is missing: run make share-images`);
+        } else {
+          this.emitFile({ type: "asset", fileName: `og/hard-score-${n}.png`, source: readFileSync(file) });
+        }
+        this.emitFile({ type: "asset", fileName: `h/${n}.html`, source: hardSharePage(n, hardTotal, hard.scores) });
       }
     },
   };

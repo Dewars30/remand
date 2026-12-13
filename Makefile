@@ -69,8 +69,10 @@ web-build:
 	cd web && $(PNPM) build
 
 # Re-render the share images from the real score card (needs a local Chromium).
-share-images: web-build
+share-images:
+	cd web && SHARE_IMAGES_OPTIONAL=1 pnpm build
 	node scripts/render_og.mjs --serve
+	cd web && pnpm build
 
 # Each /s/<n>.html points at its own score image; the landing preview stays spoiler-free.
 share-check:

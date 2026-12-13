@@ -24,6 +24,8 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const game = JSON.parse(fs.readFileSync(path.join(ROOT, "web/public/traces/game.json"), "utf8"));
 const total = game.rounds.filter(r => r.scored).length;
+const hard = JSON.parse(fs.readFileSync(path.join(ROOT, "web/public/traces/hard.json"), "utf8"));
+const hardTotal = hard.cards.length;
 
 function chromiumPath() {
   const root = path.join(os.homedir(), "Library/Caches/ms-playwright");
@@ -35,7 +37,11 @@ function chromiumPath() {
   throw new Error("No cached Playwright Chromium found");
 }
 
-const targets = [["landing", "#/og/landing"], ...Array.from({ length: total + 1 }, (_, n) => [`score-${n}`, `#/og/score/${n}`])];
+const targets = [
+  ["landing", "#/og/landing"],
+  ...Array.from({ length: total + 1 }, (_, n) => [`score-${n}`, `#/og/score/${n}`]),
+  ...Array.from({ length: hardTotal + 1 }, (_, n) => [`hard-score-${n}`, `#/og/hard/${n}`]),
+];
 let server = null;
 if (serve) {
   server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4174", "--strictPort"], { cwd: path.join(ROOT, "web"), stdio: "ignore" });
@@ -73,5 +79,5 @@ try {
   server?.kill();
 }
 // The scores the images were drawn from; scripts/check_share_pages.py fails if game.json moves on.
-const manifest = { scores: game.scores, rounds: game.rounds.map(r => [r.case_id, r.remand, r.grep_agent, r.ground_truth]), images };
+const manifest = { scores: game.scores, hard_scores: hard.scores, rounds: game.rounds.map(r => [r.case_id, r.remand, r.grep_agent, r.ground_truth]), images };
 fs.writeFileSync(path.join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
