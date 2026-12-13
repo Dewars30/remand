@@ -13,6 +13,7 @@ import {
   type TraceCase,
   type TraceCell,
   type TraceIndex,
+  PREVIEW_CAP,
 } from "../lib/traces";
 import type { ReplayReceipt } from "../types/mission";
 import { ContextMap, MapLegend, RecordFinder, type LitRange } from "./ContextMap";
@@ -100,14 +101,14 @@ function B1TouchList({ touches, file, run }: { touches: B1Touch[]; file: string;
   return (
     <details className="text-[13px]">
       <summary className="cursor-pointer font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
-        {touches.length} tool calls so far · characters returned per call
+        {touches.length} tool calls so far · saved preview per call (up to {PREVIEW_CAP} characters; the full output went to the model, its length was not logged)
       </summary>
       <ol className="mt-2 max-h-[220px] space-y-1 overflow-auto pr-2 font-mono-tabular text-[13px] text-[var(--stage-ink-secondary)]">
         {touches.map(x => (
           <li key={x.traceIndex}>
-            <Src src={{ file, json: `result.tool_trace[${x.traceIndex}].{tool,touched_record_ids,output_preview_truncated_from}`, run }}>
+            <Src src={{ file, json: `result.tool_trace[${x.traceIndex}].{tool,touched_record_ids,output_preview}`, run }}>
               <span>
-                turn {x.turn} · {x.tool} · {x.chars.toLocaleString()} chars returned · {x.recordIds.length ? x.recordIds.join(", ") : "no records"}
+                turn {x.turn} · {x.tool} · preview {x.previewChars.toLocaleString()} chars saved{x.atCap ? " (at the cap, full length not logged)" : ""} · {x.recordIds.length ? x.recordIds.join(", ") : x.tool === "list_records" ? "metadata listing" : "no record IDs"}
               </span>
             </Src>
           </li>
@@ -317,7 +318,7 @@ export function RunStage({ index, caseIds, armDescriptions, replay, onInspectFul
                   bundle={bundle}
                   bundleFile={bundleFile}
                   run={run}
-                  title="B1 · records the search agent touched (it saw short excerpts, not whole records)"
+                  title="B1 · record the search agent's tool hit (the full tool output was sent to the model but not logged; preview saved, up to 360 characters)"
                   caption={`handoff in its first prompt (lit) · ${b1Markers.length} records touched (markers) · tool turn ${turnsSoFar} of ${turnsTotal} · times inferred`}
                   lit={b1Handoff}
                   markers={b1Markers}

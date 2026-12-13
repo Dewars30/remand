@@ -140,8 +140,8 @@ export function ContextMap({ bundle, bundleFile, run, title, caption, lit, parti
     if (lit === "all") ctx.drawImage(layers.bright, 0, 0);
     else blit(lit, 1);
     if (partial && lit !== "all") blit(partial, 0.5);
-    // A touch is a point marker at the record's first cell: the tool returned a short
-    // excerpt, so no area is filled.
+    // A touch is a point marker at the record's first cell. The model received the full
+    // tool output but only a preview was logged, so no area is filled.
     for (const i of markers ?? []) {
       const [x, y] = rangeRects(records.start_token[i], records.start_token[i] + 1, tpc, cols)[0];
       ctx.fillStyle = LAYER_COLORS[records.layer[i]];

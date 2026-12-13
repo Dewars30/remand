@@ -45,8 +45,10 @@ RUN_DIRS = (
     "prereg3-E9",
     "prereg4-rep",
 )
-PREVIEW_MAX = 280
-TRUNCATED = " [truncated]"
+# The harness itself saved at most this many characters of each tool output
+# (benchmark.py: tool_out[:360]) while the model received the full output. The exporter
+# adds no second cut and the full length was never logged.
+HARNESS_PREVIEW_MAX = 360
 LAYERS = ("L1_REPO", "L2_GOVERNANCE", "L3_TRAJECTORY", "L4_HANDOFF")
 
 
@@ -181,7 +183,7 @@ RESULT = {
                 "path_contains": True,
             },
             "touched_record_ids": True,
-            "output_preview": True,  # truncated to PREVIEW_MAX
+            "output_preview": True,  # as logged: at most HARNESS_PREVIEW_MAX chars
         }
     ],
     "retrieved_record_ids": True,
@@ -271,11 +273,8 @@ def whitelist(cell: dict) -> dict:
     out["meta"]["harness_commit"] = commit.removesuffix("+dirty")
     for turn in out["result"].get("tool_trace", []):
         preview = turn.get("output_preview")
-        if isinstance(preview, str) and len(preview) > PREVIEW_MAX:
-            turn["output_preview"] = preview[:PREVIEW_MAX] + TRUNCATED
-            turn["output_preview_truncated_from"] = len(preview)
-        elif preview is not None:
-            turn["output_preview_truncated_from"] = None
+        if isinstance(preview, str) and len(preview) > HARNESS_PREVIEW_MAX:
+            raise ExportError(f"tool preview of {len(preview)} chars exceeds the harness cap")
     return out
 
 
@@ -1097,8 +1096,9 @@ def export(raw: Path, out: Path) -> dict:
         "cases": cases,
         "hard_mode": hard_summary,
         "dirty_harness_cells": sorted(set(dirty)),
-        "truncation": f"tool_trace[].output_preview longer than {PREVIEW_MAX} chars is cut and "
-        f"suffixed '{TRUNCATED.strip()}'.",
+        "truncation": "tool_trace[].output_preview is exactly what the harness logged: at most "
+        f"{HARNESS_PREVIEW_MAX} characters. The model received the full tool output; its length "
+        "was not logged, so a preview at the cap means 'full length unknown'.",
         "excerpt_match": "evidence_triptych[].excerpt_match compares the model-quoted excerpt "
         "with the cited record's text: exact, whitespace (matches once whitespace is "
         "collapsed), none (no contiguous match) or no_record. A string check, not a "

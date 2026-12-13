@@ -99,7 +99,7 @@ def test_cell_is_sanitised(case: dict, name: str) -> None:
     text = (TRACES / name).read_text()
     assert "+dirty" not in text
     for turn in _load(name)["result"].get("tool_trace", []):
-        assert len(turn["output_preview"]) <= exporter.PREVIEW_MAX + len(exporter.TRUNCATED)
+        assert len(turn["output_preview"]) <= exporter.HARNESS_PREVIEW_MAX
 
 
 def test_bundle_maps_sum_to_published_token_counts() -> None:

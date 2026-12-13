@@ -62,7 +62,6 @@ export interface ToolTurn {
   args: Record<string, string | number | null>;
   touched_record_ids: string[];
   output_preview: string;
-  output_preview_truncated_from: number | null;
 }
 
 export interface Span {
@@ -223,18 +222,23 @@ export interface TimelineModel {
   b1DoneMs?: number;
   // record_id -> ms at which B1 first touched that record (inferred time, see b1Touches)
   b1SpanTimes: Map<string, number>;
-  // Every B1 tool call, in order, with the records it touched and the characters it
-  // returned to the model. Times are inferred: the requesting call's whole-second ledger
+  // Every B1 tool call, in order, with the records it touched and the length of the
+  // saved preview of what it returned. Times are inferred: the requesting call's whole-second ledger
   // ts plus its latency.
   b1Touches: B1Touch[];
 }
+
+export const PREVIEW_CAP = 360;
 
 export interface B1Touch {
   atMs: number;
   turn: number;
   tool: string;
   recordIds: string[];
-  chars: number; // characters the tool returned (original length, before export truncation)
+  // Characters of the saved preview. The harness kept at most PREVIEW_CAP of each tool
+  // output; the model received the full output, whose length was never logged.
+  previewChars: number;
+  atCap: boolean;
   traceIndex: number;
 }
 
@@ -307,7 +311,8 @@ export function buildTimeline(loaded: LoadedCase): TimelineModel {
             turn: turnNo,
             tool: t.tool,
             recordIds: t.touched_record_ids,
-            chars: t.output_preview_truncated_from ?? t.output_preview.length,
+            previewChars: t.output_preview.length,
+            atCap: t.output_preview.length >= PREVIEW_CAP,
             traceIndex: first + k,
           });
           for (const id of t.touched_record_ids) {
