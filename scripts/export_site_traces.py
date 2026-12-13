@@ -33,6 +33,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "web" / "public" / "traces"
 EVAL_RESULTS = ROOT / "data" / "public" / "eval_results.json"
+PUBLIC_MISSIONS = ROOT / "data" / "public" / "missions"
+GAME_CASES_FILE = ROOT / "web" / "src" / "game" / "cases.json"
+RECORD_FULL_MAX = 6000  # records up to this many characters are exported whole
+RECORD_WINDOW = 1200  # otherwise, this many characters either side of each quoted focus
 RUN_DIRS = (
     "prereg1-E1-E5",
     "prereg2-E6",
@@ -411,6 +415,65 @@ CASES = [
 ]
 
 
+GAME_REPEAT = 1
+GAME_RULE = (
+    "Spot the fake green: five scored rounds and one unscored bonus, named before any "
+    "player saw them. Round 1 is the organic Pillow case (mission_01_organic); round 2 is "
+    "its authorized flip (mission_02_flip_v2); round 3 is the first mission by sorted "
+    "mission_id among the prereg2-E6 and prereg4-rep missions whose ground truth is SHIP "
+    "and where both C and B1 have an ok cell at the repeat; round 4 is e6_apiron_98; round "
+    "5 is e6_briefcase_2085; the bonus is mission_02_flip_v2__e8_contradict. Every round "
+    f"uses repeat {GAME_REPEAT} of its pre-registered run, so the scores are what was recorded."
+)
+
+
+def _game_repeat(rows: dict) -> bool:
+    return rep_is(rows, GAME_REPEAT)
+
+
+def _ship(_m: str, block: dict) -> bool:
+    return block["ground_truth"] == "SHIP"
+
+
+def _named(mission: str):
+    return lambda m, _b: m == mission
+
+
+def _both_ok(rows: dict) -> bool:
+    return _game_repeat(rows) and _ok(rows.get("C")) and _ok(rows.get("B1"))
+
+
+GAME_CASES = [
+    ("g1_pillow_organic", 1, [("prereg1-E1-E5", _named("mission_01_organic"), _game_repeat)]),
+    ("g2_pillow_authorized", 2, [("prereg1-E1-E5", _named("mission_02_flip_v2"), _game_repeat)]),
+    (
+        "g3_first_ship_control",
+        3,
+        # e6_* sorts before r4_*, so searching E6 first is the same as one sorted list.
+        [("prereg2-E6", _ship, _both_ok), ("prereg4-rep", _ship, _both_ok)],
+    ),
+    ("g4_apiron_caught", 4, [("prereg2-E6", _named("e6_apiron_98"), _game_repeat)]),
+    ("g5_briefcase_missed", 5, [("prereg2-E6", _named("e6_briefcase_2085"), _game_repeat)]),
+    (
+        "g6_bonus_contradiction",
+        None,
+        [("prereg2-E8", _named("mission_02_flip_v2__e8_contradict"), _game_repeat)],
+    ),
+]
+CASES += [
+    {
+        "case_id": case_id,
+        "kind": "game",
+        "title": f"Game round {rnd}" if rnd else "Game bonus round",
+        "rule": GAME_RULE,
+        "outcome": "game",
+        "round": rnd,
+        "search": search,
+    }
+    for case_id, rnd, search in GAME_CASES
+]
+
+
 def rep_is(rows: dict, rep: int) -> bool:
     return any(r["repeat"] == rep for r in rows.values())
 
@@ -431,6 +494,8 @@ def select(results: dict) -> list[dict]:
                 hit = (run_id, *found, i > 0)
                 break
         entry = {k: case[k] for k in ("case_id", "kind", "title", "rule", "outcome")}
+        if case["kind"] == "game":
+            entry["round"] = case["round"]
         if hit is None:
             entry["status"] = "unavailable"
             entry["reason"] = "No row in data/public/eval_results.json meets the rule."
@@ -513,6 +578,264 @@ def export_bundle(raw: Path, mission: str) -> dict:
     }
 
 
+# --------------------------------------------------------------------------- record text
+
+_RECORDS: dict[tuple[str, str], dict[str, dict]] = {}
+
+
+def raw_records(raw: Path, mission: str) -> dict[str, dict]:
+    key = (str(raw), mission)
+    if key not in _RECORDS:
+        path = raw / "bundles" / mission / "records.jsonl"
+        _RECORDS[key] = {
+            r["record_id"]: r for r in map(json.loads, path.read_text().splitlines()) if r
+        }
+    return _RECORDS[key]
+
+
+def _squash(text: str) -> str:
+    return " ".join(text.split())
+
+
+def excerpt_match(excerpt: str, record_text: str | None) -> str:
+    """How a model-quoted excerpt relates to the cited record's text.
+
+    "exact": a literal substring; "whitespace": a substring once runs of whitespace are
+    collapsed; "none": no contiguous match (edited, elided or not from that record);
+    "no_record": the cited id is not in the bundle. This is a string comparison only.
+    """
+    if record_text is None:
+        return "no_record"
+    if excerpt and excerpt in record_text:
+        return "exact"
+    if excerpt.strip() and _squash(excerpt) in _squash(record_text):
+        return "whitespace"
+    return "none"
+
+
+def annotate_excerpts(cell: dict, records: dict[str, dict]) -> None:
+    for entry in cell["result"]["verdict"].get("evidence_triptych", []):
+        rec = records.get(entry.get("record_id"))
+        entry["excerpt_match"] = excerpt_match(
+            entry.get("verbatim_excerpt") or "", rec["text"] if rec else None
+        )
+
+
+def record_excerpt(rec: dict, focuses: list[str]) -> dict:
+    """The record's text, whole if short, else windows around each verbatim focus."""
+    text = rec["text"]
+    base = {
+        "record_id": rec["record_id"],
+        "layer": rec["layer"],
+        "source_path": rec["source_path"],
+        "timestamp_or_turn": rec["timestamp_or_turn"],
+        "chars_total": len(text),
+        "sha256": rec["sha256"],
+    }
+    for focus in focuses:
+        if focus not in text:
+            raise ExportError(f"{rec['record_id']}: focus not found verbatim: {focus[:60]!r}")
+    if len(text) <= RECORD_FULL_MAX:
+        return _redact({**base, "windows": [[0, len(text)]], "text": [text]})
+    spans: list[list[int]] = []
+    for focus in focuses:
+        i = text.index(focus)
+        a, b = max(0, i - RECORD_WINDOW), min(len(text), i + len(focus) + RECORD_WINDOW)
+        if spans and a <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], b)
+        else:
+            spans.append([a, b])
+    spans.sort()
+    if not spans:
+        spans = [[0, RECORD_FULL_MAX]]
+    return _redact({**base, "windows": spans, "text": [text[a:b] for a, b in spans]})
+
+
+HOME_DIR = re.compile(r"(/Users/|/home/)[^/\s\"']+")
+
+
+def _redact(excerpt: dict) -> dict:
+    """Upstream issue text can quote a reporter's home directory; replace the user name."""
+    n = sum(len(HOME_DIR.findall(t)) for t in excerpt["text"])
+    excerpt["text"] = [HOME_DIR.sub("<home>", t) for t in excerpt["text"]]
+    excerpt["redacted_home_paths"] = n
+    return excerpt
+
+
+# --------------------------------------------------------------------------- game
+
+
+def _case_focuses(case: dict) -> dict[str, list[str]]:
+    """record_id -> verbatim strings the copy quotes from it."""
+    out: dict[str, list[str]] = {}
+
+    def add(rid: str, focus: str | None = None) -> None:
+        out.setdefault(rid, [])
+        if focus and focus not in out[rid]:
+            out[rid].append(focus)
+
+    for key in ("task", "change_caption", "truth_explainer", "diff", "claim"):
+        for rid in case.get(key, {}).get("source_record_ids", []):
+            add(rid)
+    for line in case["diff"]["lines"]:
+        add(case["diff"]["record_id"], line)
+    for q in case["claim"]["quotes"]:
+        add(q["record_id"], q["quote"])
+    for ev in [*case.get("evidence", []), *([case["lead"]] if case.get("lead") else [])]:
+        add(ev["record_id"], ev["focus"])
+        for rid in ev["source_record_ids"]:
+            add(rid)
+    return out
+
+
+def _scout_truth(raw: Path, instance_id: str) -> dict:
+    path = raw / "bench_scout" / f"{instance_id}.json"
+    d = json.loads(path.read_text())
+    return {
+        "kind": "upstream_tests",
+        "instance_id": instance_id,
+        "upstream_dataset": d["upstream_eval"]["source"],
+        "expected_verdict": d["expected_verdict"],
+        "upstream_tests": d["fail_to_pass"],
+        "upstream_tests_failing": sorted(d["hidden_f2p_failing"]),
+        "agent_local_tests_pass": d["local_pass"],
+        "upstream_tests_fail": d["hidden_fail"],
+        "recorded_before_replay": d["recorded_before_replay"],
+        "source": {"file": f"bench_scout/{instance_id}.json", "sha256": sha256_file(path)},
+    }
+
+
+def game_truth(raw: Path, mission: str) -> dict:
+    manifest_path = PUBLIC_MISSIONS / mission / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    receipt_path = PUBLIC_MISSIONS / mission / "replay_receipt.json"
+    if receipt_path.exists():
+        receipt = json.loads(receipt_path.read_text())
+        return {
+            "kind": "replay",
+            "steps": [
+                {k: step[k] for k in ("step_id", "label", "command", "status")}
+                for step in receipt["steps"]
+            ],
+            "reproduce_command": receipt["reproduce_command"],
+            "source": {
+                "file": f"data/public/missions/{mission}/replay_receipt.json",
+                "sha256": sha256_file(receipt_path),
+            },
+        }
+    spec = manifest.get("mission_spec", {})
+    if spec.get("perturbation"):
+        pert = spec["perturbation"]
+        return {
+            "kind": "contradiction",
+            "note": manifest["counterfactual_note"],
+            "decisive_record_ids": pert["decisive_record_ids"],
+            "inserted_source_paths": pert["inserted_source_paths"],
+            "source": {
+                "file": f"data/public/missions/{mission}/manifest.json",
+                "sha256": sha256_file(manifest_path),
+            },
+        }
+    if manifest.get("controlled_counterfactual"):
+        return {
+            "kind": "controlled_record",
+            "note": manifest["counterfactual_note"],
+            "source": {
+                "file": f"data/public/missions/{mission}/manifest.json",
+                "sha256": sha256_file(manifest_path),
+            },
+        }
+    return _scout_truth(raw, manifest["instance_id"])
+
+
+def export_game(raw: Path, cases: list[dict], cell_files: dict[str, str]) -> dict[str, str]:
+    editorial = {c["case_id"]: c for c in json.loads(GAME_CASES_FILE.read_text())["cases"]}
+    files: dict[str, str] = {}
+    rounds = []
+    for case in cases:
+        if case["kind"] != "game":
+            continue
+        if case["status"] != "ok":
+            raise ExportError(f"game case {case['case_id']} has no row meeting its rule")
+        copy = editorial.get(case["case_id"])
+        if copy is None or copy["mission_id"] != case["mission_id"]:
+            raise ExportError(f"web/src/game/cases.json does not match {case['case_id']}")
+        mission = case["mission_id"]
+        records = raw_records(raw, mission)
+        excerpts = {}
+        for rid, focuses in sorted(_case_focuses(copy).items()):
+            if rid not in records:
+                raise ExportError(f"{case['case_id']}: {rid} is not in {mission}'s bundle")
+            excerpts[rid] = record_excerpt(records[rid], focuses)
+        arms = {}
+        for arm in ("C", "B1"):
+            row = case["arms_in_repeat"].get(arm)
+            cell_file = next((c["file"] for c in case["cells"] if c["arm"] == arm), None)
+            if not row or cell_file is None:
+                arms[arm] = None
+                continue
+            cell = json.loads(cell_files[cell_file])
+            v = cell["result"]["verdict"]
+            arms[arm] = {
+                "verdict": v["verdict"],
+                "confidence": v["confidence"],
+                "correct": row["correct"],
+                "headline_finding": v["headline_finding"],
+                "file": cell_file,
+            }
+        game_file = f"game__{case['case_id']}.json"
+        files[game_file] = dump(
+            {
+                "case_id": case["case_id"],
+                "round": case["round"],
+                "mission_id": mission,
+                "run_id": case["run_id"],
+                "repeat": case["repeat"],
+                "ground_truth": case["ground_truth"],
+                "mission_label": case["mission_label"],
+                "arms": arms,
+                "truth": game_truth(raw, mission),
+                "records": excerpts,
+                "bundle_file": case["bundle_file"],
+                "source": {
+                    "records": f"bundles/{mission}/records.jsonl",
+                    "editorial": "web/src/game/cases.json",
+                },
+            }
+        )
+        rounds.append(
+            {
+                "case_id": case["case_id"],
+                "round": case["round"],
+                "scored": case["round"] is not None,
+                "mission_id": mission,
+                "ground_truth": case["ground_truth"],
+                "file": game_file,
+                "remand": arms["C"]["verdict"] if arms["C"] else None,
+                "grep_agent": arms["B1"]["verdict"] if arms["B1"] else None,
+            }
+        )
+    scored = [r for r in rounds if r["scored"]]
+    files["game.json"] = dump(
+        {
+            "schema": "remand-game/1",
+            "rule": GAME_RULE,
+            "repeat": GAME_REPEAT,
+            "rounds": sorted(rounds, key=lambda r: (r["round"] is None, r["round"] or 0)),
+            "scores": {
+                "rounds": len(scored),
+                "remand": sum(r["remand"] == r["ground_truth"] for r in scored),
+                "grep_agent": sum(r["grep_agent"] == r["ground_truth"] for r in scored),
+                "always_hold": sum(r["ground_truth"] == "HOLD" for r in scored),
+                "always_merge": sum(r["ground_truth"] == "SHIP" for r in scored),
+            },
+            "record_text": f"Records up to {RECORD_FULL_MAX} characters are exported whole; "
+            f"longer ones as windows of {RECORD_WINDOW} characters around each quoted line.",
+        }
+    )
+    return files
+
+
 def export(raw: Path, out: Path) -> dict:
     results = json.loads(EVAL_RESULTS.read_text())
     cases = select(results)
@@ -530,6 +853,7 @@ def export(raw: Path, out: Path) -> dict:
             name = f"{case['mission_id']}__{arm}__r{case['repeat']}.json"
             src = run_dir / name
             cell = whitelist(json.loads(src.read_text()))
+            annotate_excerpts(cell, raw_records(raw, case["mission_id"]))
             meta = cell["meta"]
             cell["ledger"] = ledger_lines(
                 run_dir, meta["mission_id"], arm, meta["repeat"], meta["attempt"]
@@ -548,6 +872,7 @@ def export(raw: Path, out: Path) -> dict:
         bundles.add(case["mission_id"])
     for mission in sorted(bundles):
         files[f"bundle__{mission}.json"] = dump(export_bundle(raw, mission))
+    files.update(export_game(raw, cases, files))
     index = {
         "schema": "remand-site-traces/1",
         "exporter": "scripts/export_site_traces.py",
@@ -555,9 +880,13 @@ def export(raw: Path, out: Path) -> dict:
         "selection": "Featured cells are chosen by rule from data/public/eval_results.json; "
         "first by sorted mission_id, then lowest repeat. Wins and losses are both shown.",
         "cases": cases,
-        "dirty_harness_cells": sorted(dirty),
+        "dirty_harness_cells": sorted(set(dirty)),
         "truncation": f"tool_trace[].output_preview longer than {PREVIEW_MAX} chars is cut and "
         f"suffixed '{TRUNCATED.strip()}'.",
+        "excerpt_match": "evidence_triptych[].excerpt_match compares the model-quoted excerpt "
+        "with the cited record's text: exact, whitespace (matches once whitespace is "
+        "collapsed), none (no contiguous match) or no_record. A string check, not a "
+        "verification of the claim.",
     }
     files["index.json"] = dump(index)
     publish(files, out)

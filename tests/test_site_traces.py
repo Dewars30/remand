@@ -124,7 +124,7 @@ def test_whitelist_rejects_unknown_keys() -> None:
 
 
 def test_dirty_cells_are_listed() -> None:
-    dirty = sorted(name for _, name in CELLS if _load(name)["meta"]["harness_dirty"])
+    dirty = sorted({name for _, name in CELLS if _load(name)["meta"]["harness_dirty"]})
     assert dirty == INDEX["dirty_harness_cells"]
 
 
@@ -156,3 +156,30 @@ def test_accepted_export_replaces_previous_set(tmp_path: Path) -> None:
     (out / "stale.json").write_text("{}\n")
     exporter.publish({"index.json": '{"ok": 1}\n'}, out)
     assert {p.name for p in out.iterdir()} == {"index.json"}
+
+
+def test_excerpt_match_kinds() -> None:
+    text = "def f():\n    return 1\n"
+    assert exporter.excerpt_match("return 1", text) == "exact"
+    assert exporter.excerpt_match("def f():  return 1", text) == "whitespace"
+    assert exporter.excerpt_match("def f(): ... return 1", text) == "none"
+    assert exporter.excerpt_match("anything", None) == "no_record"
+
+
+@pytest.mark.parametrize(("case", "name"), CELLS, ids=[n for _, n in CELLS])
+def test_every_quoted_excerpt_is_classified(case: dict, name: str) -> None:
+    for entry in _load(name)["result"]["verdict"]["evidence_triptych"]:
+        assert entry["excerpt_match"] in {"exact", "whitespace", "none", "no_record"}
+
+
+def test_record_excerpt_requires_verbatim_focus() -> None:
+    rec = {
+        "record_id": "L1-0001",
+        "layer": "L1_REPO",
+        "source_path": "a.py",
+        "timestamp_or_turn": "base_commit",
+        "sha256": "0" * 64,
+        "text": "x" * 10,
+    }
+    with pytest.raises(exporter.ExportError, match="focus not found"):
+        exporter.record_excerpt(rec, ["missing"])
