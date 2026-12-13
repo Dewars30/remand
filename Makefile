@@ -77,5 +77,6 @@ share-images:
 # Each /s/<n>.html points at its own score image; the landing preview stays spoiler-free.
 share-check:
 	uv run python scripts/check_share_pages.py
+	uv run python scripts/check_clean_urls.py
 
 verify: lint test claims-check motion-check web-build share-check
