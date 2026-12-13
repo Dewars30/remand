@@ -65,7 +65,7 @@ async function play(browser, { width, strategy, shots, video, keyboard }) {
   await page.evaluate(() => sessionStorage.clear());
   await page.reload({ waitUntil: "networkidle" });
   await shot("00-intro");
-  await pause(2500);
+  await pause(1500);
   await page.getByRole("button", { name: /^Play:/ }).click();
 
   const answers = {};
@@ -85,7 +85,7 @@ async function play(browser, { width, strategy, shots, video, keyboard }) {
         await shot(`${n}-case-evidence-open`);
       }
     }
-    await pause(video ? 3500 : 0);
+    await pause(video ? 1800 : 0);
     if (keyboard) await page.keyboard.press(KEY[ruling]);
     else await page.getByRole("button", { name: new RegExp(ruling === "SHIP" ? "Merge it" : ruling === "HOLD" ? "Hold it" : "Can't tell") }).click();
     const reveal = page.locator(`#reveal-${r.case_id}`);
@@ -106,7 +106,7 @@ async function play(browser, { width, strategy, shots, video, keyboard }) {
       await page.waitForTimeout(800);
       await shot(`${n}-reveal-watch`);
     }
-    await pause(video ? 4500 : 0);
+    await pause(video ? 2400 : 0);
     if (keyboard) {
       await reveal.focus();
       await page.keyboard.press("Enter");
