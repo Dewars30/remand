@@ -1,9 +1,53 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowRight, KeyRound, Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, KeyRound, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { usePlayback } from "../lib/playback";
+import type { TimelineModel } from "../lib/traces";
 import type { HandoffArtifact } from "../types/mission";
+import { RunTimeline } from "./RunTimeline";
+
+// Live mode records the browser's own request events (sent, response headers, body
+// complete) with performance.now(). Nothing is shown that the request did not produce.
+interface LiveEvents {
+  sentIso: string;
+  sent: number;
+  headers?: number;
+  done?: number;
+  status?: number;
+  usage?: Record<string, unknown>;
+}
+
+function liveModel(ev: LiveEvents): TimelineModel | null {
+  if (ev.done === undefined) return null;
+  const end = ev.done - ev.sent;
+  const src = (json: string) => ({ file: "live:browser request", json, run: "live" });
+  const events: TimelineModel["events"] = [
+    { id: "live-call", arm: "live", lane: "Snap 1.3 live call", kind: "snap", startMs: 0, endMs: end, label: `HTTP ${ev.status}`, source: src("performance.now() at fetch() → body complete") },
+  ];
+  if (ev.headers !== undefined) {
+    const at = ev.headers - ev.sent;
+    events.push({ id: "live-headers", arm: "live", lane: "Response headers", kind: "b1_tools", startMs: at, endMs: at, label: "headers received", source: src("performance.now() when fetch() resolved") });
+  }
+  return { events, clocks: [{ arm: "live", t0: ev.sentIso, durationMs: end }], durationMs: end, b1SpanTimes: new Map() };
+}
+
+function LiveTimeline({ events }: { events: LiveEvents }) {
+  const model = useMemo(() => liveModel(events), [events]);
+  const playback = usePlayback(model?.durationMs ?? 0, 1);
+  if (!model) return null;
+  return (
+    <div className="bg-[var(--stage-bg)] p-2 text-[var(--stage-ink)]">
+      <RunTimeline model={model} playback={playback} runId="your request" live />
+      <p className="mt-2 px-2 font-mono-tabular text-[12px] text-[var(--stage-ink-secondary)]">
+        {events.usage
+          ? `usage: ${Object.entries(events.usage).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join(" · ")}`
+          : "The response has no usage field, so no token counts are shown."}
+      </p>
+    </div>
+  );
+}
 
 interface LiveApiModalProps {
   open: boolean;
@@ -17,6 +61,7 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultJson, setResultJson] = useState<string | null>(null);
+  const [live, setLive] = useState<LiveEvents | null>(null);
 
   const runLiveSnap = async () => {
     const trimmed = apiKey.trim();
@@ -27,6 +72,8 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
     setLoading(true);
     setError(null);
     setResultJson(null);
+    const ev: LiveEvents = { sentIso: new Date().toISOString(), sent: performance.now() };
+    setLive({ ...ev });
 
     try {
       const resp = await fetch("https://api.subq.ai/v1/systemone", {
@@ -54,7 +101,18 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
           },
         }),
       });
-      const data = await resp.json();
+      ev.headers = performance.now();
+      ev.status = resp.status;
+      const body = await resp.text();
+      ev.done = performance.now();
+      let data: { usage?: Record<string, unknown> } & Record<string, unknown>;
+      try {
+        data = JSON.parse(body);
+      } catch {
+        data = { non_json_body: body.slice(0, 500) };
+      }
+      ev.usage = data.usage;
+      setLive({ ...ev });
       if (!resp.ok) {
         setError(`HTTP ${resp.status}: ${JSON.stringify(data)}`);
         toast.error(`SubQ API returned HTTP ${resp.status}`);
@@ -63,8 +121,10 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
         toast.success(`Live ${model} probe completed.`);
       }
     } catch (err) {
+      setLive(null);
       setError(
-        `Browser request blocked or failed (${err instanceof Error ? err.message : String(err)}). ` +
+        "Live mode unavailable: no response events were received, so no progress is shown. " +
+          `Browser request blocked or failed (${err instanceof Error ? err.message : String(err)}). ` +
           "Run `uv run remand eval` locally for the full server-side evaluation.",
       );
       toast.error("Browser request blocked (CORS/network) — use CLI for server-side runs.");
@@ -125,14 +185,20 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
                 className="inline-flex cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[14px] font-semibold text-white transition-opacity hover:opacity-92 disabled:opacity-60"
               >
                 <span className="flex items-center gap-2 px-4 py-2.5">
-                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>Run live probe</span>
+                  <span>{loading ? "Request sent" : "Run live probe"}</span>
                 </span>
                 <span className="flex items-center justify-center bg-[var(--subq-cobalt)] px-3">
                   <ArrowRight className="h-4 w-4" />
                 </span>
               </button>
             </div>
+
+            {loading && live && (
+              <p className="font-mono-tabular text-[13px] text-[var(--paper-ink-secondary)]">
+                Sent {live.sentIso.replace("T", " ").replace("Z", " UTC")}. Waiting for the response; nothing is drawn until it arrives.
+              </p>
+            )}
+            {live?.done !== undefined && <LiveTimeline events={live} />}
 
             {error && (
               <div className="rounded-[2px] border border-[var(--subq-vermilion)]/40 bg-[var(--subq-vermilion-soft)] p-3.5 font-mono-tabular text-[13px] text-[var(--subq-vermilion)]">
