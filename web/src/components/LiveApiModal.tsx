@@ -149,12 +149,14 @@ export function LiveApiModal({ open, model, handoff, onClose }: LiveApiModalProp
     } catch (err) {
       if (!current()) return;
       setLive(null);
+      const reason = err instanceof Error ? err.message : String(err);
       setError(
-        "Live mode unavailable: no response events were received, so no progress is shown. " +
-          `Browser request blocked or failed (${err instanceof Error ? err.message : String(err)}). ` +
-          "Run `uv run remand eval` locally for the full server-side evaluation.",
+        "The API rejected the request, or the browser could not read its reply. Check the key and try again. " +
+          "SubQ sends no cross-origin headers on error replies (a wrong key gives 401, a rate limit 429), so the " +
+          "browser cannot show which one it was. No response events arrived, so no timeline is drawn. " +
+          `Browser said: ${reason}.`,
       );
-      toast.error("Browser request blocked (CORS/network) — use CLI for server-side runs.");
+      toast.error("The API rejected the request; check the key.");
     } finally {
       if (current()) setLoading(false);
     }
