@@ -13,7 +13,7 @@
 Rendered from [`data/public/analysis/prereg/`](../data/public/analysis/prereg/) by `scripts/render_claims.py`; the full write-up, with links to every pre-registration and loss, is in the [README](../README.md#what-we-tested).
 
 <!-- claims:headline -->
-> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals) and abstained in 6/9 runs on records that contradict themselves, without being told they conflict.
+> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict.
 >
 > On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. **We publish that too.**
 <!-- /claims:headline -->
@@ -21,7 +21,7 @@ Rendered from [`data/public/analysis/prereg/`](../data/public/analysis/prereg/) 
 <!-- claims:regime_map -->
 | Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
 |---|---|---|---|---|---|
-| **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record. |
+| **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals with synthetic records, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record (synthetic in the controlled cases). |
 | **The record contradicts itself** | Part 2, E8: 3 contradiction twins (synthetic), n = 3 | abstained in 6/9 runs | not run | Snap alone abstained in 0/9 | Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported. |
 | **Real PRs, bug visible only to hidden upstream tests: fresh replication** | Part 4: 12 new missions, 7 repos, n = 2 | bal. acc. 0.42, false SHIP 6/12 | bal. acc. 0.33, false SHIP 6/12 | Savant alone 0.53 | Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs). |
 | **Same regime, first held-out sample** | Part 2, E6: 12 missions, 5 repos, n = 3 | bal. acc. 0.72, false SHIP 3/18 | bal. acc. 0.56, false SHIP 8/18 | Snap alone 0.50 (SHIP specificity 0/18) | Remand ahead but not significant (mission level 4 to 1, two-sided p = 0.38). Pooled with part 4: 0.60 vs 0.47. |
@@ -36,10 +36,10 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `467`
+> Character length: `497`
 
 ```text
-Remand checks a coding agent's change against the project's full record: SubQ Snap 1.3 triage, then one Savant 1.4 pass over up to 3.7M tokens. Pre-registered: when the deciding evidence is in the record, it was right 13/15 vs 8/15 for a 96K grep agent, and it abstained in 6/9 runs on self-contradicting records. On real PRs where only hidden tests show the bug, every model we tested was near or below chance on a fresh replication. Every run and loss is published.
+Remand checks a coding agent's change against the project's full record: Snap 1.3 triage, then one Savant 1.4 pass over up to 3.7M tokens. Pre-registered: when the deciding evidence is in the record, it was right 13/15 vs 8/15 for a 96K grep agent and abstained in 6/9 contradictory runs (synthetic records in 3 of 5 missions and all twins). On real PRs where only hidden tests show the bug, every model we tested was near or below chance on a fresh replication. All runs and losses are published.
 ```
 <!-- /claims:entry_blurb -->
 
@@ -54,8 +54,8 @@ Green CI. Would you ship?
 REMAND checks a coding agent's change against the project's full record, on @subquadratic Snap 1.3 + Savant 1.4 (one pass, up to 3.7M tokens).
 
 Pre-registered results:
-- Deciding evidence in the record: right 13/15 vs 8/15 for a 96K-context grep agent
-- Self-contradicting records: abstained in 6/9 runs, without being told
+- Deciding evidence in the record: right 13/15 vs 8/15 for a 96K-context grep agent (3 of 5 missions use synthetic records)
+- Synthetic contradictory records: abstained in 6/9 runs, without being told
 - Real PRs where only hidden tests show the bug: every model we tested, ours included, near or below chance on a fresh replication (balanced accuracy 0.42 vs 0.33)
 
 We publish that too: every run, loss and amendment is in the repo.

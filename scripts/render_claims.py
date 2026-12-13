@@ -500,9 +500,10 @@ def headline(data: dict[str, Any]) -> dict[str, Any]:
     record = (
         f"When the deciding evidence is in that record, it was right {frac(c['k'], c['n'])} vs "
         f"{frac(b1['k'], b1['n'])} for a 96K-context grep agent (pre-registered; "
-        f"{len(p1['missions'])} missions, {p1['controlled']} of them controlled counterfactuals) "
-        f"and abstained in {frac(e8c['abstain_recall_k'], e8c['abstain_recall_n'])} runs on records "
-        "that contradict themselves, without being told they conflict."
+        f"{len(p1['missions'])} missions, {p1['controlled']} of them controlled counterfactuals built "
+        "on synthetic records) "
+        f"and abstained in {frac(e8c['abstain_recall_k'], e8c['abstain_recall_n'])} runs on "
+        "synthetic records that contradict themselves, without being told they conflict."
     )
     if max(bal.values()) > NEAR_CHANCE_MAX:
         raise SystemExit("headline: 'near or below chance' no longer matches the part-4 data")
@@ -565,14 +566,14 @@ def regime_rows(data: dict[str, Any]) -> list[dict[str, str]]:
         {
             "regime": "The deciding evidence is in the record",
             "evidence": f"Part 1: {len(p1_meta['missions'])} missions ({p1_meta['controlled']} controlled "
-            f"counterfactuals, {p1_meta['organic']} organic), n = {p1_meta['repeats']}",
+            f"counterfactuals with synthetic records, {p1_meta['organic']} organic), n = {p1_meta['repeats']}",
             "C": frac(p1["C"]["k"], p1["C"]["n"]),
             "B1": frac(p1["B1"]["k"], p1["B1"]["n"]),
             "others": f"Snap alone {frac(p1['SNAP_L234']['k'], p1['SNAP_L234']['n'])}, "
             f"Savant on L2–L4 {frac(p1['S_L234']['k'], p1['S_L234']['n'])}, "
             f"Savant on everything {frac(p1['S_FULL']['k'], p1['S_FULL']['n'])}",
             "wins": "Full-record reading beats the grep agent. Snap alone does best here, because each "
-            "case has an explicit authorizing or forbidding record.",
+            "case has an explicit authorizing or forbidding record (synthetic in the controlled cases).",
             "who": "full_record",
         },
         {
@@ -696,7 +697,7 @@ def part1_hypothesis_rows(data: dict[str, Any]) -> list[tuple[str, str, str, str
     return [
         (
             "H1a (E1)",
-            "On the controlled missions the deciding records are in L2, so Savant without L2 (`S_L14`) is less accurate than Savant on everything",
+            "On the controlled missions (synthetic records) the deciding records are in L2, so Savant without L2 (`S_L14`) is less accurate than Savant on everything",
             f"{txt(h1a[0])} vs {txt(h1a[1])}",
             yes if rate(h1a[0]) < rate(h1a[1]) else no,
         ),
@@ -859,7 +860,7 @@ def block_tested(data: dict[str, Any]) -> str:
         PREREG1_RUN: "Part 1, E1–E5: Missions 01–05, every arm",
         "prereg2-E6": "Part 2, E6: 12 organic Remand-Bench missions (held out)",
         "prereg2-E4b": "Part 2, E4b: needle pass on Missions 01 and 04",
-        "prereg2-E8": "Part 2, E8: silent twins of the controlled flips",
+        "prereg2-E8": "Part 2, E8: silent twins of the controlled flips (synthetic records)",
         "prereg3-E9": "Part 3, E9: full governance history, 61K to 3.5M tokens",
         PART4_RUN: "Part 4: replication of E6 on 12 new missions",
     }
@@ -1247,13 +1248,14 @@ def entry_blurb(data: dict[str, Any]) -> str:
     f = prereg_facts(data)
     rec, ab = h["record"], h["abstain"]
     return (
-        "Remand checks a coding agent's change against the project's full record: SubQ Snap 1.3 "
-        f"triage, then one Savant 1.4 pass over up to {f['largest_c_prompt'] / 1e6:.1f}M tokens. "
+        "Remand checks a coding agent's change against the project's full record: Snap 1.3 triage, "
+        f"then one Savant 1.4 pass over up to {f['largest_c_prompt'] / 1e6:.1f}M tokens. "
         "Pre-registered: when the deciding evidence is in the record, it was right "
-        f"{rec['C']['text']} vs {rec['B1']['text']} for a 96K grep agent, and it abstained in "
-        f"{ab['text']} runs on self-contradicting records. On real PRs where only hidden tests show "
-        "the bug, every model we tested was near or below chance on a fresh replication. Every run "
-        "and loss is published."
+        f"{rec['C']['text']} vs {rec['B1']['text']} for a 96K grep agent and abstained in "
+        f"{ab['text']} contradictory runs (synthetic records in {rec['controlled']} of "
+        f"{rec['missions']} missions and all twins). On real PRs where only hidden tests show the bug, "
+        "every model we tested was near or below chance on a fresh replication. All runs and losses "
+        "are published."
     )
 
 
@@ -1276,8 +1278,9 @@ def block_x_post(data: dict[str, Any]) -> str:
         f"Snap 1.3 + Savant 1.4 (one pass, up to {f['largest_c_prompt'] / 1e6:.1f}M tokens).\n\n"
         "Pre-registered results:\n"
         f"- Deciding evidence in the record: right {rec['C']['text']} vs {rec['B1']['text']} for a "
-        "96K-context grep agent\n"
-        f"- Self-contradicting records: abstained in {ab['text']} runs, without being told\n"
+        f"96K-context grep agent ({rec['controlled']} of {rec['missions']} missions use synthetic "
+        "records)\n"
+        f"- Synthetic contradictory records: abstained in {ab['text']} runs, without being told\n"
         "- Real PRs where only hidden tests show the bug: every model we tested, ours included, near "
         f"or below chance on a fresh replication (balanced accuracy {ratio(bal['C'])} vs "
         f"{ratio(bal['B1'])})\n\n"
