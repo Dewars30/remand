@@ -45,6 +45,21 @@ function RulingBar({ bonus, onRule, disabled }: { bonus: boolean; onRule: (r: Ru
   );
 }
 
+// A first look at case 1: what the agent said when it finished, and the record it comes from.
+function Teaser() {
+  const quote = COPY[SCORED[0]?.case_id]?.claim.quotes[0];
+  if (!quote) return null;
+  return (
+    <figure className="mt-10 border-t border-[var(--paper-rule-strong)] pt-5">
+      <figcaption className="text-[14px] text-[var(--paper-ink-muted)]">Case 1: the agent says</figcaption>
+      <blockquote className="mt-1">
+        <p className="font-display text-[clamp(1.9rem,8vw,2.8rem)] leading-[1.08] text-[var(--paper-ink)]">“{quote.quote}”</p>
+      </blockquote>
+      <p className="mt-1.5 font-mono-tabular text-[12.5px] text-[var(--paper-ink-muted)]">word for word from record {quote.record_id}</p>
+    </figure>
+  );
+}
+
 function Intro({ onStart, friend }: { onStart: () => void; friend: number | null }) {
   return (
     <section className="mx-auto max-w-[760px] px-5 pt-8 pb-10 sm:px-8 sm:pt-16">
@@ -72,6 +87,7 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         </span>
       </button>
       <p className="mt-4 text-[14px] text-[var(--paper-ink-muted)]">Recorded runs. Free, no key, no sign-up.</p>
+      <Teaser />
     </section>
   );
 }
