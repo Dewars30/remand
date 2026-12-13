@@ -136,3 +136,23 @@ def test_export_is_deterministic(tmp_path: Path) -> None:
     for p in tmp_path.glob("*.json"):
         assert (TRACES / p.name).read_text() == p.read_text(), p.name
     assert {p.name for p in TRACES.glob("*.json")} == {p.name for p in tmp_path.glob("*.json")}
+
+
+def test_rejected_export_keeps_previous_public_set(tmp_path: Path) -> None:
+    out = tmp_path / "traces"
+    out.mkdir()
+    (out / "index.json").write_text('{"verified": true}\n')
+    bad = {"index.json": "{}\n", "leak.json": '{"k": "sk-' + "A" * 32 + '"}\n'}
+    with pytest.raises(exporter.ExportError, match="secret"):
+        exporter.publish(bad, out)
+    assert {p.name for p in out.iterdir()} == {"index.json"}
+    assert (out / "index.json").read_text() == '{"verified": true}\n'
+    assert not [p for p in tmp_path.iterdir() if p.name.startswith(".")]
+
+
+def test_accepted_export_replaces_previous_set(tmp_path: Path) -> None:
+    out = tmp_path / "traces"
+    out.mkdir()
+    (out / "stale.json").write_text("{}\n")
+    exporter.publish({"index.json": '{"ok": 1}\n'}, out)
+    assert {p.name for p in out.iterdir()} == {"index.json"}

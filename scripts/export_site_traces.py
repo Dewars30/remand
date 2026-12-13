@@ -402,7 +402,11 @@ CASES = [
         "completed non-derived arm is wrong. If prereg4-rep rows are not in "
         "data/public/eval_results.json, the same rule on prereg2-E6 (labelled fallback).",
         "outcome": "loss",
-        "search": [("prereg4-rep", _any, _all_missed), ("prereg2-E6", _any, _all_missed)],
+        # The E6 search runs only when prereg4-rep has no rows at all, as the rule says.
+        "search": [
+            ("prereg4-rep", _any, _all_missed),
+            ("prereg2-E6", _any, _all_missed, "if_missing"),
+        ],
     },
 ]
 
@@ -415,8 +419,12 @@ def select(results: dict) -> list[dict]:
     selected = []
     for case in CASES:
         hit = None
-        for i, (run_id, mission_ok, repeat_ok) in enumerate(case["search"]):
+        missing: list[str] = []
+        for i, (run_id, mission_ok, repeat_ok, *when) in enumerate(case["search"]):
+            if when == ["if_missing"] and not missing:
+                break
             if run_id not in results["ledger"]:
+                missing.append(run_id)
                 continue
             found = _first(results, run_id, mission_ok, repeat_ok)
             if found:
@@ -508,7 +516,6 @@ def export_bundle(raw: Path, mission: str) -> dict:
 def export(raw: Path, out: Path) -> dict:
     results = json.loads(EVAL_RESULTS.read_text())
     cases = select(results)
-    out.mkdir(parents=True, exist_ok=True)
     files: dict[str, str] = {}
     dirty: list[str] = []
     bundles: set[str] = set()
@@ -553,12 +560,38 @@ def export(raw: Path, out: Path) -> dict:
         f"suffixed '{TRUNCATED.strip()}'.",
     }
     files["index.json"] = dump(index)
-    for p in out.glob("*.json"):
-        p.unlink()
-    for fname, text in sorted(files.items()):
-        (out / fname).write_text(text)
-    scan(out)
+    publish(files, out)
     return index
+
+
+def publish(files: dict[str, str], out: Path) -> None:
+    """Write the export to a staging directory, scan it, then swap it into `out`.
+
+    A failed scan or an interrupted write leaves the last verified set in place: the
+    previous directory is moved aside first and restored if the swap fails.
+    """
+    out.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.staging-", dir=out.parent))
+    backup = out.parent / f".{out.name}.previous"
+    try:
+        for fname, text in sorted(files.items()):
+            (staging / fname).write_text(text)
+        scan(staging)
+        if backup.exists():
+            shutil.rmtree(backup)
+        if out.exists():
+            out.rename(backup)
+        try:
+            staging.rename(out)
+        except OSError:
+            if backup.exists():
+                backup.rename(out)
+            raise
+        if backup.exists():
+            shutil.rmtree(backup)
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
 
 
 # --------------------------------------------------------------------------- scans
