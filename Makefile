@@ -1,4 +1,4 @@
-.PHONY: traces motion-check sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build verify
+.PHONY: traces motion-check sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build share-images share-check verify
 
 sync:
 	uv sync
@@ -62,4 +62,12 @@ web-dev:
 web-build:
 	cd web && pnpm build
 
-verify: lint test claims-check motion-check web-build
+# Re-render the share images from the real score card (needs a local Chromium).
+share-images: web-build
+	node scripts/render_og.mjs --serve
+
+# Each /s/<n>.html points at its own score image; the landing preview stays spoiler-free.
+share-check:
+	uv run python scripts/check_share_pages.py
+
+verify: lint test claims-check motion-check web-build share-check

@@ -3,5 +3,6 @@
   "framework": "vite",
   "installCommand": "npx -y pnpm@10.32.0 --dir web install --frozen-lockfile",
   "buildCommand": "npx -y pnpm@10.32.0 --dir web build",
-  "outputDirectory": "web/dist"
+  "outputDirectory": "web/dist",
+  "cleanUrls": true
 }

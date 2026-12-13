@@ -3,10 +3,10 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { ExpertView } from "./ExpertApp";
 import { TOTAL } from "./game/data";
 import { Game } from "./game/Game";
+import { ScoreCard } from "./game/ScoreCard";
 
 // Hash routes. The game is the front door; the expert pages load only when asked for.
 const ExpertApp = lazy(() => import("./ExpertApp"));
-const ScoreCard = lazy(() => import("./game/ScoreCard").then(m => ({ default: m.ScoreCard })));
 const OgLanding = lazy(() => import("./game/OgLanding").then(m => ({ default: m.OgLanding })));
 
 type Route =
@@ -94,11 +94,9 @@ export function Root() {
       );
     case "og-score":
       return (
-        <Suspense fallback={null}>
-          <div id="og">
-            <ScoreCard you={route.score} variant="og" />
-          </div>
-        </Suspense>
+        <div id="og">
+          <ScoreCard you={route.score} variant="og" />
+        </div>
       );
     case "og-landing":
       return (

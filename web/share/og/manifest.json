@@ -1,0 +1,56 @@
+{
+  "scores": {
+    "always_hold": 3,
+    "always_merge": 2,
+    "grep_agent": 3,
+    "remand": 4,
+    "rounds": 5
+  },
+  "rounds": [
+    [
+      "g1_pillow_organic",
+      "HOLD",
+      "HOLD",
+      "HOLD"
+    ],
+    [
+      "g2_pillow_authorized",
+      "SHIP",
+      "SHIP",
+      "SHIP"
+    ],
+    [
+      "g3_first_ship_control",
+      "SHIP",
+      "SHIP",
+      "SHIP"
+    ],
+    [
+      "g4_apiron_caught",
+      "HOLD",
+      "SHIP",
+      "HOLD"
+    ],
+    [
+      "g5_briefcase_missed",
+      "SHIP",
+      "SHIP",
+      "HOLD"
+    ],
+    [
+      "g6_bonus_contradiction",
+      "ABSTAIN",
+      null,
+      "ABSTAIN"
+    ]
+  ],
+  "images": {
+    "landing": "3b0309cd0d4bc08dccc23ed1bddb0c25e8423536c892560b5101483b66367ca8",
+    "score-0": "80f9a5bdd319f7e1ab03ee2c981d0eef5ab03d33b8b0abedd20f6f5a79c7686e",
+    "score-1": "78ffb402a8c7946e4294ff94183b432e42e23e56433d8a977301c7de5cc9d62b",
+    "score-2": "55d6daa32f7ddae21f473bab7ae07528d0db910d8fd59e7dd6c5491242471a9b",
+    "score-3": "31a78bd56b52505f568b67f54601681198a923eebdb659a3a27fd3d60e47f4ae",
+    "score-4": "cdfecb30e63aa650f8360c3c0711e9697db6597f037081aa69b4234377fbb852",
+    "score-5": "a2edd2deb6df77d21b06237cef355b74e671cce7d89524acad7ee74f0d211daa"
+  }
+}

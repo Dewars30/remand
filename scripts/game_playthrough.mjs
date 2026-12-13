@@ -153,6 +153,23 @@ async function friendLanding(browser) {
   await page.goto(new URL("/?s=4", url).toString(), { waitUntil: "networkidle" });
   if (!(await page.getByText(`A friend scored 4/${TOTAL}. Your turn.`).count())) fail("?s=4 banner missing");
   await page.screenshot({ path: path.join(outDir, "390-friend-landing.png"), fullPage: true });
+  // A fresh browser opening a share page lands on the game with the friend banner.
+  for (let n = 0; n <= TOTAL; n++) {
+    const fresh = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const shared = await fresh.newPage();
+    await shared.goto(new URL(`/s/${n}.html`, url).toString(), { waitUntil: "networkidle" });
+    try {
+      await shared.getByText(`A friend scored ${n}/${TOTAL}. Your turn.`).waitFor({ timeout: 5000 });
+      await shared.getByRole("button", { name: /^Play:/ }).waitFor({ timeout: 5000 });
+    } catch {
+      fail(`/s/${n}.html did not land on the game (at ${shared.url()})`);
+    }
+    // Crawlers read the served HTML, not the page after the redirect.
+    const raw = await (await fresh.request.get(new URL(`/s/${n}.html`, url).toString())).text();
+    const og = /<meta property="og:image" content="([^"]*)"/.exec(raw)?.[1];
+    if (og !== `https://remand-theta.vercel.app/og/score-${n}.png`) fail(`/s/${n}.html og:image ${og}`);
+    await fresh.close();
+  }
   await context.close();
 }
 
