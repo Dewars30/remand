@@ -2,7 +2,7 @@
 
 **Full-Record Provenance Auditing + Sealed Execution Receipts for Any Repository or Pull Request.**
 
-`remand-writ` turns **REMAND**'s dual-model **SubQ Snap 1.3 + Savant 1.4 (4M SSA)** architecture into a drop-in verification boundary that runs locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
+`remand-writ` turns **REMAND**'s dual-model **SubQ Snap 1.3 + Savant 1.4 (4M context)** architecture into a drop-in verification boundary that runs locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
 
 - **Hash-bound Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256`, signable with Sigstore via `actions/attest` (opt-in `attest: true` in the Action)
 - **Sticky PR Comment / Job Summary** (`decision_ledger.md` with `<!-- remand-writ:sticky-comment -->`)

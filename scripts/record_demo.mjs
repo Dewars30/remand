@@ -1,3 +1,10 @@
+// RETIRED (Dec 13, 2026). This script drives the Dec 10 simulator and burns captions into the video
+// that state retired claims ("3/3 vs 2/3 vs 0/3", "BM25 RAG FAILURE", PIL-RFC-042, 85.7%). Do not run
+// it against the rebuilt site; write new captions from web/src/claims.generated.json instead.
+if (!process.env.ALLOW_RETIRED_RECORD_DEMO) {
+  throw new Error("scripts/record_demo.mjs is retired: its captions state retired claims. See the header.");
+}
+
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
