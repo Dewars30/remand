@@ -1,4 +1,4 @@
-.PHONY: sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build verify
+.PHONY: traces sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build verify
 
 sync:
 	uv sync
@@ -44,6 +44,10 @@ claims:
 
 claims-check:
 	uv run python scripts/render_claims.py --check
+
+# Export the public run-trace subset the site plays back (reads the main checkout's data/raw).
+traces:
+	uv run python scripts/export_site_traces.py
 
 web-install:
 	cd web && pnpm install --frozen-lockfile || pnpm install

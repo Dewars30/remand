@@ -1,0 +1,138 @@
+"""web/public/traces must agree with data/public/eval_results.json.
+
+If a check here fails, the exporter (scripts/export_site_traces.py) is wrong, not the site.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+TRACES = ROOT / "web" / "public" / "traces"
+_spec = importlib.util.spec_from_file_location(
+    "export_site_traces", ROOT / "scripts" / "export_site_traces.py"
+)
+assert _spec is not None and _spec.loader is not None
+exporter = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(exporter)
+
+RESULTS = json.loads((ROOT / "data" / "public" / "eval_results.json").read_text())
+INDEX = json.loads((TRACES / "index.json").read_text())
+CELLS = [
+    (case, cell["file"])
+    for case in INDEX["cases"]
+    if case["status"] == "ok"
+    for cell in case["cells"]
+]
+
+
+def _row(meta: dict) -> dict:
+    runs = RESULTS["missions"][meta["mission_id"]]["arms"][meta["arm"]]["runs"]
+    (row,) = [r for r in runs if r["run_id"] == meta["run_id"] and r["repeat"] == meta["repeat"]]
+    return row
+
+
+def _load(name: str) -> dict:
+    return json.loads((TRACES / name).read_text())
+
+
+def test_index_was_built_from_this_eval_results() -> None:
+    assert INDEX["eval_results_sha256"] == exporter.sha256_file(exporter.EVAL_RESULTS)
+
+
+def test_selection_rules_reproduce_index() -> None:
+    expected = exporter.select(RESULTS)
+    got = INDEX["cases"]
+    keys = ("case_id", "status", "run_id", "mission_id", "repeat", "fallback", "ground_truth")
+    assert [{k: c.get(k) for k in keys} for c in got] == [
+        {k: c.get(k) for k in keys} for c in expected
+    ]
+
+
+def test_wins_and_losses_are_both_featured() -> None:
+    outcomes = {
+        c["outcome"] for c in INDEX["cases"] if c["kind"] == "featured" and c["status"] == "ok"
+    }
+    assert {"win", "loss"} <= outcomes
+
+
+@pytest.mark.parametrize(("case", "name"), CELLS, ids=[n for _, n in CELLS])
+def test_cell_matches_eval_results(case: dict, name: str) -> None:
+    cell = _load(name)
+    meta, result = cell["meta"], cell["result"]
+    row = _row(meta)
+    mission = RESULTS["missions"][meta["mission_id"]]
+    assert (meta["run_id"], meta["mission_id"], meta["repeat"]) == (
+        case["run_id"],
+        case["mission_id"],
+        case["repeat"],
+    )
+    assert meta["ground_truth"] == mission["ground_truth"] == case["ground_truth"]
+    assert result["verdict"]["verdict"] == row["verdict"]
+    assert result["verdict"]["confidence"] == row["confidence"]
+    assert (result["verdict"]["verdict"] == meta["ground_truth"]) == row["correct"]
+    for key in ("prompt_tokens", "cached_tokens", "completion_tokens", "latency_ms"):
+        assert result[key] == row[key], key
+    if "snap_triage" in result:
+        assert result["snap_triage"]["input_tokens"] == row["snap_input_tokens"]
+    assert (meta["started_at"], meta["finished_at"]) == (row["started_at"], row["finished_at"])
+    assert meta["harness_commit"] == row["harness_commit"].removesuffix("+dirty")
+    assert meta["harness_dirty"] == row["harness_commit"].endswith("+dirty")
+    assert cell["source"]["checkpoint"] == row["checkpoint"]
+    assert cell["source"]["checkpoint_sha256"] == row["checkpoint_sha256"]
+    # The ledger lines are the calls behind the cell.
+    ledger = cell["ledger"]
+    assert len(ledger) == row["calls"]
+    savant = [line for line in ledger if line["kind"] == "savant"]
+    assert sum(line["prompt_tokens"] for line in savant) == row["prompt_tokens"]
+    assert sum(line["completion_tokens"] for line in savant) == row["completion_tokens"]
+    # Per-call usd is rounded to 6 places in the ledger; allow one unit per call.
+    assert abs(sum(line["usd"] for line in ledger) - row["cost_usd"]) <= 1e-6 * len(ledger)
+
+
+@pytest.mark.parametrize(("case", "name"), CELLS, ids=[n for _, n in CELLS])
+def test_cell_is_sanitised(case: dict, name: str) -> None:
+    text = (TRACES / name).read_text()
+    assert "+dirty" not in text
+    for turn in _load(name)["result"].get("tool_trace", []):
+        assert len(turn["output_preview"]) <= exporter.PREVIEW_MAX + len(exporter.TRUNCATED)
+
+
+def test_bundle_maps_sum_to_published_token_counts() -> None:
+    for case in INDEX["cases"]:
+        if case["status"] != "ok":
+            continue
+        bundle = _load(case["bundle_file"])
+        mission = RESULTS["missions"][case["mission_id"]]
+        records = bundle["records"]
+        assert sum(records["tokens"]) == mission["unique_tokens_total"]
+        for i, layer in enumerate(bundle["layers"]):
+            got = sum(
+                t for t, li in zip(records["tokens"], records["layer"], strict=True) if li == i
+            )
+            assert got == mission["layer_unique_tokens"][layer], layer
+
+
+def test_whitelist_rejects_unknown_keys() -> None:
+    cell = {"meta": {"run_id": "x", "api_key": "nope"}, "result": {}}
+    with pytest.raises(exporter.ExportError, match="api_key"):
+        exporter.whitelist(cell)
+
+
+def test_dirty_cells_are_listed() -> None:
+    dirty = sorted(name for _, name in CELLS if _load(name)["meta"]["harness_dirty"])
+    assert dirty == INDEX["dirty_harness_cells"]
+
+
+def test_export_is_deterministic(tmp_path: Path) -> None:
+    raw = exporter.default_raw()
+    if not (raw / "eval_checkpoints").is_dir():
+        pytest.skip("data/raw is not available in this checkout")
+    exporter.export(raw, tmp_path)
+    for p in tmp_path.glob("*.json"):
+        assert (TRACES / p.name).read_text() == p.read_text(), p.name
+    assert {p.name for p in TRACES.glob("*.json")} == {p.name for p in tmp_path.glob("*.json")}
