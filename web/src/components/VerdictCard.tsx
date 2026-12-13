@@ -43,7 +43,7 @@ export function VerdictCard({ arm, armDescription, cell, file, arrived, arrivesA
               <span
                 className="inline-block rounded-[2px] px-2 py-0.5 text-[12.5px] font-semibold"
                 style={{
-                  backgroundColor: right ? "var(--subq-emerald)" : "var(--subq-vermilion)",
+                  backgroundColor: right ? "#127248" : "#c0332c", // AA with white text
                   color: "#fff",
                 }}
               >

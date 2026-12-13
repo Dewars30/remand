@@ -177,7 +177,7 @@ export function RunTimeline({ model, playback, runId, live, replay }: Props) {
                   src={{ file: replay.file, json: `steps[${i}].status, steps[${i}].duration_ms`, run: "replay receipt" }}
                 >
                   <span className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--stage-rule)] px-2 py-1 font-mono-tabular text-[11.5px]">
-                    <span style={{ color: step.status === "PASS" ? "var(--subq-emerald)" : "var(--subq-vermilion)" }}>
+                    <span style={{ color: step.status === "PASS" ? "#3ccf8e" : "#ff6b63" }}>
                       {step.status}
                     </span>
                     <span className="text-[var(--stage-ink-secondary)]">{(step.duration_ms / 1000).toFixed(1)}s</span>
