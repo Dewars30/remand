@@ -1,5 +1,5 @@
 name: "Remand Writ — Full-Record PR Audit"
-description: "Run configured checks first, then audit PR provenance with SubQ Snap 1.3 + Savant 1.4, optional Docker replay, in-toto v1, and SARIF 2.1.0."
+description: "Run configured checks first, then audit PR provenance with SubQ Snap 1.3 + Savant 1.4, in-toto v1, and SARIF 2.1.0."
 author: "Dewars30"
 
 branding:
