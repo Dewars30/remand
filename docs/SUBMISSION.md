@@ -37,10 +37,10 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `418`
+> Character length: `483`
 
 ```text
-Remand audits coding-agent PRs. It runs configured checks first, then uses Snap 1.3 triage and a Savant 1.4 pass over the project record. In preregistered E10, Savant alone scored 27/36 on 12 synthetic multi-hop and contradiction variants from 4 parent records, vs 14/36 with the same weights and 96K + search (mission p=0.0107; parent-level p=0.125). The advantage did not replicate on real PRs with hidden-test bugs.
+Remand is a release check for coding agents: it runs your tests, then reads the whole record (code, issues, PRs, the agent's session, to 3.5M tokens) in one Snap 1.3 triage and one Savant 1.4 request. No chunking or retrieval. It rules SHIP/HOLD/ABSTAIN with cited records and a signed ledger. On 12 pre-registered synthetic multi-hop/contradiction missions Remand scored 75% (18/24) against 39% (14/36) for the same weights at 96K + search; on hidden-test bugs it did not replicate.
 ```
 <!-- /claims:entry_blurb -->
 
@@ -49,28 +49,38 @@ Remand audits coding-agent PRs. It runs configured checks first, then uses Snap 
 ## 2. X entry post and first reply
 
 <!-- claims:x_post -->
-The entry post, the one the contest counts (`271` weighted chars on X). Attach the launch film to it.
+The entry post, the one the contest counts (`262` weighted chars on X). Attach `output/remand-launch-16x9-FINAL.mp4` to it.
 
 ```text
-Agents say "all tests pass." Remand checks the record.
+Agent says "all tests pass." It rewrote the test.
 
-Same Savant 1.4, 12 synthetic multi-hop/contradiction cases:
-Full record (Savant alone): 27/36
-96K + search: 14/36
+Remand runs your tests for real, then asks one @subquadratic Savant pass to read the whole record: 3.5M tokens, no chunking.
 
 Play: https://remand-theta.vercel.app
 Code: https://github.com/Dewars30/remand
-@subquadratic #BuiltWithSavant #contest
+#BuiltWithSavant #contest
 ```
 
-The 4-post reply thread under it (every post `<= 280` weighted chars on standard non-Premium X):
+The 6-post reply thread under it (every post `<= 280` weighted chars on standard non-Premium X):
 
 1.
 ```text
-Preregistered E10: 12 synthetic multi-hop and contradiction variants from 4 parent records. One-sided mission sign test: p=0.0107 (9-1, 2 ties). Parent-level check: p=0.125, inconclusive. Inspect the 3.49M-token Briefcase case: https://remand-theta.vercel.app/#/runs
+Preregistered E10: 12 synthetic multi-hop and contradiction variants from 4 parent records. Savant on the full record: 27/36. Same weights, 96K + search: 14/36. Mission-level p=0.0107 (9-1, 2 ties); 4-parent cluster p=0.125, inconclusive.
+
+Watch one: https://remand-theta.vercel.app/#/runs
 ```
 
 2.
+```text
+Remand's own pipeline on the same 12: 18/24 (75%), 1 false SHIP in 16, 9-1 against the search agent (descriptive, 2 repeats). Snap triaged 102K tokens of session to aim the Savant pass. No accuracy cost, one pass instead of 12 turns.
+```
+
+3.
+```text
+The loss, published: on bugs only hidden upstream tests reveal (Part 4), every model was near or below chance (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That is why remand-writ runs configured checks first.
+```
+
+4.
 ```text
 Earlier parts:
 - When the record decides (Part 1): 13/15 vs 8/15 for a 96K grep agent (3 of 5 missions synthetic)
@@ -78,16 +88,18 @@ Earlier parts:
 - Snap alone cleared 0/30 correct organic PRs in E6/E9
 ```
 
-3.
+5.
 ```text
-The loss, published: on bugs only hidden tests reveal (Part 4), every model was near or below chance (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That's why remand-writ runs configured checks first.
+Run it on your own repo:
+uvx --from git+https://github.com/Dewars30/remand remand-writ --repo . --dry-run
+
+Prereg, locked before the first call: https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md
+Remand-Bench: 63 missions, 20 over 1M tokens, answer keys fixed before any call.
 ```
 
-4.
+6. *(after the article publishes)*
 ```text
-Prereg (locked before first call): https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md
-Every run, loss, CLI, Action & Claude Code skill: https://github.com/Dewars30/remand
-Remand-Bench: 63 missions, 20 over 1M tokens, answer keys fixed before any call.
+Full write-up, including the 5 AM build night where my own agent deleted a losing run: <ARTICLE-URL>
 ```
 <!-- /claims:x_post -->
 

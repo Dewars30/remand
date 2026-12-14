@@ -69,6 +69,34 @@ function Loading() {
   );
 }
 
+function QuietFooter() {
+  const link =
+    "text-[var(--paper-ink-muted)] underline-offset-4 transition-colors hover:text-[var(--paper-ink)] hover:underline";
+  return (
+    <footer className="mt-auto border-t border-[var(--paper-rule)] bg-[var(--paper-bg)]">
+      <div className="mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[13px] text-[var(--paper-ink-muted)] sm:px-8">
+        <span>Remand · Apache-2.0</span>
+        <nav aria-label="Footer links" className="flex items-center gap-4">
+          <a href="https://github.com/Dewars30/remand" target="_blank" rel="noopener noreferrer" className={link}>
+            Code
+          </a>
+          <a
+            href="https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={link}
+          >
+            Docs
+          </a>
+          <a href="https://subq.ai/contextmax" target="_blank" rel="noopener noreferrer" className={link}>
+            Competition
+          </a>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
 export function Root() {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
   const [friend] = useState(() => friendScore("s", TOTAL));
@@ -90,7 +118,7 @@ export function Root() {
   switch (route.kind) {
     case "game":
       return (
-        <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
+        <div className="flex min-h-screen flex-col bg-[var(--paper-bg)] text-[var(--paper-ink)]">
           <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
             <div className="mx-auto flex max-w-[760px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
               <a href="#/" className="inline-flex shrink-0 items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
@@ -108,14 +136,15 @@ export function Root() {
               </nav>
             </div>
           </header>
-          <main>
+          <main className="flex-1">
             <Game friend={friend} />
           </main>
+          <QuietFooter />
         </div>
       );
     case "hard":
       return (
-        <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
+        <div className="flex min-h-screen flex-col bg-[var(--paper-bg)] text-[var(--paper-ink)]">
           <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
             <div className="mx-auto flex max-w-[760px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
               <a href="#/" className="inline-flex shrink-0 items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
@@ -133,11 +162,12 @@ export function Root() {
               </nav>
             </div>
           </header>
-          <main>
+          <main className="flex-1">
             <Suspense fallback={<Loading />}>
               <HardMode friend={hardFriend} />
             </Suspense>
           </main>
+          <QuietFooter />
         </div>
       );
     case "expert":

@@ -38,6 +38,71 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
         ))}
       </div>
 
+      <section aria-labelledby="scored-on-four" className="mt-12">
+        <h2 id="scored-on-four" className="font-display text-[clamp(1.65rem,2.6vw,2.2rem)] leading-[1.1] text-[var(--paper-ink)]">
+          Scored on four things
+        </h2>
+        <ol className="mt-4 overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
+          {[
+            {
+              title: "Use of long context",
+              body: "One Savant 1.4 request reads the whole bundle in one pass: up to 3.5M tokens of code, governance record, trajectory and handoff. No chunking, no retrieval. Same-weights head-to-head against the same model at 96K with search tools: 27/36 vs 14/36, pre-registered, p=0.0107 on 12 synthetic multi-hop and contradiction missions (4-parent cluster p=0.125).",
+              linkLabel: "Recorded runs",
+              href: "#/runs",
+              external: false,
+            },
+            {
+              title: "Technical execution",
+              body: "Configured checks run first and a non-zero exit overrides the model. Replay receipts are sealed --network=none Docker runs with SHA-256 hashes, reports ship as SARIF 2.1.0 and in-toto v1, and every public number in the README is rendered from data/public/ by scripts/render_claims.py with CI failing on drift.",
+              linkLabel: "GitHub Actions CI",
+              href: "https://github.com/Dewars30/remand/actions",
+              external: true,
+            },
+            {
+              title: "Usefulness",
+              body: "uvx install, GitHub Action, .remand.toml policy, sticky PR comment. The regime where this does not help is published so you know when to skip it.",
+              linkLabel: "docs/REMAND_WRIT.md",
+              href: "https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.md",
+              external: true,
+            },
+            {
+              title: "Originality",
+              body: "A pre-registered agent-verification bench with the losses kept in: five pre-registered parts, 2,554 calls, 63 missions, including one failed replication.",
+              linkLabel: "experiments/PREREG_part5.md",
+              href: "https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md",
+              external: true,
+            },
+          ].map((item, idx) => (
+            <li
+              key={item.title}
+              className={`grid gap-x-6 gap-y-2 px-5 py-4 md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] md:items-baseline ${
+                idx > 0 ? "border-t border-[var(--paper-rule)]" : ""
+              }`}
+            >
+              <h3 className="text-[15px] font-semibold text-[var(--paper-ink)]">{item.title}</h3>
+              <p className="text-[14.5px] leading-[1.55] text-[var(--paper-ink-secondary)]">{item.body}</p>
+              {item.external ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono-tabular text-[13px] font-medium whitespace-nowrap text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
+                >
+                  {item.linkLabel} ↗
+                </a>
+              ) : (
+                <a
+                  href={item.href}
+                  className="font-mono-tabular text-[13px] font-medium whitespace-nowrap text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
+                >
+                  {item.linkLabel} →
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <h2 className="font-display mt-14 text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.1]">Where the full record decides, and where it doesn't</h2>
       <p className="mt-2 max-w-[70ch] text-[14.5px] text-[var(--paper-ink-muted)]">
         Every dot is drawn from the committed pre-registered analysis. Remand is one Savant 1.4 pass over the whole record after a Snap 1.3 triage; the search agent is Savant with a small window and search tools; Savant alone is one pass without the Snap brief.
