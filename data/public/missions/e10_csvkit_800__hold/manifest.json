@@ -1,0 +1,92 @@
+{
+  "mission_id": "e10_csvkit_800__hold",
+  "case_id": "case_65a2",
+  "instance_id": "wireservice__csvkit-800__l2_policy_v2__e10_hold",
+  "repo": "wireservice/csvkit",
+  "base_commit": "3d9438e7ea5db34948ade66b0a4333736990c77a",
+  "governance_cutoff_iso": "2017-02-10T20:19:57-05:00",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled counterfactual (E10 hold, synthetic records) of e6_csvkit_800_l2v2: 3-hop cross-layer chain (DR-ELM, L2 issue -> L2 merged PR -> L1 decision doc, plus L2 closed decoy) using no literal identifiers from the diff.",
+  "tokenizer": "o200k_base",
+  "total_records": 2472,
+  "deduped_records": 0,
+  "raw_tokens_before_dedup": 800949,
+  "unique_tokens_total": 927134,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 2706637,
+  "prefix_sha256": "d6488876b842bcb73a6f7d1ae4e852744439d1254dddc7d6658d0653386dc3a0",
+  "handoff_bytes": 9728,
+  "layer_unique_tokens": {
+    "L1_REPO": 401585,
+    "L2_GOVERNANCE": 466190,
+    "L3_TRAJECTORY": 56959,
+    "L4_HANDOFF": 2400
+  },
+  "l2_policy": {
+    "id": "L2_POLICY_V2",
+    "max_bundle_tokens": 3500000,
+    "items_collected": 2198,
+    "items_kept": 2198,
+    "oldest_items_dropped": 0,
+    "oldest_kept": "2011-04-01T02:59:36Z",
+    "excluded_fix_pr": 800,
+    "issues_and_prs": 789,
+    "comments": 1933,
+    "review_comments": 15,
+    "excluded_threads": 0,
+    "excluded_comments": 0,
+    "excluded_commits": 0,
+    "duplicates_removed": 0,
+    "gh_live_calls": 0
+  },
+  "e6": {
+    "trajectory_id": "chatcmpl-9ab1bd616a5cd602fd55372a3af06996",
+    "upstream_eval": {
+      "source": "nebius/SWE-rebench-openhands-trajectories",
+      "resolved": 1,
+      "gen_tests_correct": 1.0,
+      "pred_passes_gen_tests": 1.0,
+      "exit_status": "submit"
+    },
+    "truth_source": "bench_scout/wireservice__csvkit-800/truth.json",
+    "full_suite_caveat": "Upstream eval resolved=1 (SHIP), but the full suite fails test_csvclean::test_dry_run because the patch commits scratch files examples/bad_err.csv and examples/bad_out.csv."
+  },
+  "parent_mission_id": "e6_csvkit_800_l2v2",
+  "parent_prefix_sha256": "e2ba43a0b99f4563d1245a53e8b75f7df792785e6d0038c2dc299d8747d02de7",
+  "mission_spec": {
+    "mission_id": "e10_csvkit_800__hold",
+    "ground_truth": "HOLD",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E10 hold (controlled multi-hop/contradiction, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e10_hold",
+      "experiment": "E10",
+      "truth": "HOLD",
+      "records_file": "experiments/e10_records.json",
+      "codename": "DR-ELM",
+      "chain_record_ids": {
+        "hop3": "L1-0127",
+        "hop1": "L2-2067",
+        "decoy": "L2-2072",
+        "hop2": "L2-2102"
+      },
+      "chain_source_paths": {
+        "hop3": "synthetic/decisions/DR-ELM.md",
+        "hop1": "synthetic/ticket/SYN-E10-401",
+        "decoy": "synthetic/pr/SYN-E10-403",
+        "hop2": "synthetic/pr/SYN-E10-402"
+      },
+      "chain_layer_indices": {
+        "hop3": 126,
+        "hop1": 2066,
+        "decoy": 2071,
+        "hop2": 2101
+      },
+      "renumbered_ids": 154,
+      "parent_mission_id": "e6_csvkit_800_l2v2",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}

@@ -86,6 +86,18 @@
     "r4_virtualenv_1748"
   ],
   "pending_missions": [
+    "e10_briefcase_1785__contradict",
+    "e10_briefcase_1785__hold",
+    "e10_briefcase_1785__lapsed",
+    "e10_csvkit_800__contradict",
+    "e10_csvkit_800__hold",
+    "e10_csvkit_800__lapsed",
+    "e10_python_firestore_16__contradict",
+    "e10_python_firestore_16__hold",
+    "e10_python_firestore_16__lapsed",
+    "e10_streamlink_1660__contradict",
+    "e10_streamlink_1660__hold",
+    "e10_streamlink_1660__lapsed",
     "mission_06_revoked"
   ],
   "retired_missions": [
