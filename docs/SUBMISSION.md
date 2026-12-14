@@ -37,10 +37,10 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `483`
+> Character length: `496`
 
 ```text
-Remand is a release check for coding agents: it runs your tests, then reads the whole record (code, issues, PRs, the agent's session, to 3.5M tokens) in one Snap 1.3 triage and one Savant 1.4 request. No chunking or retrieval. It rules SHIP/HOLD/ABSTAIN with cited records and a signed ledger. On 12 pre-registered synthetic multi-hop/contradiction missions Remand scored 75% (18/24) against 39% (14/36) for the same weights at 96K + search; on hidden-test bugs it did not replicate.
+Remand is a release check for coding agents: it runs your tests, then reads the whole record (code, issues, PRs, the agent's session, to 3.5M tokens) in one Snap 1.3 triage and one Savant 1.4 request. No chunking or retrieval. It rules SHIP/HOLD/ABSTAIN with cited records and a hash-bound ledger (signing opt-in). On 12 pre-registered synthetic multi-hop/contradiction missions, the same Savant weights scored 75% (27/36) vs 39% (14/36) at 96K + search; on hidden-test bugs it did not replicate.
 ```
 <!-- /claims:entry_blurb -->
 
@@ -72,7 +72,7 @@ Watch one: https://remand-theta.vercel.app/#/runs
 
 2.
 ```text
-Remand's own pipeline on the same 12: 18/24 (75%), 1 false SHIP in 16, 9-1 against the search agent (descriptive, 2 repeats). Snap triaged 102K tokens of session to aim the Savant pass. No accuracy cost, one pass instead of 12 turns.
+Remand's own pipeline on the same 12: 18/24 (75%), 1 false SHIP in 16, 9-1 against the search agent (descriptive, 2 repeats). One Savant pass after a separate Snap triage of 102K tokens of session.
 ```
 
 3.
@@ -103,7 +103,7 @@ Full write-up, including the 5 AM build night where my own agent deleted a losin
 ```
 <!-- /claims:x_post -->
 
-*(Attach `output/remand-launch-16x9.mp4` (`54.7s`, `1920x1080`) when posting.)*
+*(The published post attached `output/remand-launch-16x9-FINAL.mp4` (`~54s`, `1920x1080`).)*
 
 ---
 
@@ -115,5 +115,5 @@ Full write-up, including the 5 AM build night where my own agent deleted a losin
 - [x] **Installable `remand-writ` product**: `uvx` entry point, `.remand.toml`, `action.yml`, sealed replay, sticky PR comments, `in-toto` v1 attestations (`actions/attest@v4`), and SARIF 2.1.0
 - [x] **Zero-leak hygiene verified**: no `.env*`, private author notes (`data/private/`), API keys, `.remand-writ/` scratch artifacts, or raw bundles tracked
 - [x] **Entry form description <= 500 characters** (checked by `scripts/render_claims.py`)
-- [ ] **X launch post published** tagging `@subquadratic` with `#BuiltWithSavant` and `#contest`, repository link, and the launch film (user manual action)
-- [ ] **Official competition entry form submitted** at `https://subq.ai/contextmax` before Dec 15, 2026 11:59 p.m. PT (user manual action)
+- [x] **X launch post published** tagging `@subquadratic` with `#BuiltWithSavant` and `#contest`, repository link, and the launch film: https://x.com/TonyDiefenbach/status/2132565127333585088 (Dec 14, 2026)
+- [x] **Official competition entry form submitted** at `https://subq.ai/contextmax` before Dec 15, 2026 11:59 p.m. PT

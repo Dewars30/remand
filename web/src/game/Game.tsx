@@ -89,7 +89,7 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
       </p>
       <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.55] font-medium text-[var(--paper-ink)]">
         The reason to say no is often an old decision keyword search misses. Remand runs configured checks first, then
-        reads the whole record, up to 3.7M tokens, in one Savant 1.4 pass.
+        reads the whole record, up to 3.49M local bundle tokens (3.67M API-reported prompt tokens), in one Savant 1.4 pass.
       </p>
       <button
         type="button"
@@ -102,8 +102,10 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         </span>
       </button>
       <p className="mt-4 text-[14px] text-[var(--paper-ink-muted)]">
-        Recorded runs. Free, no key, no sign-up.{" "}
-        <a href="#/runs" className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]">
+        Recorded runs. Free, no key, no sign-up. In the decisive synthetic case, the whole record ruled{" "}
+        <span className="font-semibold text-[var(--paper-ink)]">HOLD</span> where the same weights at 96K + search ruled{" "}
+        <span className="font-semibold text-[var(--paper-ink)]">SHIP</span> (12 synthetic missions; four-parent check inconclusive).{" "}
+        <a href="#/runs/f6_e10_multihop_win" className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]">
           See the 3.49M-token recorded E10 case →
         </a>
       </p>

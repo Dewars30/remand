@@ -54,6 +54,8 @@ jobs:
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
 ```
 
+This example checks out the pull request's code and runs its tests (`uv run pytest -q`), so give the job the same trust you give running a PR's test suite. `.remand.toml` and `replay-cmd` are trusted configuration only when they come from your default branch or maintainer-controlled workflow inputs; a PR can edit its own `.remand.toml`, so for untrusted forks require maintainer review first or pin `replay-docker-image` (`--network=none`).
+
 When run on a `pull_request` event, `action.yml` automatically sets `--pr "${{ github.repository }}#${{ github.event.pull_request.number }}"`, writes `$GITHUB_STEP_SUMMARY`, and upserts a single sticky PR comment (`<!-- remand-writ:sticky-comment -->`) instead of spamming repeated commits. On external fork PRs, where secrets are unavailable and `GITHUB_TOKEN` is read-only, the action runs `--dry-run` with a workflow notice, and a PR comment it cannot post becomes a warning plus the job summary instead of a failed step.
 
 ### Inputs and outputs
@@ -202,7 +204,7 @@ The job needs `security-events: write` in addition to the permissions above:
 `remand-writ` is designed so that text in a pull request (diffs, descriptions, comments) cannot steer what runs in CI:
 
 1. **Zero LLM Tool / Shell Execution:** Neither `subq-snap-1.3` nor `subq-savant-1.4` receives shell execution tools. Untrusted PR text, comments, and diffs are serialized purely inside `<RECORD>` data blocks for classification.
-2. **Maintainer-Only Execution Boundary:** `--replay-cmd` comes strictly from `.remand.toml` on the trusted target revision or workflow inputs — never from model output or PR comment bodies.
+2. **Maintainer-Only Execution Boundary:** `--replay-cmd` comes strictly from `.remand.toml` on the checked-out revision or workflow inputs — never from model output or PR comment bodies. On a `pull_request` workflow the checked-out revision is the PR's, so its `.remand.toml` is PR-controlled too: gate untrusted forks on maintainer review or `replay-docker-image` (`--network=none`).
 3. **No Shell Interpolation in `action.yml`:** Action inputs reach the shell through `env:` (`INPUT_*`) and are expanded only inside double quotes when the script builds its argument array, never by inline `${{ inputs.* }}` interpolation, following GitHub's guidance on [mitigating script injection](https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable).
 4. **Fork-Safe Degradation:** Without `SUBQ_API_KEY` the action falls back to `--dry-run`, which still runs the diff-integrity checks and the replay command. If the token cannot comment on the PR (a fork, or no `pull-requests: write`), the run warns and writes the report to the job summary.
 

@@ -36,6 +36,8 @@ interface Props {
   // The research gallery shows outcomes (tab names, selection rules, every arm's answer)
   // up front and says so. Elsewhere outcomes appear only as each verdict arrives.
   gallery?: boolean;
+  // Deep link (#/runs/<case_id>): preselect this case when it is in caseIds.
+  initialCaseId?: string;
 }
 
 function citations(cell: TraceCell, file: string): { recordId: string; src: SourceRef }[] {
@@ -125,12 +127,16 @@ function B1TouchList({ touches, file, run }: { touches: B1Touch[]; file: string;
 // A stable empty range: a new array every frame would redraw the canvas without any change.
 const NO_RANGES: LitRange[] = [];
 
-export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote, onInspectFullRecord, heading, gallery = false }: Props) {
+export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote, onInspectFullRecord, heading, gallery = false, initialCaseId }: Props) {
   const cases = useMemo(
     () => caseIds.flatMap(id => index.cases.filter(c => c.case_id === id)),
     [index, caseIds],
   );
-  const [activeId, setActiveId] = useState(cases.find(c => c.status === "ok")?.case_id ?? "");
+  const [activeId, setActiveId] = useState(
+    cases.find(c => c.case_id === initialCaseId && c.status === "ok")?.case_id ??
+      cases.find(c => c.status === "ok")?.case_id ??
+      "",
+  );
   const [loaded, setLoaded] = useState<LoadedCase | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState(0);
