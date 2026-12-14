@@ -2,7 +2,7 @@
 
 **Configured Checks First + Full-Record Provenance Auditing for Any Repository or Pull Request.**
 
-`remand-writ` runs configured checks first (local subprocess by default, or `--network=none` Docker when `--replay-docker-image` is set), then audits the project record with **SubQ Snap 1.3 + Savant 1.4 (4M context)** locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
+`remand-writ` runs configured checks first (local subprocess by default, or `--network=none` Docker when `--replay-docker-image` is set), then audits the project record with **SubQ Snap 1.3 + Savant 1.4 (4M context)** locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@v1.0.1`). It outputs:
 
 - **Hash-bound Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256` (a hash-bound ledger is not itself a signed attestation; cryptographic signing with Sigstore via `actions/attest@v4` is opt-in via `attest: true` in the Action)
 - **Sticky PR Comment / Job Summary** (`decision_ledger.md` with `<!-- remand-writ:sticky-comment -->`)
@@ -18,7 +18,7 @@
 Requires only Python 3.13 (uv fetches it; see `.python-version`) and [`uv`](https://docs.astral.sh/uv/) (core CLI excludes heavy dataset-mining dependencies):
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand@v1.0.0 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.0.1 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
@@ -29,7 +29,7 @@ uvx --from git+https://github.com/Dewars30/remand@v1.0.0 remand-writ \
 - **No API key?** Without `SUBQ_API_KEY` the command stops at once with a one-line message unless you add `--dry-run`. `--dry-run` skips the SubQ model API call: it compiles the bundle, runs diff-integrity checks and any configured `--replay-cmd`, and writes the hash-bound ledger (`writ_sha256`), Markdown, in-toto, and SARIF files. Note that configured local tests still execute (use local mode only on trusted revisions unless `--replay-docker-image` is configured), and adding `--pr` still fetches GitHub threads online. Only the Snap 1.3 / Savant 1.4 audit needs `SUBQ_API_KEY`.
 - Pull live PR threads, review comments, and 1-hop `#issue` references into `L2_GOVERNANCE` by adding `--pr owner/repo#123` (and optionally `--post-pr-comment`).
 
-### Drop-In GitHub Action (`uses: Dewars30/remand@main`)
+### Drop-In GitHub Action (`uses: Dewars30/remand@v1.0.1`)
 
 ```yaml
 name: Remand Writ PR Audit
@@ -48,7 +48,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: Dewars30/remand@main
+      - uses: Dewars30/remand@v1.0.1
         with:
           replay-cmd: uv run pytest -q
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
@@ -164,7 +164,7 @@ Attestation is off by default. Turn it on with `attest: true`; the action then p
     steps:
       - name: Run Remand Writ
         id: writ
-        uses: Dewars30/remand@main
+        uses: Dewars30/remand@v1.0.1
         with:
           replay-cmd: uv run pytest -q
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
