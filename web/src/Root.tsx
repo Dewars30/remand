@@ -91,18 +91,19 @@ export function Root() {
     case "game":
       return (
         <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
-          <header className="border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95">
-            <div className="mx-auto flex max-w-[760px] items-center justify-between px-5 py-3.5 sm:px-8">
-              <a href="#/" className="inline-flex items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
-                <RemandMark size={19} />
+          <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
+            <div className="mx-auto flex max-w-[760px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+              <a href="#/" className="inline-flex shrink-0 items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
+                <RemandMark size={20} />
                 <span>Remand</span>
               </a>
-              <nav aria-label="Site navigation" className="flex items-center gap-4 text-[13.5px]">
+              <nav aria-label="Site navigation" className="flex items-center gap-3.5 text-[13.5px] whitespace-nowrap sm:gap-5">
                 <a href="#/hard" className="text-[var(--paper-ink-muted)] underline-offset-4 transition-colors hover:text-[var(--paper-ink)] hover:underline">
                   Hard mode
                 </a>
+                <span aria-hidden className="h-3.5 w-px bg-[var(--paper-rule-strong)]" />
                 <a href="#/how" className="font-medium text-[var(--paper-ink-secondary)] underline-offset-4 transition-colors hover:text-[var(--subq-cobalt)] hover:underline">
-                  How it works · for judges
+                  How it works<span className="hidden sm:inline"> · for judges</span>
                 </a>
               </nav>
             </div>
@@ -115,18 +116,19 @@ export function Root() {
     case "hard":
       return (
         <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
-          <header className="border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95">
-            <div className="mx-auto flex max-w-[760px] items-center justify-between px-5 py-3.5 sm:px-8">
-              <a href="#/" className="inline-flex items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
-                <RemandMark size={19} />
+          <header className="sticky top-0 z-40 border-b border-[var(--paper-rule)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
+            <div className="mx-auto flex max-w-[760px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+              <a href="#/" className="inline-flex shrink-0 items-center gap-2.5 font-display text-[23px] leading-none text-[var(--paper-ink)]">
+                <RemandMark size={20} />
                 <span>Remand</span>
               </a>
-              <nav aria-label="Site navigation" className="flex items-center gap-4 text-[13.5px]">
+              <nav aria-label="Site navigation" className="flex items-center gap-3.5 text-[13.5px] whitespace-nowrap sm:gap-5">
                 <a href="#/" className="text-[var(--paper-ink-muted)] underline-offset-4 transition-colors hover:text-[var(--paper-ink)] hover:underline">
                   {TOTAL}-case game
                 </a>
+                <span aria-hidden className="h-3.5 w-px bg-[var(--paper-rule-strong)]" />
                 <a href="#/how" className="font-medium text-[var(--paper-ink-secondary)] underline-offset-4 transition-colors hover:text-[var(--subq-cobalt)] hover:underline">
-                  How it works · for judges
+                  How it works<span className="hidden sm:inline"> · for judges</span>
                 </a>
               </nav>
             </div>

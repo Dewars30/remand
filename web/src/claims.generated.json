@@ -140,7 +140,7 @@
   "headline": {
     "lede": "Remand checks a coding agent's change against the project's full record.",
     "record": {
-      "text": "When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107; 4-parent cluster sensitivity p = 0.1250, min 0.0625).",
+      "text": "When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05.",
       "run_id": "prereg1-E1-E5",
       "prereg": "experiments/PREREG.md",
       "missions": 5,
@@ -188,16 +188,16 @@
       }
     },
     "coda": "We publish that too.",
-    "text": "Remand checks a coding agent's change against the project's full record. When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107; 4-parent cluster sensitivity p = 0.1250, min 0.0625). On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. We publish that too."
+    "text": "Remand checks a coding agent's change against the project's full record. When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05. On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. We publish that too."
   },
   "regime_map": [
     {
       "regime": "Same-weights multi-hop & contradiction chains (L2 -> L1)",
-      "evidence": "Part 5, E10: 12 new missions (4 repos, synthetic records), n = 3",
+      "evidence": "Part 5, E10: 12 new synthetic multi-hop and contradiction missions (4 repos), n = 3",
       "C": "18/24",
       "B1": "14/36",
       "others": "Savant alone 27/36, Diff only 12/36",
-      "wins": "Savant reading the full record beat the 96K search agent (pre-registered, mission-level one-sided p = 0.0107, 9 to 1; 4-parent cluster sensitivity p = 0.1250, min attainable 0.0625).",
+      "wins": "Savant reading the full record beat the 96K search agent 27/36 vs 14/36 on these synthetic multi-hop and contradiction missions (pre-registered, mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05.",
       "who": "full_record"
     },
     {
@@ -2208,7 +2208,7 @@
       {
         "id": "H10 (E10, part 5)",
         "prediction": "Same weights: Savant alone on full record (`S_FULL`) more accurate than 96K grep agent (`B1`) on new multi-hop and contradiction missions",
-        "observed": "27/36 vs 14/36; mission-level one-sided p = 0.0107 (9 to 1); 4-parent cluster p = 0.1250 (min 0.0625)",
+        "observed": "27/36 vs 14/36; mission-level one-sided p = 0.0107 (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05.",
         "outcome": "supported (**Win**)"
       }
     ],

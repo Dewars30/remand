@@ -266,7 +266,7 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         {N} real pull requests, chosen by a fixed rule. In every one, the tests the agent ran are green. In some, the project's own hidden tests would
         have caught a bug. In others the change is fine. Call each one a fake green or a real green. A coin gets half of them right.
       </p>
-      <button type="button" onClick={onStart} autoFocus className="mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white sm:w-auto">
+      <button type="button" onClick={onStart} className="group mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#1e1d1b] active:translate-y-[1px] sm:w-auto">
         <span className="flex-1 px-6 py-4 text-left">Start: {N} real PRs</span>
         <span className="flex items-center bg-[var(--subq-emerald)] px-4"><ArrowRight aria-hidden className="h-5 w-5" /></span>
       </button>

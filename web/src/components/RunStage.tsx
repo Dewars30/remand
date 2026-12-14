@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { claims } from "../lib/claims";
 import { usePlayback } from "../lib/playback";
 import { rovingKeyDown } from "../lib/roving";
 import {
@@ -16,7 +17,7 @@ import {
   PREVIEW_CAP,
 } from "../lib/traces";
 import type { ReplayReceipt } from "../types/mission";
-import { ChainPanel } from "./ChainPanel";
+import { ChainPanel, type ChainReach } from "./ChainPanel";
 import { ContextMap, MapLegend, RecordFinder, type LitRange } from "./ContextMap";
 import { RunTimeline } from "./RunTimeline";
 import { SnapPanel } from "./SnapPanel";
@@ -172,6 +173,22 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
   }, [active, attempt]);
   const error = active ? errors[active.case_id] : undefined;
 
+  const chainReach = useMemo((): ChainReach | undefined => {
+    if (!active || active.cells.length > 0) return undefined;
+    const cells = claims.prereg.part5?.b1_chain_reach?.cells ?? [];
+    const hit = cells.find(c => c.mission_id === active.mission_id && c.repeat === active.repeat);
+    if (!hit) return undefined;
+    const touchedRoles: Record<string, boolean> = {};
+    for (const [role, hitRole] of Object.entries(hit.touched_roles)) {
+      if (typeof hitRole === "boolean") touchedRoles[role] = hitRole;
+    }
+    return {
+      toolCalls: hit.tool_calls,
+      touchedRoles,
+      source: "data/public/analysis/prereg/prereg5-e10/part5.json",
+    };
+  }, [active]);
+
   const model = useMemo(() => (loaded ? buildTimeline(loaded) : null), [loaded]);
   const playback = usePlayback(model?.durationMs ?? 0);
   const t = playback.t;
@@ -303,21 +320,33 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
           </Src>
         )}
 
-        <RunTimeline
-          model={model}
-          playback={playback}
-          runId={run}
-          noReplayNote={noReplayNote}
-          replay={replayHere ? { receipt: replayHere.receipt, file: `data/public/missions/${replayHere.missionId}/replay_receipt.json` } : undefined}
-        />
+        {model.clocks.length > 0 ? (
+          <RunTimeline
+            model={model}
+            playback={playback}
+            runId={run}
+            noReplayNote={noReplayNote}
+            replay={replayHere ? { receipt: replayHere.receipt, file: `data/public/missions/${replayHere.missionId}/replay_receipt.json` } : undefined}
+          />
+        ) : (
+          <p className="max-w-[70ch] text-[14px] leading-[1.55] text-[var(--stage-ink-secondary)]">
+            Call-by-call playback for this repeat is not in the public trace files. The checkpoints are in gitignored
+            data/raw. Verdicts below are from data/public/eval_results.json
+            {active.prompt_tokens
+              ? ` (S_FULL ${active.prompt_tokens.S_FULL?.toLocaleString() ?? "n/a"} prompt tokens, C ${active.prompt_tokens.C?.toLocaleString() ?? "n/a"}, B1 ${active.prompt_tokens.B1?.toLocaleString() ?? "n/a"}, A ${active.prompt_tokens.A?.toLocaleString() ?? "n/a"})`
+              : ""}
+            .
+          </p>
+        )}
 
-        {gallery && B1 && (
+        {gallery && (B1 || chainReach) && (
           <ChainPanel
             bundle={bundle}
             bundleFile={bundleFile}
             trace={active}
             b1={B1}
             c={C}
+            reach={chainReach}
             onOpenRecord={openRec}
           />
         )}
