@@ -47,7 +47,7 @@ const P5_ML = P5?.H10?.mission_level;
 const P5_CLUSTER = P5?.H10?.parent_cluster?.p_one_sided;
 const P5_CAVEAT =
   P5_ML && P5_CLUSTER !== undefined
-    ? `(${P5_ML.a_better} to ${P5_ML.b_better}, ${P5_ML.ties} ties; 4-parent cluster check p = ${Number(P5_CLUSTER).toFixed(3)})`
+    ? `(${P5_ML.a_better}-${P5_ML.b_better}, ${P5_ML.ties} ties; cluster p=${Number(P5_CLUSTER).toFixed(3)})`
     : "";
 const P5_SFULL_MED = P5?.economics?.by_arm?.S_FULL?.median_latency_s?.toFixed(1) ?? "";
 const P5_B1_MED = P5?.economics?.by_arm?.B1?.median_latency_s?.toFixed(1) ?? "";
@@ -476,8 +476,8 @@ async function main() {
       page,
       "#3ccf8e",
       "BEAT 06 · PRE-REGISTERED E10 WIN",
-      `12 new synthetic 3-hop and contradiction missions (up to 3.5M tok): Savant full-record ${P5_SFULL} (${P5_SFULL_MED}s) vs 96K search ${P5_B1} (${P5_B1_MED}s)`,
-      `Same Savant 1.4 weights · p = ${P5_P} ${P5_CAVEAT}`,
+      `12 synthetic 3-hop & contradiction missions (up to 3.5M tok): Savant full-record ${P5_SFULL} vs 96K search ${P5_B1}`,
+      `Same Savant 1.4 weights · p=${P5_P} ${P5_CAVEAT}`,
     );
     await page.waitForTimeout(2800);
     await page.evaluate(() => window.scrollBy({ top: 380, behavior: "smooth" }));

@@ -274,8 +274,10 @@ def whitelist(cell: dict) -> dict:
     out["meta"]["harness_commit"] = commit.removesuffix("+dirty")
     for turn in out["result"].get("tool_trace", []):
         preview = turn.get("output_preview")
-        if isinstance(preview, str) and len(preview) > HARNESS_PREVIEW_MAX:
-            raise ExportError(f"tool preview of {len(preview)} chars exceeds the harness cap")
+        if isinstance(preview, str):
+            if len(preview) > HARNESS_PREVIEW_MAX:
+                raise ExportError(f"tool preview of {len(preview)} chars exceeds the harness cap")
+            turn["output_preview"] = HOME_DIR.sub(HOME_TOKEN, preview)
     return out
 
 

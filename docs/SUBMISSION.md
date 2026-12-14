@@ -49,35 +49,53 @@ Remand and remand-writ check coding-agent PRs against the project's full record:
 ## 2. X entry post and first reply
 
 <!-- claims:x_post -->
-The entry post, the one the contest counts. Attach the launch film to it.
+The entry post, the one the contest counts (`274` weighted chars on X). Attach the launch film to it.
 
 ```text
 Coding agents say "all tests pass." Remand checks the whole record.
 
-Held-out, pre-registered, same Savant weights:
-Full record, one pass: 27/36
+Pre-registered, same Savant 1.4 weights, 12 new synthetic multi-hop or contradiction missions:
+Full record: 27/36
 96K window + search: 14/36
 
-Play: https://remand-theta.vercel.app
-Code: https://github.com/Dewars30/remand
+https://github.com/Dewars30/remand
 @subquadratic #BuiltWithSavant #contest
 ```
 
-The first reply under it. On an account without X Premium, split it at the blank line before the last bullet.
+The 5-post reply thread under it (every post `<= 280` weighted chars on standard non-Premium X):
 
+1.
 ```text
-E10, pre-registered before any call: 12 new controlled missions (synthetic records) where the deciding record is reachable only by following a 3-hop chain across L2 and L1, or contradicts itself. Savant 1.4 reading the full record in one request: 27/36. Same weights, 96K window + grep tools: 14/36. Sign test p = 0.0107 (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Prereg: https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md
+E10, pre-registered before any call: 12 new missions with synthetic records, where the deciding fact sits at the end of a 3-hop chain across L2 and L1, or the record contradicts itself. Savant 1.4, full record, one request: 27/36. Same weights, 96K window + grep: 14/36.
+```
 
+2.
+```text
+Sign test p = 0.0107 (9 to 1, 2 ties; 4-parent cluster check p = 0.125). The 12 missions come from 4 parent records. Prereg, locked before the first call and unchanged since: https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md
+```
+
+3.
+```text
+Earlier parts:
 - When the record decides (Part 1): 13/15 vs 8/15 for a 96K grep agent (3 of 5 missions synthetic)
 - Contradictory synthetic records (E8): 6/9 unprompted abstentions (Snap 0/9)
 - Snap alone never cleared a correct organic PR (0/30), so Savant makes the call
-- Bugs only hidden tests reveal (Part 4): every model was near or below chance (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That's why remand-writ runs replay first
+```
 
-Every run, every loss, CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand . Remand-Bench: 63 missions, 20 over 1M tokens, answer keys fixed before any call.
+4.
+```text
+The loss, published: on bugs only hidden tests reveal (Part 4), every model was near or below chance (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That's why remand-writ runs the replay first.
+```
+
+5.
+```text
+Play it: https://remand-theta.vercel.app
+Every run and every loss, plus the CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand
+Remand-Bench: 63 missions, 20 over 1M tokens, answer keys fixed before any call.
 ```
 <!-- /claims:x_post -->
 
-*(Attach `output/remand-launch-16x9.mp4` (`54.5s`, `1920x1080`) when posting.)*
+*(Attach `output/remand-launch-16x9.mp4` (`54.6s`, `1920x1080`) when posting.)*
 
 ---
 

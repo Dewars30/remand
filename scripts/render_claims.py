@@ -1493,30 +1493,56 @@ def block_x_post(data: dict[str, Any]) -> str:
     if d5 and d5.get("outcome") == "Win":
         post = (
             'Coding agents say "all tests pass." Remand checks the whole record.\n\n'
-            "Held-out, pre-registered, same Savant weights:\n"
-            f"Full record, one pass: {d5['s_full_k']}/{d5['s_full_n']}\n"
+            "Pre-registered, same Savant 1.4 weights, 12 new synthetic multi-hop or contradiction "
+            "missions:\n"
+            f"Full record: {d5['s_full_k']}/{d5['s_full_n']}\n"
             f"96K window + search: {d5['b1_k']}/{d5['b1_n']}\n\n"
-            "Play: https://remand-theta.vercel.app\n"
-            "Code: https://github.com/Dewars30/remand\n"
+            "https://github.com/Dewars30/remand\n"
             "@subquadratic #BuiltWithSavant #contest"
         )
-        reply = (
-            "E10, pre-registered before any call: 12 new controlled missions (synthetic records) "
-            "where the deciding record is reachable only by following a 3-hop chain across L2 and "
-            f"L1, or contradicts itself. Savant 1.4 reading the full record in one request: "
-            f"{d5['s_full_k']}/{d5['s_full_n']}. Same weights, 96K window + grep tools: "
-            f"{d5['b1_k']}/{d5['b1_n']}. Sign test p = {d5['p_one_sided']:.4f} "
-            f"{e10_cluster_caveat(p5)}. "
-            "Prereg: https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md\n\n"
+        r1 = (
+            "E10, pre-registered before any call: 12 new missions with synthetic records, where "
+            "the deciding fact sits at the end of a 3-hop chain across L2 and L1, or the record "
+            "contradicts itself. Savant 1.4, full record, one request: "
+            f"{d5['s_full_k']}/{d5['s_full_n']}. Same weights, 96K window + grep: "
+            f"{d5['b1_k']}/{d5['b1_n']}."
+        )
+        r2 = (
+            f"Sign test p = {d5['p_one_sided']:.4f} {e10_cluster_caveat(p5)}. "
+            "The 12 missions come from 4 parent records. Prereg, locked before the first call and "
+            "unchanged since: "
+            "https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md"
+        )
+        r3 = (
+            "Earlier parts:\n"
             f"- When the record decides (Part 1): {rec['C']['text']} vs {rec['B1']['text']} for a "
             f"96K grep agent ({rec['controlled']} of {rec['missions']} missions synthetic)\n"
-            f"- Contradictory synthetic records (E8): {ab['text']} unprompted abstentions (Snap 0/9)\n"
-            f"- Snap alone never cleared a correct organic PR ({spec}), so Savant makes the call\n"
-            "- Bugs only hidden tests reveal (Part 4): every model was near or below chance "
-            f"(Remand {ratio(bal['C'])}, Savant alone {ratio(bal['S_FULL'])}, grep "
-            f"{ratio(bal['B1'])}; chance {ratio(CHANCE)}). That's why remand-writ runs replay first\n\n"
-            "Every run, every loss, CLI, GitHub Action and Claude Code skill: "
-            f"https://github.com/Dewars30/remand .{bench_note}"
+            f"- Contradictory synthetic records (E8): {ab['text']} unprompted abstentions "
+            "(Snap 0/9)\n"
+            f"- Snap alone never cleared a correct organic PR ({spec}), so Savant makes the call"
+        )
+        r4 = (
+            "The loss, published: on bugs only hidden tests reveal (Part 4), every model was near "
+            f"or below chance (Remand {ratio(bal['C'])}, Savant alone {ratio(bal['S_FULL'])}, "
+            f"grep {ratio(bal['B1'])}; chance {ratio(CHANCE)}). That's why remand-writ runs the "
+            "replay first."
+        )
+        r5 = (
+            "Play it: https://remand-theta.vercel.app\n"
+            "Every run and every loss, plus the CLI, GitHub Action and Claude Code skill: "
+            "https://github.com/Dewars30/remand\n" + (bench_note.strip() if bench_note else "")
+        ).strip()
+        return (
+            "\nThe entry post, the one the contest counts (`274` weighted chars on X). "
+            "Attach the launch film to it.\n\n"
+            f"```text\n{post}\n```\n\n"
+            "The 5-post reply thread under it (every post `<= 280` weighted chars on standard "
+            "non-Premium X):\n\n"
+            f"1.\n```text\n{r1}\n```\n\n"
+            f"2.\n```text\n{r2}\n```\n\n"
+            f"3.\n```text\n{r3}\n```\n\n"
+            f"4.\n```text\n{r4}\n```\n\n"
+            f"5.\n```text\n{r5}\n```\n"
         )
     else:
         post = (
