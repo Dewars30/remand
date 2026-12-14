@@ -102,6 +102,49 @@ def test_cell_is_sanitised(case: dict, name: str) -> None:
         assert len(turn["output_preview"]) <= exporter.HARNESS_PREVIEW_MAX
 
 
+def test_e10_demo_tab_is_the_hold_three_hop_where_s_full_beats_b1() -> None:
+    """The runs tab must not present the contradict repeat as a 3-hop win."""
+    case = next(c for c in INDEX["cases"] if c["case_id"] == "f6_e10_multihop_win")
+    expected = next(c for c in exporter.select(RESULTS) if c["case_id"] == case["case_id"])
+    assert case["mission_id"] == "e10_briefcase_1785__hold"
+    assert case["repeat"] == 1
+    assert case["ground_truth"] == "HOLD"
+    assert case["title"] == expected["title"]
+    arms = case["arms_in_repeat"]
+    assert arms["S_FULL"] == {"verdict": "HOLD", "correct": True, "status": "ok"}
+    assert arms["C"] == {"verdict": "HOLD", "correct": True, "status": "ok"}
+    assert arms["B1"] == {"verdict": "SHIP", "correct": False, "status": "ok"}
+    assert arms["A"] == {"verdict": "ABSTAIN", "correct": False, "status": "ok"}
+    assert "synthetic multi-hop and contradiction" in case["title"]
+    assert "synthetic multi-hop and contradiction" in case["rule"]
+    assert "\u2014" not in case["title"] and "\u2014" not in case["rule"]
+    mission = RESULTS["missions"][case["mission_id"]]
+    for arm, row in (
+        (
+            arm,
+            next(
+                r
+                for r in mission["arms"][arm]["runs"]
+                if r["repeat"] == 1 and r["run_id"] == "prereg5-e10"
+            ),
+        )
+        for arm in ("S_FULL", "C", "B1", "A")
+    ):
+        assert case["prompt_tokens"][arm] == row["prompt_tokens"]
+    bundle = _load(case["bundle_file"])
+    recs = bundle["records"]
+    manifest = json.loads(
+        (ROOT / "data/public/missions/e10_briefcase_1785__hold/manifest.json").read_text()
+    )
+    assert sum(recs["tokens"]) == manifest["unique_tokens_total"] == mission["unique_tokens_total"]
+    assert len(recs["record_id"]) == manifest["total_records"]
+    assert "synthetic/decisions/DR-ALDER-2.md" not in recs["source_path"]
+    pert = manifest["mission_spec"]["perturbation"]
+    for role, record_id in pert["chain_record_ids"].items():
+        i = recs["record_id"].index(record_id)
+        assert recs["source_path"][i] == pert["chain_source_paths"][role]
+
+
 def test_bundle_maps_sum_to_published_token_counts() -> None:
     for case in INDEX["cases"]:
         if case["status"] != "ok":

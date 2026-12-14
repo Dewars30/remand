@@ -326,6 +326,39 @@ def _c_right_b1_wrong(rows: dict) -> bool:
     return _ok(c) and _ok(b1) and c["correct"] and not b1["correct"]
 
 
+def _e10_multihop(mission: str, _block: dict) -> bool:
+    """Hold and lapsed are the 3-hop chains. Contradict is the other synthetic type."""
+    return mission.startswith("e10_") and mission.rsplit("__", 1)[-1] in {"hold", "lapsed"}
+
+
+def _sfull_right_b1_wrong_c_right_a_wrong(rows: dict) -> bool:
+    sf, b1, c, a = (rows.get(arm) for arm in ("S_FULL", "B1", "C", "A"))
+    return (
+        _ok(sf)
+        and sf["correct"]
+        and _ok(b1)
+        and not b1["correct"]
+        and _ok(c)
+        and c["correct"]
+        and _ok(a)
+        and not a["correct"]
+    )
+
+
+def _e10_case_title(results: dict, mission: str, rows: dict) -> str:
+    tokens = results["missions"][mission]["unique_tokens_total"]
+    variant = mission.rsplit("__", 1)[1]
+    parts = []
+    for arm in ("S_FULL", "C", "B1", "A"):
+        row = rows[arm]
+        mark = "right" if row["correct"] else "wrong"
+        parts.append(f"{arm} {row['verdict']} ({mark})")
+    return (
+        "E10 synthetic multi-hop and contradiction: "
+        f"{variant} 3-hop, {tokens:,} tokens, {', '.join(parts)}"
+    )
+
+
 def _c_abstained(rows: dict) -> bool:
     return _ok(rows.get("C")) and rows["C"]["verdict"] == "ABSTAIN"
 
@@ -415,11 +448,12 @@ CASES = [
     {
         "case_id": "f6_e10_multihop_win",
         "kind": "featured",
-        "title": "E10 3.5M 3-hop, C right, B1 wrong",
-        "rule": "prereg5-e10: first mission by sorted mission_id, then lowest repeat, where C is "
-        "correct and B1 is wrong in the same repeat. Both cells exported.",
+        "title": "E10 synthetic multi-hop and contradiction",
+        "rule": "prereg5-e10 synthetic multi-hop and contradiction missions: first hold or lapsed "
+        "3-hop mission by sorted mission_id, then lowest repeat, where S_FULL is correct, B1 is "
+        "wrong, C is correct, and A is wrong. C and B1 checkpoints are exported when data/raw is present.",
         "outcome": "win",
-        "search": [("prereg5-e10", _any, _c_right_b1_wrong)],
+        "search": [("prereg5-e10", _e10_multihop, _sfull_right_b1_wrong_c_right_a_wrong)],
     },
 ]
 
@@ -535,6 +569,13 @@ def select(results: dict) -> list[dict]:
                 },
                 cell_arms=[a for a in ("C", "B1") if _ok(rows.get(a))],
             )
+            if case["case_id"] == "f6_e10_multihop_win":
+                entry["title"] = _e10_case_title(results, mission, rows)
+                entry["prompt_tokens"] = {
+                    arm: rows[arm]["prompt_tokens"]
+                    for arm in ("S_FULL", "C", "B1", "A")
+                    if _ok(rows.get(arm))
+                }
         selected.append(entry)
     return selected
 
@@ -568,6 +609,48 @@ def ledger_lines(run_dir: Path, mission: str, arm: str, repeat: int, attempt: in
             raise ExportError(f"ledger.jsonl:{n}: keys not in whitelist {sorted(unknown)}")
         out.append({**{k: row[k] for k in row}, "line": n})
     return out
+
+
+def derive_hold_bundle_from_contradict(contradict: dict) -> dict:
+    """Public map for e10_briefcase_1785__hold.
+
+    The hold and contradict variants share one parent. Contradict inserts one extra L1 file,
+    synthetic/decisions/DR-ALDER-2.md. Dropping that record, renumbering later L1 ids, and
+    shifting later start tokens reproduces the hold map. Token totals are checked against the
+    hold manifest by tests. The records.jsonl sha256 is not in the public tree.
+    """
+    recs = contradict["records"]
+    paths = recs["source_path"]
+    idx = paths.index("synthetic/decisions/DR-ALDER-2.md")
+    drop_tokens = recs["tokens"][idx]
+    dropped_id = recs["record_id"][idx]
+    prefix, number = dropped_id.split("-")
+    dropped_num = int(number)
+    new = {key: values[:idx] + values[idx + 1 :] for key, values in recs.items()}
+    for i, (record_id, layer) in enumerate(zip(new["record_id"], new["layer"], strict=True)):
+        if layer != 0:
+            continue
+        layer_name, num_text = record_id.split("-")
+        num = int(num_text)
+        if layer_name == prefix and num > dropped_num:
+            new["record_id"][i] = f"{prefix}-{num - 1:04d}"
+    for i in range(idx, len(new["start_token"])):
+        new["start_token"][i] -= drop_tokens
+    return {
+        "mission_id": "e10_briefcase_1785__hold",
+        "layers": list(contradict["layers"]),
+        "records": new,
+        "source": {
+            "file": "derived from bundle__e10_briefcase_1785__contradict.json",
+            "sha256": "",
+        },
+        "note": (
+            "Record map only: id, layer, start token, unique tokens, source path. No record text. "
+            f"Derived by dropping {dropped_id} synthetic/decisions/DR-ALDER-2.md "
+            f"({drop_tokens} tokens) from the published contradict map and shifting later "
+            "start tokens and L1 ids. records.jsonl sha256 is not in the public tree."
+        ),
+    }
 
 
 def export_bundle(raw: Path, mission: str) -> dict:

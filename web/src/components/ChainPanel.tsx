@@ -1,14 +1,29 @@
 import type { LoadedCase, TraceCase, TraceCell } from "../lib/traces";
 import { Src } from "./Source";
 
+export interface ChainReach {
+  toolCalls: number;
+  touchedRoles: Record<string, boolean>;
+  source: string;
+}
+
 interface ChainPanelProps {
   bundle: LoadedCase["bundle"];
   bundleFile: string;
   trace: TraceCase;
-  b1: { file: string; cell: TraceCell };
+  b1?: { file: string; cell: TraceCell };
   c?: { file: string; cell: TraceCell };
+  reach?: ChainReach;
   onOpenRecord: (index: number) => void;
 }
+
+const ROLE_BY_RANK: Record<number, string> = {
+  1: "hop1",
+  2: "hop2",
+  3: "hop3",
+  4: "hop3_contradict",
+  5: "decoy",
+};
 
 interface SyntheticNode {
   index: number;
@@ -18,6 +33,7 @@ interface SyntheticNode {
   tokens: number;
   startToken: number;
   touchedByB1: boolean;
+  b1Known: boolean;
   citedByC: boolean;
 }
 
@@ -46,9 +62,9 @@ function formatTokens(n: number): string {
   return `${n} tok`;
 }
 
-export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: ChainPanelProps) {
+export function ChainPanel({ bundle, bundleFile, trace, b1, c, reach, onOpenRecord }: ChainPanelProps) {
   const recs = bundle.records;
-  const toolTrace = b1.cell.result.tool_trace ?? [];
+  const toolTrace = b1?.cell.result.tool_trace ?? [];
   const b1Touched = new Set(toolTrace.flatMap(step => step.touched_record_ids ?? []));
   const cCited = new Set(
     (c?.cell.result.verdict.evidence_triptych ?? []).map(e => e.record_id),
@@ -66,7 +82,10 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
       sourcePath: path,
       tokens: recs.tokens[i],
       startToken: recs.start_token[i],
-      touchedByB1: b1Touched.has(recordId),
+      touchedByB1: b1
+        ? b1Touched.has(recordId)
+        : Boolean(reach?.touchedRoles[ROLE_BY_RANK[roleMeta(path).rank]]),
+      b1Known: Boolean(b1) || Boolean(reach && ROLE_BY_RANK[roleMeta(path).rank] in reach.touchedRoles),
       citedByC: cCited.has(recordId),
     });
   }
@@ -83,8 +102,8 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
   const touchedCount = chain.filter(n => n.touchedByB1).length;
   const run = trace.run_id;
   const sFull = trace.arms_in_repeat.S_FULL;
-  const b1Verdict = b1.cell.result.verdict.verdict;
-  const b1Correct = b1Verdict === trace.ground_truth;
+  const b1Verdict = b1?.cell.result.verdict.verdict ?? trace.arms_in_repeat.B1?.verdict ?? undefined;
+  const b1Correct = b1 ? b1Verdict === trace.ground_truth : trace.arms_in_repeat.B1?.correct;
   const cVerdict = c?.cell.result.verdict.verdict;
   const cCorrect = cVerdict === trace.ground_truth;
   const totalBundleTokens = recs.tokens.reduce((acc, t) => acc + t, 0);
@@ -135,7 +154,10 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
           </p>
         </div>
         <span className="rounded-[2px] border border-[var(--stage-rule-strong)] px-2.5 py-1 font-mono-tabular text-[12px] text-[var(--stage-ink-muted)]">
-          {formatTokens(totalBundleTokens)} · {greps.length} grep queries · {toolTrace.length} tool calls
+          {formatTokens(totalBundleTokens)}
+          {reach && !b1
+            ? ` · chain-reach audit: ${reach.toolCalls} tool calls`
+            : ` · ${greps.length} grep queries · ${toolTrace.length} tool calls`}
         </span>
       </div>
 
@@ -186,6 +208,7 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1 font-mono-tabular text-[11.5px]">
+                      {node.b1Known && (
                       <span
                         className="rounded-[2px] border px-1.5 py-0.5"
                         style={
@@ -204,6 +227,7 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
                       >
                         {node.touchedByB1 ? "B1 touched" : "B1 missed"}
                       </span>
+                      )}
                       {node.citedByC && (
                         <span
                           className="rounded-[2px] border px-1.5 py-0.5"
@@ -229,7 +253,13 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
           <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.05em] text-[var(--stage-ink-muted)] uppercase">
             B1 search agent's actual grep queries (96K rolling window)
           </p>
-          {greps.length === 0 ? (
+          {!b1 && reach ? (
+            <p className="mt-2.5 text-[13px] leading-[1.55] text-[var(--stage-ink-secondary)]">
+              The grep query text is not in this public export (the checkpoint is in gitignored data/raw). The
+              chain-reach audit in {reach.source} records {reach.toolCalls} tool calls on this repeat, and which
+              planted hops those calls touched.
+            </p>
+          ) : !b1 || greps.length === 0 ? (
             <p className="mt-2.5 font-mono-tabular text-[13px] text-[var(--stage-ink-muted)]">
               No grep_bundle calls recorded in this repeat.
             </p>

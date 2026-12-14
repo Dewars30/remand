@@ -43,6 +43,12 @@ const P4_B1 = CLAIMS.prereg.part4.B1.balanced_accuracy.toFixed(2);
 const P5_SFULL = P5 ? `${P5.decision.s_full_k}/${P5.decision.s_full_n}` : "";
 const P5_B1 = P5 ? `${P5.decision.b1_k}/${P5.decision.b1_n}` : "";
 const P5_P = P5 ? P5.decision.p_one_sided.toFixed(4) : "";
+const P5_ML = P5?.H10?.mission_level;
+const P5_CLUSTER = P5?.H10?.parent_cluster?.p_one_sided;
+const P5_CAVEAT =
+  P5_ML && P5_CLUSTER !== undefined
+    ? `(${P5_ML.a_better} to ${P5_ML.b_better}, ${P5_ML.ties} ties; 4-parent cluster check p = ${Number(P5_CLUSTER).toFixed(3)})`
+    : "";
 const P5_SFULL_MED = P5?.economics?.by_arm?.S_FULL?.median_latency_s?.toFixed(1) ?? "";
 const P5_B1_MED = P5?.economics?.by_arm?.B1?.median_latency_s?.toFixed(1) ?? "";
 
@@ -460,18 +466,18 @@ async function main() {
     await page.evaluate(() => window.scrollBy({ top: 340, behavior: "smooth" }));
     await page.waitForTimeout(1800);
 
-    // Beat 6: Pre-Registered E10 Win (#/runs -> f6_e10_multihop_win, 3.49M tok + ChainPanel) (~6.4s)
-    const e10Tab = page.locator('button[role="tab"]:has-text("E10 3.5M 3-hop")').first();
+    // Beat 6: Pre-Registered E10 Win (#/runs -> f6 hold 3-hop, S_FULL and C right, B1 wrong)
+    const e10Tab = page.locator('button[role="tab"]:has-text("E10 synthetic multi-hop and contradiction")').first();
     await e10Tab.waitFor({ state: "visible" });
-    await smoothClick(page, 'button[role="tab"]:has-text("E10 3.5M 3-hop")', 180);
+    await smoothClick(page, 'button[role="tab"]:has-text("E10 synthetic multi-hop and contradiction")', 180);
     await page.waitForTimeout(400);
-    await smoothScrollTo(page, 'button[role="tab"]:has-text("E10 3.5M 3-hop")', 96);
+    await smoothScrollTo(page, 'button[role="tab"]:has-text("E10 synthetic multi-hop and contradiction")', 96);
     await setCaption(
       page,
       "#3ccf8e",
       "BEAT 06 · PRE-REGISTERED E10 WIN",
-      `12 new synthetic 3-hop & contradiction missions (up to 3.5M tok): Savant full-record ${P5_SFULL} (${P5_SFULL_MED}s) vs 96K search ${P5_B1} (${P5_B1_MED}s)`,
-      `Same Savant 1.4 weights · p = ${P5_P} (Win)`,
+      `12 new synthetic 3-hop and contradiction missions (up to 3.5M tok): Savant full-record ${P5_SFULL} (${P5_SFULL_MED}s) vs 96K search ${P5_B1} (${P5_B1_MED}s)`,
+      `Same Savant 1.4 weights · p = ${P5_P} ${P5_CAVEAT}`,
     );
     await page.waitForTimeout(2800);
     await page.evaluate(() => window.scrollBy({ top: 380, behavior: "smooth" }));

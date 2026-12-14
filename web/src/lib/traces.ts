@@ -130,6 +130,8 @@ export interface TraceCase {
   arms_in_repeat: Record<string, { verdict: Verdict | null; correct: boolean; status: string }>;
   cells: { arm: string; file: string }[];
   bundle_file: string;
+  // Savant prompt tokens for the E10 demo tab, taken from eval_results.json.
+  prompt_tokens?: Record<string, number>;
 }
 
 export interface TraceIndex {
