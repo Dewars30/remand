@@ -1451,15 +1451,19 @@ def entry_blurb(data: dict[str, Any]) -> str:
     if d5 and run_cells(data, PART5_RUN):
         total_calls += run_size(data, PART5_RUN)["calls"]
     if d5 and d5.get("outcome") == "Win":
-        pc = p5["H10"]["parent_cluster"]
+        by_arm5 = {r["arm"]: r for r in p5["scorecard"]}
+        c5 = by_arm5["C"]
+        c_pct = round(100 * c5["k_correct"] / c5["n_scored"])
+        b1_pct = round(100 * d5["b1_k"] / d5["b1_n"])
         return (
-            "Remand audits coding-agent PRs. It runs configured checks first, then uses Snap 1.3 "
-            "triage and a Savant 1.4 pass over the project record. In preregistered E10, Savant "
-            f"alone scored {d5['s_full_k']}/{d5['s_full_n']} on {p5['missions']} synthetic "
-            f"multi-hop and contradiction variants from {len(p5['parents'])} parent records, vs "
-            f"{d5['b1_k']}/{d5['b1_n']} with the same weights and 96K + search "
-            f"(mission p={d5['p_one_sided']:.4f}; parent-level p={pc['p_one_sided']:.3f}). "
-            "The advantage did not replicate on real PRs with hidden-test bugs."
+            "Remand is a release check for coding agents: it runs your tests, then reads the whole "
+            "record (code, issues, PRs, the agent's session, to 3.5M tokens) in one Snap 1.3 "
+            "triage and one Savant 1.4 request. No chunking or retrieval. It rules "
+            "SHIP/HOLD/ABSTAIN with cited records and a signed ledger. On "
+            f"{p5['missions']} pre-registered synthetic multi-hop/contradiction missions Remand "
+            f"scored {c_pct}% ({c5['k_correct']}/{c5['n_scored']}) against {b1_pct}% "
+            f"({d5['b1_k']}/{d5['b1_n']}) for the same weights at 96K + search; on hidden-test "
+            "bugs it did not replicate."
         )
     return (
         "Remand and remand-writ check coding-agent PRs against the project's full record: "
@@ -1501,23 +1505,41 @@ def block_x_post(data: dict[str, Any]) -> str:
     if d5 and d5.get("outcome") == "Win":
         ml = p5["H10"]["mission_level"]
         pc = p5["H10"]["parent_cluster"]
+        by_arm5 = {r["arm"]: r for r in p5["scorecard"]}
+        c5 = by_arm5["C"]
+        c_ml = p5["C_vs_B1_descriptive"]["mission_level"]
+        c_pct = round(100 * c5["k_correct"] / c5["n_scored"])
         post = (
-            'Agents say "all tests pass." Remand checks the record.\n\n'
-            f"Same Savant 1.4, {p5['missions']} synthetic multi-hop/contradiction cases:\n"
-            f"Full record (Savant alone): {d5['s_full_k']}/{d5['s_full_n']}\n"
-            f"96K + search: {d5['b1_k']}/{d5['b1_n']}\n\n"
+            'Agent says "all tests pass." It rewrote the test.\n\n'
+            "Remand runs your tests for real, then asks one @subquadratic Savant pass to read "
+            "the whole record: 3.5M tokens, no chunking.\n\n"
             "Play: https://remand-theta.vercel.app\n"
             "Code: https://github.com/Dewars30/remand\n"
-            "@subquadratic #BuiltWithSavant #contest"
+            "#BuiltWithSavant #contest"
         )
         r1 = (
             f"Preregistered E10: {p5['missions']} synthetic multi-hop and contradiction variants "
-            f"from {len(p5['parents'])} parent records. One-sided mission sign test: "
-            f"p={d5['p_one_sided']:.4f} ({ml['a_better']}-{ml['b_better']}, {ml['ties']} ties). "
-            f"Parent-level check: p={pc['p_one_sided']:.3f}, inconclusive. "
-            "Inspect the 3.49M-token Briefcase case: https://remand-theta.vercel.app/#/runs"
+            f"from {len(p5['parents'])} parent records. Savant on the full record: "
+            f"{d5['s_full_k']}/{d5['s_full_n']}. Same weights, 96K + search: "
+            f"{d5['b1_k']}/{d5['b1_n']}. Mission-level p={d5['p_one_sided']:.4f} "
+            f"({ml['a_better']}-{ml['b_better']}, {ml['ties']} ties); 4-parent cluster "
+            f"p={pc['p_one_sided']:.3f}, inconclusive.\n\n"
+            "Watch one: https://remand-theta.vercel.app/#/runs"
         )
         r2 = (
+            f"Remand's own pipeline on the same {p5['missions']}: "
+            f"{c5['k_correct']}/{c5['n_scored']} ({c_pct}%), {c5['false_ship']} false SHIP in "
+            f"{c5['false_ship_n']}, {c_ml['a_better']}-{c_ml['b_better']} against the search "
+            "agent (descriptive, 2 repeats). Snap triaged 102K tokens of session to aim the "
+            "Savant pass. No accuracy cost, one pass instead of 12 turns."
+        )
+        r3 = (
+            "The loss, published: on bugs only hidden upstream tests reveal (Part 4), every model "
+            f"was near or below chance (Remand {ratio(bal['C'])}, Savant alone "
+            f"{ratio(bal['S_FULL'])}, grep {ratio(bal['B1'])}; chance {ratio(CHANCE)}). That is "
+            "why remand-writ runs configured checks first."
+        )
+        r4 = (
             "Earlier parts:\n"
             f"- When the record decides (Part 1): {rec['C']['text']} vs {rec['B1']['text']} for a "
             f"96K grep agent ({rec['controlled']} of {rec['missions']} missions synthetic)\n"
@@ -1525,28 +1547,29 @@ def block_x_post(data: dict[str, Any]) -> str:
             "(Snap 0/9)\n"
             f"- Snap alone cleared {spec} correct organic PRs in E6/E9"
         )
-        r3 = (
-            "The loss, published: on bugs only hidden tests reveal (Part 4), every model was near "
-            f"or below chance (Remand {ratio(bal['C'])}, Savant alone {ratio(bal['S_FULL'])}, "
-            f"grep {ratio(bal['B1'])}; chance {ratio(CHANCE)}). That's why remand-writ runs "
-            "configured checks first."
-        )
-        r4 = (
-            "Prereg (locked before first call): "
+        r5 = (
+            "Run it on your own repo:\n"
+            "uvx --from git+https://github.com/Dewars30/remand remand-writ --repo . --dry-run\n\n"
+            "Prereg, locked before the first call: "
             "https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md\n"
-            "Every run, loss, CLI, Action & Claude Code skill: "
-            "https://github.com/Dewars30/remand\n" + (bench_note.strip() if bench_note else "")
+            + (bench_note.strip() if bench_note else "")
         ).strip()
+        r6 = (
+            "Full write-up, including the 5 AM build night where my own agent deleted a losing "
+            "run: <ARTICLE-URL>"
+        )
         return (
-            "\nThe entry post, the one the contest counts (`271` weighted chars on X). "
-            "Attach the launch film to it.\n\n"
+            "\nThe entry post, the one the contest counts (`262` weighted chars on X). "
+            "Attach `output/remand-launch-16x9-FINAL.mp4` to it.\n\n"
             f"```text\n{post}\n```\n\n"
-            "The 4-post reply thread under it (every post `<= 280` weighted chars on standard "
+            "The 6-post reply thread under it (every post `<= 280` weighted chars on standard "
             "non-Premium X):\n\n"
             f"1.\n```text\n{r1}\n```\n\n"
             f"2.\n```text\n{r2}\n```\n\n"
             f"3.\n```text\n{r3}\n```\n\n"
-            f"4.\n```text\n{r4}\n```\n"
+            f"4.\n```text\n{r4}\n```\n\n"
+            f"5.\n```text\n{r5}\n```\n\n"
+            f"6. *(after the article publishes)*\n```text\n{r6}\n```\n"
         )
     else:
         post = (
