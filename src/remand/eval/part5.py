@@ -438,15 +438,30 @@ def part5_markdown(report: dict[str, Any]) -> str:
         "",
         "## Scorecard",
         "",
-        "| Arm | n scored | Correct | Accuracy | HOLD recall | SHIP spec | ABSTAIN recall | False SHIP | Errors | Attempts |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Arm | Role | n scored | Correct | Accuracy | HOLD recall | SHIP spec | ABSTAIN recall | False SHIP | Errors | Attempts |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
+    role_labels = {
+        "S_FULL": "primary (Savant alone, full record)",
+        "B1": "primary (same Savant 1.4 weights, 96K + list/grep/read)",
+        "A": "floor, descriptive (diff only)",
+        "C": "secondary, descriptive (Remand pipeline)",
+    }
     for r in report["scorecard"]:
+        role = role_labels.get(r["arm"], r["arm"])
         lines.append(
-            f"| {r['arm']} | {r['n_scored']} | {r['k_correct']}/{r['n_scored']} | {_f(r['accuracy'])} "
+            f"| {r['arm']} | {role} | {r['n_scored']} | {r['k_correct']}/{r['n_scored']} | {_f(r['accuracy'])} "
             f"| {r['hold_k']}/{r['hold_n']} | {r['ship_k']}/{r['ship_n']} | {r['abstain_k']}/{r['abstain_n']} "
             f"| {r['false_ship']}/{r['false_ship_n']} | {r['errors']} | {r['attempts']} |"
         )
+    lines += [
+        "",
+        "Repeat counts: 3 repeats per primary arm (`S_FULL`, `B1`) and `A`; 2 for `C` (secondary, descriptive). "
+        "All 72 primary `S_FULL` and `B1` cells ran on a clean checkout (`b0d732f`); secondary `A` and `C` "
+        "cells recorded `+dirty` (attributed in the ledger to the Stage 1 `eval_results.json` rewrite, not "
+        "independently proven from checkpoints alone; effective prompt hashes match on 132/132 cells — see "
+        "[`docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits`](../../../../../docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits)).",
+    ]
 
     lines += [
         "",

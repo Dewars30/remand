@@ -193,10 +193,10 @@
   "regime_map": [
     {
       "regime": "Same-weights multi-hop & contradiction chains (L2 -> L1)",
-      "evidence": "Part 5, E10: 12 new synthetic multi-hop and contradiction missions (4 repos), n = 3",
-      "C": "18/24",
-      "B1": "14/36",
-      "others": "Savant alone 27/36, Diff only 12/36",
+      "evidence": "Part 5, E10: 12 synthetic multi-hop and contradiction variants (4 parent records); 3 repeats per primary arm and A, 2 for C",
+      "C": "18/24 (secondary, descriptive)",
+      "B1": "14/36 (primary)",
+      "others": "Savant alone 27/36 (primary), Diff only 12/36 (descriptive)",
       "wins": "Savant reading the full record beat the 96K search agent 27/36 vs 14/36 on these synthetic multi-hop and contradiction missions (pre-registered, mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05.",
       "who": "full_record"
     },

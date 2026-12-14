@@ -1,10 +1,10 @@
 # Remand Writ (`remand-writ`)
 
-**Full-Record Provenance Auditing + Sealed Execution Receipts for Any Repository or Pull Request.**
+**Configured Checks First + Full-Record Provenance Auditing for Any Repository or Pull Request.**
 
-`remand-writ` turns **REMAND**'s dual-model **SubQ Snap 1.3 + Savant 1.4 (4M context)** architecture into a drop-in verification boundary that runs locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
+`remand-writ` runs configured checks first (local subprocess by default, or `--network=none` Docker when `--replay-docker-image` is set), then audits the project record with **SubQ Snap 1.3 + Savant 1.4 (4M context)** locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@main`). It outputs:
 
-- **Hash-bound Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256`, signable with Sigstore via `actions/attest` (opt-in `attest: true` in the Action)
+- **Hash-bound Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256` (a hash-bound ledger is not itself a signed attestation; cryptographic signing with Sigstore via `actions/attest@v4` is opt-in via `attest: true` in the Action)
 - **Sticky PR Comment / Job Summary** (`decision_ledger.md` with `<!-- remand-writ:sticky-comment -->`)
 - **in-toto Attestation Statement v1** (`decision_ledger.intoto.json`), signed with Sigstore via `actions/attest@v4` when `attest: true`
 - **SARIF 2.1.0 Security Report** (`remand_writ.sarif`) for GitHub Code Scanning
@@ -26,7 +26,7 @@ uvx --from git+https://github.com/Dewars30/remand@main remand-writ \
   --sarif .remand-writ/remand_writ.sarif
 ```
 
-- **No API key?** Without `SUBQ_API_KEY` the command stops at once with a one-line message unless you add `--dry-run`. `--dry-run` works fully offline: it compiles the bundle, runs the diff-integrity checks and `--replay-cmd`, and writes the ledger (`writ_sha256`), Markdown, in-toto and SARIF files. Only the Snap 1.3 / Savant 1.4 audit needs the key (`export SUBQ_API_KEY=...`).
+- **No API key?** Without `SUBQ_API_KEY` the command stops at once with a one-line message unless you add `--dry-run`. `--dry-run` skips the SubQ model API call: it compiles the bundle, runs diff-integrity checks and any configured `--replay-cmd`, and writes the hash-bound ledger (`writ_sha256`), Markdown, in-toto, and SARIF files. Note that configured local tests still execute (use local mode only on trusted revisions unless `--replay-docker-image` is configured), and adding `--pr` still fetches GitHub threads online. Only the Snap 1.3 / Savant 1.4 audit needs `SUBQ_API_KEY`.
 - Pull live PR threads, review comments, and 1-hop `#issue` references into `L2_GOVERNANCE` by adding `--pr owner/repo#123` (and optionally `--post-pr-comment`).
 
 ### Drop-In GitHub Action (`uses: Dewars30/remand@main`)
@@ -71,7 +71,7 @@ Generated from [`action.yml`](../action.yml) by `scripts/render_claims.py`; CI f
 | `replay-cmd` | (empty) | Optional deterministic verification command (overrides .remand.toml [replay].command). |
 | `replay-docker-image` | (empty) | Optional Docker image to execute replay-cmd inside `--network=none` container. |
 | `fail-on` | (empty) | Comma-separated blocking verdicts (e.g. 'HOLD' or 'HOLD,ABSTAIN'). Empty uses .remand.toml. |
-| `dry-run` | `false` | Set to 'true' to compile ledger and run replay offline without calling SubQ API. |
+| `dry-run` | `false` | Set to 'true' to skip SubQ model API calls (configured checks and optional --pr fetch still run; use local mode only on trusted revisions). |
 | `post-comment` | `true` | Post or update sticky PR comment when `pr` and `github-token` are available. |
 | `subq-api-key` | (empty) | SubQ Models API key (falls back safely to dry-run on fork PRs if omitted). |
 | `github-token` | `${{ github.token }}` | GitHub token for PR context ingestion and sticky PR comments. |

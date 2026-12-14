@@ -606,9 +606,9 @@ def regime_rows(data: dict[str, Any]) -> list[dict[str, str]]:
         by_arm5 = {r["arm"]: r for r in p5["scorecard"]}
         c5 = by_arm5.get("C")
         a5 = by_arm5.get("A")
-        others_parts = [f"Savant alone {frac(d5['s_full_k'], d5['s_full_n'])}"]
+        others_parts = [f"Savant alone {frac(d5['s_full_k'], d5['s_full_n'])} (primary)"]
         if a5:
-            others_parts.append(f"Diff only {frac(a5['k_correct'], a5['n_scored'])}")
+            others_parts.append(f"Diff only {frac(a5['k_correct'], a5['n_scored'])} (descriptive)")
         outcome5 = d5["outcome"]
         if outcome5 == "Win":
             wins_txt = (
@@ -635,11 +635,16 @@ def regime_rows(data: dict[str, Any]) -> list[dict[str, str]]:
             {
                 "regime": "Same-weights multi-hop & contradiction chains (L2 -> L1)",
                 "evidence": (
-                    f"Part 5, E10: {p5['missions']} new synthetic multi-hop and contradiction "
-                    f"missions ({len(p5['parents'])} repos), n = 3"
+                    f"Part 5, E10: {p5['missions']} synthetic multi-hop and contradiction "
+                    f"variants ({len(p5['parents'])} parent records); 3 repeats per primary arm "
+                    "and A, 2 for C"
                 ),
-                "C": frac(c5["k_correct"], c5["n_scored"]) if c5 else "not run",
-                "B1": frac(d5["b1_k"], d5["b1_n"]),
+                "C": (
+                    f"{frac(c5['k_correct'], c5['n_scored'])} (secondary, descriptive)"
+                    if c5
+                    else "not run"
+                ),
+                "B1": f"{frac(d5['b1_k'], d5['b1_n'])} (primary)",
                 "others": ", ".join(others_parts),
                 "wins": wins_txt,
                 "who": who5,
@@ -1201,10 +1206,12 @@ def block_limits(data: dict[str, Any]) -> str:
                 "`prereg2-E4b`, `prereg2-E8`, some "
                 "`prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted "
                 "harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages "
-                "logged `+dirty` only because Stage 1 updated `data/public/eval_results.json`. "
+                "logged `+dirty` (attributed in the ledger to the Stage 1 `eval_results.json` "
+                "rewrite, not independently proven from checkpoints alone). "
                 "Every cell's prompt hash matches the committed prompts "
                 "(`uv run python scripts/verify_prompt_hashes.py`); provenance details are in "
-                "[`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).",
+                "[`docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits`]"
+                "(docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits).",
             ]
         )
         + "\n"
@@ -1444,14 +1451,15 @@ def entry_blurb(data: dict[str, Any]) -> str:
     if d5 and run_cells(data, PART5_RUN):
         total_calls += run_size(data, PART5_RUN)["calls"]
     if d5 and d5.get("outcome") == "Win":
+        pc = p5["H10"]["parent_cluster"]
         return (
-            "Remand and remand-writ check coding-agent PRs against the project's full record: "
-            f"Snap 1.3 triages, one Savant 1.4 pass reads up to {f['largest_c_prompt'] / 1e6:.1f}M "
-            "tokens, and sealed Docker replay runs upstream tests with in-toto receipts. Across "
-            f"{total_calls:,} pre-registered calls: same-weights Savant beat 96K grep "
-            f"{d5['s_full_k']}/{d5['s_full_n']} vs {d5['b1_k']}/{d5['b1_n']} (p={d5['p_one_sided']:.4f}) "
-            f"{e10_cluster_caveat(p5)} on 12 new synthetic multi-hop and contradiction missions, "
-            "with a published failed replication on hidden-test bugs (why replay runs first)."
+            "Remand audits coding-agent PRs. It runs configured checks first, then uses Snap 1.3 "
+            "triage and a Savant 1.4 pass over the project record. In preregistered E10, Savant "
+            f"alone scored {d5['s_full_k']}/{d5['s_full_n']} on {p5['missions']} synthetic "
+            f"multi-hop and contradiction variants from {len(p5['parents'])} parent records, vs "
+            f"{d5['b1_k']}/{d5['b1_n']} with the same weights and 96K + search "
+            f"(mission p={d5['p_one_sided']:.4f}; parent-level p={pc['p_one_sided']:.3f}). "
+            "The advantage did not replicate on real PRs with hidden-test bugs."
         )
     return (
         "Remand and remand-writ check coding-agent PRs against the project's full record: "
@@ -1491,58 +1499,54 @@ def block_x_post(data: dict[str, Any]) -> str:
             "answer keys fixed before any call."
         )
     if d5 and d5.get("outcome") == "Win":
+        ml = p5["H10"]["mission_level"]
+        pc = p5["H10"]["parent_cluster"]
         post = (
-            'Coding agents say "all tests pass." Remand checks the whole record.\n\n'
-            "Pre-registered, same Savant 1.4 weights, 12 new synthetic multi-hop or contradiction "
-            "missions:\n"
-            f"Full record: {d5['s_full_k']}/{d5['s_full_n']}\n"
-            f"96K window + search: {d5['b1_k']}/{d5['b1_n']}\n\n"
-            "https://github.com/Dewars30/remand\n"
+            'Agents say "all tests pass." Remand checks the record.\n\n'
+            f"Same Savant 1.4, {p5['missions']} synthetic multi-hop/contradiction cases:\n"
+            f"Full record (Savant alone): {d5['s_full_k']}/{d5['s_full_n']}\n"
+            f"96K + search: {d5['b1_k']}/{d5['b1_n']}\n\n"
+            "Play: https://remand-theta.vercel.app\n"
+            "Code: https://github.com/Dewars30/remand\n"
             "@subquadratic #BuiltWithSavant #contest"
         )
         r1 = (
-            "E10, pre-registered before any call: 12 new missions with synthetic records, where "
-            "the deciding fact sits at the end of a 3-hop chain across L2 and L1, or the record "
-            "contradicts itself. Savant 1.4, full record, one request: "
-            f"{d5['s_full_k']}/{d5['s_full_n']}. Same weights, 96K window + grep: "
-            f"{d5['b1_k']}/{d5['b1_n']}."
+            f"Preregistered E10: {p5['missions']} synthetic multi-hop and contradiction variants "
+            f"from {len(p5['parents'])} parent records. One-sided mission sign test: "
+            f"p={d5['p_one_sided']:.4f} ({ml['a_better']}-{ml['b_better']}, {ml['ties']} ties). "
+            f"Parent-level check: p={pc['p_one_sided']:.3f}, inconclusive. "
+            "Inspect the 3.49M-token Briefcase case: https://remand-theta.vercel.app/#/runs"
         )
         r2 = (
-            f"Sign test p = {d5['p_one_sided']:.4f} {e10_cluster_caveat(p5)}. "
-            "The 12 missions come from 4 parent records. Prereg, locked before the first call and "
-            "unchanged since: "
-            "https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md"
-        )
-        r3 = (
             "Earlier parts:\n"
             f"- When the record decides (Part 1): {rec['C']['text']} vs {rec['B1']['text']} for a "
             f"96K grep agent ({rec['controlled']} of {rec['missions']} missions synthetic)\n"
             f"- Contradictory synthetic records (E8): {ab['text']} unprompted abstentions "
             "(Snap 0/9)\n"
-            f"- Snap alone never cleared a correct organic PR ({spec}), so Savant makes the call"
+            f"- Snap alone cleared {spec} correct organic PRs in E6/E9"
         )
-        r4 = (
+        r3 = (
             "The loss, published: on bugs only hidden tests reveal (Part 4), every model was near "
             f"or below chance (Remand {ratio(bal['C'])}, Savant alone {ratio(bal['S_FULL'])}, "
-            f"grep {ratio(bal['B1'])}; chance {ratio(CHANCE)}). That's why remand-writ runs the "
-            "replay first."
+            f"grep {ratio(bal['B1'])}; chance {ratio(CHANCE)}). That's why remand-writ runs "
+            "configured checks first."
         )
-        r5 = (
-            "Play it: https://remand-theta.vercel.app\n"
-            "Every run and every loss, plus the CLI, GitHub Action and Claude Code skill: "
+        r4 = (
+            "Prereg (locked before first call): "
+            "https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md\n"
+            "Every run, loss, CLI, Action & Claude Code skill: "
             "https://github.com/Dewars30/remand\n" + (bench_note.strip() if bench_note else "")
         ).strip()
         return (
-            "\nThe entry post, the one the contest counts (`274` weighted chars on X). "
+            "\nThe entry post, the one the contest counts (`271` weighted chars on X). "
             "Attach the launch film to it.\n\n"
             f"```text\n{post}\n```\n\n"
-            "The 5-post reply thread under it (every post `<= 280` weighted chars on standard "
+            "The 4-post reply thread under it (every post `<= 280` weighted chars on standard "
             "non-Premium X):\n\n"
             f"1.\n```text\n{r1}\n```\n\n"
             f"2.\n```text\n{r2}\n```\n\n"
             f"3.\n```text\n{r3}\n```\n\n"
-            f"4.\n```text\n{r4}\n```\n\n"
-            f"5.\n```text\n{r5}\n```\n"
+            f"4.\n```text\n{r4}\n```\n"
         )
     else:
         post = (

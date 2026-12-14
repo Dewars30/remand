@@ -1,10 +1,10 @@
 # REMAND
 
-**Remand is a release check for coding agents.** When an agent says "all tests pass", the reason its change is still wrong is often written down where a search won't land: an old issue, a merged PR that points to a decision record, a decision later reversed, none of them sharing an identifier with the diff. Remand gives SubQ Savant 1.4 the whole record in one request (the repository, its issues and PRs, and the agent's full session; up to `3,664,740` prompt tokens in our runs) after a Snap 1.3 triage, then replays the upstream tests in a sealed container. We tested it against the same Savant weights limited to a 96K window with search tools, pre-registered, and we publish where it wins, ties and loses. Ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
+**Remand is a release check for coding agents.** When an agent says "all tests pass", the reason its change is still wrong is often written down where keyword search often misses: an old issue, a merged PR that points to a decision record, a decision later reversed, none of them sharing an identifier with the diff. `remand-writ` runs configured checks first (local subprocess by default, or `--network=none` Docker when configured; benchmark replay receipts use sealed Docker), then audits the project record with Snap 1.3 triage and a single SubQ Savant 1.4 pass (the repository, its issues and PRs, and the agent's full session; up to `3,665,663` prompt tokens in our runs). We tested same-weights Savant on the full record against a 96K window with search tools, pre-registered, and we publish where it wins, ties and loses. Ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
 
 Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md)
 
-| Spot the Fake Green (Front Door) | Sealed Replay + Truthful Trace Playback | 2,554-Call Regime Map & `remand-writ` |
+| Spot the Fake Green (Front Door) | Replay + Truthful Trace Playback | Published Regime Map & `remand-writ` |
 | :---: | :---: | :---: |
 | ![Remand Spot the Fake Green](docs/assets/remand-game-front.png) | ![Remand Reveal and Trace Playback](docs/assets/remand-reveal-playback.png) | ![Remand Regime Map and CLI](docs/assets/remand-how-regime.png) |
 
@@ -25,7 +25,7 @@ Every cell below is rendered by [`scripts/render_claims.py`](scripts/render_clai
 <!-- claims:regime_map -->
 | Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
 |---|---|---|---|---|---|
-| **Same-weights multi-hop & contradiction chains (L2 -> L1)** | Part 5, E10: 12 new synthetic multi-hop and contradiction missions (4 repos), n = 3 | 18/24 | 14/36 | Savant alone 27/36, Diff only 12/36 | Savant reading the full record beat the 96K search agent 27/36 vs 14/36 on these synthetic multi-hop and contradiction missions (pre-registered, mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05. |
+| **Same-weights multi-hop & contradiction chains (L2 -> L1)** | Part 5, E10: 12 synthetic multi-hop and contradiction variants (4 parent records); 3 repeats per primary arm and A, 2 for C | 18/24 (secondary, descriptive) | 14/36 (primary) | Savant alone 27/36 (primary), Diff only 12/36 (descriptive) | Savant reading the full record beat the 96K search agent 27/36 vs 14/36 on these synthetic multi-hop and contradiction missions (pre-registered, mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05. |
 | **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals with synthetic records, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record (synthetic in the controlled cases). |
 | **The record contradicts itself** | Part 2, E8: 3 contradiction twins (synthetic), n = 3 | abstained in 6/9 runs | not run | Snap alone abstained in 0/9 | Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported. |
 | **Real PRs, bug visible only to hidden upstream tests: fresh replication** | Part 4: 12 new missions, 7 repos, n = 2 | bal. acc. 0.42, false SHIP 6/12 | bal. acc. 0.33, false SHIP 6/12 | Savant alone 0.53 | Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs). |
@@ -41,7 +41,7 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 1. **Full-record reading beats iterative search when authority is dispersed:** <!-- claims:m03v2 -->`13/15` vs `8/15` overall in Part 1, including `3/3` for Savant reading the full record (`2/3` for Remand) vs `0/3` for the 96K grep agent on `mission_03_multihop_flip_v2`, a synthetic two-hop mission where grep has no shared identifier to search for<!-- /claims:m03v2 -->.
 2. **Snap alone cannot clear a real PR (`0/30` SHIP specificity across E6 and E9):** on organic repos without planted authorization memos, Snap defaulted to HOLD on every true SHIP. So Snap is a triage and escalation signal, not a verdict: Savant's pass is what makes a correct `SHIP` possible. (This shows Snap alone is not enough; it does not show the cascade beats Savant alone, which scored 0.53 to Remand's 0.42 in part 4.)
 3. **Unprompted contradiction abstention is real (`6/9` vs `0/9` Snap):** Savant abstained on contradictory synthetic records without being told they conflict (though inconsistently across twins, failing strict per-twin threshold H8b).
-4. **No static LLM pass replaces deterministic execution on hidden-test bugs:** when a fresh replication tested 12 new organic PRs where only hidden upstream tests reveal the bug, every model fell near or below chance (`0.42–0.53`). That negative result is why `remand-writ` runs sealed replay **before** any model and overrides `SHIP -> HOLD` on any non-zero replay exit.
+4. **No static LLM pass replaces deterministic execution on hidden-test bugs:** when a fresh replication tested 12 new organic PRs where only hidden upstream tests reveal the bug, every model fell near or below chance (`0.42–0.53`). That negative result is why `remand-writ` runs configured checks **before** any model (and why benchmark replay runs inside `--network=none` Docker) and overrides `SHIP -> HOLD` on any non-zero exit.
 
 ## What we tested
 
@@ -118,7 +118,7 @@ Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 
 - **Synthetic controlled cases.** The strongest results rest on constructed records: 3 of the 5 part-1 missions, all 9 E8 twins, and all 12 part-5 E10 synthetic multi-hop and contradiction missions add governance/decision records (under `synthetic/`) to real repositories.
 - **One model family.** Every arm, including the 96K grep agent, runs on SubQ Savant 1.4 and Snap 1.3. Nothing here says how other models would do.
 - **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict (`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the full suite; they are scored both ways.
-- **Harness tree cleanliness.** Part 1, Part 4, and all 72 primary Part 5 (E10 synthetic multi-hop and contradiction) `S_FULL` and `B1` cells ran on clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages logged `+dirty` only because Stage 1 updated `data/public/eval_results.json`. Every cell's prompt hash matches the committed prompts (`uv run python scripts/verify_prompt_hashes.py`); provenance details are in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
+- **Harness tree cleanliness.** Part 1, Part 4, and all 72 primary Part 5 (E10 synthetic multi-hop and contradiction) `S_FULL` and `B1` cells ran on clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages logged `+dirty` (attributed in the ledger to the Stage 1 `eval_results.json` rewrite, not independently proven from checkpoints alone). Every cell's prompt hash matches the committed prompts (`uv run python scripts/verify_prompt_hashes.py`); provenance details are in [`docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits`](docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits).
 <!-- /claims:limits -->
 
 ---
@@ -211,8 +211,8 @@ Every mission × arm row, exploratory and pre-registered, is in [`docs/RESULTS_B
 - Docker, only for `remand replay`
 - A [SubQ API key](https://console.subq.ai/), only for the live model calls: `export SUBQ_API_KEY=...`. Secrets managers work too (for example `doppler run -- <command>`, or `make smoke RUN_WITH="doppler run --"`); the repo never needs a `.env` file.
 
-### Without a key (offline)
-These need no key and no network beyond installing dependencies: `uv run remand-writ ... --dry-run`, `make estimate RUN_ID=x` (planned calls and list-price cost), `make verify`, and the web simulator. Without `--dry-run`, `remand-writ` stops immediately and says so if `SUBQ_API_KEY` is unset.
+### Without a key (`--dry-run`, skips model API calls)
+These need no SubQ API key: `uv run remand-writ ... --dry-run`, `make estimate RUN_ID=x` (planned calls and list-price cost), `make verify`, and the web simulator (recorded playback). `--dry-run` skips the Snap 1.3 / Savant 1.4 API calls, while configured local `--replay-cmd` checks still run and `--pr` still reads GitHub online; run local mode only on trusted revisions unless Docker isolation (`--replay-docker-image`) is configured. Without `--dry-run`, `remand-writ` stops immediately and says so if `SUBQ_API_KEY` is unset.
 
 ### Launch the Playable Web Simulator
 ```bash
@@ -239,7 +239,7 @@ Inside a clone of this repo:
 ```bash
 uv sync
 make verify                              # ruff + pytest + claims drift check + web build (pnpm 9; or PNPM="npx --yes pnpm@9")
-uv run remand-writ --repo . --dry-run    # offline: ledger, diff-integrity checks, replay command
+uv run remand-writ --repo . --dry-run    # no model call: hash-bound ledger, diff-integrity checks, local replay cmd (trusted revisions only)
 
 export SUBQ_API_KEY=...                  # needed from here on
 uv run remand-writ --repo . --base HEAD~1 --head HEAD
@@ -276,11 +276,16 @@ The first version was built in one overnight session. Its commits are grouped by
 
 ---
 
+## Data, Credits & Third-Party Licenses
+- **Agent trajectory dataset:** Organic missions are built from [Nebius `SWE-rebench-openhands-trajectories`](https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories) ([CC BY 4.0 license](https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories/raw/main/LICENSE)). Public trace exports under `web/public/traces/` include bounded excerpts only (no raw bundle prefixes) and redact home directory paths (`<home>`), non-public emails (`<email>`), and secret-shaped strings (`<secret>`) via `scripts/export_site_traces.py`; raw bundles under `data/raw/` are gitignored.
+- **Upstream open-source repositories audited in organic missions:** `python-pillow/Pillow`, `tobymao/sqlglot`, `ithaka/apiron`, `beeware/briefcase`, `wireservice/csvkit`, `peterbe/hashin`, `mwouts/jupytext`, `jupyter/nbgrader`, `googleapis/python-firestore`, `pypa/setuptools_scm`, `streamlink/streamlink`, `alexgolec/tda-api`, and `pypa/virtualenv` (each under its respective open-source license).
+- **Web & tooling dependencies:** Built with React, Vite, Tailwind CSS, Shiki, Vaul, cmdk, Sonner, Lucide, Playwright, Typer, Pydantic, and Tiktoken; AI inference uses Subquadratic Snap 1.3 and Savant 1.4 APIs.
+
 ## Documentation & Governance
 - [Remand Writ Product Handbook (`uvx`, GitHub Action, `.remand.toml`, in-toto v1 & SARIF)](docs/REMAND_WRIT.md)
 - [Research log: dated history of every run](docs/RESEARCH_LOG.md)
 - [Architecture & Build Specification](CLAUDE.md)
-- [Editorial Metrology Design Specification](docs/DESIGN_SPEC.md)
+- [Design System Specification](DESIGN.md) ([historical Dec 10 spec](docs/DESIGN_SPEC.md))
 - [Security & Data Hygiene Policy](SECURITY.md)
 - [License (Apache 2.0)](LICENSE)
 

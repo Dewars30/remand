@@ -73,10 +73,11 @@ export function CheckYourOwn({ lead = "claude", heading = "Check your own agent'
         {heading}
       </h2>
       <p className="mt-3 text-[16px] leading-[1.65] text-[var(--paper-ink-secondary)]">
-        The game plays back recorded runs, so it is free. Checking your own code is a live run: it needs a SubQ API
-        key, and SubQ charges for each check once the free period ends. There is also a free mode,{" "}
-        <code className="font-mono-tabular text-[14px]">--dry-run</code>, that reruns your tests and flags edited
-        tests without asking any model.
+        The game plays back recorded runs, so it is free. Checking your own code is a live run: it runs your configured
+        checks first (local subprocess unless Docker is configured; use local mode only on trusted revisions), then
+        sends the record to SubQ Snap 1.3 and Savant 1.4 using your SubQ API key. Adding{" "}
+        <code className="font-mono-tabular text-[14px]">--dry-run</code> skips the model API call while still running
+        configured checks and diff-integrity flags.
       </p>
       {lead === "dev" ? (
         <>
