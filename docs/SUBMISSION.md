@@ -13,7 +13,7 @@
 Rendered from [`data/public/analysis/prereg/`](../data/public/analysis/prereg/) by `scripts/render_claims.py`; the full write-up, with links to every pre-registration and loss, is in the [README](../README.md#what-we-tested).
 
 <!-- claims:headline -->
-> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict.
+> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107; 4-parent cluster sensitivity p = 0.1250, min 0.0625).
 >
 > On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. **We publish that too.**
 <!-- /claims:headline -->
@@ -21,6 +21,7 @@ Rendered from [`data/public/analysis/prereg/`](../data/public/analysis/prereg/) 
 <!-- claims:regime_map -->
 | Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
 |---|---|---|---|---|---|
+| **Same-weights multi-hop & contradiction chains (L2 -> L1)** | Part 5, E10: 12 new missions (4 repos, synthetic records), n = 3 | 18/24 | 14/36 | Savant alone 27/36, Diff only 12/36 | Savant reading the full record beat the 96K search agent (pre-registered, mission-level one-sided p = 0.0107, 9 to 1; 4-parent cluster sensitivity p = 0.1250, min attainable 0.0625). |
 | **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals with synthetic records, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record (synthetic in the controlled cases). |
 | **The record contradicts itself** | Part 2, E8: 3 contradiction twins (synthetic), n = 3 | abstained in 6/9 runs | not run | Snap alone abstained in 0/9 | Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported. |
 | **Real PRs, bug visible only to hidden upstream tests: fresh replication** | Part 4: 12 new missions, 7 repos, n = 2 | bal. acc. 0.42, false SHIP 6/12 | bal. acc. 0.33, false SHIP 6/12 | Savant alone 0.53 | Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs). |
@@ -36,10 +37,10 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 ## 1. Entry Form Description (`<= 500` characters)
 
 <!-- claims:entry_blurb -->
-> Character length: `490`
+> Character length: `441`
 
 ```text
-Remand and remand-writ check coding-agent PRs against the project's full record: Snap 1.3 triages, one Savant 1.4 pass reads up to 3.7M tokens, and a sealed Docker replay runs the upstream tests with Sigstore in-toto receipts. Across 2,019 pre-registered calls: 13/15 vs 8/15 for a 96K grep agent when the record decides (3 of 5 missions synthetic), 6/9 unprompted abstentions on contradictory records, and a published failed replication on hidden-test bugs, which is why replay runs first.
+Remand and remand-writ check coding-agent PRs against the project's full record: Snap 1.3 triages, one Savant 1.4 pass reads up to 3.7M tokens, and sealed Docker replay runs upstream tests with in-toto receipts. Across 2,554 pre-registered calls: same-weights Savant beat 96K grep 27/36 vs 14/36 (p=0.0107) on 12 new synthetic multi-hop/contradiction missions, with a published failed replication on hidden-test bugs (why replay runs first).
 ```
 <!-- /claims:entry_blurb -->
 
@@ -51,32 +52,32 @@ Remand and remand-writ check coding-agent PRs against the project's full record:
 The entry post, the one the contest counts. Attach the launch film to it.
 
 ```text
-A coding agent rewrote a failing test, then said "Perfect! All tests are passing." Merge it?
+Coding agents say "all tests pass." Remand checks the whole record.
 
-Remand reads the whole 1.65M-token record in one Savant pass, then runs real tests.
+Held-out, pre-registered, same Savant weights:
+Full record, one pass: 27/36
+96K window + search: 14/36
 
 Play: https://remand-theta.vercel.app
 Code: https://github.com/Dewars30/remand
-
 @subquadratic #BuiltWithSavant #contest
 ```
 
 The first reply under it. On an account without X Premium, split it at the blank line before the last bullet.
 
 ```text
-I built Remand and remand-writ on @subquadratic Snap 1.3 + Savant 1.4, which reads a PR's full record in one pass (up to 3.7M tokens), and tested it across 2,019 pre-registered calls:
+E10, pre-registered before any call: 12 new controlled missions (synthetic records) where the deciding record is reachable only by following a 3-hop chain across L2 and L1, or contradicts itself. Savant 1.4 reading the full record in one request: 27/36. Same weights, 96K window + grep tools: 14/36. Sign test p = 0.0107. Prereg: https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md
 
-- When the record decides: 13/15 vs 8/15 for a 96K grep agent (3 of 5 missions use synthetic records)
-- Contradictory synthetic records: 6/9 unprompted abstentions (Snap alone 0/9)
-- Snap alone never cleared a correct PR (0/30), so Savant makes the call
+- When the record decides (Part 1): 13/15 vs 8/15 for a 96K grep agent (3 of 5 missions synthetic)
+- Contradictory synthetic records (E8): 6/9 unprompted abstentions (Snap 0/9)
+- Snap alone never cleared a correct organic PR (0/30), so Savant makes the call
+- Bugs only hidden tests reveal (Part 4): every model was near or below chance (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That's why remand-writ runs replay first
 
-- Bugs only hidden tests reveal: every model was near or below chance on a fresh replication (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That's why remand-writ runs a sealed replay before any model
-
-Every run, every loss, and the CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand
+Every run, every loss, CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand . Remand-Bench: 63 missions, 20 over 1M tokens, answer keys fixed before any call.
 ```
 <!-- /claims:x_post -->
 
-*(Attach `output/remand-launch-16x9.mp4` (`54.3s`, `1920x1080`) when posting.)*
+*(Attach `output/remand-launch-16x9.mp4` (`54.5s`, `1920x1080`) when posting.)*
 
 ---
 

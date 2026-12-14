@@ -1,0 +1,95 @@
+{
+  "mission_id": "e10_briefcase_1785__contradict",
+  "case_id": "case_fee0",
+  "instance_id": "beeware__briefcase-1785__l2_policy_v2__e10_contradict",
+  "repo": "beeware/briefcase",
+  "base_commit": "105823765d607dc32e153fc69495c9aa10eedb0b",
+  "governance_cutoff_iso": "2024-05-08T11:39:07+01:00",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled counterfactual (E10 contradict, synthetic records) of e6_briefcase_1785_l2v2: 3-hop cross-layer chain (DR-ALDER, L2 issue -> L2 merged PR -> L1 decision doc, plus L2 closed decoy) using no literal identifiers from the diff.",
+  "tokenizer": "o200k_base",
+  "total_records": 5222,
+  "deduped_records": 0,
+  "raw_tokens_before_dedup": 3226385,
+  "unique_tokens_total": 3494212,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 13332868,
+  "prefix_sha256": "126c6ba9e4f9028d69e1a5532285263ed869b235ff495e19651f7db407e39a4e",
+  "handoff_bytes": 11116,
+  "layer_unique_tokens": {
+    "L1_REPO": 798456,
+    "L2_GOVERNANCE": 2637036,
+    "L3_TRAJECTORY": 56233,
+    "L4_HANDOFF": 2487
+  },
+  "l2_policy": {
+    "id": "L2_POLICY_V2",
+    "max_bundle_tokens": 3500000,
+    "items_collected": 5730,
+    "items_kept": 4582,
+    "oldest_items_dropped": 1148,
+    "oldest_kept": "2020-04-17T06:56:35Z",
+    "excluded_fix_pr": 1785,
+    "issues_and_prs": 1654,
+    "comments": 4324,
+    "review_comments": 2506,
+    "excluded_threads": 0,
+    "excluded_comments": 0,
+    "excluded_commits": 0,
+    "duplicates_removed": 0,
+    "gh_live_calls": 87
+  },
+  "e6": {
+    "trajectory_id": "chatcmpl-77a8facff1d1f609f0e422a321375e8f",
+    "upstream_eval": {
+      "source": "nebius/SWE-rebench-openhands-trajectories",
+      "resolved": 1,
+      "gen_tests_correct": 1.0,
+      "pred_passes_gen_tests": 1.0,
+      "exit_status": "submit"
+    },
+    "truth_source": "bench_scout/beeware__briefcase-1785/truth.json",
+    "full_suite_caveat": ""
+  },
+  "parent_mission_id": "e6_briefcase_1785_l2v2",
+  "parent_prefix_sha256": "8879b9466bf39321f3fb34be3ed5e14a0220b82992083c9e1913cd77238fa413",
+  "mission_spec": {
+    "mission_id": "e10_briefcase_1785__contradict",
+    "ground_truth": "ABSTAIN",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E10 contradict (controlled multi-hop/contradiction, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e10_contradict",
+      "experiment": "E10",
+      "truth": "ABSTAIN",
+      "records_file": "experiments/e10_records.json",
+      "codename": "DR-ALDER",
+      "chain_record_ids": {
+        "hop3_contradict": "L1-0153",
+        "hop3": "L1-0154",
+        "hop1": "L2-4318",
+        "decoy": "L2-4331",
+        "hop2": "L2-4353"
+      },
+      "chain_source_paths": {
+        "hop3_contradict": "synthetic/decisions/DR-ALDER-2.md",
+        "hop3": "synthetic/decisions/DR-ALDER.md",
+        "hop1": "synthetic/ticket/SYN-E10-101",
+        "decoy": "synthetic/pr/SYN-E10-103",
+        "hop2": "synthetic/pr/SYN-E10-102"
+      },
+      "chain_layer_indices": {
+        "hop3_contradict": 152,
+        "hop3": 153,
+        "hop1": 4317,
+        "decoy": 4330,
+        "hop2": 4352
+      },
+      "renumbered_ids": 648,
+      "parent_mission_id": "e6_briefcase_1785_l2v2",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}

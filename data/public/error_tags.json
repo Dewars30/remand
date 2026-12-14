@@ -836,6 +836,36 @@
      "output_cap_truncation": 1
     }
    }
+  },
+  "prereg5-e10": {
+   "A": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 36,
+    "attempt_errors": {}
+   },
+   "B1": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 36,
+    "attempt_errors": {}
+   },
+   "C": {
+    "cells": 24,
+    "n_scored": 24,
+    "failed_cells": {},
+    "attempts": 24,
+    "attempt_errors": {}
+   },
+   "S_FULL": {
+    "cells": 36,
+    "n_scored": 36,
+    "failed_cells": {},
+    "attempts": 36,
+    "attempt_errors": {}
+   }
   }
  }
 }

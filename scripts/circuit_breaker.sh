@@ -25,6 +25,7 @@ while true; do
       prereg2) runs="prereg2-E6 prereg2-E4b prereg2-E8" ;;
       prereg3) runs="prereg3-E9" ;;
       prereg4) runs="prereg4-rep" ;;
+      prereg5) runs="prereg5-e10" ;;
       *) echo "unknown family $fam" >>"$LOG"; continue ;;
     esac
     verdict=$(uv run python - "$ARMED" $runs <<'PY'
@@ -82,6 +83,7 @@ PY
         prereg2) pkill -f "scripts/run_prereg2.sh|scripts/run_prereg2_amend1.sh" ;;
         prereg3) pkill -f "scripts/run_prereg3.sh|scripts/run_prereg3_amend1.sh|scripts/watch_e9_429.sh" ;;
         prereg4) pkill -f "scripts/run_prereg4.sh|scripts/watch_prereg4_429.sh" ;;
+        prereg5) pkill -f "scripts/run_prereg5.sh|scripts/watch_prereg5_429.sh" ;;
       esac
       pids=$(pgrep -f "run-id ${fam}-")
       [[ -n "$pids" ]] && kill -STOP $pids
@@ -91,7 +93,7 @@ PY
         "$now" "$fam" "$verdict" "${pids//$'\n'/ }" >>docs/EXPERIMENT_LEDGER.md
     fi
   done
-  if pgrep -f "run_prereg[234]|run-id prereg" >/dev/null; then idle=0; else idle=$((idle + 1)); fi
+  if pgrep -f "run_prereg[2345]|run-id prereg" >/dev/null; then idle=0; else idle=$((idle + 1)); fi
   (( idle >= 15 )) && { echo "$(date -u +%FT%TZ) no prereg processes for 15 min; breaker exits" >>"$LOG"; exit 0; }
   sleep 60
 done

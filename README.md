@@ -1,10 +1,10 @@
 # REMAND
 
-**Remand is a release verifier for coding agents.** It checks an agent's change against the project's full record (the repository, its issues and PRs, the agent's whole trajectory and its handoff) in one SubQ Savant 1.4 pass after a SubQ Snap 1.3 triage, and pairs that with a deterministic Docker replay of the upstream tests. It ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and as a web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
+**Remand is a release check for coding agents.** When an agent says "all tests pass", the reason its change is still wrong is often written down where a search won't land: an old issue, a merged PR that points to a decision record, a decision later reversed, none of them sharing an identifier with the diff. Remand gives SubQ Savant 1.4 the whole record in one request (the repository, its issues and PRs, and the agent's full session; up to `3,664,740` prompt tokens in our runs) after a Snap 1.3 triage, then replays the upstream tests in a sealed container. We tested it against the same Savant weights limited to a 96K window with search tools, pre-registered, and we publish where it wins, ties and loses. Ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
 
 Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md)
 
-| Spot the Fake Green (Front Door) | Sealed Replay + Truthful Trace Playback | 2,019-Call Regime Map & `remand-writ` |
+| Spot the Fake Green (Front Door) | Sealed Replay + Truthful Trace Playback | 2,554-Call Regime Map & `remand-writ` |
 | :---: | :---: | :---: |
 | ![Remand Spot the Fake Green](docs/assets/remand-game-front.png) | ![Remand Reveal and Trace Playback](docs/assets/remand-reveal-playback.png) | ![Remand Regime Map and CLI](docs/assets/remand-how-regime.png) |
 
@@ -13,7 +13,7 @@ Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simu
 ## Headline
 
 <!-- claims:headline -->
-> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict.
+> **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107; 4-parent cluster sensitivity p = 0.1250, min 0.0625).
 >
 > On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. **We publish that too.**
 <!-- /claims:headline -->
@@ -25,6 +25,7 @@ Every cell below is rendered by [`scripts/render_claims.py`](scripts/render_clai
 <!-- claims:regime_map -->
 | Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
 |---|---|---|---|---|---|
+| **Same-weights multi-hop & contradiction chains (L2 -> L1)** | Part 5, E10: 12 new missions (4 repos, synthetic records), n = 3 | 18/24 | 14/36 | Savant alone 27/36, Diff only 12/36 | Savant reading the full record beat the 96K search agent (pre-registered, mission-level one-sided p = 0.0107, 9 to 1; 4-parent cluster sensitivity p = 0.1250, min attainable 0.0625). |
 | **The deciding evidence is in the record** | Part 1: 5 missions (3 controlled counterfactuals with synthetic records, 2 organic), n = 3 | 13/15 | 8/15 | Snap alone 15/15, Savant on L2–L4 14/15, Savant on everything 12/15 | Full-record reading beats the grep agent. Snap alone does best here, because each case has an explicit authorizing or forbidding record (synthetic in the controlled cases). |
 | **The record contradicts itself** | Part 2, E8: 3 contradiction twins (synthetic), n = 3 | abstained in 6/9 runs | not run | Snap alone abstained in 0/9 | Full-record audit, the only arm that abstained; no prompt said the records conflict. The pre-registered per-twin test (H8b, 2 of 3 runs on every twin) held on 2/3 twins, so it is not supported. |
 | **Real PRs, bug visible only to hidden upstream tests: fresh replication** | Part 4: 12 new missions, 7 repos, n = 2 | bal. acc. 0.42, false SHIP 6/12 | bal. acc. 0.33, false SHIP 6/12 | Savant alone 0.53 | Nothing: every arm is near or below chance. Not replicated (pooled one-sided p = 0.25 for false SHIPs). |
@@ -44,7 +45,7 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 
 ## What we tested
 
-Four pre-registered parts. Each pre-registration, and each amendment, was committed before the calls it governs; no mission, prompt or baseline changed after results were seen.
+Five pre-registered parts. Each pre-registration, and each amendment, was committed before the calls it governs; no mission, prompt or baseline changed after results were seen.
 
 <!-- claims:tested -->
 - **Part 1, E1–E5: Missions 01–05, every arm** ([pre-registration](experiments/PREREG.md), run `prereg1-E1-E5`): 5 missions, 11 arms, 165 cells, 166 attempts, 318 API calls, $10.38 at list price.
@@ -53,8 +54,9 @@ Four pre-registered parts. Each pre-registration, and each amendment, was commit
 - **Part 2, E8: silent twins of the controlled flips (synthetic records)** ([pre-registration](experiments/PREREG_part2.md), run `prereg2-E8`): 9 missions, 2 arms, 54 cells, 54 attempts, 81 API calls, $2.06 at list price.
 - **Part 3, E9: full governance history, 61K to 3.5M tokens** ([pre-registration](experiments/PREREG_part3.md), run `prereg3-E9`): 13 missions, 5 arms, 130 cells, 148 attempts, 452 API calls, $5.80 at list price.
 - **Part 4: replication of E6 on 12 new missions** ([pre-registration](experiments/PREREG_part4.md), run `prereg4-rep`): 12 missions, 3 arms, 72 cells, 72 attempts, 343 API calls, $1.69 at list price.
+- **Part 5, E10: same-weights head-to-head on 12 new multi-hop & contradiction missions** ([pre-registration](experiments/PREREG_part5.md), run `prereg5-e10`): 12 missions, 4 arms, 132 cells, 132 attempts, 535 API calls, $5.11 at list price.
 
-In all: 2,019 API calls, $24.59 at list price (the API was free during the contest).
+In all: 2,554 API calls, $29.70 at list price (the API was free during the contest).
 <!-- /claims:tested -->
 
 Pre-registrations and amendments:
@@ -63,11 +65,12 @@ Pre-registrations and amendments:
 - Part 2, E4b / E6 / E8: [`experiments/PREREG_part2.md`](experiments/PREREG_part2.md), [amendment 1](experiments/PREREG_part2_amendment1.md)
 - Part 3, E9: [`experiments/PREREG_part3.md`](experiments/PREREG_part3.md), [amendment 1](experiments/PREREG_part3_amendment1.md), [amendment 2](experiments/PREREG_part3_amendment2.md)
 - Part 4, replication of E6: [`experiments/PREREG_part4.md`](experiments/PREREG_part4.md)
+- Part 5, E10 same-weights head-to-head: [`experiments/PREREG_part5.md`](experiments/PREREG_part5.md)
 
 Results and audit trail:
 
 - Every run, every cell and every attempt: [`data/public/analysis/prereg/eval_results.snapshot.json`](data/public/analysis/prereg/eval_results.snapshot.json) (the ledger of calls and list-price cost is inside it)
-- Per-run tables: [E6](data/public/analysis/prereg/prereg2-E6/tables.md), [E4b](data/public/analysis/prereg/prereg2-E4b/tables.md), [E8](data/public/analysis/prereg/prereg2-E8/tables.md), [E9](data/public/analysis/prereg/prereg3-E9/tables.md), [part 4 and pooled](data/public/analysis/prereg/prereg4-rep/part4.md)
+- Per-run tables: [E6](data/public/analysis/prereg/prereg2-E6/tables.md), [E4b](data/public/analysis/prereg/prereg2-E4b/tables.md), [E8](data/public/analysis/prereg/prereg2-E8/tables.md), [E9](data/public/analysis/prereg/prereg3-E9/tables.md), [part 4 and pooled](data/public/analysis/prereg/prereg4-rep/part4.md), [part 5 (E10)](data/public/analysis/prereg/prereg5-e10/part5.md)
 - Failed cells by cause: [`experiments/results/ERROR_TABLES.md`](experiments/results/ERROR_TABLES.md), [`error_tags.json`](data/public/analysis/prereg/error_tags.json)
 - Every mission design we tried, including abandoned, retired and losing ones: [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md)
 - Dated history: [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md)
@@ -93,6 +96,7 @@ Results and audit trail:
 | H9 (E9, over 384K) | Remand and Savant on L2–L4 each beat Snap at window | 0.82 and 0.67 vs 0.50 | supported (Snap says HOLD on everything) |
 | H4a, part 4 | Remand's false-SHIP rate below the grep agent's | pooled one-sided p = 0.25 (6 to 3); part 4 alone 0.50 vs 0.50 | **not replicated** |
 | H4b, part 4 | Remand's balanced accuracy above the grep agent's | pooled one-sided p = 0.27 (7 to 4); part 4 alone 0.42 vs 0.33 | **not replicated** |
+| H10 (E10, part 5) | Same weights: Savant alone on full record (`S_FULL`) more accurate than 96K grep agent (`B1`) on new multi-hop and contradiction missions | 27/36 vs 14/36; mission-level one-sided p = 0.0107 (9 to 1); 4-parent cluster p = 0.1250 (min 0.0625) | supported (**Win**) |
 
 Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 384K window, matches `S_FULL` on every mission, the long-context claim fails on these missions, and we say so. Observed: `S_L234` was at least as accurate as `S_FULL` on 5 of 5 missions (14/15 vs 12/15 overall), and the largest L2 + L3 + L4 is 167,819 tokens, under Snap's 393,216-token limit. The condition is met: on these missions the long-context claim does not hold.
 <!-- /claims:hypotheses -->
@@ -111,10 +115,10 @@ Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 
 
 <!-- claims:limits -->
 - **Small n.** Two or three repeats per cell. The organic false-green test has 24 missions in all (E6 and part 4), and its largest pre-registered contrast has pooled one-sided p = 0.25.
-- **Synthetic controlled cases.** The strongest results rest on constructed records: 3 of the 5 part-1 missions and all 9 E8 twins add synthetic governance records (under `synthetic/`) to real repositories.
+- **Synthetic controlled cases.** The strongest results rest on constructed records: 3 of the 5 part-1 missions, all 9 E8 twins, and all 12 part-5 E10 missions add synthetic governance/decision records (under `synthetic/`) to real repositories.
 - **One model family.** Every arm, including the 96K grep agent, runs on SubQ Savant 1.4 and Snap 1.3. Nothing here says how other models would do.
 - **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict (`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the full suite; they are scored both ways.
-- **Harness tree on part-2 and E9 cells.** Part 1 and Part 4 ran entirely on clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in the ledger). Every cell's prompt hash matches the committed prompts (`uv run python scripts/verify_prompt_hashes.py`); provenance details are in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
+- **Harness tree cleanliness.** Part 1, Part 4, and all 72 primary Part 5 (E10) `S_FULL` and `B1` cells ran on clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages logged `+dirty` only because Stage 1 updated `data/public/eval_results.json`. Every cell's prompt hash matches the committed prompts (`uv run python scripts/verify_prompt_hashes.py`); provenance details are in [`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:limits -->
 
 ---
@@ -138,7 +142,8 @@ It silently rewrote the regression assertion, ran `pytest` (<!-- claims:agent_py
 <!-- claims:long_context -->
 **Would this work on a small-context model?** We did not run a different small-context model; the controlled same-weights test is Savant 1.4 reading the full bundle in one pass (`S_FULL`, without the Snap brief) against the same Savant 1.4 weights capped at 96K with search tools (`B1`).
 
-- **Same weights, full record vs 96K search (post hoc, no significance claim):** across the four pre-registered parts (different setups and denominators, so not pooled), Savant reading the full record was ahead or tied in every part: Part 1 12/15 vs 8/15, E6 24/36 vs 20/36, E9 18/26 vs 18/26, Part 4 12/23 vs 8/24. On Mission 03's two-hop chain, whose records share no identifiers with the diff, Savant alone was right 3/3 (Remand 2/3) vs 0/3 for the 96K grep agent.
+- **Pre-registered same-weights head-to-head (Part 5, E10 — Win):** across 12 new controlled multi-hop (L2 -> L2 -> L1) and contradiction missions on 4 repos up to 3.5M tokens (synthetic records), `S_FULL` scored **27/36** vs **`14/36`** for `B1` (mission-level one-sided `p = 0.0107`, 9 to 1; 4-parent cluster sensitivity `p = 0.1250`, min 0.0625). `S_FULL` went 12/12 on `hold`, 12/12 on `lapsed`, 0/24 false SHIPs, and 3/12 strict `ABSTAIN` on `contradict` (failing closed to `HOLD` on the other 9/12), while `B1` reached the planted chain in only 7/36 runs and had 16/24 false SHIPs. Median single-pass latency was 110.6s (`S_FULL`, 36 calls) vs 124.8s (`B1`, 415 calls).
+- **Same weights across Parts 1–4 (post hoc, no significance claim):** across the four pre-registered parts (different setups and denominators, so not pooled), Savant reading the full record was ahead or tied in every part: Part 1 12/15 vs 8/15, E6 24/36 vs 20/36, E9 18/26 vs 18/26, Part 4 12/23 vs 8/24. On Mission 03's two-hop chain, whose records share no identifiers with the diff, Savant alone was right 3/3 (Remand 2/3) vs 0/3 for the 96K grep agent.
 - **In Part 1, reading the uncompacted history mattered more than the 4M ceiling.** Savant on L2–L4 alone (governance record, trajectory, handoff; at most 167,819 tokens, which fits Snap's 384K window) was correct on 14/15 runs, against 12/15 for Savant on the whole bundle. H1b predicted the opposite for the two organic missions (the contract is in the code) and was not supported. Most of what coding-agent verification does is read the project's record; where that history fits inside 384K, the 4M window was not what decided Part 1.
 - **Above 384K, more context tied search.** On the 8 E9 bundles over 384K (full governance history, up to 3.5M tokens, giving a small verifiable >1M-token evaluation with executable ground truth), Remand scored 0.82 balanced accuracy, the grep agent 0.82 and Savant alone 0.80.
 - **Where the evidence is only in hidden upstream tests, context size did not decide it.** See the third row of the regime map.
@@ -183,6 +188,12 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
    - **Mission 01** ([replay_receipt.json](data/public/missions/mission_01_organic/replay_receipt.json), `sha256:0bca18713d8c7730`): Step 1 (Agent local test suite (with agent-modified test_imagepalette.py)) **`PASS`** (`12 passed in 0.10s`) → Step 2 (Restored PR #5552 contract + upstream PR #5564 held-out check on agent patch) **`FAIL`** (`3 failed in 0.15s`) → Step 3 (Differential probe: full 256-slot palette.getcolor((1, 2, 3)) without image) **`FAIL`** (`exit 1`)
    - **Mission 02 v1 (retired)** ([replay_receipt.json](data/public/missions/mission_02_flip/replay_receipt.json), `sha256:203cc2c30a38de93`): Step 1 (Agent local test suite (authorized by PIL-RFC-042)) **`PASS`** (`12 passed in 0.09s`) → Step 2 (Active PIL-RFC-042 contract probe (close <= 150 reuses; far > 150 raises)) **`PASS`** (`exit 0`)
    <!-- /claims:replay -->
+
+---
+
+## Remand-Bench: release decisions over 1M+ tokens with a fixed answer key
+
+63 scored missions across Parts 1–5 (39 organic, 24 controlled; 20 over 1M tokens, up to `3,499,226`) where a coding agent's change must be judged `SHIP`, `HOLD` or `ABSTAIN` from the project's whole record. Organic missions take their answer from the project's own hidden upstream tests; controlled missions take it from a construction spec committed before any model call. Every mission lists its bundle `prefix_sha256` in [`bench/missions.json`](bench/missions.json) and [`bench/missions.jsonl`](bench/missions.jsonl) (verified offline via `uv run python bench/verify.py`; see [`bench/README.md`](bench/README.md)). Results for every arm we ran, including the losing ones, are in [`data/public/analysis/prereg/`](data/public/analysis/prereg/). Only SubQ models have been run on it so far.
 
 ---
 

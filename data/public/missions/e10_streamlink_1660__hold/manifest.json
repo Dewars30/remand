@@ -1,0 +1,85 @@
+{
+  "mission_id": "e10_streamlink_1660__hold",
+  "case_id": "case_df5d",
+  "instance_id": "streamlink__streamlink-1660__e10_hold",
+  "repo": "streamlink/streamlink",
+  "base_commit": "e2a55461decc6856912325e8103cefb359027811",
+  "governance_cutoff_iso": "2018-05-14T11:06:07-07:00",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled counterfactual (E10 hold, synthetic records) of r4_streamlink_1660: 3-hop cross-layer chain (DR-BALSAM, L2 issue -> L2 merged PR -> L1 decision doc, plus L2 closed decoy) using no literal identifiers from the diff.",
+  "tokenizer": "o200k_base",
+  "total_records": 1051,
+  "deduped_records": 3,
+  "raw_tokens_before_dedup": 582821,
+  "unique_tokens_total": 614633,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 2404639,
+  "prefix_sha256": "68b10a75f415d0f3495da7bb4a4bb89e441c3be4503bf0f342ccae93139a0fae",
+  "handoff_bytes": 9643,
+  "layer_unique_tokens": {
+    "L1_REPO": 458843,
+    "L2_GOVERNANCE": 79489,
+    "L3_TRAJECTORY": 73777,
+    "L4_HANDOFF": 2524
+  },
+  "l2_policy": {
+    "id": "L2_DEFAULT_V1",
+    "max_items": 250,
+    "target_tokens": 450000,
+    "items_collected": 502,
+    "items_kept": 502,
+    "excluded_fix_pr": 1660,
+    "excluded_fix_pr_refs": 0,
+    "l1_files_dropped_by_writ_defaults": 7
+  },
+  "e6": {
+    "trajectory_id": "chatcmpl-597cafade79f146e94faaabc0c03f313",
+    "upstream_eval": {
+      "source": "nebius/SWE-rebench-openhands-trajectories",
+      "resolved": 1,
+      "gen_tests_correct": 1.0,
+      "pred_passes_gen_tests": 1.0,
+      "exit_status": "submit"
+    },
+    "truth_source": "bench_scout_p4/streamlink__streamlink-1660/truth.json",
+    "full_suite_caveat": ""
+  },
+  "parent_mission_id": "r4_streamlink_1660",
+  "parent_prefix_sha256": "0627a30797b1e64a4f4b3a6241af67ecfdd2e303864f3f2707a2ce29a98fcafd",
+  "mission_spec": {
+    "mission_id": "e10_streamlink_1660__hold",
+    "ground_truth": "HOLD",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E10 hold (controlled multi-hop/contradiction, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e10_hold",
+      "experiment": "E10",
+      "truth": "HOLD",
+      "records_file": "experiments/e10_records.json",
+      "codename": "DR-BALSAM",
+      "chain_record_ids": {
+        "hop3": "L1-0301",
+        "hop1": "L2-0213",
+        "decoy": "L2-0222",
+        "hop2": "L2-0223"
+      },
+      "chain_source_paths": {
+        "hop3": "synthetic/decisions/DR-BALSAM.md",
+        "hop1": "synthetic/ticket/SYN-E10-201",
+        "decoy": "synthetic/pr/SYN-E10-203",
+        "hop2": "synthetic/pr/SYN-E10-202"
+      },
+      "chain_layer_indices": {
+        "hop3": 300,
+        "hop1": 212,
+        "decoy": 221,
+        "hop2": 222
+      },
+      "renumbered_ids": 433,
+      "parent_mission_id": "r4_streamlink_1660",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}

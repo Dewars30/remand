@@ -26,7 +26,7 @@ function saved(): { phase: Phase; answers: Record<string, Ruling> } | null {
 }
 
 function RulingBar({ bonus, onRule, disabled }: { bonus: boolean; onRule: (r: Ruling) => void; disabled: boolean }) {
-  const btn = "flex flex-1 cursor-pointer items-center justify-center gap-2 px-3 py-4 text-[17px] font-semibold disabled:cursor-wait disabled:opacity-60";
+  const btn = "flex flex-1 cursor-pointer items-center justify-center gap-2 px-3 py-4 text-[17px] font-semibold transition-[background-color,transform] duration-150 active:translate-y-[1px] disabled:cursor-wait disabled:opacity-60";
   return (
     <div className="sticky bottom-0 z-30 -mx-5 border-t border-[var(--paper-rule-strong)] bg-[var(--paper-bg)]/97 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0">
       <p className="mb-2 text-[14px] text-[var(--paper-ink-secondary)]">Your call: would you merge this change into the project?</p>
@@ -88,17 +88,18 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         person to check. Then see what happened when the project's own checks were run, and what two AI reviewers said.
       </p>
       <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.55] font-medium text-[var(--paper-ink)]">
-        Remand reads the whole 1.65M-token record in one Savant 1.4 pass, then runs the real tests.
+        The reason to say no is often an old decision no keyword search reaches. Remand reads the whole 1.65M-token
+        record in one Savant 1.4 pass, then runs the real tests.
       </p>
       <button
         type="button"
         onClick={onStart}
         autoFocus
-        className="mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white transition-colors hover:bg-[#1e1d1b] sm:w-auto"
+        className="group mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#1e1d1b] active:translate-y-[1px] sm:w-auto"
       >
         <span className="flex-1 px-6 py-4 text-left">Play: {TOTAL} cases (about 2 minutes)</span>
-        <span className="flex items-center bg-[var(--subq-emerald)] px-4">
-          <ArrowRight aria-hidden className="h-5 w-5" />
+        <span className="flex items-center bg-[var(--subq-emerald)] px-4 transition-colors duration-150 group-hover:bg-[#137a4d]">
+          <ArrowRight aria-hidden className="h-5 w-5 transition-transform duration-150 group-hover:translate-x-1" />
         </span>
       </button>
       <p className="mt-4 text-[14px] text-[var(--paper-ink-muted)]">Recorded runs. Free, no key, no sign-up.</p>

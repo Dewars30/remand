@@ -1,7 +1,8 @@
 # REMAND — Locked Visual & Interaction Design Specification (v2.0)
 
 **Design System Name:** The Split Record (Editorial Metrology × Sparse Attention Optics)
-**Status:** LOCKED (v2.0) — Built for maximum editorial readability, high-contrast editorial typography, and zero generic AI dashboard tropes. Remand is an independent competition entry and is not affiliated with or endorsed by Subquadratic.
+**Living Design System Contract (v2.1):** [`DESIGN.md`](../DESIGN.md)  
+**Historical Pre-Registration Contract (v2.0, Dec 10):** Kept below verbatim for provenance. Remand is an independent competition entry and is not affiliated with or endorsed by Subquadratic.
 
 > **Note (Dec 12, 2026).** This visual contract was written on Dec 10. Scores it quotes (`2/2`, `0/2`) and Mission 01 figures come from the Dec 10 exploratory runs, before pre-registration; they describe what the UI shows, not results. Current results are the pre-registered regime map in the [README](../README.md#headline). Record IDs such as `L2-0410` refer to Mission 02 v2's synthetic RFC (`synthetic/rfc/SYN-RFC-0042`).
 

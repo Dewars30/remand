@@ -16,6 +16,7 @@ import {
   PREVIEW_CAP,
 } from "../lib/traces";
 import type { ReplayReceipt } from "../types/mission";
+import { ChainPanel } from "./ChainPanel";
 import { ContextMap, MapLegend, RecordFinder, type LitRange } from "./ContextMap";
 import { RunTimeline } from "./RunTimeline";
 import { SnapPanel } from "./SnapPanel";
@@ -309,6 +310,17 @@ export function RunStage({ index, caseIds, armDescriptions, replay, noReplayNote
           noReplayNote={noReplayNote}
           replay={replayHere ? { receipt: replayHere.receipt, file: `data/public/missions/${replayHere.missionId}/replay_receipt.json` } : undefined}
         />
+
+        {gallery && B1 && (
+          <ChainPanel
+            bundle={bundle}
+            bundleFile={bundleFile}
+            trace={active}
+            b1={B1}
+            c={C}
+            onOpenRecord={openRec}
+          />
+        )}
 
         <div className="rounded-[2px] border border-[var(--stage-rule)] bg-[var(--stage-surface)] p-4 sm:p-5">
           <MapLegend bundle={bundle} bundleFile={bundleFile} />

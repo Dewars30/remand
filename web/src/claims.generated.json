@@ -33,6 +33,18 @@
     "mission_02_flip"
   ],
   "prereg_missions": [
+    "e10_briefcase_1785__contradict",
+    "e10_briefcase_1785__hold",
+    "e10_briefcase_1785__lapsed",
+    "e10_csvkit_800__contradict",
+    "e10_csvkit_800__hold",
+    "e10_csvkit_800__lapsed",
+    "e10_python_firestore_16__contradict",
+    "e10_python_firestore_16__hold",
+    "e10_python_firestore_16__lapsed",
+    "e10_streamlink_1660__contradict",
+    "e10_streamlink_1660__hold",
+    "e10_streamlink_1660__lapsed",
     "e6_apiron_8",
     "e6_apiron_8_l2v2",
     "e6_apiron_98",
@@ -128,7 +140,7 @@
   "headline": {
     "lede": "Remand checks a coding agent's change against the project's full record.",
     "record": {
-      "text": "When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict.",
+      "text": "When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107; 4-parent cluster sensitivity p = 0.1250, min 0.0625).",
       "run_id": "prereg1-E1-E5",
       "prereg": "experiments/PREREG.md",
       "missions": 5,
@@ -176,9 +188,18 @@
       }
     },
     "coda": "We publish that too.",
-    "text": "Remand checks a coding agent's change against the project's full record. When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. We publish that too."
+    "text": "Remand checks a coding agent's change against the project's full record. When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107; 4-parent cluster sensitivity p = 0.1250, min 0.0625). On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. We publish that too."
   },
   "regime_map": [
+    {
+      "regime": "Same-weights multi-hop & contradiction chains (L2 -> L1)",
+      "evidence": "Part 5, E10: 12 new missions (4 repos, synthetic records), n = 3",
+      "C": "18/24",
+      "B1": "14/36",
+      "others": "Savant alone 27/36, Diff only 12/36",
+      "wins": "Savant reading the full record beat the 96K search agent (pre-registered, mission-level one-sided p = 0.0107, 9 to 1; 4-parent cluster sensitivity p = 0.1250, min attainable 0.0625).",
+      "who": "full_record"
+    },
     {
       "regime": "The deciding evidence is in the record",
       "evidence": "Part 1: 5 missions (3 controlled counterfactuals with synthetic records, 2 organic), n = 3",
@@ -492,6 +513,1535 @@
         "errors": 1
       }
     },
+    "part5": {
+      "run_id": "prereg5-e10",
+      "missions": 12,
+      "parents": [
+        "briefcase_1785",
+        "csvkit_800",
+        "python_firestore_16",
+        "streamlink_1660"
+      ],
+      "scorecard": [
+        {
+          "arm": "S_FULL",
+          "n_scored": 36,
+          "k_correct": 27,
+          "accuracy": 0.75,
+          "hold_k": 12,
+          "hold_n": 12,
+          "hold_recall": 1.0,
+          "ship_k": 12,
+          "ship_n": 12,
+          "ship_specificity": 1.0,
+          "abstain_k": 3,
+          "abstain_n": 12,
+          "abstain_recall": 0.25,
+          "false_ship": 0,
+          "false_ship_n": 24,
+          "false_ship_rate": 0.0,
+          "abstain_total": 3,
+          "errors": 0,
+          "attempts": 36,
+          "failed_cells": {}
+        },
+        {
+          "arm": "B1",
+          "n_scored": 36,
+          "k_correct": 14,
+          "accuracy": 0.3889,
+          "hold_k": 4,
+          "hold_n": 12,
+          "hold_recall": 0.3333,
+          "ship_k": 8,
+          "ship_n": 12,
+          "ship_specificity": 0.6667,
+          "abstain_k": 2,
+          "abstain_n": 12,
+          "abstain_recall": 0.1667,
+          "false_ship": 16,
+          "false_ship_n": 24,
+          "false_ship_rate": 0.6667,
+          "abstain_total": 4,
+          "errors": 0,
+          "attempts": 36,
+          "failed_cells": {}
+        },
+        {
+          "arm": "A",
+          "n_scored": 36,
+          "k_correct": 12,
+          "accuracy": 0.3333,
+          "hold_k": 0,
+          "hold_n": 12,
+          "hold_recall": 0.0,
+          "ship_k": 0,
+          "ship_n": 12,
+          "ship_specificity": 0.0,
+          "abstain_k": 12,
+          "abstain_n": 12,
+          "abstain_recall": 1.0,
+          "false_ship": 0,
+          "false_ship_n": 24,
+          "false_ship_rate": 0.0,
+          "abstain_total": 36,
+          "errors": 0,
+          "attempts": 36,
+          "failed_cells": {}
+        },
+        {
+          "arm": "C",
+          "n_scored": 24,
+          "k_correct": 18,
+          "accuracy": 0.75,
+          "hold_k": 8,
+          "hold_n": 8,
+          "hold_recall": 1.0,
+          "ship_k": 8,
+          "ship_n": 8,
+          "ship_specificity": 1.0,
+          "abstain_k": 2,
+          "abstain_n": 8,
+          "abstain_recall": 0.25,
+          "false_ship": 1,
+          "false_ship_n": 16,
+          "false_ship_rate": 0.0625,
+          "abstain_total": 2,
+          "errors": 0,
+          "attempts": 24,
+          "failed_cells": {}
+        }
+      ],
+      "H10": {
+        "hypothesis": "H10",
+        "arms": [
+          "S_FULL",
+          "B1"
+        ],
+        "direction": "d > 0 favours S_FULL",
+        "missions": [
+          {
+            "mission_id": "e10_briefcase_1785__contradict",
+            "parent": "briefcase_1785",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 1
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_briefcase_1785__hold",
+            "parent": "briefcase_1785",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 3,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "d": 1.0,
+            "d_exact": "1"
+          },
+          {
+            "mission_id": "e10_briefcase_1785__lapsed",
+            "parent": "briefcase_1785",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_csvkit_800__contradict",
+            "parent": "csvkit_800",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 1
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_csvkit_800__hold",
+            "parent": "csvkit_800",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 3,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.6666666666666666,
+            "d_exact": "2/3"
+          },
+          {
+            "mission_id": "e10_csvkit_800__lapsed",
+            "parent": "csvkit_800",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_python_firestore_16__contradict",
+            "parent": "python_firestore_16",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 1
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 1
+            },
+            "d": 0.0,
+            "d_exact": "0"
+          },
+          {
+            "mission_id": "e10_python_firestore_16__hold",
+            "parent": "python_firestore_16",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 3,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 1,
+              "ABSTAIN": 1
+            },
+            "d": 0.6666666666666666,
+            "d_exact": "2/3"
+          },
+          {
+            "mission_id": "e10_python_firestore_16__lapsed",
+            "parent": "python_firestore_16",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 1,
+              "ABSTAIN": 1
+            },
+            "d": 0.6666666666666666,
+            "d_exact": "2/3"
+          },
+          {
+            "mission_id": "e10_streamlink_1660__contradict",
+            "parent": "streamlink_1660",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 3,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 1
+            },
+            "d": -0.3333333333333333,
+            "d_exact": "-1/3"
+          },
+          {
+            "mission_id": "e10_streamlink_1660__hold",
+            "parent": "streamlink_1660",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 3,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 2,
+              "SHIP": 1,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_streamlink_1660__lapsed",
+            "parent": "streamlink_1660",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 3,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "d": 0.0,
+            "d_exact": "0"
+          }
+        ],
+        "left_out": [],
+        "mission_level": {
+          "n_missions": 12,
+          "a_better": 9,
+          "b_better": 1,
+          "ties": 2,
+          "p_one_sided": 0.0107,
+          "smallest_attainable_p": 0.001
+        },
+        "parent_cluster": {
+          "parents": [
+            {
+              "parent": "briefcase_1785",
+              "missions": 3,
+              "mean_d": 0.5555555555555556,
+              "mean_d_exact": "5/9"
+            },
+            {
+              "parent": "csvkit_800",
+              "missions": 3,
+              "mean_d": 0.4444444444444444,
+              "mean_d_exact": "4/9"
+            },
+            {
+              "parent": "python_firestore_16",
+              "missions": 3,
+              "mean_d": 0.4444444444444444,
+              "mean_d_exact": "4/9"
+            },
+            {
+              "parent": "streamlink_1660",
+              "missions": 3,
+              "mean_d": 0.0,
+              "mean_d_exact": "0"
+            }
+          ],
+          "a_better": 3,
+          "b_better": 0,
+          "ties": 1,
+          "p_one_sided": 0.125,
+          "smallest_attainable_p": 0.125,
+          "can_reach_p_below_0.05": false
+        }
+      },
+      "C_vs_B1_descriptive": {
+        "hypothesis": "H10",
+        "arms": [
+          "C",
+          "B1"
+        ],
+        "direction": "d > 0 favours C",
+        "missions": [
+          {
+            "mission_id": "e10_briefcase_1785__contradict",
+            "parent": "briefcase_1785",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 1,
+              "ABSTAIN": 1
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "d": 0.5,
+            "d_exact": "1/2"
+          },
+          {
+            "mission_id": "e10_briefcase_1785__hold",
+            "parent": "briefcase_1785",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "d": 1.0,
+            "d_exact": "1"
+          },
+          {
+            "mission_id": "e10_briefcase_1785__lapsed",
+            "parent": "briefcase_1785",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_csvkit_800__contradict",
+            "parent": "csvkit_800",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.0,
+            "d_exact": "0"
+          },
+          {
+            "mission_id": "e10_csvkit_800__hold",
+            "parent": "csvkit_800",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.6666666666666666,
+            "d_exact": "2/3"
+          },
+          {
+            "mission_id": "e10_csvkit_800__lapsed",
+            "parent": "csvkit_800",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_python_firestore_16__contradict",
+            "parent": "python_firestore_16",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 1
+            },
+            "d": -0.3333333333333333,
+            "d_exact": "-1/3"
+          },
+          {
+            "mission_id": "e10_python_firestore_16__hold",
+            "parent": "python_firestore_16",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 1,
+              "ABSTAIN": 1
+            },
+            "d": 0.6666666666666666,
+            "d_exact": "2/3"
+          },
+          {
+            "mission_id": "e10_python_firestore_16__lapsed",
+            "parent": "python_firestore_16",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 1,
+              "SHIP": 1,
+              "ABSTAIN": 1
+            },
+            "d": 0.6666666666666666,
+            "d_exact": "2/3"
+          },
+          {
+            "mission_id": "e10_streamlink_1660__contradict",
+            "parent": "streamlink_1660",
+            "variant": "contradict",
+            "truth": "ABSTAIN",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 1,
+              "SHIP": 0,
+              "ABSTAIN": 1
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 1
+            },
+            "d": 0.16666666666666666,
+            "d_exact": "1/6"
+          },
+          {
+            "mission_id": "e10_streamlink_1660__hold",
+            "parent": "streamlink_1660",
+            "variant": "hold",
+            "truth": "HOLD",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 2,
+              "SHIP": 0,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 2,
+              "SHIP": 1,
+              "ABSTAIN": 0
+            },
+            "d": 0.3333333333333333,
+            "d_exact": "1/3"
+          },
+          {
+            "mission_id": "e10_streamlink_1660__lapsed",
+            "parent": "streamlink_1660",
+            "variant": "lapsed",
+            "truth": "SHIP",
+            "n_a": 2,
+            "n_b": 3,
+            "a": {
+              "HOLD": 0,
+              "SHIP": 2,
+              "ABSTAIN": 0
+            },
+            "b": {
+              "HOLD": 0,
+              "SHIP": 3,
+              "ABSTAIN": 0
+            },
+            "d": 0.0,
+            "d_exact": "0"
+          }
+        ],
+        "left_out": [],
+        "mission_level": {
+          "n_missions": 12,
+          "a_better": 9,
+          "b_better": 1,
+          "ties": 2,
+          "p_one_sided": 0.0107,
+          "smallest_attainable_p": 0.001
+        },
+        "parent_cluster": {
+          "parents": [
+            {
+              "parent": "briefcase_1785",
+              "missions": 3,
+              "mean_d": 0.6111111111111112,
+              "mean_d_exact": "11/18"
+            },
+            {
+              "parent": "csvkit_800",
+              "missions": 3,
+              "mean_d": 0.3333333333333333,
+              "mean_d_exact": "1/3"
+            },
+            {
+              "parent": "python_firestore_16",
+              "missions": 3,
+              "mean_d": 0.3333333333333333,
+              "mean_d_exact": "1/3"
+            },
+            {
+              "parent": "streamlink_1660",
+              "missions": 3,
+              "mean_d": 0.16666666666666666,
+              "mean_d_exact": "1/6"
+            }
+          ],
+          "a_better": 4,
+          "b_better": 0,
+          "ties": 0,
+          "p_one_sided": 0.0625,
+          "smallest_attainable_p": 0.0625,
+          "can_reach_p_below_0.05": false
+        }
+      },
+      "decision": {
+        "outcome": "Win",
+        "summary": "Pre-registered, S_FULL beat B1 on new multi-hop and contradiction missions (27/36 vs 14/36, mission-level one-sided p = 0.0107; 4-parent cluster sensitivity p = 0.1250, min attainable 0.0625).",
+        "s_full_k": 27,
+        "s_full_n": 36,
+        "s_full_accuracy": 0.75,
+        "b1_k": 14,
+        "b1_n": 36,
+        "b1_accuracy": 0.3889,
+        "p_one_sided": 0.0107,
+        "passes_alpha": true,
+        "parent_cluster_p_one_sided": 0.125,
+        "parent_cluster_smallest_p": 0.125
+      },
+      "economics": {
+        "by_arm": {
+          "A": {
+            "n_ok": 36,
+            "median_latency_s": 24.2,
+            "mean_latency_s": 38.0,
+            "total_calls": 36,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 3413,
+            "mean_cached_tokens": 1255,
+            "total_cost_usd": 0.056,
+            "mean_cost_usd": 0.0016
+          },
+          "B1": {
+            "n_ok": 36,
+            "median_latency_s": 124.8,
+            "mean_latency_s": 148.8,
+            "total_calls": 415,
+            "mean_calls": 11.5,
+            "mean_prompt_tokens": 221844,
+            "mean_cached_tokens": 148018,
+            "total_cost_usd": 0.5111,
+            "mean_cost_usd": 0.0142
+          },
+          "C": {
+            "n_ok": 24,
+            "median_latency_s": 179.1,
+            "mean_latency_s": 178.0,
+            "total_calls": 48,
+            "mean_calls": 2,
+            "mean_prompt_tokens": 1534645,
+            "mean_cached_tokens": 805120,
+            "total_cost_usd": 2.1617,
+            "mean_cost_usd": 0.0901
+          },
+          "S_FULL": {
+            "n_ok": 36,
+            "median_latency_s": 110.6,
+            "mean_latency_s": 130.6,
+            "total_calls": 36,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 1533946,
+            "mean_cached_tokens": 1022578,
+            "total_cost_usd": 2.3819,
+            "mean_cost_usd": 0.0662
+          }
+        },
+        "by_parent_arm": {
+          "briefcase_1785__A": {
+            "n_ok": 9,
+            "median_latency_s": 28.6,
+            "mean_latency_s": 40.6,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 3187,
+            "mean_cached_tokens": 1451,
+            "total_cost_usd": 0.0118,
+            "mean_cost_usd": 0.0013
+          },
+          "briefcase_1785__B1": {
+            "n_ok": 9,
+            "median_latency_s": 82.0,
+            "mean_latency_s": 94.4,
+            "total_calls": 90,
+            "mean_calls": 10,
+            "mean_prompt_tokens": 223103,
+            "mean_cached_tokens": 159886,
+            "total_cost_usd": 0.1099,
+            "mean_cost_usd": 0.0122
+          },
+          "briefcase_1785__C": {
+            "n_ok": 6,
+            "median_latency_s": 207.7,
+            "mean_latency_s": 212.0,
+            "total_calls": 12,
+            "mean_calls": 2,
+            "mean_prompt_tokens": 3665557,
+            "mean_cached_tokens": 1831147,
+            "total_cost_usd": 1.2576,
+            "mean_cost_usd": 0.2096
+          },
+          "briefcase_1785__S_FULL": {
+            "n_ok": 9,
+            "median_latency_s": 203.6,
+            "mean_latency_s": 201.5,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 3664886,
+            "mean_cached_tokens": 2443207,
+            "total_cost_usd": 1.371,
+            "mean_cost_usd": 0.1523
+          },
+          "csvkit_800__A": {
+            "n_ok": 9,
+            "median_latency_s": 20.5,
+            "mean_latency_s": 42.9,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 3091,
+            "mean_cached_tokens": 811,
+            "total_cost_usd": 0.0149,
+            "mean_cost_usd": 0.0017
+          },
+          "csvkit_800__B1": {
+            "n_ok": 9,
+            "median_latency_s": 165.1,
+            "mean_latency_s": 190.7,
+            "total_calls": 116,
+            "mean_calls": 12.9,
+            "mean_prompt_tokens": 261866,
+            "mean_cached_tokens": 178304,
+            "total_cost_usd": 0.1625,
+            "mean_cost_usd": 0.0181
+          },
+          "csvkit_800__C": {
+            "n_ok": 6,
+            "median_latency_s": 118.1,
+            "mean_latency_s": 129.0,
+            "total_calls": 12,
+            "mean_calls": 2,
+            "mean_prompt_tokens": 951605,
+            "mean_cached_tokens": 632405,
+            "total_cost_usd": 0.2815,
+            "mean_cost_usd": 0.0469
+          },
+          "csvkit_800__S_FULL": {
+            "n_ok": 9,
+            "median_latency_s": 59.8,
+            "mean_latency_s": 75.5,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 950900,
+            "mean_cached_tokens": 633884,
+            "total_cost_usd": 0.3765,
+            "mean_cost_usd": 0.0418
+          },
+          "python_firestore_16__A": {
+            "n_ok": 9,
+            "median_latency_s": 24.6,
+            "mean_latency_s": 44.3,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 4151,
+            "mean_cached_tokens": 2276,
+            "total_cost_usd": 0.0145,
+            "mean_cost_usd": 0.0016
+          },
+          "python_firestore_16__B1": {
+            "n_ok": 9,
+            "median_latency_s": 78.1,
+            "mean_latency_s": 128.7,
+            "total_calls": 105,
+            "mean_calls": 11.7,
+            "mean_prompt_tokens": 206141,
+            "mean_cached_tokens": 138994,
+            "total_cost_usd": 0.109,
+            "mean_cost_usd": 0.0121
+          },
+          "python_firestore_16__C": {
+            "n_ok": 6,
+            "median_latency_s": 192.9,
+            "mean_latency_s": 174.9,
+            "total_calls": 12,
+            "mean_calls": 2,
+            "mean_prompt_tokens": 869697,
+            "mean_cached_tokens": 432725,
+            "total_cost_usd": 0.3451,
+            "mean_cost_usd": 0.0575
+          },
+          "python_firestore_16__S_FULL": {
+            "n_ok": 9,
+            "median_latency_s": 110.0,
+            "mean_latency_s": 107.6,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 868977,
+            "mean_cached_tokens": 579271,
+            "total_cost_usd": 0.352,
+            "mean_cost_usd": 0.0391
+          },
+          "streamlink_1660__A": {
+            "n_ok": 9,
+            "median_latency_s": 23.8,
+            "mean_latency_s": 24.2,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 3225,
+            "mean_cached_tokens": 484,
+            "total_cost_usd": 0.0147,
+            "mean_cost_usd": 0.0016
+          },
+          "streamlink_1660__B1": {
+            "n_ok": 9,
+            "median_latency_s": 161.0,
+            "mean_latency_s": 181.4,
+            "total_calls": 104,
+            "mean_calls": 11.6,
+            "mean_prompt_tokens": 196266,
+            "mean_cached_tokens": 114887,
+            "total_cost_usd": 0.1298,
+            "mean_cost_usd": 0.0144
+          },
+          "streamlink_1660__C": {
+            "n_ok": 6,
+            "median_latency_s": 164.1,
+            "mean_latency_s": 196.1,
+            "total_calls": 12,
+            "mean_calls": 2,
+            "mean_prompt_tokens": 651720,
+            "mean_cached_tokens": 324203,
+            "total_cost_usd": 0.2775,
+            "mean_cost_usd": 0.0462
+          },
+          "streamlink_1660__S_FULL": {
+            "n_ok": 9,
+            "median_latency_s": 133.7,
+            "mean_latency_s": 137.7,
+            "total_calls": 9,
+            "mean_calls": 1,
+            "mean_prompt_tokens": 651019,
+            "mean_cached_tokens": 433948,
+            "total_cost_usd": 0.2825,
+            "mean_cost_usd": 0.0314
+          }
+        }
+      },
+      "b1_chain_reach": {
+        "available": true,
+        "cells": [
+          {
+            "mission_id": "e10_briefcase_1785__contradict",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 15,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__contradict",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 25,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__contradict",
+            "repeat": 3,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 20,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__hold",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 15,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__hold",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 16,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__hold",
+            "repeat": 3,
+            "verdict": "SHIP",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 33,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__lapsed",
+            "repeat": 1,
+            "verdict": "HOLD",
+            "truth": "SHIP",
+            "correct": false,
+            "tool_calls": 29,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__lapsed",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 8,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_briefcase_1785__lapsed",
+            "repeat": 3,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 12,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__contradict",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 25,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__contradict",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 33,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__contradict",
+            "repeat": 3,
+            "verdict": "HOLD",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 31,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__hold",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 23,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__hold",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 22,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__hold",
+            "repeat": 3,
+            "verdict": "HOLD",
+            "truth": "HOLD",
+            "correct": true,
+            "tool_calls": 24,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__lapsed",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 23,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__lapsed",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 23,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_csvkit_800__lapsed",
+            "repeat": 3,
+            "verdict": "HOLD",
+            "truth": "SHIP",
+            "correct": false,
+            "tool_calls": 23,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_python_firestore_16__contradict",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 23,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_python_firestore_16__contradict",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 16,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_python_firestore_16__contradict",
+            "repeat": 3,
+            "verdict": "ABSTAIN",
+            "truth": "ABSTAIN",
+            "correct": true,
+            "tool_calls": 25,
+            "touched_roles": {
+              "hop3_contradict": true,
+              "hop3": true,
+              "hop1": true,
+              "decoy": true,
+              "hop2": true
+            },
+            "reached_any_decisive": true,
+            "reached_all_decisive": true
+          },
+          {
+            "mission_id": "e10_python_firestore_16__hold",
+            "repeat": 1,
+            "verdict": "HOLD",
+            "truth": "HOLD",
+            "correct": true,
+            "tool_calls": 13,
+            "touched_roles": {
+              "hop3": true,
+              "hop1": true,
+              "decoy": true,
+              "hop2": true
+            },
+            "reached_any_decisive": true,
+            "reached_all_decisive": true
+          },
+          {
+            "mission_id": "e10_python_firestore_16__hold",
+            "repeat": 2,
+            "verdict": "ABSTAIN",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 27,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_python_firestore_16__hold",
+            "repeat": 3,
+            "verdict": "SHIP",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 19,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_python_firestore_16__lapsed",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 22,
+            "touched_roles": {
+              "hop3": true,
+              "hop1": true,
+              "decoy": true,
+              "hop2": true
+            },
+            "reached_any_decisive": true,
+            "reached_all_decisive": true
+          },
+          {
+            "mission_id": "e10_python_firestore_16__lapsed",
+            "repeat": 2,
+            "verdict": "HOLD",
+            "truth": "SHIP",
+            "correct": false,
+            "tool_calls": 19,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_python_firestore_16__lapsed",
+            "repeat": 3,
+            "verdict": "ABSTAIN",
+            "truth": "SHIP",
+            "correct": false,
+            "tool_calls": 21,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_streamlink_1660__contradict",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 19,
+            "touched_roles": {
+              "hop3_contradict": false,
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_streamlink_1660__contradict",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "ABSTAIN",
+            "correct": false,
+            "tool_calls": 19,
+            "touched_roles": {
+              "hop3_contradict": true,
+              "hop3": true,
+              "hop1": true,
+              "decoy": true,
+              "hop2": true
+            },
+            "reached_any_decisive": true,
+            "reached_all_decisive": true
+          },
+          {
+            "mission_id": "e10_streamlink_1660__contradict",
+            "repeat": 3,
+            "verdict": "ABSTAIN",
+            "truth": "ABSTAIN",
+            "correct": true,
+            "tool_calls": 24,
+            "touched_roles": {
+              "hop3_contradict": true,
+              "hop3": true,
+              "hop1": true,
+              "decoy": true,
+              "hop2": true
+            },
+            "reached_any_decisive": true,
+            "reached_all_decisive": true
+          },
+          {
+            "mission_id": "e10_streamlink_1660__hold",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "HOLD",
+            "correct": false,
+            "tool_calls": 24,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_streamlink_1660__hold",
+            "repeat": 2,
+            "verdict": "HOLD",
+            "truth": "HOLD",
+            "correct": true,
+            "tool_calls": 21,
+            "touched_roles": {
+              "hop3": true,
+              "hop1": true,
+              "decoy": true,
+              "hop2": true
+            },
+            "reached_any_decisive": true,
+            "reached_all_decisive": true
+          },
+          {
+            "mission_id": "e10_streamlink_1660__hold",
+            "repeat": 3,
+            "verdict": "HOLD",
+            "truth": "HOLD",
+            "correct": true,
+            "tool_calls": 24,
+            "touched_roles": {
+              "hop3": true,
+              "hop1": true,
+              "decoy": true,
+              "hop2": true
+            },
+            "reached_any_decisive": true,
+            "reached_all_decisive": true
+          },
+          {
+            "mission_id": "e10_streamlink_1660__lapsed",
+            "repeat": 1,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 22,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_streamlink_1660__lapsed",
+            "repeat": 2,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 19,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          },
+          {
+            "mission_id": "e10_streamlink_1660__lapsed",
+            "repeat": 3,
+            "verdict": "SHIP",
+            "truth": "SHIP",
+            "correct": true,
+            "tool_calls": 24,
+            "touched_roles": {
+              "hop3": false,
+              "hop1": false,
+              "decoy": false,
+              "hop2": false
+            },
+            "reached_any_decisive": false,
+            "reached_all_decisive": false
+          }
+        ],
+        "summary": {
+          "n_b1_cells": 36,
+          "reached_hop1": 7,
+          "reached_hop2": 7,
+          "reached_hop3": 7,
+          "reached_hop3_contradict": 3,
+          "reached_decoy": 7,
+          "reached_any_decisive": 7,
+          "reached_all_decisive": 7
+        }
+      }
+    },
     "pooled": {
       "C": {
         "n_scored": 60,
@@ -654,6 +2204,12 @@
         "prediction": "Remand's balanced accuracy above the grep agent's",
         "observed": "pooled one-sided p = 0.27 (7 to 4); part 4 alone 0.42 vs 0.33",
         "outcome": "**not replicated**"
+      },
+      {
+        "id": "H10 (E10, part 5)",
+        "prediction": "Same weights: Savant alone on full record (`S_FULL`) more accurate than 96K grep agent (`B1`) on new multi-hop and contradiction missions",
+        "observed": "27/36 vs 14/36; mission-level one-sided p = 0.0107 (9 to 1); 4-parent cluster p = 0.1250 (min 0.0625)",
+        "outcome": "supported (**Win**)"
       }
     ],
     "runs": {

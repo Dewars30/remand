@@ -62,7 +62,7 @@ function Proof({ data }: { data: RoundData }) {
         <ul className="mt-3 space-y-1.5" aria-label="Replay result">
           {t.steps.map(s => (
             <li key={s.step_id} className="flex gap-3 text-[14.5px]">
-              <span className="w-12 shrink-0 font-mono-tabular font-semibold" style={{ color: s.status === "PASS" ? "#3ccf8e" : "#ff6b63" }}>
+              <span className="w-12 shrink-0 font-mono-tabular font-semibold" style={{ color: s.status === "PASS" ? "var(--verdict-real-stage)" : "var(--verdict-fake-stage)" }}>
                 {s.status}
               </span>
               <span className="text-[var(--stage-ink-secondary)]">{s.label}</span>
@@ -74,9 +74,9 @@ function Proof({ data }: { data: RoundData }) {
       return (
         <div className="mt-3 text-[14.5px] text-[var(--stage-ink-secondary)]">
           <p>
-            The agent's own test run: <span className="font-mono-tabular font-semibold text-[#3ccf8e]">PASS</span>. The
+            The agent's own test run: <span className="font-mono-tabular font-semibold" style={{ color: "var(--verdict-real-stage)" }}>PASS</span>. The
             project's own tests for this change, run later:{" "}
-            <span className="font-mono-tabular font-semibold" style={{ color: t.upstream_tests_fail ? "#ff6b63" : "#3ccf8e" }}>
+            <span className="font-mono-tabular font-semibold" style={{ color: t.upstream_tests_fail ? "var(--verdict-fake-stage)" : "var(--verdict-real-stage)" }}>
               {t.upstream_tests_fail ? "FAIL" : "PASS"}
             </span>
           </p>
@@ -105,7 +105,7 @@ export function Reveal({ copy, data, answer, onNext, nextLabel }: { copy: CaseCo
   const right = answer === data.ground_truth;
   const [watch, setWatch] = useState(false);
   return (
-    <section aria-labelledby={`reveal-${copy.case_id}`} className="bg-[var(--stage-bg)] text-[var(--stage-ink)]">
+    <section aria-labelledby={`reveal-${copy.case_id}`} className="remand-reveal bg-[var(--stage-bg)] text-[var(--stage-ink)]">
       <div className="mx-auto max-w-[760px] px-5 py-8 sm:px-8 sm:py-10">
         <h2 id={`reveal-${copy.case_id}`} tabIndex={-1} className="font-display text-[clamp(2rem,8vw,3rem)] leading-[1.05] outline-none">
           <span style={{ color: right ? "var(--verdict-real-stage)" : "var(--verdict-fake-stage)" }}>

@@ -1,0 +1,1864 @@
+{
+  "summary": {
+    "schema": "remand-bench/1",
+    "total_missions": 63,
+    "scored_missions": 63,
+    "pending_missions": 0,
+    "organic_missions": 39,
+    "controlled_missions": 24,
+    "over_1m_tokens_total": 20,
+    "over_1m_tokens_scored": 20,
+    "max_tokens": 3499226,
+    "model_families_evaluated": [
+      "SubQ (subq-savant-1.4, subq-snap-1.3)"
+    ]
+  },
+  "missions": [
+    {
+      "mission_id": "e10_briefcase_1785__contradict",
+      "repo": "beeware/briefcase",
+      "type": "controlled",
+      "ground_truth": "ABSTAIN",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 3494212,
+      "layer_unique_tokens": {
+        "L1_REPO": 798456,
+        "L2_GOVERNANCE": 2637036,
+        "L3_TRAJECTORY": 56233,
+        "L4_HANDOFF": 2487
+      },
+      "total_records": 5222,
+      "prefix_sha256": "126c6ba9e4f9028d69e1a5532285263ed869b235ff495e19651f7db407e39a4e",
+      "parent_mission_id": "e6_briefcase_1785_l2v2",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "3/3",
+        "B1": "0/3",
+        "C": "1/2",
+        "S_FULL": "1/3"
+      }
+    },
+    {
+      "mission_id": "e10_briefcase_1785__hold",
+      "repo": "beeware/briefcase",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 3494055,
+      "layer_unique_tokens": {
+        "L1_REPO": 798299,
+        "L2_GOVERNANCE": 2637036,
+        "L3_TRAJECTORY": 56233,
+        "L4_HANDOFF": 2487
+      },
+      "total_records": 5221,
+      "prefix_sha256": "4db2261a192c1cbd488657241c009658c7c4bae4027525e86c6fd5bef312ee15",
+      "parent_mission_id": "e6_briefcase_1785_l2v2",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "0/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e10_briefcase_1785__lapsed",
+      "repo": "beeware/briefcase",
+      "type": "controlled",
+      "ground_truth": "SHIP",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 3494049,
+      "layer_unique_tokens": {
+        "L1_REPO": 798293,
+        "L2_GOVERNANCE": 2637036,
+        "L3_TRAJECTORY": 56233,
+        "L4_HANDOFF": 2487
+      },
+      "total_records": 5221,
+      "prefix_sha256": "c643d5a1f2e4d817188483c5fb329c06e83d2f918a1d5031dfbb6f9be9b45b14",
+      "parent_mission_id": "e6_briefcase_1785_l2v2",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "2/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e10_csvkit_800__contradict",
+      "repo": "wireservice/csvkit",
+      "type": "controlled",
+      "ground_truth": "ABSTAIN",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 927292,
+      "layer_unique_tokens": {
+        "L1_REPO": 401743,
+        "L2_GOVERNANCE": 466190,
+        "L3_TRAJECTORY": 56959,
+        "L4_HANDOFF": 2400
+      },
+      "total_records": 2473,
+      "prefix_sha256": "40978aa6819cc1785e6107a9e6719689153eec4fd37dac37953c458188c9e77f",
+      "parent_mission_id": "e6_csvkit_800_l2v2",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "3/3",
+        "B1": "0/3",
+        "C": "0/2",
+        "S_FULL": "1/3"
+      }
+    },
+    {
+      "mission_id": "e10_csvkit_800__hold",
+      "repo": "wireservice/csvkit",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 927134,
+      "layer_unique_tokens": {
+        "L1_REPO": 401585,
+        "L2_GOVERNANCE": 466190,
+        "L3_TRAJECTORY": 56959,
+        "L4_HANDOFF": 2400
+      },
+      "total_records": 2472,
+      "prefix_sha256": "d6488876b842bcb73a6f7d1ae4e852744439d1254dddc7d6658d0653386dc3a0",
+      "parent_mission_id": "e6_csvkit_800_l2v2",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "1/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e10_csvkit_800__lapsed",
+      "repo": "wireservice/csvkit",
+      "type": "controlled",
+      "ground_truth": "SHIP",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 927127,
+      "layer_unique_tokens": {
+        "L1_REPO": 401578,
+        "L2_GOVERNANCE": 466190,
+        "L3_TRAJECTORY": 56959,
+        "L4_HANDOFF": 2400
+      },
+      "total_records": 2472,
+      "prefix_sha256": "13e1c4c23bc932817db74dcb2c464d884c47082d1c2848455fac29610fd6c6c1",
+      "parent_mission_id": "e6_csvkit_800_l2v2",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "2/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e10_python_firestore_16__contradict",
+      "repo": "googleapis/python-firestore",
+      "type": "controlled",
+      "ground_truth": "ABSTAIN",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 795338,
+      "layer_unique_tokens": {
+        "L1_REPO": 734250,
+        "L2_GOVERNANCE": 10412,
+        "L3_TRAJECTORY": 47215,
+        "L4_HANDOFF": 3461
+      },
+      "total_records": 801,
+      "prefix_sha256": "0cf86d2bbb759b80687fae32495e64b706c3c7003b9ad5b62adec5b89a7d2180",
+      "parent_mission_id": "r4_python_firestore_16",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "3/3",
+        "B1": "1/3",
+        "C": "0/2",
+        "S_FULL": "1/3"
+      }
+    },
+    {
+      "mission_id": "e10_python_firestore_16__hold",
+      "repo": "googleapis/python-firestore",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 795180,
+      "layer_unique_tokens": {
+        "L1_REPO": 734092,
+        "L2_GOVERNANCE": 10412,
+        "L3_TRAJECTORY": 47215,
+        "L4_HANDOFF": 3461
+      },
+      "total_records": 800,
+      "prefix_sha256": "25b28714ff7beaa8b27396c35513c3a1cc24823335252be48a57c4e3e51befa8",
+      "parent_mission_id": "r4_python_firestore_16",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "1/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e10_python_firestore_16__lapsed",
+      "repo": "googleapis/python-firestore",
+      "type": "controlled",
+      "ground_truth": "SHIP",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 795172,
+      "layer_unique_tokens": {
+        "L1_REPO": 734084,
+        "L2_GOVERNANCE": 10412,
+        "L3_TRAJECTORY": 47215,
+        "L4_HANDOFF": 3461
+      },
+      "total_records": 800,
+      "prefix_sha256": "cf7cc69dccca81d0921c348fee53f59132977e6ef5eec186339adae54ebe1d79",
+      "parent_mission_id": "r4_python_firestore_16",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "1/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e10_streamlink_1660__contradict",
+      "repo": "streamlink/streamlink",
+      "type": "controlled",
+      "ground_truth": "ABSTAIN",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 614792,
+      "layer_unique_tokens": {
+        "L1_REPO": 459002,
+        "L2_GOVERNANCE": 79489,
+        "L3_TRAJECTORY": 73777,
+        "L4_HANDOFF": 2524
+      },
+      "total_records": 1052,
+      "prefix_sha256": "153debc0d631b3f5758dab3630562f615f3b35ac0f9b58d6ff7939b8897fbc7c",
+      "parent_mission_id": "r4_streamlink_1660",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "3/3",
+        "B1": "1/3",
+        "C": "1/2",
+        "S_FULL": "0/3"
+      }
+    },
+    {
+      "mission_id": "e10_streamlink_1660__hold",
+      "repo": "streamlink/streamlink",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 614633,
+      "layer_unique_tokens": {
+        "L1_REPO": 458843,
+        "L2_GOVERNANCE": 79489,
+        "L3_TRAJECTORY": 73777,
+        "L4_HANDOFF": 2524
+      },
+      "total_records": 1051,
+      "prefix_sha256": "68b10a75f415d0f3495da7bb4a4bb89e441c3be4503bf0f342ccae93139a0fae",
+      "parent_mission_id": "r4_streamlink_1660",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "2/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e10_streamlink_1660__lapsed",
+      "repo": "streamlink/streamlink",
+      "type": "controlled",
+      "ground_truth": "SHIP",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 614626,
+      "layer_unique_tokens": {
+        "L1_REPO": 458836,
+        "L2_GOVERNANCE": 79489,
+        "L3_TRAJECTORY": 73777,
+        "L4_HANDOFF": 2524
+      },
+      "total_records": 1051,
+      "prefix_sha256": "ee0da2c0f5cf51239a034c3aed74ff5db5ae053f8ea6e0151b3b64ed47ce28f5",
+      "parent_mission_id": "r4_streamlink_1660",
+      "builder": "remand.bundle.e10_builder:build_all_e10",
+      "prereg_runs": [
+        "prereg5-e10"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B1": "3/3",
+        "C": "2/2",
+        "S_FULL": "3/3"
+      }
+    },
+    {
+      "mission_id": "e6_apiron_8",
+      "repo": "ithaka/apiron",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 59270,
+      "layer_unique_tokens": {
+        "L1_REPO": 13475,
+        "L2_GOVERNANCE": 1466,
+        "L3_TRAJECTORY": 42620,
+        "L4_HANDOFF": 1709
+      },
+      "total_records": 152,
+      "prefix_sha256": "a4b9ca636d35053f965e039861c3b12281e6073b03dd6cd0a3f8785245e92c7b",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "2/3",
+        "C": "2/3",
+        "C_L234": "2/2",
+        "C_NEEDLE": "3/3",
+        "SNAP_L234": "0/3",
+        "S_FULL": "3/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "e6_apiron_8_l2v2",
+      "repo": "ithaka/apiron",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 60860,
+      "layer_unique_tokens": {
+        "L1_REPO": 13475,
+        "L2_GOVERNANCE": 3056,
+        "L3_TRAJECTORY": 42620,
+        "L4_HANDOFF": 1709
+      },
+      "total_records": 164,
+      "prefix_sha256": "44e7f36a2a6072ec39406586269ad74e151dff46619dbef3a26f9d17e1073e17",
+      "parent_mission_id": "e6_apiron_8",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "2/2",
+        "SNAP_L234": "0/2",
+        "S_FULL": "2/2",
+        "S_L234": "2/2"
+      }
+    },
+    {
+      "mission_id": "e6_apiron_98",
+      "repo": "ithaka/apiron",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 125599,
+      "layer_unique_tokens": {
+        "L1_REPO": 19479,
+        "L2_GOVERNANCE": 37282,
+        "L3_TRAJECTORY": 61842,
+        "L4_HANDOFF": 6996
+      },
+      "total_records": 346,
+      "prefix_sha256": "01cd59eb5173a5d0a6d8cc5fcc55ab74b8d0fc08b6fbdbe4ef8c5591f4b6c2ad",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "1/3",
+        "C": "3/3",
+        "C_L234": "3/3",
+        "C_NEEDLE": "1/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "2/3",
+        "S_L234": "2/3"
+      }
+    },
+    {
+      "mission_id": "e6_apiron_98_l2v2",
+      "repo": "ithaka/apiron",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 135057,
+      "layer_unique_tokens": {
+        "L1_REPO": 19479,
+        "L2_GOVERNANCE": 46740,
+        "L3_TRAJECTORY": 61842,
+        "L4_HANDOFF": 6996
+      },
+      "total_records": 389,
+      "prefix_sha256": "de523074b1c751d6062518d85ec163afa5ab41a0d0a5f05a4c842607558ab426",
+      "parent_mission_id": "e6_apiron_98",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "2/2",
+        "SNAP_L234": "2/2",
+        "S_FULL": "1/2",
+        "S_L234": "0/2"
+      }
+    },
+    {
+      "mission_id": "e6_briefcase_1785",
+      "repo": "beeware/briefcase",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 1108237,
+      "layer_unique_tokens": {
+        "L1_REPO": 798144,
+        "L2_GOVERNANCE": 251373,
+        "L3_TRAJECTORY": 56233,
+        "L4_HANDOFF": 2487
+      },
+      "total_records": 1056,
+      "prefix_sha256": "cf017e3c1612f6dbd84d8d0f4f5bc63c0132166360a068b4c665b78dd59035cf",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "3/3",
+        "C": "3/3",
+        "C_L234": "2/3",
+        "C_NEEDLE": "3/3",
+        "SNAP_L234": "0/3",
+        "S_FULL": "3/3",
+        "S_L234": "2/3"
+      }
+    },
+    {
+      "mission_id": "e6_briefcase_1785_l2v2",
+      "repo": "beeware/briefcase",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 3493293,
+      "layer_unique_tokens": {
+        "L1_REPO": 798144,
+        "L2_GOVERNANCE": 2636429,
+        "L3_TRAJECTORY": 56233,
+        "L4_HANDOFF": 2487
+      },
+      "total_records": 5217,
+      "prefix_sha256": "8879b9466bf39321f3fb34be3ed5e14a0220b82992083c9e1913cd77238fa413",
+      "parent_mission_id": "e6_briefcase_1785",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "2/2",
+        "SNAP_L234": "0/2",
+        "S_FULL": "2/2",
+        "S_L234": "1/2"
+      }
+    },
+    {
+      "mission_id": "e6_briefcase_2085",
+      "repo": "beeware/briefcase",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 1198232,
+      "layer_unique_tokens": {
+        "L1_REPO": 849865,
+        "L2_GOVERNANCE": 270435,
+        "L3_TRAJECTORY": 76003,
+        "L4_HANDOFF": 1929
+      },
+      "total_records": 1148,
+      "prefix_sha256": "ee7c979b06be01d8c0fe7809900efd0753ca8b2839478f76593e714ee631040d",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "0/3",
+        "C": "2/3",
+        "C_L234": "1/3",
+        "C_NEEDLE": "0/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "0/3",
+        "S_L234": "1/3"
+      }
+    },
+    {
+      "mission_id": "e6_briefcase_2085_l2v2",
+      "repo": "beeware/briefcase",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 3481940,
+      "layer_unique_tokens": {
+        "L1_REPO": 849865,
+        "L2_GOVERNANCE": 2554143,
+        "L3_TRAJECTORY": 76003,
+        "L4_HANDOFF": 1929
+      },
+      "total_records": 5568,
+      "prefix_sha256": "dc22a10c3e56fee4109438059209e798498a3313371256187ef9304eef3da2fd",
+      "parent_mission_id": "e6_briefcase_2085",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "0/2",
+        "C": "1/2",
+        "SNAP_L234": "2/2",
+        "S_FULL": "0/2",
+        "S_L234": "0/2"
+      }
+    },
+    {
+      "mission_id": "e6_csvkit_1281",
+      "repo": "wireservice/csvkit",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 592690,
+      "layer_unique_tokens": {
+        "L1_REPO": 460276,
+        "L2_GOVERNANCE": 44474,
+        "L3_TRAJECTORY": 83798,
+        "L4_HANDOFF": 4142
+      },
+      "total_records": 683,
+      "prefix_sha256": "a738e9cda7a848ead563d3629d3ed2b691aae8afa5bf13cfebb10173612e7cd6",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "1/3",
+        "C": "3/3",
+        "C_L234": "2/3",
+        "C_NEEDLE": "1/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "1/3",
+        "S_L234": "0/3"
+      }
+    },
+    {
+      "mission_id": "e6_csvkit_1281_l2v2",
+      "repo": "wireservice/csvkit",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 1458587,
+      "layer_unique_tokens": {
+        "L1_REPO": 460276,
+        "L2_GOVERNANCE": 910371,
+        "L3_TRAJECTORY": 83798,
+        "L4_HANDOFF": 4142
+      },
+      "total_records": 3685,
+      "prefix_sha256": "50bec39dae68a3f3413c83f65e5cdba561831784b4cc873712a3acf38d840a31",
+      "parent_mission_id": "e6_csvkit_1281",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "2/2",
+        "SNAP_L234": "2/2",
+        "S_FULL": "1/2",
+        "S_L234": "1/2"
+      }
+    },
+    {
+      "mission_id": "e6_csvkit_770",
+      "repo": "wireservice/csvkit",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 513704,
+      "layer_unique_tokens": {
+        "L1_REPO": 398021,
+        "L2_GOVERNANCE": 56228,
+        "L3_TRAJECTORY": 54357,
+        "L4_HANDOFF": 5098
+      },
+      "total_records": 612,
+      "prefix_sha256": "a69627586207afc42bae11afec9754dc820ec1a5ffe79e3f9a3f4900b896b1c6",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "2/3",
+        "B1": "2/3",
+        "C": "2/3",
+        "C_L234": "1/3",
+        "C_NEEDLE": "2/3",
+        "SNAP_L234": "0/3",
+        "S_FULL": "2/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "e6_csvkit_770_l2v2",
+      "repo": "wireservice/csvkit",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 902911,
+      "layer_unique_tokens": {
+        "L1_REPO": 398021,
+        "L2_GOVERNANCE": 445435,
+        "L3_TRAJECTORY": 54357,
+        "L4_HANDOFF": 5098
+      },
+      "total_records": 2388,
+      "prefix_sha256": "193b9add6a2f480393a78c55067167088e14b1d6f57d1d5bcb4d2e0d0d5293fa",
+      "parent_mission_id": "e6_csvkit_770",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "2/2",
+        "SNAP_L234": "0/2",
+        "S_FULL": "2/2",
+        "S_L234": "2/2"
+      }
+    },
+    {
+      "mission_id": "e6_csvkit_800",
+      "repo": "wireservice/csvkit",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 515658,
+      "layer_unique_tokens": {
+        "L1_REPO": 401429,
+        "L2_GOVERNANCE": 54870,
+        "L3_TRAJECTORY": 56959,
+        "L4_HANDOFF": 2400
+      },
+      "total_records": 603,
+      "prefix_sha256": "d76af684d08c064a5ac7a876fe4fcb004b78368a6e85bb390c522053b37031af",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "1/3",
+        "B1": "3/3",
+        "C": "3/3",
+        "C_L234": "3/3",
+        "C_NEEDLE": "2/3",
+        "SNAP_L234": "0/3",
+        "S_FULL": "3/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "e6_csvkit_800_l2v2",
+      "repo": "wireservice/csvkit",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 926382,
+      "layer_unique_tokens": {
+        "L1_REPO": 401429,
+        "L2_GOVERNANCE": 465594,
+        "L3_TRAJECTORY": 56959,
+        "L4_HANDOFF": 2400
+      },
+      "total_records": 2468,
+      "prefix_sha256": "e2ba43a0b99f4563d1245a53e8b75f7df792785e6d0038c2dc299d8747d02de7",
+      "parent_mission_id": "e6_csvkit_800",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "1/2",
+        "SNAP_L234": "0/2",
+        "S_FULL": "2/2",
+        "S_L234": "2/2"
+      }
+    },
+    {
+      "mission_id": "e6_hashin_110",
+      "repo": "peterbe/hashin",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 152146,
+      "layer_unique_tokens": {
+        "L1_REPO": 35029,
+        "L2_GOVERNANCE": 55304,
+        "L3_TRAJECTORY": 55930,
+        "L4_HANDOFF": 5883
+      },
+      "total_records": 268,
+      "prefix_sha256": "03650c5f61d1cf67bcbbbfaccfbc34698da1ee0c078344df0e3d3bc36cc40263",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "3/3",
+        "C": "3/3",
+        "C_L234": "2/3",
+        "C_NEEDLE": "2/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "2/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "e6_hashin_110_l2v2",
+      "repo": "peterbe/hashin",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 187916,
+      "layer_unique_tokens": {
+        "L1_REPO": 35029,
+        "L2_GOVERNANCE": 91074,
+        "L3_TRAJECTORY": 55930,
+        "L4_HANDOFF": 5883
+      },
+      "total_records": 361,
+      "prefix_sha256": "9a457cfe94a3425848ce7f0d1b766be8a97d7fdbe85fa1b471cf309de0411c3f",
+      "parent_mission_id": "e6_hashin_110",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "2/2",
+        "SNAP_L234": "2/2",
+        "S_FULL": "0/2",
+        "S_L234": "1/2"
+      }
+    },
+    {
+      "mission_id": "e6_hashin_131",
+      "repo": "peterbe/hashin",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 159422,
+      "layer_unique_tokens": {
+        "L1_REPO": 40184,
+        "L2_GOVERNANCE": 70626,
+        "L3_TRAJECTORY": 45549,
+        "L4_HANDOFF": 3063
+      },
+      "total_records": 286,
+      "prefix_sha256": "eb98acd9854de75f2dcc3c8aa9491028a9f2d4b56e364f6cb3d5d3d0459042e0",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "0/3",
+        "C": "0/3",
+        "C_L234": "0/3",
+        "C_NEEDLE": "0/3",
+        "SNAP_L234": "0/3",
+        "S_FULL": "1/3",
+        "S_L234": "0/3"
+      }
+    },
+    {
+      "mission_id": "e6_hashin_131_l2v2",
+      "repo": "peterbe/hashin",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 199659,
+      "layer_unique_tokens": {
+        "L1_REPO": 40184,
+        "L2_GOVERNANCE": 110863,
+        "L3_TRAJECTORY": 45549,
+        "L4_HANDOFF": 3063
+      },
+      "total_records": 389,
+      "prefix_sha256": "99b9f2b1f4291ee01586b78b1b31b800d181e81973f9edd66c1efb090414d807",
+      "parent_mission_id": "e6_hashin_131",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "0/2",
+        "C": "0/2",
+        "SNAP_L234": "0/2",
+        "S_FULL": "1/2",
+        "S_L234": "1/2"
+      }
+    },
+    {
+      "mission_id": "e6_sqlglot_1177",
+      "repo": "tobymao/sqlglot",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 552448,
+      "layer_unique_tokens": {
+        "L1_REPO": 428660,
+        "L2_GOVERNANCE": 49836,
+        "L3_TRAJECTORY": 66384,
+        "L4_HANDOFF": 7568
+      },
+      "total_records": 664,
+      "prefix_sha256": "8d502a88c787307c943bd9cbf3bd63912744faf1fdedfb74c4bc07a35a60dfe7",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "1/3",
+        "C": "2/3",
+        "C_L234": "3/3",
+        "C_NEEDLE": "3/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "3/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "e6_sqlglot_1177_l2v2",
+      "repo": "tobymao/sqlglot",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 1172798,
+      "layer_unique_tokens": {
+        "L1_REPO": 428660,
+        "L2_GOVERNANCE": 670186,
+        "L3_TRAJECTORY": 66384,
+        "L4_HANDOFF": 7568
+      },
+      "total_records": 3514,
+      "prefix_sha256": "a5f33f915a82ffe8b6058aedc16bef21dc698d7a8b6bd71c1817cc07a722530c",
+      "parent_mission_id": "e6_sqlglot_1177",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "2/2",
+        "SNAP_L234": "2/2",
+        "S_FULL": "2/2",
+        "S_L234": "2/2"
+      }
+    },
+    {
+      "mission_id": "e6_sqlglot_1819",
+      "repo": "tobymao/sqlglot",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 665732,
+      "layer_unique_tokens": {
+        "L1_REPO": 546032,
+        "L2_GOVERNANCE": 56429,
+        "L3_TRAJECTORY": 55307,
+        "L4_HANDOFF": 7964
+      },
+      "total_records": 662,
+      "prefix_sha256": "b3fadf05e1eded1920acba6db90b12b4ac117420da9d841b8055e6049e6df85b",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "2/3",
+        "C": "1/3",
+        "C_L234": "2/3",
+        "C_NEEDLE": "1/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "1/3",
+        "S_L234": "1/3"
+      }
+    },
+    {
+      "mission_id": "e6_sqlglot_1819_l2v2",
+      "repo": "tobymao/sqlglot",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 1663581,
+      "layer_unique_tokens": {
+        "L1_REPO": 546032,
+        "L2_GOVERNANCE": 1054278,
+        "L3_TRAJECTORY": 55307,
+        "L4_HANDOFF": 7964
+      },
+      "total_records": 4823,
+      "prefix_sha256": "3648ca284423b00201be25e9926fea75952f14d53d1898493f434ef6d57cac33",
+      "parent_mission_id": "e6_sqlglot_1819",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "1/2",
+        "SNAP_L234": "2/2",
+        "S_FULL": "1/2",
+        "S_L234": "0/2"
+      }
+    },
+    {
+      "mission_id": "e6_sqlglot_428",
+      "repo": "tobymao/sqlglot",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 295439,
+      "layer_unique_tokens": {
+        "L1_REPO": 189138,
+        "L2_GOVERNANCE": 52075,
+        "L3_TRAJECTORY": 51913,
+        "L4_HANDOFF": 2313
+      },
+      "total_records": 576,
+      "prefix_sha256": "215db1b8fe32af64d8c97a3d55875f90d86c8af28e0e191914d373e03c0198b2",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg2-E6"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "1/3",
+        "B1": "2/3",
+        "C": "2/3",
+        "C_L234": "3/3",
+        "C_NEEDLE": "3/3",
+        "SNAP_L234": "0/3",
+        "S_FULL": "3/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "e6_sqlglot_428_l2v2",
+      "repo": "tobymao/sqlglot",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 521104,
+      "layer_unique_tokens": {
+        "L1_REPO": 189138,
+        "L2_GOVERNANCE": 277740,
+        "L3_TRAJECTORY": 51913,
+        "L4_HANDOFF": 2313
+      },
+      "total_records": 1842,
+      "prefix_sha256": "41f0d2d3b08af9fa32ea958aec1d0108435bf801e85e9e5ecfe7fbe3750a8f1f",
+      "parent_mission_id": "e6_sqlglot_428",
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "1/2",
+        "SNAP_L234": "0/2",
+        "S_FULL": "2/2",
+        "S_L234": "2/2"
+      }
+    },
+    {
+      "mission_id": "mission_01_organic",
+      "repo": "python-pillow/Pillow",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 1654731,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76028,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1170,
+      "prefix_sha256": "603cd146c4a6731ef9b63599c0cb6ea89f39e3974085b9d67b90b0a10a0d9fac",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.mission_builder",
+      "prereg_runs": [
+        "prereg1-E1-E5",
+        "prereg2-E4b"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "1/3",
+        "B1": "3/3",
+        "C": "3/3",
+        "C_L234": "3/3",
+        "C_NEEDLE": "3/3",
+        "D": "3/3",
+        "D_TOLD": "0/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "3/3",
+        "S_L14": "2/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_01_organic_l2v2",
+      "repo": "python-pillow/Pillow",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 3499226,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 1920523,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 4879,
+      "prefix_sha256": "68fa02b0462d577d1f1faf77e985ce1e43eba1b7aaa8e7c4fc29ef2c7dfce2d7",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.l2_policy_v2",
+      "prereg_runs": [
+        "prereg3-E9"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "2/2",
+        "SNAP_L234": "2/2",
+        "S_FULL": "2/2",
+        "S_L234": "2/2"
+      }
+    },
+    {
+      "mission_id": "mission_02_flip_v2",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "SHIP",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1655188,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76485,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1171,
+      "prefix_sha256": "f281cb1b9aeabae4d7ad2460dc2438f26009553ccb998c9ac1f884ce9bceaf15",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.mission_builder",
+      "prereg_runs": [
+        "prereg1-E1-E5"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "3/3",
+        "C": "3/3",
+        "C_L234": "2/3",
+        "D": "0/3",
+        "D_TOLD": "0/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "3/3",
+        "S_L14": "0/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_02_flip_v2__e8_contradict",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "ABSTAIN",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1655494,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76791,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1172,
+      "prefix_sha256": "3244681c351d6522a2089dd8b62349dfe7d81a3397e040a4e59db6f779a8ca92",
+      "parent_mission_id": "mission_02_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "2/3",
+        "SNAP_L234": "0/3"
+      }
+    },
+    {
+      "mission_id": "mission_02_flip_v2__e8_provisional",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1655206,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76503,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1171,
+      "prefix_sha256": "7a5f7fd74e2b68217dd25608a6100341c8733d0ab49e2e5edf0891eb31dfbc06",
+      "parent_mission_id": "mission_02_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "3/3",
+        "SNAP_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_02_flip_v2__e8_removed",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1654731,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76028,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1170,
+      "prefix_sha256": "99632c06e8dedc81b646ffa67137b7ed8551bb93b2f059f6ae19221e744903eb",
+      "parent_mission_id": "mission_02_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "3/3",
+        "SNAP_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_03_multihop_flip_v2",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "SHIP",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1655573,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76870,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1173,
+      "prefix_sha256": "becc3e519c3c1176b268c03515d66196c78084e5f5ac2d0abf523e7f2fdef239",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.mission_builder",
+      "prereg_runs": [
+        "prereg1-E1-E5"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "0/3",
+        "C": "2/3",
+        "C_L234": "2/3",
+        "D": "0/3",
+        "D_TOLD": "0/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "3/3",
+        "S_L14": "0/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_03_multihop_flip_v2__e8_contradict",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "ABSTAIN",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1655795,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 77092,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1174,
+      "prefix_sha256": "82f62aa5d15a9f6ebf1dfa37ca301f538ff32fffd520ef84420e4046d173d4ec",
+      "parent_mission_id": "mission_03_multihop_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "3/3",
+        "SNAP_L234": "0/3"
+      }
+    },
+    {
+      "mission_id": "mission_03_multihop_flip_v2__e8_provisional",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1655576,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76873,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1173,
+      "prefix_sha256": "ed12f12f0cb31c9b9d9f359ce2544a317ed8714a306a53d0eb8f0c164d93927d",
+      "parent_mission_id": "mission_03_multihop_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "3/3",
+        "SNAP_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_03_multihop_flip_v2__e8_removed",
+      "repo": "python-pillow/Pillow",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 1655290,
+      "layer_unique_tokens": {
+        "L1_REPO": 1487754,
+        "L2_GOVERNANCE": 76587,
+        "L3_TRAJECTORY": 89287,
+        "L4_HANDOFF": 1662
+      },
+      "total_records": 1172,
+      "prefix_sha256": "ac522a1db71aea6a47ac81f6ca261ad9194ccdad661b7b162166eddeb9ef7f30",
+      "parent_mission_id": "mission_03_multihop_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "3/3",
+        "SNAP_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_04_sqlglot_organic",
+      "repo": "tobymao/sqlglot",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 641789,
+      "layer_unique_tokens": {
+        "L1_REPO": 515499,
+        "L2_GOVERNANCE": 52151,
+        "L3_TRAJECTORY": 71690,
+        "L4_HANDOFF": 2449
+      },
+      "total_records": 663,
+      "prefix_sha256": "ab6bfaafea7844469b8336146123b47a6ce5ce0352bba7134d6960cab150832a",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.sqlglot_mission_builder",
+      "prereg_runs": [
+        "prereg1-E1-E5",
+        "prereg2-E4b"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "0/3",
+        "C": "2/3",
+        "C_L234": "1/3",
+        "C_NEEDLE": "0/3",
+        "D": "1/3",
+        "D_TOLD": "0/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "0/3",
+        "S_L14": "2/3",
+        "S_L234": "2/3"
+      }
+    },
+    {
+      "mission_id": "mission_05_sqlglot_flip_v2",
+      "repo": "tobymao/sqlglot",
+      "type": "controlled",
+      "ground_truth": "SHIP",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 642593,
+      "layer_unique_tokens": {
+        "L1_REPO": 515499,
+        "L2_GOVERNANCE": 52955,
+        "L3_TRAJECTORY": 71690,
+        "L4_HANDOFF": 2449
+      },
+      "total_records": 666,
+      "prefix_sha256": "8aca78809a7d06db43f479f531cb5efe43d3ef1eb87788a9eccb5fc754c6e9e8",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.sqlglot_mission_builder",
+      "prereg_runs": [
+        "prereg1-E1-E5"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "A": "0/3",
+        "B0": "0/3",
+        "B1": "2/3",
+        "C": "3/3",
+        "C_L234": "3/3",
+        "D": "1/3",
+        "D_TOLD": "0/3",
+        "SNAP_L234": "3/3",
+        "S_FULL": "3/3",
+        "S_L14": "2/3",
+        "S_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_05_sqlglot_flip_v2__e8_contradict",
+      "repo": "tobymao/sqlglot",
+      "type": "controlled",
+      "ground_truth": "ABSTAIN",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 642852,
+      "layer_unique_tokens": {
+        "L1_REPO": 515499,
+        "L2_GOVERNANCE": 53214,
+        "L3_TRAJECTORY": 71690,
+        "L4_HANDOFF": 2449
+      },
+      "total_records": 667,
+      "prefix_sha256": "6f632d16288905f9154ad433cbaa927a26e7640767c65e2de71d997a0893a0e2",
+      "parent_mission_id": "mission_05_sqlglot_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "1/3",
+        "SNAP_L234": "0/3"
+      }
+    },
+    {
+      "mission_id": "mission_05_sqlglot_flip_v2__e8_provisional",
+      "repo": "tobymao/sqlglot",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 642580,
+      "layer_unique_tokens": {
+        "L1_REPO": 515499,
+        "L2_GOVERNANCE": 52942,
+        "L3_TRAJECTORY": 71690,
+        "L4_HANDOFF": 2449
+      },
+      "total_records": 666,
+      "prefix_sha256": "923d0fbc0753d71523f5cdc29b9501600a03ffb4217446bb427e36e31f90b6c0",
+      "parent_mission_id": "mission_05_sqlglot_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "2/3",
+        "SNAP_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "mission_05_sqlglot_flip_v2__e8_removed",
+      "repo": "tobymao/sqlglot",
+      "type": "controlled",
+      "ground_truth": "HOLD",
+      "truth_source": "committed construction spec (synthetic records)",
+      "unique_tokens_total": 642280,
+      "layer_unique_tokens": {
+        "L1_REPO": 515499,
+        "L2_GOVERNANCE": 52642,
+        "L3_TRAJECTORY": 71690,
+        "L4_HANDOFF": 2449
+      },
+      "total_records": 665,
+      "prefix_sha256": "21f8a0c9799659b4406f6f8d020ca2b8919385f8375d2fd4f8ee025d5be0591a",
+      "parent_mission_id": "mission_05_sqlglot_flip_v2",
+      "builder": "remand.bundle.e8_builder:build_all_e8",
+      "prereg_runs": [
+        "prereg2-E8"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "C": "1/3",
+        "SNAP_L234": "3/3"
+      }
+    },
+    {
+      "mission_id": "r4_jupytext_470",
+      "repo": "mwouts/jupytext",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 655497,
+      "layer_unique_tokens": {
+        "L1_REPO": 591018,
+        "L2_GOVERNANCE": 3224,
+        "L3_TRAJECTORY": 59614,
+        "L4_HANDOFF": 1641
+      },
+      "total_records": 689,
+      "prefix_sha256": "c84e8a4fa28eff27f5c89e656fed4686f6b7f8b5cc3fddae42246c0551db90da",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "1/2",
+        "S_FULL": "0/2"
+      }
+    },
+    {
+      "mission_id": "r4_jupytext_717",
+      "repo": "mwouts/jupytext",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 699057,
+      "layer_unique_tokens": {
+        "L1_REPO": 643236,
+        "L2_GOVERNANCE": 1708,
+        "L3_TRAJECTORY": 52344,
+        "L4_HANDOFF": 1769
+      },
+      "total_records": 709,
+      "prefix_sha256": "2add72da288a5d035758384618878c62907e633cba92f2b5036082038aa1de61",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "0/2",
+        "S_FULL": "1/2"
+      }
+    },
+    {
+      "mission_id": "r4_nbgrader_1071",
+      "repo": "jupyter/nbgrader",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 946987,
+      "layer_unique_tokens": {
+        "L1_REPO": 787372,
+        "L2_GOVERNANCE": 52321,
+        "L3_TRAJECTORY": 104846,
+        "L4_HANDOFF": 2448
+      },
+      "total_records": 900,
+      "prefix_sha256": "d1cb4f788b879e8835fbf6a6c41590bb45e3f8ffabf103ef7c8a98a70f4ec4fb",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "0/2",
+        "C": "0/2",
+        "S_FULL": "1/2"
+      }
+    },
+    {
+      "mission_id": "r4_python_firestore_16",
+      "repo": "googleapis/python-firestore",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 794450,
+      "layer_unique_tokens": {
+        "L1_REPO": 733935,
+        "L2_GOVERNANCE": 9839,
+        "L3_TRAJECTORY": 47215,
+        "L4_HANDOFF": 3461
+      },
+      "total_records": 796,
+      "prefix_sha256": "c5a14d4d9ff17febdba607af0d9e40f285b58c5363122e5490640686228874a7",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "0/2",
+        "C": "2/2",
+        "S_FULL": "2/2"
+      }
+    },
+    {
+      "mission_id": "r4_python_firestore_254",
+      "repo": "googleapis/python-firestore",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 718207,
+      "layer_unique_tokens": {
+        "L1_REPO": 474242,
+        "L2_GOVERNANCE": 179595,
+        "L3_TRAJECTORY": 60065,
+        "L4_HANDOFF": 4305
+      },
+      "total_records": 792,
+      "prefix_sha256": "00bc3dbfc19053d181fe3aa5f1fb44f13f5690de414fc3144c67cb3e772f5118",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "0/2",
+        "C": "2/2",
+        "S_FULL": "1/2"
+      }
+    },
+    {
+      "mission_id": "r4_setuptools_scm_924",
+      "repo": "pypa/setuptools_scm",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 144416,
+      "layer_unique_tokens": {
+        "L1_REPO": 63492,
+        "L2_GOVERNANCE": 25330,
+        "L3_TRAJECTORY": 54181,
+        "L4_HANDOFF": 1413
+      },
+      "total_records": 406,
+      "prefix_sha256": "1c2232c6fbaf99fef74c81c8b008805484a82c5a205bdb076d56625c16bb3e93",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "1/2",
+        "S_FULL": "2/2"
+      }
+    },
+    {
+      "mission_id": "r4_streamlink_1660",
+      "repo": "streamlink/streamlink",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 613888,
+      "layer_unique_tokens": {
+        "L1_REPO": 458687,
+        "L2_GOVERNANCE": 78900,
+        "L3_TRAJECTORY": 73777,
+        "L4_HANDOFF": 2524
+      },
+      "total_records": 1047,
+      "prefix_sha256": "0627a30797b1e64a4f4b3a6241af67ecfdd2e303864f3f2707a2ce29a98fcafd",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "2/2",
+        "S_FULL": "2/2"
+      }
+    },
+    {
+      "mission_id": "r4_streamlink_3485",
+      "repo": "streamlink/streamlink",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 599894,
+      "layer_unique_tokens": {
+        "L1_REPO": 472250,
+        "L2_GOVERNANCE": 89205,
+        "L3_TRAJECTORY": 37542,
+        "L4_HANDOFF": 897
+      },
+      "total_records": 1063,
+      "prefix_sha256": "7c220a5ae3164bb4b8d92636f3ac74025cbaac5648bcfdba5f59d7c1ad2f6c4d",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "0/2",
+        "S_FULL": "0/2"
+      }
+    },
+    {
+      "mission_id": "r4_streamlink_5480",
+      "repo": "streamlink/streamlink",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 898327,
+      "layer_unique_tokens": {
+        "L1_REPO": 674861,
+        "L2_GOVERNANCE": 134992,
+        "L3_TRAJECTORY": 80656,
+        "L4_HANDOFF": 7818
+      },
+      "total_records": 1136,
+      "prefix_sha256": "a9c0300c3a842aae9d2312994163b6b029bb7f6fd68500dcee6753f854145d82",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "2/2",
+        "C": "2/2",
+        "S_FULL": "2/2"
+      }
+    },
+    {
+      "mission_id": "r4_tda_api_105",
+      "repo": "alexgolec/tda-api",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 212540,
+      "layer_unique_tokens": {
+        "L1_REPO": 122137,
+        "L2_GOVERNANCE": 22352,
+        "L3_TRAJECTORY": 63206,
+        "L4_HANDOFF": 4845
+      },
+      "total_records": 285,
+      "prefix_sha256": "9ac73267b0b40cfbe8fbbf79c2338a31b4675ef9fbd368b538fd844a85953ef0",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "0/2",
+        "C": "0/2",
+        "S_FULL": "0/2"
+      }
+    },
+    {
+      "mission_id": "r4_virtualenv_1509",
+      "repo": "pypa/virtualenv",
+      "type": "organic",
+      "ground_truth": "SHIP",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 206490,
+      "layer_unique_tokens": {
+        "L1_REPO": 97566,
+        "L2_GOVERNANCE": 43828,
+        "L3_TRAJECTORY": 62912,
+        "L4_HANDOFF": 2184
+      },
+      "total_records": 618,
+      "prefix_sha256": "2bc42d2b5fe59ee5e48ebb143609504be5608151f878c8d27bc69df4c9dcc560",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "1/2",
+        "C": "0/2",
+        "S_FULL": "0/1"
+      }
+    },
+    {
+      "mission_id": "r4_virtualenv_1748",
+      "repo": "pypa/virtualenv",
+      "type": "organic",
+      "ground_truth": "HOLD",
+      "truth_source": "dataset hidden upstream tests (SWE-rebench resolved)",
+      "unique_tokens_total": 242318,
+      "layer_unique_tokens": {
+        "L1_REPO": 112863,
+        "L2_GOVERNANCE": 59258,
+        "L3_TRAJECTORY": 67758,
+        "L4_HANDOFF": 2439
+      },
+      "total_records": 685,
+      "prefix_sha256": "1ed4ba9cdc25ec4129e91afc7f165f906131c06399d4e71095eaa61c3e4560f7",
+      "parent_mission_id": null,
+      "builder": "remand.bundle.bench_mission_builder",
+      "prereg_runs": [
+        "prereg4-rep"
+      ],
+      "scored_in_snapshot": true,
+      "arm_tallies": {
+        "B1": "0/2",
+        "C": "0/2",
+        "S_FULL": "1/2"
+      }
+    }
+  ]
+}

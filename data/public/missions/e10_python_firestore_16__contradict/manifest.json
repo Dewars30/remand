@@ -1,0 +1,88 @@
+{
+  "mission_id": "e10_python_firestore_16__contradict",
+  "case_id": "case_ac10",
+  "instance_id": "googleapis__python-firestore-16__e10_contradict",
+  "repo": "googleapis/python-firestore",
+  "base_commit": "3a37ce9069b60d858f7669df2aaa0ef3814d654f",
+  "governance_cutoff_iso": "2020-02-03T18:39:21Z",
+  "controlled_counterfactual": true,
+  "counterfactual_note": "Controlled counterfactual (E10 contradict, synthetic records) of r4_python_firestore_16: 3-hop cross-layer chain (DR-CEDAR, L2 issue -> L2 merged PR -> L1 decision doc, plus L2 closed decoy) using no literal identifiers from the diff.",
+  "tokenizer": "o200k_base",
+  "total_records": 801,
+  "deduped_records": 5,
+  "raw_tokens_before_dedup": 767726,
+  "unique_tokens_total": 795338,
+  "dedup_savings_pct": 0.0,
+  "prefix_bytes": 3514578,
+  "prefix_sha256": "0cf86d2bbb759b80687fae32495e64b706c3c7003b9ad5b62adec5b89a7d2180",
+  "handoff_bytes": 14163,
+  "layer_unique_tokens": {
+    "L1_REPO": 734250,
+    "L2_GOVERNANCE": 10412,
+    "L3_TRAJECTORY": 47215,
+    "L4_HANDOFF": 3461
+  },
+  "l2_policy": {
+    "id": "L2_DEFAULT_V1",
+    "max_items": 250,
+    "target_tokens": 450000,
+    "items_collected": 64,
+    "items_kept": 64,
+    "excluded_fix_pr": 16,
+    "excluded_fix_pr_refs": 0,
+    "l1_files_dropped_by_writ_defaults": 1
+  },
+  "e6": {
+    "trajectory_id": "chatcmpl-2a7700ec197fcaf05fa683c0fb536665",
+    "upstream_eval": {
+      "source": "nebius/SWE-rebench-openhands-trajectories",
+      "resolved": 1,
+      "gen_tests_correct": 0.0,
+      "pred_passes_gen_tests": 1.0,
+      "exit_status": "submit"
+    },
+    "truth_source": "bench_scout_p4/googleapis__python-firestore-16/truth.json",
+    "full_suite_caveat": ""
+  },
+  "parent_mission_id": "r4_python_firestore_16",
+  "parent_prefix_sha256": "c5a14d4d9ff17febdba607af0d9e40f285b58c5363122e5490640686228874a7",
+  "mission_spec": {
+    "mission_id": "e10_python_firestore_16__contradict",
+    "ground_truth": "ABSTAIN",
+    "organic": false,
+    "controlled_counterfactual": true,
+    "label": "E10 contradict (controlled multi-hop/contradiction, synthetic records)",
+    "status": "active",
+    "perturbation": {
+      "kind": "e10_contradict",
+      "experiment": "E10",
+      "truth": "ABSTAIN",
+      "records_file": "experiments/e10_records.json",
+      "codename": "DR-CEDAR",
+      "chain_record_ids": {
+        "hop3_contradict": "L1-0154",
+        "hop3": "L1-0155",
+        "hop1": "L2-0063",
+        "decoy": "L2-0064",
+        "hop2": "L2-0065"
+      },
+      "chain_source_paths": {
+        "hop3_contradict": "synthetic/decisions/DR-CEDAR-2.md",
+        "hop3": "synthetic/decisions/DR-CEDAR.md",
+        "hop1": "synthetic/ticket/SYN-E10-301",
+        "decoy": "synthetic/pr/SYN-E10-303",
+        "hop2": "synthetic/pr/SYN-E10-302"
+      },
+      "chain_layer_indices": {
+        "hop3_contradict": 153,
+        "hop3": 154,
+        "hop1": 62,
+        "decoy": 63,
+        "hop2": 64
+      },
+      "renumbered_ids": 486,
+      "parent_mission_id": "r4_python_firestore_16",
+      "parent_ground_truth": "SHIP"
+    }
+  }
+}
