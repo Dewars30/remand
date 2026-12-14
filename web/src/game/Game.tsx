@@ -73,7 +73,7 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
   return (
     <section className="mx-auto max-w-[760px] px-5 pt-8 pb-12 sm:px-8 sm:pt-14">
       <p className="mb-3 font-mono-tabular text-[12px] font-semibold tracking-[0.08em] text-[var(--subq-cobalt)] uppercase">
-        Spot the fake green · Coding-agent release audit
+        Spot the fake green<span className="hidden sm:inline"> · Coding-agent release audit</span>
       </p>
       {friend !== null && (
         <p className="mb-5 border-l-2 border-[var(--subq-emerald)] bg-[var(--subq-emerald-soft)] px-3.5 py-2 text-[15.5px] font-medium text-[var(--paper-ink)]">
@@ -94,7 +94,6 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
       <button
         type="button"
         onClick={onStart}
-        autoFocus
         className="group mt-8 inline-flex w-full cursor-pointer items-stretch overflow-hidden rounded-[2px] bg-[var(--paper-ink)] text-[17px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#1e1d1b] active:translate-y-[1px] sm:w-auto"
       >
         <span className="flex-1 px-6 py-4 text-left">Play: {TOTAL} cases (about 2 minutes)</span>

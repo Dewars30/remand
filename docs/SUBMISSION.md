@@ -95,7 +95,7 @@ Remand-Bench: 63 missions, 20 over 1M tokens, answer keys fixed before any call.
 ```
 <!-- /claims:x_post -->
 
-*(Attach `output/remand-launch-16x9.mp4` (`54.6s`, `1920x1080`) when posting.)*
+*(Attach `output/remand-launch-16x9.mp4` (`54.5s`, `1920x1080`) when posting.)*
 
 ---
 

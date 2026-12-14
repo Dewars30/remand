@@ -163,7 +163,7 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, reach, onOpenReco
 
       <div className="mt-4 grid gap-5 lg:grid-cols-2">
         {/* Left: the actual decision chain records in causal hop order */}
-        <div>
+        <div className="min-w-0">
           <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.05em] text-[var(--stage-ink-muted)] uppercase">
             Planted authority chain (causal hop order · click to inspect)
           </p>
@@ -249,7 +249,7 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, reach, onOpenReco
         </div>
 
         {/* Right: B1's actual grep queries from tool_trace */}
-        <div>
+        <div className="min-w-0">
           <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.05em] text-[var(--stage-ink-muted)] uppercase">
             B1 search agent's actual grep queries (96K rolling window)
           </p>
