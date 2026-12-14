@@ -18,7 +18,7 @@
 Requires only Python 3.13 (uv fetches it; see `.python-version`) and [`uv`](https://docs.astral.sh/uv/) (core CLI excludes heavy dataset-mining dependencies):
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand@main remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.0.0 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \

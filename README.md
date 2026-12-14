@@ -226,7 +226,7 @@ See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
 
 ```bash
 # Zero-clone CLI via uvx (add --dry-run to run without SUBQ_API_KEY)
-uvx --from git+https://github.com/Dewars30/remand@main remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.0.0 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
