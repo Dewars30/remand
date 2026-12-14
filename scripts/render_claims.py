@@ -443,9 +443,15 @@ def prereg_facts(data: dict[str, Any]) -> dict[str, Any]:
     ]
     c_prompts = [
         r["prompt_tokens"]
-        for rid in (PREREG1_RUN, *PREREG_TABLE_RUNS, PART4_RUN)
+        for rid in (PREREG1_RUN, *PREREG_TABLE_RUNS, PART4_RUN, PART5_RUN)
         for _, arm, r in run_cells(data, rid)
         if arm == "C" and r["status"] == "ok" and r.get("prompt_tokens")
+    ]
+    all_prompts = [
+        r["prompt_tokens"]
+        for rid in (PREREG1_RUN, *PREREG_TABLE_RUNS, PART4_RUN, PART5_RUN)
+        for _, _, r in run_cells(data, rid)
+        if r["status"] == "ok" and r.get("prompt_tokens")
     ]
     return {
         "prereg1": p1,
@@ -486,6 +492,7 @@ def prereg_facts(data: dict[str, Any]) -> dict[str, Any]:
         "runs": {rid: run_size(data, rid) for rid in (PREREG1_RUN, *PREREG_TABLE_RUNS, PART4_RUN)},
         "largest_bundle": max(sizes),
         "largest_c_prompt": max(c_prompts),
+        "largest_prompt": max(all_prompts),
     }
 
 
@@ -1175,8 +1182,8 @@ def block_long_context(data: dict[str, Any]) -> str:
 def inline_context_use(data: dict[str, Any]) -> str:
     f = prereg_facts(data)
     return (
-        f"up to **`{n(f['largest_c_prompt'])}`** prompt tokens in a single Savant request "
-        f"(largest bundle: `{n(f['largest_bundle'])}` `o200k_base` tokens)"
+        f"up to **`{n(f['largest_prompt'])}`** API-reported prompt tokens in a single Savant "
+        f"request (largest local bundle: `{n(f['largest_bundle'])}` `o200k_base` tokens)"
     )
 
 
@@ -1452,18 +1459,18 @@ def entry_blurb(data: dict[str, Any]) -> str:
         total_calls += run_size(data, PART5_RUN)["calls"]
     if d5 and d5.get("outcome") == "Win":
         by_arm5 = {r["arm"]: r for r in p5["scorecard"]}
-        c5 = by_arm5["C"]
-        c_pct = round(100 * c5["k_correct"] / c5["n_scored"])
+        s5 = by_arm5["S_FULL"]
+        s_pct = round(100 * s5["k_correct"] / s5["n_scored"])
         b1_pct = round(100 * d5["b1_k"] / d5["b1_n"])
         return (
             "Remand is a release check for coding agents: it runs your tests, then reads the whole "
             "record (code, issues, PRs, the agent's session, to 3.5M tokens) in one Snap 1.3 "
             "triage and one Savant 1.4 request. No chunking or retrieval. It rules "
-            "SHIP/HOLD/ABSTAIN with cited records and a signed ledger. On "
-            f"{p5['missions']} pre-registered synthetic multi-hop/contradiction missions Remand "
-            f"scored {c_pct}% ({c5['k_correct']}/{c5['n_scored']}) against {b1_pct}% "
-            f"({d5['b1_k']}/{d5['b1_n']}) for the same weights at 96K + search; on hidden-test "
-            "bugs it did not replicate."
+            "SHIP/HOLD/ABSTAIN with cited records and a hash-bound ledger (signing opt-in). On "
+            f"{p5['missions']} pre-registered synthetic multi-hop/contradiction missions, the same "
+            f"Savant weights scored {s_pct}% ({s5['k_correct']}/{s5['n_scored']}) vs {b1_pct}% "
+            f"({d5['b1_k']}/{d5['b1_n']}) at 96K + search; on hidden-test bugs it did not "
+            "replicate."
         )
     return (
         "Remand and remand-writ check coding-agent PRs against the project's full record: "
@@ -1530,8 +1537,8 @@ def block_x_post(data: dict[str, Any]) -> str:
             f"Remand's own pipeline on the same {p5['missions']}: "
             f"{c5['k_correct']}/{c5['n_scored']} ({c_pct}%), {c5['false_ship']} false SHIP in "
             f"{c5['false_ship_n']}, {c_ml['a_better']}-{c_ml['b_better']} against the search "
-            "agent (descriptive, 2 repeats). Snap triaged 102K tokens of session to aim the "
-            "Savant pass. No accuracy cost, one pass instead of 12 turns."
+            "agent (descriptive, 2 repeats). One Savant pass after a separate Snap triage of "
+            "102K tokens of session."
         )
         r3 = (
             "The loss, published: on bugs only hidden upstream tests reveal (Part 4), every model "

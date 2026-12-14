@@ -8,6 +8,9 @@ const SKILL_URL =
 export const INSTALL_SKILL = `mkdir -p ~/.claude/skills/remand && \\
   curl -fsSL ${SKILL_URL} \\
   -o ~/.claude/skills/remand/SKILL.md`;
+export const DRY_RUN = `uvx --from git+https://github.com/Dewars30/remand@v1.0.1 remand-writ \\
+  --repo . --base origin/main --head HEAD \\
+  --dry-run`;
 export const CLI = `uvx --from git+https://github.com/Dewars30/remand@v1.0.1 remand-writ \\
   --repo . --base origin/main --head HEAD \\
   --replay-cmd "uv run pytest -q" \\
@@ -52,8 +55,17 @@ function Developer() {
     <>
       <h3 className="mt-8 text-[17px] font-semibold text-[var(--paper-ink)]">If you write code</h3>
       <p className="mt-1 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
-        Run it from your repository with <code className="font-mono-tabular text-[14px]">SUBQ_API_KEY</code> set (add{" "}
-        <code className="font-mono-tabular text-[14px]">--dry-run</code> to skip the model):
+        Try it free, no API key. It builds the record, runs diff-integrity checks and writes a hash-bound
+        ledger. The verdict prints <code className="font-mono-tabular text-[14px]">DRY_RUN</code> (not{" "}
+        <code className="font-mono-tabular text-[14px]">SHIP</code>) and replay shows{" "}
+        <code className="font-mono-tabular text-[14px]">SKIPPED</code> until you configure a check command. The first
+        run downloads its own Python (3.13+).
+      </p>
+      <Snippet code={DRY_RUN} label="Copy no-key command" />
+      <p className="mt-5 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+        With <code className="font-mono-tabular text-[14px]">SUBQ_API_KEY</code> set and your own check command
+        configured (add <code className="font-mono-tabular text-[14px]">--sarif</code> or{" "}
+        <code className="font-mono-tabular text-[14px]">--intoto</code> for more outputs):
       </p>
       <Snippet code={CLI} label="Copy command" />
       <p className="mt-5 text-[15.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">

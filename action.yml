@@ -160,7 +160,7 @@ runs:
 
         if [ "${INPUT_DRY_RUN}" = "true" ] || [ -z "${SUBQ_API_KEY:-}" ]; then
           if [ "${INPUT_DRY_RUN}" != "true" ] && [ -z "${SUBQ_API_KEY:-}" ]; then
-            echo "::notice::SUBQ_API_KEY is not set (or unavailable on fork PR); running Remand Writ in offline dry-run mode."
+            echo "::notice::SUBQ_API_KEY is not set (or unavailable on fork PR); running Remand Writ in no-key dry-run mode (local checks run; the model call is skipped)."
           fi
           ARGS+=(--dry-run)
         fi

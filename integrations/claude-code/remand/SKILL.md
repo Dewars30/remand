@@ -35,7 +35,8 @@ uvx --from git+https://github.com/Dewars30/remand@v1.0.1 remand-writ \
   --markdown .remand-writ/decision_ledger.md
 ```
 
-Add `--dry-run` for the free, offline check. Add `--pr owner/repo#123` only if the user
+Add `--dry-run` for the free, no-key check: local checks and diff-integrity flags still run;
+only the SubQ model call is skipped (the ledger records `DRY_RUN`, not `SHIP`). Add `--pr owner/repo#123` only if the user
 names a GitHub pull request (it reads that PR's discussion as governance). The ledger is
 written to `.remand-writ/decision_ledger.json`. Exit code 0 means the verdict is not in
 the policy's fail list (by default only HOLD is); 2 means a blocking HOLD; 3 means a

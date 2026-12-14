@@ -43,7 +43,9 @@ const home = playable[0] ?? "eval";
 type ActiveTab = MissionId | "eval" | "runs" | "how" | "unavailable";
 const VIEW_TABS = ["how", "runs", "eval"] as const;
 
-export type ExpertView = { view: "how" | "runs" | "eval" } | { view: "mission"; missionId?: string };
+export type ExpertView =
+  | { view: "how" | "runs" | "eval"; caseId?: string }
+  | { view: "mission"; missionId?: string };
 
 // An unspecified mission opens the default one. A named mission that has no expert playback
 // here never falls back to another mission's proof: it gets the "not available" panel.
@@ -441,6 +443,7 @@ export default function ExpertApp({ initialView }: { initialView: ExpertView }) 
                 armDescriptions={evalResults?.arms ?? {}}
                 heading="Recorded runs, wins and losses"
                 gallery
+                initialCaseId={initialView.view === "runs" ? initialView.caseId : undefined}
               />
             </div>
           </section>

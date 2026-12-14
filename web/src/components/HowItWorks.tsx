@@ -61,7 +61,7 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
             },
             {
               title: "Technical execution",
-              body: "Configured checks run first and a non-zero exit overrides the model. Replay receipts are sealed --network=none Docker runs with SHA-256 hashes, reports ship as SARIF 2.1.0 and in-toto v1, and every public number in the README is rendered from data/public/ by scripts/render_claims.py with CI failing on drift.",
+              body: "Configured checks run first and a non-zero exit overrides the model. Checks run locally by default; a sealed --network=none Docker replay is optional, and the SHA-256 hash ledger can optionally be signed (in-toto v1). Reports also ship as SARIF 2.1.0, and every public number in the README is rendered from data/public/ by scripts/render_claims.py with CI failing on drift.",
               linkLabel: "GitHub Actions CI",
               href: "https://github.com/Dewars30/remand/actions",
               external: true,

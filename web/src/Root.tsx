@@ -30,7 +30,7 @@ function parse(hash: string): Route {
     case "how":
       return { kind: "expert", view: { view: "how" } };
     case "runs":
-      return { kind: "expert", view: { view: "runs" } };
+      return { kind: "expert", view: { view: "runs", caseId: parts[1] } };
     case "ledger":
       return { kind: "expert", view: { view: "eval" } };
     case "mission":
