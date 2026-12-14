@@ -353,3 +353,39 @@ def test_pr_comment_403_on_fork_degrades_to_job_summary(
     assert ledger["pr_comment"]["action"] == "skipped"
     assert "::warning" in capsys.readouterr().err
     assert summary.read_text().strip()  # the report landed in the job summary instead
+
+
+def test_writ_single_commit_repo_falls_back_cleanly(tmp_path: Path) -> None:
+    repo = tmp_path / "single"
+    repo.mkdir()
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "ci@example.com")
+    _git(repo, "config", "user.name", "CI")
+    (repo / "a.py").write_text("x = 1\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "one")
+
+    standalone_app = typer.Typer()
+    standalone_app.command()(writ)
+    res = CliRunner().invoke(standalone_app, ["--repo", str(repo), "--dry-run"])
+    assert res.exit_code == 0, res.output
+    assert "DRY_RUN" in res.output
+
+    ledger_path = repo / ".remand-writ" / "decision_ledger.json"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    assert ledger["base_commit"] == ledger["head_commit"]
+    assert "single_commit_fallback" in ledger.get("base_ref_note", "")
+    assert "a.py" in ledger["diff_integrity"]["changed_files"]
+
+
+def test_writ_invalid_base_ref_exits_cleanly_without_traceback(tmp_path: Path) -> None:
+    repo = _init_sample_repo(tmp_path)
+    standalone_app = typer.Typer()
+    standalone_app.command()(writ)
+    res = CliRunner().invoke(
+        standalone_app, ["--repo", str(repo), "--base", "does-not-exist", "--dry-run"]
+    )
+    assert res.exit_code == 1
+    assert "does-not-exist" in res.output
+    assert "Traceback" not in res.output
+    assert res.exception is None or isinstance(res.exception, SystemExit)

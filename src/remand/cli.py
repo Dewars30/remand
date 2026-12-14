@@ -392,24 +392,28 @@ def writ(
         else None
     )
 
-    ledger = run_writ(
-        Path(repo),
-        base_ref=base,
-        head_ref=head,
-        trace_path=Path(trace) if trace else None,
-        out_path=Path(out) if out else None,
-        dry_run=dry_run,
-        config_path=Path(config) if config else None,
-        pr_spec=pr,
-        replay_cmd=replay_cmd,
-        replay_docker_image=replay_docker_image,
-        markdown_out=Path(markdown) if markdown else None,
-        intoto_out=Path(intoto) if intoto else None,
-        sarif_out=Path(sarif) if sarif else None,
-        post_pr_comment=post_pr_comment,
-        write_step_summary=write_step_summary,
-        fail_on=fail_on_list,
-    )
+    try:
+        ledger = run_writ(
+            Path(repo),
+            base_ref=base,
+            head_ref=head,
+            trace_path=Path(trace) if trace else None,
+            out_path=Path(out) if out else None,
+            dry_run=dry_run,
+            config_path=Path(config) if config else None,
+            pr_spec=pr,
+            replay_cmd=replay_cmd,
+            replay_docker_image=replay_docker_image,
+            markdown_out=Path(markdown) if markdown else None,
+            intoto_out=Path(intoto) if intoto else None,
+            sarif_out=Path(sarif) if sarif else None,
+            post_pr_comment=post_pr_comment,
+            write_step_summary=write_step_summary,
+            fail_on=fail_on_list,
+        )
+    except ValueError as exc:
+        console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from None
     verdict = ledger["verdict"]
     color = {"SHIP": "green", "HOLD": "red", "ABSTAIN": "yellow", "DRY_RUN": "cyan"}.get(
         verdict, "white"

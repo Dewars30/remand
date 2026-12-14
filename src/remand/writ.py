@@ -255,8 +255,28 @@ def compile_local_writ_bundle(
     """Compile a full L1-L4 uncompacted provenance bundle for a local git repo/PR diff."""
     repo_dir = repo_path.resolve()
     active_policy = policy or load_writ_policy(repo_dir)
-    base_sha = _git(repo_dir, "rev-parse", base_ref).strip()
-    head_sha = _git(repo_dir, "rev-parse", head_ref).strip()
+    try:
+        head_sha = _git(repo_dir, "rev-parse", "--verify", f"{head_ref}^{{commit}}").strip()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(
+            f"Could not resolve head ref '{head_ref}' in {repo_dir}; ensure the repository has at "
+            "least one commit or pass --head <ref>."
+        ) from exc
+
+    base_ref_note: str | None = None
+    try:
+        base_sha = _git(repo_dir, "rev-parse", "--verify", f"{base_ref}^{{commit}}").strip()
+    except subprocess.CalledProcessError as exc:
+        if base_ref == "HEAD~1":
+            base_sha = head_sha
+            base_ref_note = (
+                "single_commit_fallback: HEAD~1 does not exist; fell back to HEAD "
+                "(diff audited via git show on the initial commit)."
+            )
+        else:
+            raise ValueError(
+                f"Could not resolve base ref '{base_ref}' in {repo_dir}; pass --base <ref>."
+            ) from exc
     cutoff_iso = get_commit_timestamp(repo_dir, base_sha)
 
     exclude_globs = active_policy.provenance.exclude_globs
@@ -332,6 +352,8 @@ def compile_local_writ_bundle(
         controlled_counterfactual=False,
         counterfactual_note="Live repository Remand Writ audit bundle",
     )
+    if base_ref_note is not None:
+        manifest["base_ref_note"] = base_ref_note
     prefix_xml = (bundle_dir / "bundle_prefix.xml").read_text(encoding="utf-8")
     handoff_xml = (bundle_dir / "handoff.xml").read_text(encoding="utf-8")
     records = [
@@ -588,6 +610,9 @@ def run_writ(
                 "estimated_total_cost_usd": cond_c["estimated_total_cost_usd"],
             },
         }
+
+    if manifest.get("base_ref_note"):
+        ledger["base_ref_note"] = manifest["base_ref_note"]
 
     ledger["writ_sha256"] = sha256_text(json.dumps(ledger, sort_keys=True))
     dest = out_path or (repo_dir / ".remand-writ" / "decision_ledger.json")

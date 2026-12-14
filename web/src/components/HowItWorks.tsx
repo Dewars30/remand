@@ -15,9 +15,17 @@ interface Props {
 export function HowItWorks({ onSwitchView, missionId }: Props) {
   return (
     <section aria-label="How Remand works" className="mx-auto max-w-[1180px] px-6 pt-12 pb-16 sm:px-10 md:pt-16">
-      <p className="mb-4 font-mono-tabular text-[13px] tracking-[0.08em] text-[var(--paper-ink-muted)] uppercase">
-        How it works · for judges
-      </p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[13px] tracking-[0.08em] text-[var(--paper-ink-muted)] uppercase">
+        <span>How it works · for judges</span>
+        <a
+          href="https://x.com/TonyDiefenbach/status/2132565127333585088"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium tracking-normal normal-case text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
+        >
+          Entry post on X ↗
+        </a>
+      </div>
       <div className="max-w-[960px]">
         <Headline />
       </div>

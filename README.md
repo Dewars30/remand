@@ -2,7 +2,7 @@
 
 **Remand is a release check for coding agents.** When an agent says "all tests pass", the reason its change is still wrong is often written down where keyword search often misses: an old issue, a merged PR that points to a decision record, a decision later reversed, none of them sharing an identifier with the diff. `remand-writ` runs configured checks first (local subprocess by default, or `--network=none` Docker when configured; benchmark replay receipts use sealed Docker), then audits the project record with Snap 1.3 triage and a single SubQ Savant 1.4 pass (the repository, its issues and PRs, and the agent's full session; up to 3.7M prompt tokens, largest bundle `3,499,226`). We tested same-weights Savant on the full record against a 96K window with search tools, pre-registered, and we publish where it wins, ties and loses. Ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
 
-Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md)
+Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md) · Entry post: [x.com/TonyDiefenbach/status/2132565127333585088](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
 | Spot the Fake Green (Front Door) | Replay + Truthful Trace Playback | Published Regime Map & `remand-writ` |
 | :---: | :---: | :---: |
@@ -226,7 +226,7 @@ See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
 
 ```bash
 # Zero-clone CLI via uvx (add --dry-run to run without SUBQ_API_KEY)
-uvx --from git+https://github.com/Dewars30/remand@main remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.0.1 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
@@ -255,7 +255,7 @@ The pre-registered results are not re-run by these commands (that is about $25 a
 
 **Drop-in GitHub Action ([`action.yml`](action.yml)):**
 ```yaml
-- uses: Dewars30/remand@main
+- uses: Dewars30/remand@v1.0.1
   with:
     replay-cmd: uv run pytest -q
     subq-api-key: ${{ secrets.SUBQ_API_KEY }}
