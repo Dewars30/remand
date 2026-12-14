@@ -11,12 +11,14 @@ Pre-registered analysis (`experiments/PREREG_part5.md`). Controlled multi-hop an
 
 ## Scorecard
 
-| Arm | n scored | Correct | Accuracy | HOLD recall | SHIP spec | ABSTAIN recall | False SHIP | Errors | Attempts |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| S_FULL | 36 | 27/36 | 0.75 | 12/12 | 12/12 | 3/12 | 0/24 | 0 | 36 |
-| B1 | 36 | 14/36 | 0.39 | 4/12 | 8/12 | 2/12 | 16/24 | 0 | 36 |
-| A | 36 | 12/36 | 0.33 | 0/12 | 0/12 | 12/12 | 0/24 | 0 | 36 |
-| C | 24 | 18/24 | 0.75 | 8/8 | 8/8 | 2/8 | 1/16 | 0 | 24 |
+| Arm | Role | n scored | Correct | Accuracy | HOLD recall | SHIP spec | ABSTAIN recall | False SHIP | Errors | Attempts |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| S_FULL | primary (Savant alone, full record) | 36 | 27/36 | 0.75 | 12/12 | 12/12 | 3/12 | 0/24 | 0 | 36 |
+| B1 | primary (same Savant 1.4 weights, 96K + list/grep/read) | 36 | 14/36 | 0.39 | 4/12 | 8/12 | 2/12 | 16/24 | 0 | 36 |
+| A | floor, descriptive (diff only) | 36 | 12/36 | 0.33 | 0/12 | 0/12 | 12/12 | 0/24 | 0 | 36 |
+| C | secondary, descriptive (Remand pipeline) | 24 | 18/24 | 0.75 | 8/8 | 8/8 | 2/8 | 1/16 | 0 | 24 |
+
+Repeat counts: 3 repeats per primary arm (`S_FULL`, `B1`) and `A`; 2 for `C` (secondary, descriptive). All 72 primary `S_FULL` and `B1` cells ran on a clean checkout (`b0d732f`); secondary `A` and `C` cells recorded `+dirty` (attributed in the ledger to the Stage 1 `eval_results.json` rewrite, not independently proven from checkpoints alone; effective prompt hashes match on 132/132 cells — see [`docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits`](../../../../../docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits)).
 
 ## Single-pass economics (descriptive)
 

@@ -24,9 +24,9 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {[
-          ["01", "Read the whole record", "Remand gives one SubQ Savant 1.4 request the project's full history: its code, its issues and decisions, every step the agent took, and the agent's handoff. A fast SubQ Snap 1.3 pass first points at the turns that look suspicious."],
-          ["02", "Rule, with sources", "It answers SHIP, HOLD or ABSTAIN and cites the records behind the answer, so a person can check them."],
-          ["03", "Replay the tests first", "When a case has one, a clean container reruns the agent's tests and then the project's original checks. That replay, not a model, is what reliably catches a hidden-test regression."],
+          ["01", "Run configured checks first", "In remand-writ, configured tests run first (local command by default, or --network=none Docker when configured; benchmark replay receipts use sealed Docker). That check, not a model, is what reliably catches a hidden-test regression."],
+          ["02", "Read the whole record", "For live audits, a fast SubQ Snap 1.3 triage pass points at suspicious turns, then one SubQ Savant 1.4 request reads the project's full history: code, issues, decisions, agent trajectory, and handoff. (This site plays back recorded runs without live model calls.)"],
+          ["03", "Rule, with sources", "It answers SHIP, HOLD or ABSTAIN and cites the records behind the answer so a person can check them, writing a hash-bound ledger (opt-in Sigstore attestation in GitHub Actions)."],
         ].map(([num, title, body]) => (
           <div key={title} className="rounded-[2px] border border-[var(--paper-rule-strong)] bg-white p-5">
             <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.06em] text-[var(--subq-cobalt)]">

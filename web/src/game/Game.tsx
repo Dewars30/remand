@@ -88,8 +88,8 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         person to check. Then see what happened when the project's own checks were run, and what two AI reviewers said.
       </p>
       <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.55] font-medium text-[var(--paper-ink)]">
-        The reason to say no is often an old decision no keyword search reaches. Remand reads the whole record, up to
-        3.7M tokens, in one Savant 1.4 pass, then runs the real tests.
+        The reason to say no is often an old decision keyword search misses. Remand runs configured checks first, then
+        reads the whole record, up to 3.7M tokens, in one Savant 1.4 pass.
       </p>
       <button
         type="button"
@@ -101,7 +101,12 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
           <ArrowRight aria-hidden className="h-5 w-5 transition-transform duration-150 group-hover:translate-x-1" />
         </span>
       </button>
-      <p className="mt-4 text-[14px] text-[var(--paper-ink-muted)]">Recorded runs. Free, no key, no sign-up.</p>
+      <p className="mt-4 text-[14px] text-[var(--paper-ink-muted)]">
+        Recorded runs. Free, no key, no sign-up.{" "}
+        <a href="#/runs" className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]">
+          See the 3.49M-token recorded E10 case →
+        </a>
+      </p>
       <p className="mt-1 max-w-[56ch] text-[14px] text-[var(--paper-ink-muted)]">
         {TOTAL - CONSTRUCTED} real cases and {CONSTRUCTED} we built by adding a made-up policy record, chosen after the runs were recorded.
       </p>

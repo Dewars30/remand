@@ -153,12 +153,24 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, reach, onOpenReco
             )}
           </p>
         </div>
-        <span className="rounded-[2px] border border-[var(--stage-rule-strong)] px-2.5 py-1 font-mono-tabular text-[12px] text-[var(--stage-ink-muted)]">
-          {formatTokens(totalBundleTokens)}
-          {reach && !b1
-            ? ` · chain-reach audit: ${reach.toolCalls} tool calls`
-            : ` · ${greps.length} grep queries · ${toolTrace.length} tool calls`}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-[2px] border border-[var(--stage-rule-strong)] px-2.5 py-1 font-mono-tabular text-[12px] text-[var(--stage-ink-muted)]">
+            {formatTokens(totalBundleTokens)}
+            {reach && !b1
+              ? ` · chain-reach audit: ${reach.toolCalls} tool calls`
+              : ` · ${greps.length} grep queries · ${toolTrace.length} tool calls`}
+          </span>
+          {trace.mission_id.startsWith("e10_") && (
+            <a
+              href="https://github.com/Dewars30/remand/blob/main/experiments/e10_records.json"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-[2px] border border-[var(--stage-rule-strong)] px-2.5 py-1 font-mono-tabular text-[12px] text-[var(--arm-remand-stage)] underline-offset-4 transition-colors hover:border-[var(--arm-remand-stage)] hover:underline"
+            >
+              Read planted E10 text (GitHub) ↗
+            </a>
+          )}
+        </div>
       </div>
 
       <div className="mt-4 grid gap-5 lg:grid-cols-2">
