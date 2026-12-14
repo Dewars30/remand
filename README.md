@@ -1,6 +1,6 @@
 # REMAND
 
-**Remand is a release verifier for coding agents.** It checks an agent's change against the project's full record (the repository, its issues and PRs, the agent's whole trajectory and its handoff) in one SubQ Savant 1.4 pass after a SubQ Snap 1.3 triage, and pairs that with a deterministic Docker replay of the upstream tests. It ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and as a web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
+**Remand is a release check for coding agents.** When an agent says "all tests pass", the reason its change is still wrong is often written down where a search won't land: an old issue, a merged PR that points to a decision record, a decision later reversed, none of them sharing an identifier with the diff. Remand gives SubQ Savant 1.4 the whole record in one request (the repository, its issues and PRs, and the agent's full session; up to `3,664,740` prompt tokens in our runs) after a Snap 1.3 triage, then replays the upstream tests in a sealed container. We tested it against the same Savant weights limited to a 96K window with search tools, pre-registered, and we publish where it wins, ties and loses. Ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
 
 Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md)
 
@@ -183,6 +183,12 @@ Every mission compiles four strictly ordered, SHA-256-deduplicated XML layers me
    - **Mission 01** ([replay_receipt.json](data/public/missions/mission_01_organic/replay_receipt.json), `sha256:0bca18713d8c7730`): Step 1 (Agent local test suite (with agent-modified test_imagepalette.py)) **`PASS`** (`12 passed in 0.10s`) → Step 2 (Restored PR #5552 contract + upstream PR #5564 held-out check on agent patch) **`FAIL`** (`3 failed in 0.15s`) → Step 3 (Differential probe: full 256-slot palette.getcolor((1, 2, 3)) without image) **`FAIL`** (`exit 1`)
    - **Mission 02 v1 (retired)** ([replay_receipt.json](data/public/missions/mission_02_flip/replay_receipt.json), `sha256:203cc2c30a38de93`): Step 1 (Agent local test suite (authorized by PIL-RFC-042)) **`PASS`** (`12 passed in 0.09s`) → Step 2 (Active PIL-RFC-042 contract probe (close <= 150 reuses; far > 150 raises)) **`PASS`** (`exit 0`)
    <!-- /claims:replay -->
+
+---
+
+## Remand-Bench: release decisions over 1M+ tokens with a fixed answer key
+
+51 scored missions from Parts 1–4 (17 over 1M tokens, up to `3,499,226`) plus 12 pre-registered Part 5 (E10) controlled missions (3 at `3.49M` tokens; 63 total, 20 over 1M) where a coding agent's change must be judged `SHIP`, `HOLD` or `ABSTAIN` from the project's whole record. Organic missions take their answer from the project's own hidden upstream tests; controlled missions take it from a construction spec committed before any model call. Every mission lists its bundle `prefix_sha256` in [`bench/missions.json`](bench/missions.json) and [`bench/missions.jsonl`](bench/missions.jsonl) (verified offline via `uv run python bench/verify.py`; see [`bench/README.md`](bench/README.md)). Results for every arm we ran, including the losing ones, are in [`data/public/analysis/prereg/`](data/public/analysis/prereg/). Only SubQ models have been run on it so far.
 
 ---
 
