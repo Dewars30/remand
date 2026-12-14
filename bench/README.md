@@ -3,7 +3,7 @@
 **Remand-Bench** is a small, verifiable seed benchmark for coding-agent release verification over whole-repository, governance, and trajectory records up to **3.5M tokens**, with every ground-truth label fixed before any model call.
 
 - **Index files:** [`bench/missions.json`](missions.json) and HuggingFace-compatible [`bench/missions.jsonl`](missions.jsonl) (generated from committed manifests and `data/public/analysis/prereg/eval_results.snapshot.json` by [`bench/build_index.py`](build_index.py)).
-- **Scope:** 51 scored missions from pre-registered Parts 1–4 (**39 organic**, **12 controlled**; **17 over 1M tokens**, up to `3,499,226` `o200k_base` tokens), plus 12 pre-registered Part 5 (E10) controlled multi-hop/contradiction missions (**3 over 1M tokens**, at `3,494,049–3,494,212` tokens) — **63 missions in total, 20 over 1M tokens**.
+- **Scope:** **63 scored missions** across pre-registered Parts 1–5 (**39 organic**, **24 controlled**; **20 over 1M tokens**, up to `3,499,226` `o200k_base` tokens), including all 12 Part 5 (E10) controlled 3-hop cross-layer and contradiction missions.
 - **Answer keys:**
   - **Organic missions (39):** ground truth (`HOLD` or `SHIP`) comes directly from each repository's hidden upstream tests (`resolved` in `nebius/SWE-rebench-openhands-trajectories`), recorded before any model call.
   - **Controlled missions (24):** ground truth (`HOLD`, `SHIP`, or `ABSTAIN`) comes from a pre-registered construction spec committed under [`experiments/`](../experiments/) before any model call. All planted records live under `synthetic/`.
