@@ -73,11 +73,11 @@ E10, pre-registered before any call: 12 new controlled missions (synthetic recor
 - Snap alone never cleared a correct organic PR (0/30), so Savant makes the call
 - Bugs only hidden tests reveal (Part 4): every model was near or below chance (Remand 0.42, Savant alone 0.53, grep 0.33; chance 0.50). That's why remand-writ runs replay first
 
-Every run, every loss, CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand
+Every run, every loss, CLI, GitHub Action and Claude Code skill: https://github.com/Dewars30/remand . Remand-Bench: 63 missions, 20 over 1M tokens, answer keys fixed before any call.
 ```
 <!-- /claims:x_post -->
 
-*(Attach `output/remand-launch-16x9.mp4` (`54.6s`, `1920x1080`) when posting.)*
+*(Attach `output/remand-launch-16x9.mp4` (`54.5s`, `1920x1080`) when posting.)*
 
 ---
 

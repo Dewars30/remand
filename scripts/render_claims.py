@@ -1467,6 +1467,15 @@ def block_x_post(data: dict[str, Any]) -> str:
     total_calls = sum(r["calls"] for r in f["runs"].values())
     p5 = data.get("part5")
     d5 = p5.get("decision") if p5 else None
+    bench_path = ROOT / "bench" / "missions.json"
+    bench_note = ""
+    if bench_path.exists():
+        b_rows = json.loads(bench_path.read_text(encoding="utf-8")).get("missions", [])
+        n_over_1m = sum(1 for m in b_rows if int(m.get("unique_tokens_total", 0)) >= 1_000_000)
+        bench_note = (
+            f" Remand-Bench: {len(b_rows)} missions, {n_over_1m} over 1M tokens, "
+            "answer keys fixed before any call."
+        )
     if d5 and d5.get("outcome") == "Win":
         post = (
             'Coding agents say "all tests pass." Remand checks the whole record.\n\n'
@@ -1492,7 +1501,7 @@ def block_x_post(data: dict[str, Any]) -> str:
             f"(Remand {ratio(bal['C'])}, Savant alone {ratio(bal['S_FULL'])}, grep "
             f"{ratio(bal['B1'])}; chance {ratio(CHANCE)}). That's why remand-writ runs replay first\n\n"
             "Every run, every loss, CLI, GitHub Action and Claude Code skill: "
-            "https://github.com/Dewars30/remand"
+            f"https://github.com/Dewars30/remand .{bench_note}"
         )
     else:
         post = (

@@ -21,13 +21,29 @@ interface SyntheticNode {
   citedByC: boolean;
 }
 
-function roleHint(sourcePath: string): string {
+function roleMeta(sourcePath: string): { label: string; rank: number; stepTag: string } {
   const low = sourcePath.toLowerCase();
-  if (low.includes("/issue/") || low.includes("/ticket/")) return "Hop 1 · Ticket / Issue";
-  if (low.includes("/decisions/")) return low.includes("-2.") ? "Hop 3b · Sibling Decision" : "Hop 3 · L1 Decision";
-  if (low.includes("syn-0003") || low.endsWith("03") || low.includes("decoy")) return "Decoy · Closed Draft";
-  if (low.includes("/pr/")) return "Hop 2 · Merged PR";
-  return "Synthetic Record";
+  if (low.includes("/issue/") || low.includes("/ticket/")) {
+    return { label: "Hop 1 · Ticket / Issue", rank: 1, stepTag: "01" };
+  }
+  if (low.includes("syn-0003") || low.endsWith("03") || low.includes("decoy")) {
+    return { label: "Decoy · Closed Draft", rank: 5, stepTag: "×" };
+  }
+  if (low.includes("/pr/")) {
+    return { label: "Hop 2 · Merged PR", rank: 2, stepTag: "02" };
+  }
+  if (low.includes("/decisions/")) {
+    return low.includes("-2.")
+      ? { label: "Hop 3b · Sibling Decision", rank: 4, stepTag: "3B" }
+      : { label: "Hop 3 · L1 Decision", rank: 3, stepTag: "03" };
+  }
+  return { label: "Synthetic Record", rank: 6, stepTag: "·" };
+}
+
+function formatTokens(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M tok`;
+  if (n >= 1_000) return `${Math.round(n / 1_000)}K tok`;
+  return `${n} tok`;
 }
 
 export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: ChainPanelProps) {
@@ -55,6 +71,9 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
     });
   }
 
+  // Order causally (Hop 1 -> Hop 2 -> Hop 3 -> Hop 3b -> Decoy) instead of raw bundle offset.
+  chain.sort((a, b) => roleMeta(a.sourcePath).rank - roleMeta(b.sourcePath).rank || a.index - b.index);
+
   // Only render on multi-record synthetic chains (e.g. mission_03_multihop_flip_v2, E10 missions).
   if (chain.length < 2) return null;
 
@@ -65,12 +84,20 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
   const run = trace.run_id;
   const sFull = trace.arms_in_repeat.S_FULL;
   const b1Verdict = b1.cell.result.verdict.verdict;
+  const b1Correct = b1Verdict === trace.ground_truth;
   const cVerdict = c?.cell.result.verdict.verdict;
+  const cCorrect = cVerdict === trace.ground_truth;
+  const totalBundleTokens = recs.tokens.reduce((acc, t) => acc + t, 0);
+  const verdictTone = (verdict: string | undefined, correct: boolean | undefined) => {
+    if (correct) return "var(--verdict-real-stage)";
+    if (verdict === "HOLD" && trace.ground_truth === "ABSTAIN") return "var(--cite-stage)";
+    return "var(--verdict-fake-stage)";
+  };
 
   return (
     <section
       aria-label="Decision chain vs search agent queries"
-      className="rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-surface)] p-4 sm:p-5"
+      className="remand-reveal rounded-[2px] border border-[var(--stage-rule-strong)] bg-[var(--stage-surface)] p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--stage-rule)] pb-3">
         <div>
@@ -84,70 +111,116 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
               {touchedCount}/{chain.length}
             </span>{" "}
             synthetic chain records and ruled{" "}
-            <span className="font-mono-tabular font-semibold text-[#ff8a83]">{b1Verdict}</span>;
+            <span className="font-mono-tabular font-semibold" style={{ color: verdictTone(b1Verdict, b1Correct) }}>
+              {b1Verdict}
+            </span>;
             {sFull && (
               <>
                 {" "}Savant reading the whole record ruled{" "}
-                <span className="font-mono-tabular font-semibold text-[#3ccf8e]">{sFull.verdict}</span>
-                {cVerdict ? ` (Remand C: ${cVerdict})` : ""}.
+                <span className="font-mono-tabular font-semibold" style={{ color: verdictTone(sFull.verdict ?? undefined, sFull.correct ?? undefined) }}>
+                  {sFull.verdict}
+                </span>
+                {cVerdict && (
+                  <>
+                    {" "}(Remand C:{" "}
+                    <span className="font-mono-tabular font-semibold" style={{ color: verdictTone(cVerdict, cCorrect) }}>
+                      {cVerdict}
+                    </span>
+                    )
+                  </>
+                )}
+                .
               </>
             )}
           </p>
         </div>
         <span className="rounded-[2px] border border-[var(--stage-rule-strong)] px-2.5 py-1 font-mono-tabular text-[12px] text-[var(--stage-ink-muted)]">
-          {greps.length} grep queries · {toolTrace.length} total tool calls
+          {formatTokens(totalBundleTokens)} · {greps.length} grep queries · {toolTrace.length} tool calls
         </span>
       </div>
 
       <div className="mt-4 grid gap-5 lg:grid-cols-2">
-        {/* Left: the actual decision chain records */}
+        {/* Left: the actual decision chain records in causal hop order */}
         <div>
           <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.05em] text-[var(--stage-ink-muted)] uppercase">
-            Planted authority chain (click any record to inspect)
+            Planted authority chain (causal hop order · click to inspect)
           </p>
-          <ol className="mt-2.5 space-y-2">
-            {chain.map(node => (
-              <li key={node.recordId}>
-                <button
-                  type="button"
-                  onClick={() => onOpenRecord(node.index)}
-                  className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-[2px] border border-[var(--stage-rule)] bg-[var(--stage-bg)] px-3 py-2.5 text-left transition-colors hover:border-[var(--stage-ink-muted)]"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Src src={{ file: bundleFile, json: `records.record_id[${node.index}]`, run, origin: bundle.source.file }}>
-                        <span className="font-mono-tabular text-[13px] font-semibold text-[var(--stage-ink)]">
-                          {node.recordId}
+          <ol className="relative mt-2.5 space-y-2 before:absolute before:top-3 before:bottom-3 before:left-[18px] before:w-px before:bg-[var(--stage-rule)]">
+            {chain.map(node => {
+              const meta = roleMeta(node.sourcePath);
+              const isDecoy = meta.rank === 5;
+              return (
+                <li key={node.recordId} className="relative pl-9">
+                  <span
+                    aria-hidden
+                    className="absolute top-3 left-0 flex h-[22px] w-[36px] items-center justify-center rounded-[2px] border font-mono-tabular text-[11px] font-semibold"
+                    style={{
+                      borderColor: isDecoy ? "var(--stage-rule-strong)" : "var(--arm-remand-stage)",
+                      backgroundColor: "var(--stage-bg)",
+                      color: isDecoy ? "var(--stage-ink-muted)" : "var(--arm-remand-stage)",
+                    }}
+                  >
+                    {meta.stepTag}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenRecord(node.index)}
+                    className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-[2px] border border-[var(--stage-rule)] bg-[var(--stage-bg)] px-3 py-2.5 text-left transition-colors duration-150 hover:border-[var(--stage-ink-muted)] hover:bg-[var(--stage-surface-hover)]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Src src={{ file: bundleFile, json: `records.record_id[${node.index}]`, run, origin: bundle.source.file }}>
+                          <span className="font-mono-tabular text-[13px] font-semibold text-[var(--stage-ink)]">
+                            {node.recordId}
+                          </span>
+                        </Src>
+                        <span className="font-mono-tabular text-[12px]" style={{ color: "var(--arm-remand-stage)" }}>
+                          {node.layer}
                         </span>
-                      </Src>
-                      <span className="font-mono-tabular text-[12px] text-[#7b9bff]">{node.layer}</span>
-                      <span className="text-[12.5px] text-[var(--stage-ink-secondary)]">
-                        {roleHint(node.sourcePath)}
-                      </span>
+                        <span className="text-[12.5px] text-[var(--stage-ink-secondary)]">
+                          {meta.label}
+                        </span>
+                      </div>
+                      <p className="mt-1 truncate font-mono-tabular text-[12.5px] text-[var(--stage-ink-muted)]">
+                        {node.sourcePath} · {node.tokens.toLocaleString()} tok @ {node.startToken.toLocaleString()}
+                      </p>
                     </div>
-                    <p className="mt-1 truncate font-mono-tabular text-[12.5px] text-[var(--stage-ink-muted)]">
-                      {node.sourcePath} · {node.tokens.toLocaleString()} tok @ {node.startToken.toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1 font-mono-tabular text-[11.5px]">
-                    <span
-                      className={
-                        node.touchedByB1
-                          ? "rounded-[2px] border border-[#f5c518]/40 bg-[#f5c518]/10 px-1.5 py-0.5 text-[#f5c518]"
-                          : "rounded-[2px] border border-[#ff6b63]/40 bg-[#ff6b63]/10 px-1.5 py-0.5 text-[#ff8a83]"
-                      }
-                    >
-                      {node.touchedByB1 ? "B1 touched" : "B1 missed"}
-                    </span>
-                    {node.citedByC && (
-                      <span className="rounded-[2px] border border-[#3ccf8e]/40 bg-[#3ccf8e]/10 px-1.5 py-0.5 text-[#3ccf8e]">
-                        C cited
+                    <div className="flex shrink-0 flex-col items-end gap-1 font-mono-tabular text-[11.5px]">
+                      <span
+                        className="rounded-[2px] border px-1.5 py-0.5"
+                        style={
+                          node.touchedByB1
+                            ? {
+                                borderColor: "color-mix(in srgb, var(--cite-stage) 42%, transparent)",
+                                backgroundColor: "color-mix(in srgb, var(--cite-stage) 11%, transparent)",
+                                color: "var(--cite-stage)",
+                              }
+                            : {
+                                borderColor: "color-mix(in srgb, var(--verdict-fake-stage) 42%, transparent)",
+                                backgroundColor: "color-mix(in srgb, var(--verdict-fake-stage) 11%, transparent)",
+                                color: "var(--verdict-fake-stage)",
+                              }
+                        }
+                      >
+                        {node.touchedByB1 ? "B1 touched" : "B1 missed"}
                       </span>
-                    )}
-                  </div>
-                </button>
-              </li>
-            ))}
+                      {node.citedByC && (
+                        <span
+                          className="rounded-[2px] border px-1.5 py-0.5"
+                          style={{
+                            borderColor: "color-mix(in srgb, var(--verdict-real-stage) 42%, transparent)",
+                            backgroundColor: "color-mix(in srgb, var(--verdict-real-stage) 11%, transparent)",
+                            color: "var(--verdict-real-stage)",
+                          }}
+                        >
+                          C cited
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         </div>
 
@@ -177,7 +250,7 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, onOpenRecord }: C
                         <span className="text-[var(--stage-ink-muted)]">
                           #{idx + 1} · turn {step.turn} · {layer}
                         </span>
-                        <span className={hitChain.length ? "text-[#f5c518]" : "text-[#ff8a83]"}>
+                        <span style={{ color: hitChain.length ? "var(--cite-stage)" : "var(--verdict-fake-stage)" }}>
                           {hitIds.length} hit{hitIds.length === 1 ? "" : "s"} ·{" "}
                           {hitChain.length ? `hit ${hitChain.join(", ")}` : "0 chain hits"}
                         </span>

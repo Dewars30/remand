@@ -18,7 +18,7 @@ uv run python bench/verify.py
 
 ## Rebuild Bundles & Run Evaluations
 
-Raw bundles (`data/raw/`) are gitignored to keep the repository lightweight and leak-free. Each mission in `bench/missions.json` lists its builder module and exact `prefix_sha256` so rebuilt bundles can be verified against the committed hashes:
+Raw bundles (`data/raw/`) are gitignored to keep the repository lightweight and leak-free. Each mission in `bench/missions.json` lists its builder module and exact `prefix_sha256`. Compilation from pinned repository checkouts, cached trajectories, and cached governance snapshots is byte-for-byte deterministic (verified on both synthetic E10 rebuilds via `build_e10_parent` and organic recompiles via `compile_provenance_bundle`); re-fetching live GitHub issue text at a later date may differ if upstream comments were edited after the recorded cutoff snapshot:
 
 ```bash
 uv sync --extra mine

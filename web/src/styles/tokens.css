@@ -38,26 +38,31 @@
   --subq-emerald: #168a57;
   --subq-emerald-soft: rgba(22, 138, 87, 0.11);
 
-/* Fixed colour meaning, used everywhere: cobalt = Remand, ink grey = the search agent,
-   vermilion = fake green / Hold, emerald = real green / Merge, yellow = the record being
-   cited. The -stage variants are the same meanings, lightened to read on the dark stage. */
---arm-remand: var(--subq-cobalt);
---arm-remand-stage: #7b9bff;
---arm-search: #6b6b73;
---arm-search-stage: #b4b4be;
---verdict-fake: var(--subq-vermilion);
---verdict-fake-stage: #ff6b63;
---verdict-real: var(--subq-emerald);
---verdict-real-stage: #3ccf8e;
---cite: var(--subq-yellow);
+  /* Fixed colour meaning, used everywhere: cobalt = Remand, ink grey = the search agent,
+     vermilion = fake green / Hold, emerald = real green / Merge, yellow = the record being
+     cited. The -stage variants are the same meanings, lightened to read on the dark stage. */
+  --arm-remand: var(--subq-cobalt);
+  --arm-remand-stage: #7b9bff;
+  --arm-search: #6b6b73;
+  --arm-search-stage: #b4b4be;
+  --verdict-fake: var(--subq-vermilion);
+  --verdict-fake-stage: #ff6b63;
+  --verdict-real: var(--subq-emerald);
+  --verdict-real-stage: #3ccf8e;
+  --cite: var(--subq-yellow);
+  --cite-stage: #f5c518;
 
   /* Typography */
   --font-display: "Instrument Serif", Georgia, serif;
   --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Geometry */
+  /* Geometry & Motion (truth-bound: one-shot event/action transitions only) */
   --radius-sharp: 2px;
+  --ease-metrology: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-snap: 140ms;
+  --dur-reveal: 260ms;
+  --dur-sheet: 340ms;
 }
 
 @layer base {
@@ -87,6 +92,26 @@
     outline: 2px solid var(--subq-cobalt);
     outline-offset: 2px;
   }
+
+  ::selection {
+    background-color: rgba(36, 80, 214, 0.16);
+    color: inherit;
+  }
+}
+
+@keyframes remand-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.remand-reveal {
+  animation: remand-reveal var(--dur-reveal) var(--ease-metrology) both;
 }
 
 .font-display {
