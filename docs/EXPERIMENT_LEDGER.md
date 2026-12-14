@@ -154,3 +154,5 @@ uv run python scripts/verify_prompt_hashes.py   # table by run, arm and +dirty; 
 ```
 
 **Most likely cause.** The part-2 chain rewrites the tracked `data/public/eval_results.json` in the same checkout at the end of each pass, and that rewrite stays uncommitted. E6's last cell finished at 06:40:10Z and E4b started at 06:40:12Z, so E4b and E8 started in a checkout whose `eval_results.json` differed from `70acb95`. `benchmark.py` marks `+dirty` when `git status --porcelain --untracked-files=no` is non-empty. That is the most likely reason for the suffix; git cannot show the working tree's uncommitted state at the time, so it is not proven.
+
+**Part 5 (`prereg5-e10`, Dec 13–14 UTC).** All 72 primary head-to-head cells (`S_FULL` 36/36 and `B1` 36/36) ran on clean commit `b0d732fe7e7f64b703626ea3b91eba7a28434ca5` (`dirty=0`, `0` errors). The same `eval_results.json` rewrite at the end of Stage 1 caused Stage 2 (`A`, 36 cells) and Stage 3 (`C`, 24 cells) to log `b0d732f...+dirty`; zero files under `src/`, `prompts/`, or `experiments/` changed during the run (verified by `scripts/run_prereg5.sh` and `scripts/verify_prompt_hashes.py`: 132/132 effective prompt match).

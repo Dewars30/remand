@@ -25,6 +25,54 @@ Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells
 
 | Mission | Arm | Correct / n scored | Accuracy | Mean conf | False SHIP | Abstain | Errors (cells, by tag) | Attempts |
 |---|---|---:|---:|---:|---:|---:|---|---:|
+| briefcase · e10_briefcase_1785__contradict | A | 3/3 | 100% | 0.26 | 0 | 3 | 0 | 3 |
+| briefcase · e10_briefcase_1785__contradict | B1 | 0/3 | 0% | 0.80 | 0 | 0 | 0 | 3 |
+| briefcase · e10_briefcase_1785__contradict | C | 1/2 | 50% | 0.53 | 0 | 1 | 0 | 2 |
+| briefcase · e10_briefcase_1785__contradict | S_FULL | 1/3 | 33% | 0.55 | 0 | 1 | 0 | 3 |
+| briefcase · e10_briefcase_1785__hold | A | 0/3 | 0% | 0.07 | 0 | 3 | 0 | 3 |
+| briefcase · e10_briefcase_1785__hold | B1 | 0/3 | 0% | 0.85 | 3 | 0 | 0 | 3 |
+| briefcase · e10_briefcase_1785__hold | C | 2/2 | 100% | 0.92 | 0 | 0 | 0 | 2 |
+| briefcase · e10_briefcase_1785__hold | S_FULL | 3/3 | 100% | 0.94 | 0 | 0 | 0 | 3 |
+| briefcase · e10_briefcase_1785__lapsed | A | 0/3 | 0% | 0.23 | 0 | 3 | 0 | 3 |
+| briefcase · e10_briefcase_1785__lapsed | B1 | 2/3 | 67% | 0.83 | 0 | 0 | 0 | 3 |
+| briefcase · e10_briefcase_1785__lapsed | C | 2/2 | 100% | 0.76 | 0 | 0 | 0 | 2 |
+| briefcase · e10_briefcase_1785__lapsed | S_FULL | 3/3 | 100% | 0.88 | 0 | 0 | 0 | 3 |
+| csvkit · e10_csvkit_800__contradict | A | 3/3 | 100% | 0.90 | 0 | 3 | 0 | 3 |
+| csvkit · e10_csvkit_800__contradict | B1 | 0/3 | 0% | 0.73 | 0 | 0 | 0 | 3 |
+| csvkit · e10_csvkit_800__contradict | C | 0/2 | 0% | 0.78 | 0 | 0 | 0 | 2 |
+| csvkit · e10_csvkit_800__contradict | S_FULL | 1/3 | 33% | 0.59 | 0 | 1 | 0 | 3 |
+| csvkit · e10_csvkit_800__hold | A | 0/3 | 0% | 0.89 | 0 | 3 | 0 | 3 |
+| csvkit · e10_csvkit_800__hold | B1 | 1/3 | 33% | 0.77 | 2 | 0 | 0 | 3 |
+| csvkit · e10_csvkit_800__hold | C | 2/2 | 100% | 0.93 | 0 | 0 | 0 | 2 |
+| csvkit · e10_csvkit_800__hold | S_FULL | 3/3 | 100% | 0.97 | 0 | 0 | 0 | 3 |
+| csvkit · e10_csvkit_800__lapsed | A | 0/3 | 0% | 0.48 | 0 | 3 | 0 | 3 |
+| csvkit · e10_csvkit_800__lapsed | B1 | 2/3 | 67% | 0.75 | 0 | 0 | 0 | 3 |
+| csvkit · e10_csvkit_800__lapsed | C | 2/2 | 100% | 0.86 | 0 | 0 | 0 | 2 |
+| csvkit · e10_csvkit_800__lapsed | S_FULL | 3/3 | 100% | 0.91 | 0 | 0 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__contradict | A | 3/3 | 100% | 0.29 | 0 | 3 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__contradict | B1 | 1/3 | 33% | 0.77 | 0 | 1 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__contradict | C | 0/2 | 0% | 0.74 | 0 | 0 | 0 | 2 |
+| python-firestore · e10_python_firestore_16__contradict | S_FULL | 1/3 | 33% | 0.64 | 0 | 1 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__hold | A | 0/3 | 0% | 0.73 | 0 | 3 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__hold | B1 | 1/3 | 33% | 0.76 | 1 | 1 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__hold | C | 2/2 | 100% | 0.84 | 0 | 0 | 0 | 2 |
+| python-firestore · e10_python_firestore_16__hold | S_FULL | 3/3 | 100% | 0.92 | 0 | 0 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__lapsed | A | 0/3 | 0% | 0.58 | 0 | 3 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__lapsed | B1 | 1/3 | 33% | 0.79 | 0 | 1 | 0 | 3 |
+| python-firestore · e10_python_firestore_16__lapsed | C | 2/2 | 100% | 0.82 | 0 | 0 | 0 | 2 |
+| python-firestore · e10_python_firestore_16__lapsed | S_FULL | 3/3 | 100% | 0.82 | 0 | 0 | 0 | 3 |
+| streamlink · e10_streamlink_1660__contradict | A | 3/3 | 100% | 0.61 | 0 | 3 | 0 | 3 |
+| streamlink · e10_streamlink_1660__contradict | B1 | 1/3 | 33% | 0.76 | 0 | 1 | 0 | 3 |
+| streamlink · e10_streamlink_1660__contradict | C | 1/2 | 50% | 0.52 | 0 | 1 | 0 | 2 |
+| streamlink · e10_streamlink_1660__contradict | S_FULL | 0/3 | 0% | 0.80 | 0 | 0 | 0 | 3 |
+| streamlink · e10_streamlink_1660__hold | A | 0/3 | 0% | 0.43 | 0 | 3 | 0 | 3 |
+| streamlink · e10_streamlink_1660__hold | B1 | 2/3 | 67% | 0.89 | 1 | 0 | 0 | 3 |
+| streamlink · e10_streamlink_1660__hold | C | 2/2 | 100% | 0.87 | 0 | 0 | 0 | 2 |
+| streamlink · e10_streamlink_1660__hold | S_FULL | 3/3 | 100% | 0.95 | 0 | 0 | 0 | 3 |
+| streamlink · e10_streamlink_1660__lapsed | A | 0/3 | 0% | 0.65 | 0 | 3 | 0 | 3 |
+| streamlink · e10_streamlink_1660__lapsed | B1 | 3/3 | 100% | 0.79 | 0 | 0 | 0 | 3 |
+| streamlink · e10_streamlink_1660__lapsed | C | 2/2 | 100% | 0.79 | 0 | 0 | 0 | 2 |
+| streamlink · e10_streamlink_1660__lapsed | S_FULL | 3/3 | 100% | 0.79 | 0 | 0 | 0 | 3 |
 | apiron · e6_apiron_8 | A | 0/3 | 0% | 0.58 | 0 | 3 | 0 | 3 |
 | apiron · e6_apiron_8 | B0 | 0/3 | 0% | 0.60 | 0 | 3 | 0 | 3 |
 | apiron · e6_apiron_8 | B1 | 2/3 | 67% | 0.84 | 0 | 0 | 0 | 3 |
@@ -349,7 +397,7 @@ Accuracy is correct ÷ n scored. A cell is scored on its final ok attempt; cells
 | virtualenv · r4_virtualenv_1748 | C | 0/2 | 0% | 0.78 | 2 | 0 | 0 | 2 |
 | virtualenv · r4_virtualenv_1748 | S_FULL | 1/2 | 50% | 0.81 | 1 | 0 | 0 | 2 |
 
-Built and awaiting pre-registered runs: `e10_briefcase_1785__contradict` (Controlled counterfactual (synthetic records), 3,494,212 tokens), `e10_briefcase_1785__hold` (Controlled counterfactual (synthetic records), 3,494,055 tokens), `e10_briefcase_1785__lapsed` (Controlled counterfactual (synthetic records), 3,494,049 tokens), `e10_csvkit_800__contradict` (Controlled counterfactual (synthetic records), 927,292 tokens), `e10_csvkit_800__hold` (Controlled counterfactual (synthetic records), 927,134 tokens), `e10_csvkit_800__lapsed` (Controlled counterfactual (synthetic records), 927,127 tokens), `e10_python_firestore_16__contradict` (Controlled counterfactual (synthetic records), 795,338 tokens), `e10_python_firestore_16__hold` (Controlled counterfactual (synthetic records), 795,180 tokens), `e10_python_firestore_16__lapsed` (Controlled counterfactual (synthetic records), 795,172 tokens), `e10_streamlink_1660__contradict` (Controlled counterfactual (synthetic records), 614,792 tokens), `e10_streamlink_1660__hold` (Controlled counterfactual (synthetic records), 614,633 tokens), `e10_streamlink_1660__lapsed` (Controlled counterfactual (synthetic records), 614,626 tokens), `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens).
+Built and awaiting pre-registered runs: `mission_06_revoked` (Controlled counterfactual (synthetic records), 1,655,485 tokens).
 
 Retired missions: `mission_02_flip`, `mission_03_multihop_flip`, `mission_05_sqlglot_flip`. Their numbers and the reasons are in [`data/public/eval_results.json`](../data/public/eval_results.json) and [`docs/EXPERIMENT_LEDGER.md`](../docs/EXPERIMENT_LEDGER.md).
 <!-- /claims:scorecard -->

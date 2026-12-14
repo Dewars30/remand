@@ -500,6 +500,28 @@ def headline(data: dict[str, Any]) -> dict[str, Any]:
     bal = {arm: p4[arm]["balanced_accuracy"] for arm in ("C", "B1", "S_FULL")}
     beat_chance = [arm for arm, x in bal.items() if x > CHANCE]
     lede = "Remand checks a coding agent's change against the project's full record."
+    p5 = data.get("part5")
+    d5 = p5.get("decision") if p5 else None
+    e10_sentence = ""
+    if d5 and d5.get("outcome") in ("Win", "Tie", "Loss"):
+        if d5["outcome"] == "Win":
+            e10_sentence = (
+                f" In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and "
+                f"contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant "
+                f"reading the full record beat the 96K grep agent {frac(d5['s_full_k'], d5['s_full_n'])} "
+                f"vs {frac(d5['b1_k'], d5['b1_n'])} (mission-level one-sided p = {d5['p_one_sided']:.4f}; "
+                f"4-parent cluster sensitivity p = {d5['parent_cluster_p_one_sided']:.4f}, min 0.0625)."
+            )
+        elif d5["outcome"] == "Loss":
+            e10_sentence = (
+                f" In Part 5 (E10), B1 beat S_FULL {frac(d5['b1_k'], d5['b1_n'])} vs "
+                f"{frac(d5['s_full_k'], d5['s_full_n'])} (Loss)."
+            )
+        else:
+            e10_sentence = (
+                f" In Part 5 (E10), S_FULL and B1 tied ({frac(d5['s_full_k'], d5['s_full_n'])} vs "
+                f"{frac(d5['b1_k'], d5['b1_n'])}, p = {d5['p_one_sided']:.4f})."
+            )
     record = (
         f"When the deciding evidence is in that record, it was right {frac(c['k'], c['n'])} vs "
         f"{frac(b1['k'], b1['n'])} for a 96K-context grep agent (pre-registered; "
@@ -507,6 +529,7 @@ def headline(data: dict[str, Any]) -> dict[str, Any]:
         "on synthetic records) "
         f"and abstained in {frac(e8c['abstain_recall_k'], e8c['abstain_recall_n'])} runs on "
         "synthetic records that contradict themselves, without being told they conflict."
+        + e10_sentence
     )
     if max(bal.values()) > NEAR_CHANCE_MAX:
         raise SystemExit("headline: 'near or below chance' no longer matches the part-4 data")
@@ -1071,13 +1094,38 @@ def block_long_context(data: dict[str, Any]) -> str:
         f"{frac(row['B1']['k'], row['B1']['n'])}"
         for row in sw
     )
+    p5 = data.get("part5")
+    d5 = p5.get("decision") if p5 else None
+    e10_bullet = ""
+    if d5 and d5.get("outcome") in ("Win", "Tie", "Loss"):
+        by_arm5 = {r["arm"]: r for r in p5["scorecard"]}
+        sf5 = by_arm5["S_FULL"]
+        b15 = by_arm5["B1"]
+        econ5 = p5["economics"]["by_arm"]
+        reach5 = p5["b1_chain_reach"]["summary"]
+        e10_bullet = (
+            f"- **Pre-registered same-weights head-to-head (Part 5, E10 — {d5['outcome']}):** across "
+            f"12 new controlled multi-hop (L2 -> L2 -> L1) and contradiction missions on 4 repos up "
+            f"to 3.5M tokens (synthetic records), `S_FULL` scored **{frac(d5['s_full_k'], d5['s_full_n'])}** "
+            f"vs **`{frac(d5['b1_k'], d5['b1_n'])}`** for `B1` (mission-level one-sided `p = {d5['p_one_sided']:.4f}`, "
+            f"9 to 1; 4-parent cluster sensitivity `p = {d5['parent_cluster_p_one_sided']:.4f}`, min 0.0625). "
+            f"`S_FULL` went {frac(sf5['hold_k'], sf5['hold_n'])} on `hold`, {frac(sf5['ship_k'], sf5['ship_n'])} "
+            f"on `lapsed`, {frac(sf5['false_ship'], sf5['false_ship_n'])} false SHIPs, and "
+            f"{frac(sf5['abstain_k'], sf5['abstain_n'])} strict `ABSTAIN` on `contradict` (failing closed to "
+            f"`HOLD` on the other 9/12), while `B1` reached the planted chain in only "
+            f"{reach5['reached_any_decisive']}/{reach5['n_b1_cells']} runs and had "
+            f"{frac(b15['false_ship'], b15['false_ship_n'])} false SHIPs. Median single-pass latency "
+            f"was {econ5['S_FULL']['median_latency_s']:.1f}s (`S_FULL`, 36 calls) vs "
+            f"{econ5['B1']['median_latency_s']:.1f}s (`B1`, {econ5['B1']['total_calls']} calls).\n"
+        )
     return (
         "\n"
         "**Would this work on a small-context model?** We did not run a different small-context "
         "model; the controlled same-weights test is Savant 1.4 reading the full bundle in one "
         "pass (`S_FULL`, without the Snap brief) against the same Savant 1.4 weights capped at "
         "96K with search tools (`B1`).\n\n"
-        f"- **Same weights, full record vs 96K search (post hoc, no significance claim):** across "
+        + e10_bullet
+        + f"- **Same weights across Parts 1–4 (post hoc, no significance claim):** across "
         f"the four pre-registered parts (different setups and denominators, so not pooled), Savant "
         f"reading the full record was ahead or tied in every part: {sw_text}. On Mission 03's "
         f"two-hop chain, whose records share no identifiers with the diff, Savant alone was right "
@@ -1127,18 +1175,20 @@ def block_limits(data: dict[str, Any]) -> str:
                 f"missions in all (E6 and part 4), and its largest pre-registered contrast has pooled "
                 f"one-sided p = {ratio(f['decision']['H4a']['pooled_p_one_sided'])}.",
                 f"- **Synthetic controlled cases.** The strongest results rest on constructed records: "
-                f"{p1['controlled']} of the {len(p1['missions'])} part-1 missions and all "
-                f"{f['e8']['twins']} E8 twins add synthetic governance records (under `synthetic/`) to real "
-                "repositories.",
+                f"{p1['controlled']} of the {len(p1['missions'])} part-1 missions, all "
+                f"{f['e8']['twins']} E8 twins, and all 12 part-5 E10 missions add synthetic "
+                "governance/decision records (under `synthetic/`) to real repositories.",
                 "- **One model family.** Every arm, including the 96K grep agent, runs on SubQ Savant 1.4 "
                 "and Snap 1.3. Nothing here says how other models would do.",
                 "- **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict "
                 "(`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the "
                 "full suite; they are scored both ways.",
-                "- **Harness tree on part-2 and E9 cells.** Part 1 and Part 4 ran entirely on "
-                "clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 "
-                "`prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in "
-                "the ledger). Every cell's prompt hash matches the committed prompts "
+                "- **Harness tree cleanliness.** Part 1, Part 4, and all 72 primary Part 5 (E10) "
+                "`S_FULL` and `B1` cells ran on clean commits; `prereg2-E4b`, `prereg2-E8`, some "
+                "`prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted "
+                "harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages "
+                "logged `+dirty` only because Stage 1 updated `data/public/eval_results.json`. "
+                "Every cell's prompt hash matches the committed prompts "
                 "(`uv run python scripts/verify_prompt_hashes.py`); provenance details are in "
                 "[`docs/EXPERIMENT_LEDGER.md`](docs/EXPERIMENT_LEDGER.md).",
             ]
@@ -1375,6 +1425,20 @@ def entry_blurb(data: dict[str, Any]) -> str:
     f = prereg_facts(data)
     rec, ab = h["record"], h["abstain"]
     total_calls = sum(r["calls"] for r in f["runs"].values())
+    p5 = data.get("part5")
+    d5 = p5.get("decision") if p5 else None
+    if d5 and run_cells(data, PART5_RUN):
+        total_calls += run_size(data, PART5_RUN)["calls"]
+    if d5 and d5.get("outcome") == "Win":
+        return (
+            "Remand and remand-writ check coding-agent PRs against the project's full record: "
+            f"Snap 1.3 triages, one Savant 1.4 pass reads up to {f['largest_c_prompt'] / 1e6:.1f}M "
+            "tokens, and sealed Docker replay runs upstream tests with in-toto receipts. Across "
+            f"{total_calls:,} pre-registered calls: same-weights Savant beat 96K grep "
+            f"{d5['s_full_k']}/{d5['s_full_n']} vs {d5['b1_k']}/{d5['b1_n']} (p={d5['p_one_sided']:.4f}) "
+            "on 12 new synthetic multi-hop/contradiction missions, with a published failed "
+            "replication on hidden-test bugs (why replay runs first)."
+        )
     return (
         "Remand and remand-writ check coding-agent PRs against the project's full record: "
         f"Snap 1.3 triages, one Savant 1.4 pass reads up to {f['largest_c_prompt'] / 1e6:.1f}M "

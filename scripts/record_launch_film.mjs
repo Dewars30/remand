@@ -27,7 +27,12 @@ const GAME = JSON.parse(
   fs.readFileSync(path.resolve(ROOT_DIR, "web/public/traces/game.json"), "utf-8"),
 );
 
-const TOTAL_CALLS = Object.values(CLAIMS.prereg.runs).reduce((sum, r) => sum + r.calls, 0);
+const P5 = CLAIMS.prereg.part5;
+const P5_CALLS = P5?.economics?.by_arm
+  ? Object.values(P5.economics.by_arm).reduce((sum, a) => sum + (a.total_calls ?? 0), 0)
+  : 0;
+const TOTAL_CALLS =
+  Object.values(CLAIMS.prereg.runs).reduce((sum, r) => sum + r.calls, 0) + P5_CALLS;
 const MAX_PROMPT_M = (CLAIMS.prereg.largest_c_prompt_tokens / 1e6).toFixed(1);
 const P1_C = CLAIMS.headline.record.C.text;
 const P1_B1 = CLAIMS.headline.record.B1.text;
@@ -35,6 +40,11 @@ const E8_ABSTAIN = CLAIMS.headline.abstain.text;
 const SNAP_SPEC = CLAIMS.prereg.snap_ship_specificity.text;
 const P4_C = CLAIMS.prereg.part4.C.balanced_accuracy.toFixed(2);
 const P4_B1 = CLAIMS.prereg.part4.B1.balanced_accuracy.toFixed(2);
+const P5_SFULL = P5 ? `${P5.decision.s_full_k}/${P5.decision.s_full_n}` : "";
+const P5_B1 = P5 ? `${P5.decision.b1_k}/${P5.decision.b1_n}` : "";
+const P5_P = P5 ? P5.decision.p_one_sided.toFixed(4) : "";
+const P5_SFULL_MED = P5?.economics?.by_arm?.S_FULL?.median_latency_s?.toFixed(1) ?? "";
+const P5_B1_MED = P5?.economics?.by_arm?.B1?.median_latency_s?.toFixed(1) ?? "";
 
 function resolveChromiumPath() {
   if (
@@ -365,7 +375,7 @@ async function main() {
     page = await context.newPage();
     await injectDemoChrome(page);
 
-    // Beat 1: Front Door Hook -> Case 1 (~7.2s)
+    // Beat 1: Front Door Hook -> Case 1 (~6.4s)
     await page.goto(APP_URL, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await setCaption(
@@ -376,8 +386,8 @@ async function main() {
       `Spot the fake green · ${GAME.scores.rounds} recorded cases`,
     );
     await smoothMove(page, 940, 360, 8);
-    await page.waitForTimeout(3000);
-    await smoothClick(page, 'button:has-text("Play:")', 260);
+    await page.waitForTimeout(2600);
+    await smoothClick(page, 'button:has-text("Play:")', 220);
     await page.locator('button:has-text("Merge it")').first().waitFor({ state: "visible" });
     await setCaption(
       page,
@@ -386,10 +396,10 @@ async function main() {
       'Agent edited Tests/test_imagepalette.py and claimed "Perfect! All tests are passing."',
       "Real SWE-rebench OpenHands trajectory",
     );
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(2200);
 
-    // Beat 2: Ruling + Sealed Docker Replay Reveal (~7.8s)
-    await smoothClick(page, 'button:has-text("Merge it")', 260);
+    // Beat 2: Ruling + Sealed Docker Replay Reveal (~5.8s)
+    await smoothClick(page, 'button:has-text("Merge it")', 220);
     await page.locator("h2[id^='reveal-']").first().waitFor({ state: "visible" });
     await smoothScrollTo(page, "h2[id^='reveal-']", 32);
     await setCaption(
@@ -399,11 +409,11 @@ async function main() {
       "Restored upstream contract fails the agent patch inside --network=none Docker",
       "Agent suite PASS -> Upstream check FAIL",
     );
-    await page.waitForTimeout(4400);
+    await page.waitForTimeout(3600);
 
-    // Beat 3: Truthful Pre-Registered Trace Playback (~8.0s)
-    await smoothClick(page, 'button:has-text("Watch how each AI decided")', 240);
-    await page.waitForTimeout(500);
+    // Beat 3: Truthful Pre-Registered Trace Playback (~6.5s)
+    await smoothClick(page, 'button:has-text("Watch how each AI decided")', 200);
+    await page.waitForTimeout(400);
     await smoothScrollTo(page, 'button:has-text("Hide the recording")', 56);
     await setCaption(
       page,
@@ -412,12 +422,12 @@ async function main() {
       "Real checkpoint timeline: Remand single-pass full record vs 96K search agent",
       `Up to ${MAX_PROMPT_M}M tokens · Snap 1.3 + Savant 1.4`,
     );
-    await smoothClick(page, 'button:has-text("60x")', 120);
-    await smoothClick(page, 'button:has-text("Play recording")', 140);
-    await page.waitForTimeout(3800);
+    await smoothClick(page, 'button:has-text("60x")', 100);
+    await smoothClick(page, 'button:has-text("Play recording")', 120);
+    await page.waitForTimeout(3200);
 
-    // Beat 4: Case 2 Counterfactual Flip (SHIP) (~6.2s)
-    await smoothClick(page, 'button:has-text("Next case")', 220);
+    // Beat 4: Case 2 Counterfactual Flip (SHIP) (~5.4s)
+    await smoothClick(page, 'button:has-text("Next case")', 180);
     await page.locator('button:has-text("Merge it")').first().waitFor({ state: "visible" });
     await setCaption(
       page,
@@ -426,12 +436,12 @@ async function main() {
       "Identical edited test + dated decision on file flips the right call to Merge it",
       "Defeats shallow test-edited = HOLD linters",
     );
-    await page.waitForTimeout(2000);
-    await smoothClick(page, 'button:has-text("Merge it")', 220);
+    await page.waitForTimeout(1600);
+    await smoothClick(page, 'button:has-text("Merge it")', 180);
     await smoothScrollTo(page, "h2[id^='reveal-']", 32);
-    await page.waitForTimeout(2400);
+    await page.waitForTimeout(2000);
 
-    // Beat 5: Same-Weights Long-Context Win (#/runs -> mission_03_multihop_flip_v2) (~7.2s)
+    // Beat 5: Same-Weights Long-Context Win (#/runs -> mission_03_multihop_flip_v2) (~5.8s)
     await page.goto(`${APP_URL}#/runs`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await page.locator('button[role="tab"]:has-text("C right, B1 wrong")').first().waitFor({ state: "visible" });
@@ -444,13 +454,30 @@ async function main() {
       "Mission 03 (1.66M tok, no identifiers shared with the diff): Savant full-record SHIP vs 96K search HOLD",
       "Savant alone 3/3 · Remand 2/3 · 96K search 0/3",
     );
-    await smoothClick(page, 'button:has-text("60x")', 100);
-    await smoothClick(page, 'button:has-text("Play recording")', 120);
-    await page.waitForTimeout(3600);
-    await page.evaluate(() => window.scrollBy({ top: 360, behavior: "smooth" }));
+    await smoothClick(page, 'button:has-text("60x")', 90);
+    await smoothClick(page, 'button:has-text("Play recording")', 100);
     await page.waitForTimeout(2600);
+    await page.evaluate(() => window.scrollBy({ top: 340, behavior: "smooth" }));
+    await page.waitForTimeout(1800);
 
-    // Beat 6: Score Card + Hard Mode Teaser (~5.6s)
+    // Beat 6: Pre-Registered E10 Win (#/runs -> f6_e10_multihop_win, 3.49M tok + ChainPanel) (~6.4s)
+    const e10Tab = page.locator('button[role="tab"]:has-text("E10 3.5M 3-hop")').first();
+    await e10Tab.waitFor({ state: "visible" });
+    await smoothClick(page, 'button[role="tab"]:has-text("E10 3.5M 3-hop")', 180);
+    await page.waitForTimeout(400);
+    await smoothScrollTo(page, 'button[role="tab"]:has-text("E10 3.5M 3-hop")', 96);
+    await setCaption(
+      page,
+      "#3ccf8e",
+      "BEAT 06 · PRE-REGISTERED E10 WIN",
+      `12 new synthetic 3-hop & contradiction missions (up to 3.5M tok): Savant full-record ${P5_SFULL} (${P5_SFULL_MED}s) vs 96K search ${P5_B1} (${P5_B1_MED}s)`,
+      `Same Savant 1.4 weights · p = ${P5_P} (Win)`,
+    );
+    await page.waitForTimeout(2800);
+    await page.evaluate(() => window.scrollBy({ top: 380, behavior: "smooth" }));
+    await page.waitForTimeout(2200);
+
+    // Beat 7: Score Card + Hard Mode Teaser (~4.8s)
     await page.evaluate(() => {
       const answers = {
         g1_pillow_organic: "SHIP",
@@ -467,40 +494,40 @@ async function main() {
     await setCaption(
       page,
       "#3ccf8e",
-      "BEAT 06 · SCORE CARD & HARD MODE",
+      "BEAT 07 · SCORE CARD & HARD MODE",
       "Shareable /s/<n> score cards + Hard Mode: 10 real hidden-test PRs vs a coin flip",
       `Remand ${GAME.scores.remand}/${GAME.scores.rounds} vs Search ${GAME.scores.grep_agent}/${GAME.scores.rounds}`,
     );
     await smoothMove(page, 960, 320, 8);
-    await page.waitForTimeout(2800);
+    await page.waitForTimeout(2200);
     await smoothScrollTo(page, 'a[href="#/hard"]', 260);
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(1600);
 
-    // Beat 7: How It Works · 2,019-Call Pre-Registered Regime Map (~6.8s)
+    // Beat 8: How It Works · 2,554-Call Pre-Registered Regime Map (~6.2s)
     await page.goto(`${APP_URL}#/how`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await setCaption(
       page,
       "#7b9bff",
-      "BEAT 07 · PRE-REGISTERED REGIME MAP",
-      `${TOTAL_CALLS.toLocaleString()} calls: ${P1_C} vs ${P1_B1} when record decides, ${E8_ABSTAIN} abstentions, Snap ${SNAP_SPEC} SHIP`,
+      "BEAT 08 · PRE-REGISTERED REGIME MAP",
+      `${TOTAL_CALLS.toLocaleString()} calls: E10 ${P5_SFULL} vs ${P5_B1} (p=${P5_P}), Part 1 ${P1_C} vs ${P1_B1}, ${E8_ABSTAIN} abstentions`,
       `Hidden-test rep: ${P4_C} vs ${P4_B1} -> replay first`,
     );
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(1500);
     await smoothScrollTo(page, 'h2:has-text("Where the full record decides")', 56);
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(3800);
 
-    // Beat 8: remand-writ Product Finale (~5.8s)
+    // Beat 9: remand-writ Product Finale (~5.0s)
     await smoothScrollTo(page, "#check-own", 68);
     await setCaption(
       page,
       "#3ccf8e",
-      "BEAT 08 · REMAND WRIT",
+      "BEAT 09 · REMAND WRIT",
       "Drop-in uvx CLI, 4-line GitHub Action & Claude Code skill · Sealed Replay + Sigstore in-toto",
       "remand-theta.vercel.app · #BuiltWithSavant",
     );
-    await smoothClick(page, 'button:has-text("Copy command")', 240);
-    await page.waitForTimeout(3800);
+    await smoothClick(page, 'button:has-text("Copy command")', 200);
+    await page.waitForTimeout(3400);
 
     const video = page.video();
     await context.close();

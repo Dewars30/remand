@@ -51,6 +51,24 @@ function rows(): Row[] {
   const add = (key: string, src: ReturnType<typeof pick>, r: Omit<Row, "key" | "regime" | "evidence" | "wins">) => {
     if (src) out.push({ key, regime: src.regime, evidence: src.evidence, wins: src.wins ?? "", ...r });
   };
+  const p5 = prereg.part5;
+  if (p5?.scorecard) {
+    const byArm = Object.fromEntries(p5.scorecard.map(row => [row.arm, row]));
+    const c = byArm.C;
+    const b1 = byArm.B1;
+    const sf = byArm.S_FULL;
+    if (c && b1 && sf) {
+      add("part5", pick(e => e.startsWith("Part 5")), {
+        metric: "share of runs right",
+        n: `n = ${sf.n_scored} (Savant alone & search), ${c.n_scored} (Remand)`,
+        dots: {
+          remand: { value: c.k_correct / c.n_scored, label: `${c.k_correct}/${c.n_scored}` },
+          search: { value: b1.k_correct / b1.n_scored, label: `${b1.k_correct}/${b1.n_scored}` },
+          savant: { value: sf.k_correct / sf.n_scored, label: `${sf.k_correct}/${sf.n_scored}` },
+        },
+      });
+    }
+  }
   const p1 = prereg.prereg1.arms;
   add("part1", pick(e => e.startsWith("Part 1")), {
     metric: "share of runs right",
@@ -171,7 +189,7 @@ export function RegimeMap() {
       </ul>
       <ol className="mt-4 overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
         {ROWS.map((r, idx) => {
-          const highlight = r.key === "part1" || r.key === "e8";
+          const highlight = r.key === "part5" || r.key === "part1" || r.key === "e8";
           return (
             <li
               key={r.key}

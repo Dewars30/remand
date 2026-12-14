@@ -44,6 +44,7 @@ RUN_DIRS = (
     "prereg2-E4b",
     "prereg3-E9",
     "prereg4-rep",
+    "prereg5-e10",
 )
 # The harness itself saved at most this many characters of each tool output
 # (benchmark.py: tool_out[:360]) while the model received the full output. The exporter
@@ -410,6 +411,15 @@ CASES = [
             ("prereg4-rep", _any, _all_missed),
             ("prereg2-E6", _any, _all_missed, "if_missing"),
         ],
+    },
+    {
+        "case_id": "f6_e10_multihop_win",
+        "kind": "featured",
+        "title": "E10 3.5M 3-hop, C right, B1 wrong",
+        "rule": "prereg5-e10: first mission by sorted mission_id, then lowest repeat, where C is "
+        "correct and B1 is wrong in the same repeat. Both cells exported.",
+        "outcome": "win",
+        "search": [("prereg5-e10", _any, _c_right_b1_wrong)],
     },
 ]
 
