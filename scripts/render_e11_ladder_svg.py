@@ -34,6 +34,10 @@ def build_svg(part6: dict[str, Any], ladder: dict[str, Any]) -> str:
     sc = part6["scorecard"]
     h1 = part6["H11a_1_primary"]
     lsum = ladder["summary"]
+    runs = [run for cell in ladder["cells"] for run in cell["runs"]]
+    strict_correct = sum(run["strict_correct"] for run in runs)
+    repeats = [run for run in runs if run["repeat"] == 2]
+    cache_hits = sum(run["cached_tokens"] / run["prompt_tokens"] >= 0.999 for run in repeats)
 
     # Color palette matching Remand editorial paper + SubQ cobalt/verdict palette
     bg = "#F7F5F0"
@@ -59,8 +63,8 @@ def build_svg(part6: dict[str, Any], ladder: dict[str, Any]) -> str:
         f'<rect width="{W}" height="{H}" fill="{bg}"/>',
         # Header band
         f'<text x="36" y="40" class="mono" font-size="11.5" font-weight="600" fill="{cobalt}" letter-spacing="1.2">POST-SUBMISSION ADDENDUM E11 · PRE-REGISTERED ON SUBQ SAVANT 1.4 (CLEAN COMMIT ba4af32)</text>',
-        f'<text x="36" y="70" class="sans" font-size="24" font-weight="700" fill="{ink}">Where Context Becomes Functional — and Why 96K BM25 Still Fails</text>',
-        f'<text x="36" y="92" class="sans" font-size="13" fill="{muted}">92 new Savant 1.4 calls (36 E11a BM25 + 56 E11b Ladder) · 167/167 extracted record IDs grounded in-prompt (0 hallucinated) · Frozen E1–E10 untouched</text>',
+        f'<text x="36" y="70" class="sans" font-size="24" font-weight="700" fill="{ink}">How the same reviewer performed as the record grew</text>',
+        f'<text x="36" y="92" class="sans" font-size="13" fill="{muted}">Savant 1.4 · {lsum["total_raw"]} correct verdicts across context sizes · {strict_correct}/{len(runs)} also passed citation checks · 36 separate ranked-search runs</text>',
         f'<line x1="36" y1="108" x2="{W - 36}" y2="108" stroke="{rule}" stroke-width="1"/>',
     ]
 
@@ -165,7 +169,7 @@ def build_svg(part6: dict[str, Any], ladder: dict[str, Any]) -> str:
         f'<text x="{lx + 197}" y="{leg_y + 10}" class="sans" font-size="11" fill="{ink}">0/2 abstained (insufficient L2 at 100K)</text>',
         f'<rect x="{lx + 420}" y="{leg_y}" width="12" height="12" rx="2" fill="#FEF2F2" stroke="#FCA5A5"/>',
         f'<text x="{lx + 437}" y="{leg_y + 10}" class="sans" font-size="11" fill="{ink}">0/2 wrong</text>',
-        f'<text x="{lx + 20}" y="{leg_y + 29}" class="mono" font-size="10.5" fill="{muted}">Total: {lsum["total_raw"]} ({lsum["total_raw_rate"] * 100:.1f}%) · E+ {lsum["e_plus_raw"]} ({lsum["e_plus_raw_rate"] * 100:.1f}%) · E− {lsum["e_minus_raw"]} ({lsum["e_minus_raw_rate"] * 100:.1f}%) · 0/167 hallucinated record IDs</text>',
+        f'<text x="{lx + 20}" y="{leg_y + 29}" class="mono" font-size="10.5" fill="{muted}">Total: {lsum["total_raw"]} ({lsum["total_raw_rate"] * 100:.1f}%) · E+ {lsum["e_plus_raw"]} ({lsum["e_plus_raw_rate"] * 100:.1f}%) · E− {lsum["e_minus_raw"]} ({lsum["e_minus_raw_rate"] * 100:.1f}%) · {lsum["extracted_record_ids_out_of_prompt"]}/{lsum["extracted_record_ids_checked"]} extracted IDs missing from input</text>',
     ]
 
     # ---------------- RIGHT PANEL: E11a Same-Weights BM25 Ablation ----------------
@@ -232,8 +236,8 @@ def build_svg(part6: dict[str, Any], ladder: dict[str, Any]) -> str:
     sy = 568
     svg += [
         f'<rect x="36" y="{sy}" width="{W - 72}" height="68" rx="4" fill="{card}" stroke="{rule}" stroke-width="1"/>',
-        f'<text x="56" y="{sy + 24}" class="mono" font-size="11" font-weight="700" fill="{cobalt}" letter-spacing="0.8">WARM KV-CACHE TELEMETRY (MEASURED AUTOMATICALLY ON E11B r2 REPEATS · 100K → 3.79M API TOKENS)</text>',
-        f'<text x="56" y="{sy + 47}" class="sans" font-size="12" fill="{ink}">12 of 14 paired r2 calls hit <tspan font-weight="700" fill="{emerald}">99.9%–100.0% KV-cache reuse</tspan> — at 3.79M tokens: <tspan class="mono" font-weight="700">3,785,472 / 3,785,553</tspan> cached, <tspan font-weight="700">$0.3855 → $0.0431 (9× lower)</tspan>, <tspan font-weight="700">384.5s → 164.0s (2.3× faster)</tspan>.</text>',
+        f'<text x="56" y="{sy + 24}" class="mono" font-size="11" font-weight="700" fill="{cobalt}" letter-spacing="0.8">HOW MUCH OF THE INPUT DID THE SECOND REQUEST REUSE?</text>',
+        f'<text x="56" y="{sy + 47}" class="sans" font-size="12" fill="{ink}">{cache_hits} of {len(repeats)} repeat requests had <tspan font-weight="700" fill="{emerald}">at least 99.9% cache reuse</tspan>. For one 3.79M-token input, estimated cost fell from <tspan font-weight="700">$0.3855 to $0.0431</tspan> and time from <tspan font-weight="700">384.5s to 164.0s</tspan>.</text>',
         "</svg>",
     ]
     return "\n".join(svg) + "\n"

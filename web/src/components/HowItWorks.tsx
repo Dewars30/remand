@@ -4,9 +4,6 @@ import { Headline } from "./Headline";
 import { CheckYourOwn } from "../game/CheckYourOwn";
 import { RegimeMap } from "./RegimeMap";
 
-// The two-minute read: the headline (unchanged, generated from data), the regime map
-// from claims.generated.json, and links to the evidence.
-
 interface Props {
   onSwitchView: (view: string) => void;
   missionId: string;
@@ -32,9 +29,9 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {[
-          ["01", "Run configured checks first", "In remand-writ, configured tests run first (local command by default, or --network=none Docker when configured; benchmark replay receipts use sealed Docker). That check, not a model, is what reliably catches a hidden-test regression."],
-          ["02", "Read the whole record", "For live audits, a fast SubQ Snap 1.3 triage pass points at suspicious turns, then one SubQ Savant 1.4 request reads the project's full history: code, issues, decisions, agent trajectory, and handoff. (This site plays back recorded runs without live model calls.)"],
-          ["03", "Rule, with sources", "It answers SHIP, HOLD or ABSTAIN and cites the records behind the answer so a person can check them, writing a hash-bound ledger (opt-in Sigstore attestation in GitHub Actions)."],
+          ["01", "Run the checks", "Remand runs the checks you configure. A failing check forces HOLD. SKIPPED means no check ran, even if the model recommends shipping."],
+          ["02", "Read the evidence", "Snap 1.3 highlights possible problems. Savant 1.4 reads the assembled code, project decisions, available session history and handoff together in one request."],
+          ["03", "Review the recommendation", "SHIP means the reviewer can consider merging. HOLD flags a problem. ABSTAIN means the evidence is unclear. Open the sources to check who approved any exception."],
         ].map(([num, title, body]) => (
           <div key={title} className="rounded-[2px] border border-[var(--paper-rule-strong)] bg-white p-5">
             <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.06em] text-[var(--subq-cobalt)]">
@@ -48,36 +45,36 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
 
       <section aria-labelledby="scored-on-four" className="mt-12">
         <h2 id="scored-on-four" className="font-display text-[clamp(1.65rem,2.6vw,2.2rem)] leading-[1.1] text-[var(--paper-ink)]">
-          Scored on four things
+          What the experiments tell us
         </h2>
         <ol className="mt-4 overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
           {[
             {
-              title: "Use of long context",
-              body: "One Savant 1.4 request reads the whole bundle in one pass: up to 3.5M tokens of code, governance record, trajectory and handoff. No chunking, no retrieval. Same-weights head-to-head against the same model at 96K with search tools: 27/36 vs 14/36, pre-registered, p=0.0107 on 12 synthetic multi-hop and contradiction missions (4-parent cluster p=0.125).",
-              linkLabel: "Recorded runs",
-              href: "#/runs",
+              title: "When history helped",
+              body: "Across 12 synthetic cases, Savant alone got 27 of 36 decisions right with the full record. The same model with a 96K window and search got 14. The cases came from four projects, too few for a conclusive result at the project level.",
+              linkLabel: "Watch one case",
+              href: "#/runs/f6_e10_multihop_win",
               external: false,
             },
             {
-              title: "Technical execution",
-              body: "Configured checks run first and a non-zero exit overrides the model. Checks run locally by default; a sealed --network=none Docker replay is optional, and the SHA-256 hash ledger can optionally be signed (in-toto v1). Reports also ship as SARIF 2.1.0, and every public number in the README is rendered from data/public/ by scripts/render_claims.py with CI failing on drift.",
-              linkLabel: "GitHub Actions CI",
-              href: "https://github.com/Dewars30/remand/actions",
+              title: "What the score leaves open",
+              body: "After submission we found that counting accepted and rejected decisions in the planted files predicts every answer in this set. We cannot tell whether the model used that shortcut or followed the chain of evidence.",
+              linkLabel: "Check the shortcut",
+              href: "https://github.com/Dewars30/remand/blob/main/docs/ADDENDUM_E11.md#the-e10-shortcut",
               external: true,
             },
             {
-              title: "Usefulness",
-              body: "uvx install, GitHub Action, .remand.toml policy, sticky PR comment. The regime where this does not help is published so you know when to skip it.",
-              linkLabel: "docs/REMAND_WRIT.md",
-              href: "https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.md",
-              external: true,
+              title: "When tests mattered",
+              body: "On a fresh set of real patches where hidden tests exposed the bug, every model scored near or below chance. That is why the command-line tool runs configured checks first.",
+              linkLabel: "Inspect the results",
+              href: "#/ledger",
+              external: false,
             },
             {
-              title: "Originality",
-              body: "A pre-registered agent-verification bench with the losses kept in: five pre-registered parts, 2,554 calls, 63 missions, including one failed replication.",
-              linkLabel: "experiments/PREREG_part5.md",
-              href: "https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part5.md",
+              title: "Who approved the change?",
+              body: "In a real pull request, the agent described adding a second font. Remand took that description as approval to override a one-font rule. The citation shows what changed. A reviewer still needs to confirm permission.",
+              linkLabel: "Read the evidence",
+              href: "https://github.com/Dewars30/remand/blob/main/docs/DOCKET.md#who-approved-the-exception",
               external: true,
             },
           ].map((item, idx) => (
@@ -113,7 +110,8 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
 
       <h2 className="font-display mt-14 text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.1]">Where the full record decides, and where it doesn't</h2>
       <p className="mt-2 max-w-[70ch] text-[14.5px] text-[var(--paper-ink-muted)]">
-        Every dot is drawn from the committed pre-registered analysis. Remand is one Savant 1.4 pass over the whole record after a Snap 1.3 triage; the search agent is Savant with a small window and search tools; Savant alone is one pass without the Snap brief.
+        Each dot shows a recorded result. Remand uses Snap followed by Savant. The search agent gives Savant a
+        smaller window and tools to find records. Savant alone reads the full bundle without Snap.
       </p>
       <div className="mt-5">
         <RegimeMap />
@@ -121,18 +119,21 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
 
       <section aria-label="Post-submission addendum E11" className="mt-14 border-t border-[var(--paper-rule-strong)] pt-10">
         <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.08em] text-[var(--subq-cobalt)] uppercase">
-          Post-submission addendum (Dec 15, 2026) · 101 new pre-registered calls · Frozen E1–E10 untouched
+          Follow-up experiments · December 15, 2026
         </p>
         <h2 className="font-display mt-2 text-[clamp(1.65rem,2.8vw,2.3rem)] leading-[1.12]">
-          Where context becomes functional — and why 96K BM25 still fails
+          What happens as the record grows?
         </h2>
         <p className="mt-2 max-w-[74ch] text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
-          Pre-registered and pushed before call #1 during SubQ&apos;s extended free Savant window: a fair 96K Okapi BM25 Top-K baseline on E10 (<strong className="text-[var(--paper-ink)]">10/36 vs. 27/36</strong> full record, <span className="font-mono-tabular">p = 0.000977</span>, 0/52 chain hits), a 5-rung nested Functional Context &amp; Calibration Ladder from 100K to 3.79M API tokens (<strong className="text-[var(--paper-ink)]">46/56</strong> verdicts, <strong className="text-[var(--paper-ink)]">167/167</strong> cited record IDs grounded, 99.9%–100% KV-cache reuse on 12/14 paired repeats), a 60-PR Wild Docket + 6 live <span className="font-mono-tabular">remand-writ</span> audits up to 1.68M tokens, and a leak-free 5 AM build-transcript self-audit (3/3 quoted the exact Dec 10 <span className="font-mono-tabular">rm -rf</span> lines).
+          We gave Savant three cases at different sizes, with and without the deciding evidence. It got 46 of 56
+          verdicts right. Requiring valid citation fields as well brought that to 38 of 56. The largest request
+          reached 3.79 million prompt tokens. Even there, the model gave different answers on two readings of
+          the same conflicting decisions.
         </p>
         <div className="mt-5 overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
           <img
             src="/assets/remand-e11-ladder.svg"
-            alt="Remand Addendum E11: Functional Context Ladder (100K to 3.49M) and Same-Weights BM25 Ablation"
+            alt="Verdicts by record size and evidence condition, alongside the comparison with two search methods"
             className="block h-auto w-full"
           />
         </div>
@@ -143,7 +144,7 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
             rel="noopener noreferrer"
             className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
           >
-            Addendum E11 report ↗
+            Methods and results ↗
           </a>
           <a
             href="https://github.com/Dewars30/remand/blob/main/docs/DOCKET.md"
@@ -159,7 +160,7 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
             rel="noopener noreferrer"
             className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
           >
-            Locked E11 pre-registration ↗
+            Original study plan ↗
           </a>
         </div>
       </section>

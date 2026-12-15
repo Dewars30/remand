@@ -84,12 +84,11 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         The agent reported passing tests. Would you merge it?
       </h1>
       <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-[var(--paper-ink-secondary)]">
-        Each case is a change an AI agent made, with the tests it ran passing. You decide: merge it, or hold it for a
-        person to check. Then see what happened when the project's own checks were run, and what two AI reviewers said.
+        Read the agent’s handoff and decide whether to merge the patch. Then compare your call with the recorded
+        checks and see what the AI reviewers caught or missed.
       </p>
       <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.55] font-medium text-[var(--paper-ink)]">
-        The reason to say no is often an old decision keyword search misses. Remand runs configured checks first, then
-        reads the whole record, up to 3.49M local bundle tokens (3.67M API-reported prompt tokens), in one Savant 1.4 pass.
+        In two rounds, the patch stays the same. A project decision changes what counts as a fix.
       </p>
       <button
         type="button"
@@ -102,15 +101,15 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         </span>
       </button>
       <p className="mt-4 text-[14px] text-[var(--paper-ink-muted)]">
-        Recorded runs. Free, no key, no sign-up. In the decisive synthetic case, the whole record ruled{" "}
-        <span className="font-semibold text-[var(--paper-ink)]">HOLD</span> where the same weights at 96K + search ruled{" "}
-        <span className="font-semibold text-[var(--paper-ink)]">SHIP</span> (12 synthetic missions; four-parent check inconclusive).{" "}
-        <a href="#/runs/f6_e10_multihop_win" className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]">
-          See the 3.49M-token recorded E10 case →
-        </a>
+        Free to play. No key or sign-up required. We chose the cases after recording the runs.{" "}
+        The {TOTAL} scored cases include {TOTAL - CONSTRUCTED} original records and {CONSTRUCTED} version with a fictional decision.
       </p>
-      <p className="mt-1 max-w-[56ch] text-[14px] text-[var(--paper-ink-muted)]">
-        {TOTAL - CONSTRUCTED} real cases and {CONSTRUCTED} we built by adding a made-up policy record, chosen after the runs were recorded.
+      <p className="mt-3 max-w-[56ch] text-[14px] text-[var(--paper-ink-muted)]">
+        In a separate experiment, Savant read a 3.49M-token bundle and voted <strong>HOLD</strong>.
+        The same model with a 96K window and search voted <strong>SHIP</strong>.{" "}
+        <a href="#/runs/f6_e10_multihop_win" className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]">
+          Watch the synthetic case →
+        </a>
       </p>
       <Teaser />
     </section>
@@ -161,12 +160,12 @@ function Score({ answers, onReplay }: { answers: Record<string, Ruling>; onRepla
             </p>
           )}
           <p className="mt-5 text-[13px] leading-[1.55] text-[var(--stage-ink-muted)]">
-            A curated challenge of {TOTAL} real recorded cases, chosen to include approvals and one of Remand's losses.
+            We chose these {TOTAL} cases to include approvals and one of Remand's mistakes.
             Overall accuracy is in the{" "}
             <a className="underline underline-offset-4" href="#/ledger">
               research ledger
             </a>
-            . Cases are chosen by a fixed rule from our pre-registered runs, including ones Remand got wrong.
+            .
           </p>
           <details className="mt-2 text-[13px] text-[var(--stage-ink-muted)]">
             <summary className="cursor-pointer underline underline-offset-4">The exact rule</summary>

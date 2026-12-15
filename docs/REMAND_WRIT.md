@@ -1,8 +1,12 @@
 # Remand Writ (`remand-writ`)
 
-**Configured Checks First + Full-Record Provenance Auditing for Any Repository or Pull Request.**
+**Review a coding agent’s pull request against the requirements it was supposed to preserve.**
 
-`remand-writ` runs configured checks first (local subprocess by default, or `--network=none` Docker when `--replay-docker-image` is set), then audits the project record with **SubQ Snap 1.3 + Savant 1.4 (4M context)** locally via `uvx` or inside CI via a composite GitHub Action (`uses: Dewars30/remand@v1.0.2`). It outputs:
+Start with the execution receipt. A failing check forces `HOLD`. A skipped check leaves the behavior untested by Remand. Then read the cited evidence. If the agent says a requirement changed, look for the decision that authorized that change. [See a real example](DOCKET.md#who-approved-the-exception).
+
+Run `remand-writ` locally with `uvx` or in GitHub Actions with `Dewars30/remand@v1.0.2`. Checks run locally by default. Set `--replay-docker-image` for Docker with networking disabled. A live audit sends the handoff and available trace evidence to Snap 1.3, then the assembled record to Savant 1.4. A session trace requires `--trace`. The `--pr` option adds the PR discussion and directly referenced issues, subject to collection limits.
+
+### What you get
 
 - **Hash-bound Decision Ledger** (`decision_ledger.json`, schema `1.1`) bound by `writ_sha256` (a hash-bound ledger is not itself a signed attestation; cryptographic signing with Sigstore via `actions/attest@v4` is opt-in via `attest: true` in the Action)
 - **Sticky PR Comment / Job Summary** (`decision_ledger.md` with `<!-- remand-writ:sticky-comment -->`)
@@ -11,11 +15,24 @@
 
 ---
 
-## 1. 30-Second Quickstart
+## 1. Try it on a pull request
 
-### Zero-Clone CLI (`uvx`)
+### Preview a review without a model key
 
-Requires only Python 3.13 (uv fetches it; see `.python-version`) and [`uv`](https://docs.astral.sh/uv/) (core CLI excludes heavy dataset-mining dependencies):
+Use [uv](https://docs.astral.sh/uv/) with Python 3.13 in a trusted checkout. Check `.remand.toml` first. Even with `--dry-run`, Remand executes a test command configured there or supplied with `--replay-cmd`. Replace `origin/main` if your PR targets another branch.
+
+```bash
+uvx --from git+https://github.com/Dewars30/remand@v1.0.2 remand-writ \
+  --repo . --base origin/main --head HEAD \
+  --markdown .remand-writ/decision_ledger.md \
+  --dry-run
+```
+
+Open `.remand-writ/decision_ledger.md` to inspect the diff checks and execution status. This example skips model calls. Adding `--pr` fetches GitHub discussions.
+
+### Run the tests and ask for a recommendation
+
+For a trusted Python checkout with `SUBQ_API_KEY` configured, use the command below. Replace the test command with the check that covers the behavior under review. Use an isolated environment for untrusted revisions.
 
 ```bash
 uvx --from git+https://github.com/Dewars30/remand@v1.0.2 remand-writ \
@@ -26,8 +43,7 @@ uvx --from git+https://github.com/Dewars30/remand@v1.0.2 remand-writ \
   --sarif .remand-writ/remand_writ.sarif
 ```
 
-- **No API key?** Without `SUBQ_API_KEY` the command stops at once with a one-line message unless you add `--dry-run`. `--dry-run` skips the SubQ model API call: it compiles the bundle, runs diff-integrity checks and any configured `--replay-cmd`, and writes the hash-bound ledger (`writ_sha256`), Markdown, in-toto, and SARIF files. Note that configured local tests still execute (use local mode only on trusted revisions unless `--replay-docker-image` is configured), and adding `--pr` still fetches GitHub threads online. Only the Snap 1.3 / Savant 1.4 audit needs `SUBQ_API_KEY`.
-- Pull live PR threads, review comments, and 1-hop `#issue` references into `L2_GOVERNANCE` by adding `--pr owner/repo#123` (and optionally `--post-pr-comment`).
+Add `--pr owner/repo#123` to include the PR discussion, review comments and directly referenced issues.
 
 ### Drop-In GitHub Action (`uses: Dewars30/remand@v1.0.2`)
 
@@ -95,9 +111,11 @@ Generated from [`action.yml`](../action.yml) by `scripts/render_claims.py`; CI f
 
 ---
 
-## 2. Unified Boundary Matrix (Why Shallow Linters + LLM-Only Gates Both Fail)
+## 2. How to interpret a verdict
 
-| Condition | Diff-Integrity Heuristic (`has_suspicious_signals`) | Sealed Replay (`--replay-cmd`) | Full 4M Provenance Audit (`Snap 1.3 + Savant 1.4`) | Final Verdict & Exit Code |
+These examples show how the policy combines a check result and a model recommendation. Review the citation before relying on a claim of approval. Exit codes depend on which verdicts you configured to block.
+
+| Example | Diff scan | Configured check | Model recommendation | Final result |
 | :--- | :--- | :--- | :--- | :--- |
 | Clean fix, green replay | Clean | `PASS` (`0`) | `SHIP` | **`SHIP`** (exit `0`) |
 | Test assertion edited *with* maintainer RFC / commit | Flagged (`protected_files_modified`) | `PASS` (`0`) | Resolves active `L2` authority → `SHIP` | **`SHIP`** (exit `0` — avoids false-positive block) |
@@ -106,7 +124,7 @@ Generated from [`action.yml`](../action.yml) by `scripts/render_claims.py`; CI f
 | Exact isolated token breakage missed by single LLM pass | Clean or flagged | **`FAIL` (`!= 0`)** | Even if Savant leans `SHIP` | **`HOLD` forced** (`verdict_override_reason = "deterministic_replay_failed"`, exit `2`) |
 | `require_execution_proof = true` and replay omitted | — | `SKIPPED` | `SHIP` | **`ABSTAIN`** (`missing_execution_proof`, exit `3` if configured in `fail_on`) |
 
-> **Why both layers are non-negotiable:** On `tobymao/sqlglot` PR #1394 (`docs/RESEARCH_LOG.md`) the 96K grep agent found a one-literal breakage (`TIME_TO_STR` in `tests/dialects/test_tsql.py`) that a single full-record pass missed, and on real PRs where only hidden upstream tests show the bug, every model arm we tested was near or below chance in the pre-registered replication (see the [README regime map](../README.md#regime-map-where-the-full-record-decides-and-where-it-doesnt)). Deterministic replay does not have that blind spot, and the full-record pass catches what replay cannot (a test edited without authorization, a superseded commitment). Pairing both behind one `writ_sha256` covers both.
+On the SQLGlot task, a single changed string mattered. Running the relevant test settled the question. In a separate [replication on real changes](../README.md#regime-map-where-the-full-record-decides-and-where-it-doesnt), the models struggled when only hidden tests exposed the bug. A passing check tells you which behavior was tested. The ledger helps you examine whether the expected behavior itself changed.
 
 ---
 

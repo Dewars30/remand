@@ -121,21 +121,20 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, reach, onOpenReco
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--stage-rule)] pb-3">
         <div>
           <h3 className="font-display text-[1.45rem] leading-[1.1] text-[var(--stage-ink)]">
-            Why keyword search missed the decision chain
+            Which records did the search agent find?
           </h3>
           <p className="mt-1 text-[13.5px] leading-[1.55] text-[var(--stage-ink-secondary)]">
-            One recorded run (repeat {trace.repeat}) · {trace.mission_label}. Same Savant 1.4 weights:
-            {" "}B1 touched{" "}
+            In repeat {trace.repeat} of {trace.mission_label}, the search agent (B1) opened or matched{" "}
             <span className="font-mono-tabular font-semibold text-[var(--stage-ink)]">
               {touchedCount}/{chain.length}
             </span>{" "}
             synthetic chain records and ruled{" "}
             <span className="font-mono-tabular font-semibold" style={{ color: verdictTone(b1Verdict, b1Correct) }}>
               {b1Verdict}
-            </span>;
+            </span>.
             {sFull && (
               <>
-                {" "}Savant reading the whole record ruled{" "}
+                {" "}The same Savant model reading the whole record ruled{" "}
                 <span className="font-mono-tabular font-semibold" style={{ color: verdictTone(sFull.verdict ?? undefined, sFull.correct ?? undefined) }}>
                   {sFull.verdict}
                 </span>
@@ -153,6 +152,12 @@ export function ChainPanel({ bundle, bundleFile, trace, b1, c, reach, onOpenReco
             )}
           </p>
         </div>
+        {trace.mission_id.startsWith("e10_") && (
+          <p className="text-[13.5px] leading-[1.55] text-[var(--stage-ink-secondary)]">
+            In this experiment, the number and status of the fictional decisions also give away the answer.
+            The recording shows which records the search agent reached. How Savant chose its answer remains open.
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-[2px] border border-[var(--stage-rule-strong)] px-2.5 py-1 font-mono-tabular text-[12px] text-[var(--stage-ink-muted)]">
             {formatTokens(totalBundleTokens)}

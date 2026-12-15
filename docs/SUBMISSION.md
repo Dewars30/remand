@@ -1,16 +1,20 @@
-# Remand — Contextmaxxing Competition Submission Kit
+# Remand · Contextmaxxing Competition
 
-- **Project:** REMAND (*Full Record. Final Verdict. Live Execution.*) + **`remand-writ`**
-- **Competition:** [The Contextmaxxing Competition](https://subq.ai/contextmax)
-- **Deadline:** Tuesday, December 15, 2026 at 11:59 p.m. PT
-- **Public Repository:** https://github.com/Dewars30/remand
-- **Live Simulator:** https://remand-theta.vercel.app
+**A coding agent changed a test and reported success. Was the change approved?** Play the same patch under two different project decisions, then inspect the checks and records behind each verdict.
 
----
+[Play the cases](https://remand-theta.vercel.app/) · [Inspect the Briefcase run](https://remand-theta.vercel.app/#/runs/f6_e10_multihop_win) · [Try the CLI](REMAND_WRIT.md) · [Read the launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
-## 0. Headline and regime map
+## How to read the results
 
-Rendered from [`data/public/analysis/prereg/`](../data/public/analysis/prereg/) by `scripts/render_claims.py`; the full write-up, with links to every pre-registration and loss, is in the [README](../README.md#what-we-tested).
+- **The model comparison.** Savant read the assembled record in one request. The comparison used the same model with a 96K window and search tools. The separate Remand workflow adds Snap triage and runs configured checks first.
+- **The limit.** The [E10 status shortcut](ADDENDUM_E11.md#the-e10-shortcut) makes the synthetic cases solvable from their format. The [hidden-test replication](../README.md#what-we-tested) shows why reviewers still need execution evidence.
+- **The practical question.** A [live PR audit](DOCKET.md#who-approved-the-exception) found a design rule and a conflicting change. The excerpt it cited left the approval question open.
+
+[Competition](https://subq.ai/contextmax) · [Public repository](https://github.com/Dewars30/remand) · [December 15 follow-up](https://x.com/TonyDiefenbach/status/2132733750794666066)
+
+## Original evaluation
+
+The results below come from the [committed analysis](../data/public/analysis/prereg/). The following entry description and social copy are generated templates. The linked public posts show the wording that was published.
 
 <!-- claims:headline -->
 > **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05.
@@ -34,7 +38,8 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 
 ---
 
-## 1. Entry Form Description (`<= 500` characters)
+## Entry form template
+
 
 <!-- claims:entry_blurb -->
 > Character length: `496`
@@ -46,7 +51,10 @@ Remand is a release check for coding agents: it runs your tests, then reads the 
 
 ---
 
-## 2. X entry post and first reply
+## Launch and reply templates
+
+[Published thread](https://x.com/TonyDiefenbach/status/2132565127333585088) · [Article link](https://x.com/TonyDiefenbach/status/2132638183083090264)
+
 
 <!-- claims:x_post -->
 The entry post, the one the contest counts (`262` weighted chars on X). Attach `output/remand-launch-16x9-FINAL.mp4` to it.
@@ -107,7 +115,8 @@ Full write-up, including the 5 AM build night where my own agent deleted a losin
 
 ---
 
-## 3. Official Rules Compliance Checklist
+## Submission checklist
+
 
 - [x] **Public GitHub repository (`Dewars30/remand`)** with Apache-2.0 license and clean git history
 - [x] **Live production simulator** verified HTTP 200 at `https://remand-theta.vercel.app` with the `og/landing.png` social card and per-score `/s/<n>` and `/h/<n>` share cards & `remand-writ` 30-second install strip

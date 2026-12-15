@@ -7,8 +7,8 @@
 </defs>
 <rect width="1240" height="660" fill="#F7F5F0"/>
 <text x="36" y="40" class="mono" font-size="11.5" font-weight="600" fill="#1D4ED8" letter-spacing="1.2">POST-SUBMISSION ADDENDUM E11 · PRE-REGISTERED ON SUBQ SAVANT 1.4 (CLEAN COMMIT ba4af32)</text>
-<text x="36" y="70" class="sans" font-size="24" font-weight="700" fill="#181715">Where Context Becomes Functional — and Why 96K BM25 Still Fails</text>
-<text x="36" y="92" class="sans" font-size="13" fill="#635E56">92 new Savant 1.4 calls (36 E11a BM25 + 56 E11b Ladder) · 167/167 extracted record IDs grounded in-prompt (0 hallucinated) · Frozen E1–E10 untouched</text>
+<text x="36" y="70" class="sans" font-size="24" font-weight="700" fill="#181715">How the same reviewer performed as the record grew</text>
+<text x="36" y="92" class="sans" font-size="13" fill="#635E56">Savant 1.4 · 46/56 correct verdicts across context sizes · 38/56 also passed citation checks · 36 separate ranked-search runs</text>
 <line x1="36" y1="108" x2="1204" y2="108" stroke="#DDD8CE" stroke-width="1"/>
 <rect x="36" y="126" width="704" height="424" rx="4" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1"/>
 <text x="56" y="156" class="mono" font-size="11" font-weight="600" fill="#1D4ED8" letter-spacing="0.8">E11B · FUNCTIONAL CONTEXT &amp; COUNTERFACTUAL CALIBRATION LADDER (56 CALLS)</text>
@@ -131,7 +131,7 @@
 <text x="233" y="520" class="sans" font-size="11" fill="#181715">0/2 abstained (insufficient L2 at 100K)</text>
 <rect x="456" y="510" width="12" height="12" rx="2" fill="#FEF2F2" stroke="#FCA5A5"/>
 <text x="473" y="520" class="sans" font-size="11" fill="#181715">0/2 wrong</text>
-<text x="56" y="539" class="mono" font-size="10.5" fill="#635E56">Total: 46/56 (82.1%) · E+ 24/28 (85.7%) · E− 22/28 (78.6%) · 0/167 hallucinated record IDs</text>
+<text x="56" y="539" class="mono" font-size="10.5" fill="#635E56">Total: 46/56 (82.1%) · E+ 24/28 (85.7%) · E− 22/28 (78.6%) · 0/167 extracted IDs missing from input</text>
 <rect x="758" y="126" width="446" height="424" rx="4" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1"/>
 <text x="778" y="156" class="mono" font-size="11" font-weight="600" fill="#1D4ED8" letter-spacing="0.8">E11A · SAME-WEIGHTS RETRIEVAL ABLATION (E10)</text>
 <text x="778" y="176" class="sans" font-size="12.5" fill="#635E56">12 frozen synthetic multi-hop/contradiction missions (n = 3)</text>
@@ -156,6 +156,6 @@
 <text x="790" y="510" class="sans" font-size="11" fill="#635E56">(zero shared diff identifiers). Sign test: 10–0 (2 ties), p = 0.000977;</text>
 <text x="790" y="524" class="sans" font-size="10.8" fill="#635E56">4-parent cluster check: 4–0 (p = 0.0625, floor for 4 synthetic parents).</text>
 <rect x="36" y="568" width="1168" height="68" rx="4" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1"/>
-<text x="56" y="592" class="mono" font-size="11" font-weight="700" fill="#1D4ED8" letter-spacing="0.8">WARM KV-CACHE TELEMETRY (MEASURED AUTOMATICALLY ON E11B r2 REPEATS · 100K → 3.79M API TOKENS)</text>
-<text x="56" y="615" class="sans" font-size="12" fill="#181715">12 of 14 paired r2 calls hit <tspan font-weight="700" fill="#047857">99.9%–100.0% KV-cache reuse</tspan> — at 3.79M tokens: <tspan class="mono" font-weight="700">3,785,472 / 3,785,553</tspan> cached, <tspan font-weight="700">$0.3855 → $0.0431 (9× lower)</tspan>, <tspan font-weight="700">384.5s → 164.0s (2.3× faster)</tspan>.</text>
+<text x="56" y="592" class="mono" font-size="11" font-weight="700" fill="#1D4ED8" letter-spacing="0.8">HOW MUCH OF THE INPUT DID THE SECOND REQUEST REUSE?</text>
+<text x="56" y="615" class="sans" font-size="12" fill="#181715">25 of 28 repeat requests had <tspan font-weight="700" fill="#047857">at least 99.9% cache reuse</tspan>. For one 3.79M-token input, estimated cost fell from <tspan font-weight="700">$0.3855 to $0.0431</tspan> and time from <tspan font-weight="700">384.5s to 164.0s</tspan>.</text>
 </svg>

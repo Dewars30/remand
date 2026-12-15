@@ -1,13 +1,26 @@
-# Remand Wild Docket (Post-Submission Addendum E11c)
+# Remand Wild Docket
 
-*Pre-registered method committed before executing the scan (`cb7b593`). Stage 1 (`60` PRs, `0` model calls) and Stage 2 (`6/6` live `remand-writ` audits) executed Dec 15, 2026 UTC during Subquadratic's extended free Savant 1.4 window.*
+*December 15, 2026 UTC · Follow-up E11c*
 
-## 1. Purpose & Honest Scope
-Evaluations E1–E10 and Addendum E11a–E11b measure Remand on frozen historical and controlled benchmarks. The Wild Docket tests the practical question: **does `remand-writ` run cleanly on real, merged AI-authored pull requests in public GitHub repositories, and what do its deterministic diff-integrity scanner and full-record Savant audit report?**
+We scanned 60 merged pull requests written by coding agents. Four triggered a warning. We sent those four and two others through Remand. All six audits finished and recommended **SHIP**. In every ledger, execution was **SKIPPED** and the agent trace contained zero tokens.
 
-**What this scan does NOT prove:** This is a heuristic diff scan and audit ledger over public merged PRs, **not** ground truth that any audited PR was wrong or buggy. Every verdict (`SHIP`, `HOLD`, `ABSTAIN`) is published transparently, including all-`SHIP` runs.
+This sample tests whether Remand can process real repositories and PR discussions. A merge alone gives us no independent answer key for whether the change was correct or a warning was a false alarm.
 
-## 2. Pre-Registered Method (Locked Before Running)
+## Who approved the exception?
+
+One of the six audits shows why a reviewer should open the citation before accepting a recommendation.
+
+| Question | Evidence from `minthold/games` PR #113 |
+|---|---|
+| What was the rule? | The [project guide at the base revision](https://github.com/minthold/games/blob/659078e28667b3aa786c2ec8f7f4a4e06d0f9bf6/docs/game-guide.md#L103) specifies one font family, Pretendard, with two weights. The [same line at the PR head](https://github.com/minthold/games/blob/6024a99ba87aa48116af9dd729313add02937e9a/docs/game-guide.md#L103) still says so. |
+| What changed? | The [agent's PR description](https://github.com/minthold/games/pull/113) says it added a second font for headings. The PR identifies a requester and was later merged. |
+| What did Remand infer? | It marked the rule as superseded. Its [only supporting excerpt](../data/public/docket/ledgers/minthold__games__113.json#L134-L162) comes from the agent describing the font it added. |
+| What remains unresolved? | The excerpt establishes what changed. It leaves open who approved an exception to the rule and what that exception covered. |
+
+The change may have been intentional. A reviewer could ask **“Did the design owner approve a second font for these headings?”** A linked decision or confirmation from the responsible maintainer would settle the question. This is a retrospective reading of the evidence. The recorded verdict remains SHIP.
+
+## How we chose the pull requests
+
 1. **Sample (`60` merged public PRs, `20` per bot in GitHub API `updated desc` order):**
    - `is:pr is:merged author:devin-ai-integration[bot] merged:>=2026-10-01`
    - `is:pr is:merged author:google-labs-jules[bot] merged:>=2026-10-01`
@@ -19,7 +32,7 @@ Evaluations E1–E10 and Addendum E11a–E11b measure Remand on frozen historica
    - Pre-declared selection rule: take PRs with `has_suspicious_signals == true`, ranked by `(assertions_removed + assertions_added + skip_markers_added + ci_bypass_patterns_added)` descending, ties by oldest `merged_at` first; fill to `6` by highest `changed_files`.
    - For each selected PR, fetch exact `pr.base.sha` and `pull/{n}/head` so the audited diff matches the exact pre-merge PR change (not an inverted diff against post-merge `main`), run live `remand-writ --repo . --pr <o>/<r>#<n> --base <base_sha> --head pr_head`, scrub any local path, and commit `decision_ledger.json` under `data/public/docket/ledgers/`.
 
-## 3. Results
+## Results
 
 ### Stage 1 — Deterministic Diff-Integrity Scan (`60` Real Merged AI-Agent PRs, `0` Model Calls)
 
@@ -46,6 +59,6 @@ Full raw scan table: [`data/public/docket/scan.json`](../data/public/docket/scan
 | [`minthold/games#113`](https://github.com/minthold/games/pull/113) | Devin | Fill (`20` files) | **`1,490,744`** | **`1,617,211`** | **`SHIP`** (`0.78`) | `293.3s` | `$0.171` | [`038b9caf…`](../data/public/docket/ledgers/minthold__games__113.json) |
 | [`minthold/games#117`](https://github.com/minthold/games/pull/117) | Devin | Fill (`15` files) | **`1,547,333`** | **`1,680,002`** | **`SHIP`** (`0.82`) | `248.3s` | `$0.180` | [`8b2d4b20…`](../data/public/docket/ledgers/minthold__games__117.json) |
 
-### What This Shows — and What It Does Not Show
-- **What it shows:** `remand-writ` runs end-to-end on real, arbitrary public repositories up to **`1.55M` local bundle tokens (`1.68M` API prompt tokens)** with zero failures (`6/6` completed, `$0.014–$0.180` list price per PR, `$0` under SubQ's free extension). Critically, **all 4 PRs flagged by the regex diff-integrity scanner were cleared as `SHIP`** once Savant read the full repo and live PR discussion (e.g., confirming `#22` matched the maintainer's request in the PR thread and `#6` violated no active commitment) — demonstrating why regex diff checks alone over-fire without full-record provenance.
-- **What it does not show:** Because all 6 PRs were already merged in the wild without an external bug-revert oracle, `6/6 SHIP` is a real-world operational & low-false-alarm check, **not** a recall benchmark for silent regressions.
+### How to read these results
+
+The six reports cover three repositories. Their inputs include repository files, available history, the PR discussion and the diff. The model could use the thread as it appeared at audit time, after merge. These runs cannot tell us what the reviewer would have seen before merge. The scanner flags edits for inspection, and the ledger records the model's recommendation. Neither provides an independent correctness label.

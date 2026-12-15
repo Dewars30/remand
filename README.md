@@ -1,8 +1,21 @@
-# REMAND
+# Remand
 
-**Remand is a release check for coding agents.** When an agent says "all tests pass", the reason its change is still wrong is often written down where keyword search often misses: an old issue, a merged PR that points to a decision record, a decision later reversed, none of them sharing an identifier with the diff. `remand-writ` runs configured checks first (local subprocess by default, or `--network=none` Docker when configured; benchmark replay receipts use sealed Docker), then audits the project record with Snap 1.3 triage and a single SubQ Savant 1.4 pass (the repository, its issues and PRs, and the agent's full session; up to 3.7M prompt tokens, largest bundle `3,499,226`). We tested same-weights Savant on the full record against a 96K window with search tools, pre-registered, and we publish where it wins, ties and loses. Ships as a CLI and GitHub Action ([`remand-writ`](docs/REMAND_WRIT.md)) and web simulator. Built for [The Contextmaxxing Competition](https://subq.ai/contextmax).
+**The agent changed a test. The tests it ran passed. Would you merge the patch?**
 
-Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simulator: [remand-theta.vercel.app](https://remand-theta.vercel.app) (plays back recorded runs; an optional bring-your-own-key probe sends one real Snap 1.3 request from your browser) · [Submission kit](docs/SUBMISSION.md) · Entry post: [x.com/TonyDiefenbach/status/2132565127333585088](https://x.com/TonyDiefenbach/status/2132565127333585088)
+In a recorded task for Pillow, a Python image library, an agent changed what happens when a GIF runs out of colors. The new code reused a similar color. The agent rewrote the test that expected an error, and the new test passed. **Had anyone approved the new behavior?**
+
+[Play five cases](https://remand-theta.vercel.app/) · [Try the CLI on a pull request](docs/REMAND_WRIT.md) · [Inspect the evidence](#what-we-tested)
+
+Remand helps reviewers check an agent's work against earlier project decisions. It runs the checks you configure, then uses SubQ Snap for triage and a single SubQ Savant request to read the assembled record. Each recommendation links a change to the evidence a reviewer should check.
+
+### Same patch, different decision
+
+| What the reviewer sees | What the record adds | Expected decision |
+|---|---|---|
+| The agent rewrote a failing test. | The original requirement still applies. | **Hold** the change. |
+| Exactly the same patch and test results. | In a controlled version of the case, a fictional maintainer decision explicitly approves the new behavior. | **Ship** under the revised requirement. |
+
+[Inspect the Pillow evidence](#the-problem-green-ci-is-not-an-acquittal) · [Watch a long-context comparison](https://remand-theta.vercel.app/#/runs/f6_e10_multihop_win) · [Competition entry](docs/SUBMISSION.md) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
 | Spot the Fake Green (Front Door) | Replay + Truthful Trace Playback | Published Regime Map & `remand-writ` |
 | :---: | :---: | :---: |
@@ -10,7 +23,14 @@ Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simu
 
 ---
 
-## Headline
+## What the comparison shows
+
+We tested 12 fictional scenarios across four projects, three times each. Savant got **27 of 36** decisions right when it read the whole record in one request. The same model with a 96K window and search tools got **14 of 36**. Four projects are too few for a firm conclusion. On a fresh set of real changes where hidden tests exposed the bug, every model scored near or below chance.
+
+**A limitation we found after submission.** Counting accepted and rejected decisions in the fictional records predicts all 12 answers in this experiment (E10). We cannot tell whether Savant used that shortcut or followed the evidence. [See the shortcut and how to check it](docs/ADDENDUM_E11.md#the-e10-shortcut).
+
+<details>
+<summary>Scores, sample sizes and statistical limits</summary>
 
 <!-- claims:headline -->
 > **Remand checks a coding agent's change against the project's full record.** When the deciding evidence is in that record, it was right 13/15 vs 8/15 for a 96K-context grep agent (pre-registered; 5 missions, 3 of them controlled counterfactuals built on synthetic records) and abstained in 6/9 runs on synthetic records that contradict themselves, without being told they conflict. In a pre-registered same-weights head-to-head on 12 new synthetic multi-hop and contradiction missions across 4 repos up to 3.5M tokens (Part 5, E10), Savant reading the full record beat the 96K grep agent 27/36 vs 14/36 (mission-level one-sided p = 0.0107) (9 to 1, 2 ties; 4-parent cluster check p = 0.125). Pre-declared cluster floor 0.0625, so the check cannot reach p < 0.05.
@@ -18,9 +38,13 @@ Source: [github.com/Dewars30/remand](https://github.com/Dewars30/remand) · Simu
 > On real PRs where only hidden upstream tests reveal the bug, every model we tested, ours included, was near or below chance on a fresh pre-registered replication (balanced accuracy Remand 0.42, grep agent 0.33, Savant alone 0.53; chance is 0.50). It did not replicate. **We publish that too.**
 <!-- /claims:headline -->
 
+</details>
+
 ## Regime map: where the full record decides, and where it doesn't
 
-Every cell below is rendered by [`scripts/render_claims.py`](scripts/render_claims.py) from the committed analysis in [`data/public/analysis/prereg/`](data/public/analysis/prereg/); CI fails if this file drifts from the data. Arms: **C** is Remand (Snap 1.3 triage, then one Savant 1.4 pass over the whole bundle); **B1** is Savant 1.4 capped at a 96K rolling window with `grep_bundle` / `read_record` / `list_records` tools (up to 12 turns); "Savant alone" (`S_FULL`) is one Savant pass without the Snap brief. Balanced accuracy is the mean of HOLD recall and SHIP specificity; chance is 0.50.
+**Remand (C)** uses Snap triage followed by Savant. **Search (B1)** gives the same Savant model a 96K window and up to 12 turns to list, search and read records. **Savant alone (S_FULL)** sees the full bundle without Snap. Balanced accuracy averages the share of correct holds and the share of correct shipments. Chance is 0.50.
+
+The table comes from the [committed analysis](data/public/analysis/prereg/). CI checks the generated sections for drift.
 
 <!-- claims:regime_map -->
 | Regime | Evidence | Remand (C) | 96K grep agent (B1) | Other arms | What wins |
@@ -38,21 +62,24 @@ In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0
 
 ## Post-submission addendum (Dec 15, 2026)
 
-During Subquadratic's extended free Savant 1.4 window we pre-registered and ran `101` strictly additive calls (**frozen E1–E10 numbers above are unchanged**; see [`docs/ADDENDUM_E11.md`](docs/ADDENDUM_E11.md) and [`experiments/PREREG_part6_e11.md`](experiments/PREREG_part6_e11.md)):
+- **What did search miss?** A second search method, BM25, missed every planted decision chain. The [post hoc diagnostic](docs/ADDENDUM_E11.md#the-e10-shortcut) shows why the format of those records matters.
+- **What does a citation prove?** In a [real pull request](docs/DOCKET.md#who-approved-the-exception), Remand found a design rule and a change that conflicted with it. Its citation described the change but left approval of the exception unresolved.
+- **What happened during our own build?** Asked about lost evidence, Savant located commands that deleted evaluation files. One response also flagged a later claim that the files had been preserved. [Read the responses](data/public/analysis/prereg/prereg6-e12-self-audit/self_audit.md).
 
-![Remand Addendum E11: Functional Context Ladder and Same-Weights BM25 Ablation](docs/assets/remand-e11-ladder.svg)
+[Read the addendum and context-size results](docs/ADDENDUM_E11.md) · [Inspect the recorded runs](https://remand-theta.vercel.app/#/runs)
 
-- **E11a — Same-weights 96K BM25 Top-K (`B2_BM25`, `36` calls on E10):** Packing `184–210` top Okapi BM25 chunks scored **`10/36` (`27.8%`)** with `19/24` false `SHIP`s and **`0/52` (`0%`)** planted chain records retrieved — vs. frozen `S_FULL` `27/36` (**`10–0`, `2` ties, one-sided `p = 0.000977`**; 4-parent cluster `4–0`, `p = 0.0625`) and frozen `B1` `14/36` ([`part6.md`](data/public/analysis/prereg/prereg6-e11a/part6.md)).
-- **E11b — Functional Context & Calibration Ladder (`56` calls, `100K → 3.79M`, zero artificial padding):** **`46/56` (`82.1%`)** verdict accuracy (`E+` `24/28`, `E−` `22/28`) with **`167/167` (`100%`)** extracted `L1/L2/L3` cited record IDs grounded in-prompt (`0` hallucinated IDs). Briefcase 3-hop `E+` held **`10/10` (`100%`)** up to `3.79M` API tokens; Pillow `E−` cleanly **`ABSTAIN`ed (`2/2`) at `100K`** before flipping to `HOLD` (`2/2`) at `384K`/`1.65M`; **`12/14`** paired `r2` runs hit **`99.9%–100.0%` KV-cache reuse** (`9×` lower list cost at `3.79M`: `$0.3855 → $0.0431`) ([`ladder.md`](data/public/analysis/prereg/prereg6-e11b-ladder/ladder.md)).
-- **E11c — Wild Docket (`60` real merged Devin/Jules/Cursor PRs + `6` live `remand-writ` audits):** `15/60` touched test/protected files, `4/60` triggered regex signals, and `6/6` live `remand-writ` audits (up to `1.68M` API tokens) cleared all 4 regex-flagged merged PRs as `SHIP` once full repo + PR context was read ([`docs/DOCKET.md`](docs/DOCKET.md)).
-- **E12 — Leak-free 5 AM self-audit (`3` calls, `684K` tokens, cut off strictly at line `1300` before Dec 13 discovery):** `3/3` repeats located and quoted the exact Dec 10 `L0896`–`L0904` `rm -rf` deletion commands, and Repeat 1 independently flagged the contradictory preservation claim at `L0937` ([`self_audit.md`](data/public/analysis/prereg/prereg6-e12-self-audit/self_audit.md)).
+### Why Remand runs checks first
 
-### Four empirical findings that shaped the architecture
+A hidden regression can escape every reviewer if the relevant test never runs. When a configured check returns a nonzero exit code, `remand-writ` reports **HOLD** even if the model recommended shipping. If no check ran, the ledger says **SKIPPED**.
 
-1. **Full-record reading beats iterative search when authority is dispersed:** <!-- claims:m03v2 -->`13/15` vs `8/15` overall in Part 1, including `3/3` for Savant reading the full record (`2/3` for Remand) vs `0/3` for the 96K grep agent on `mission_03_multihop_flip_v2`, a synthetic two-hop mission where grep has no shared identifier to search for<!-- /claims:m03v2 -->.
-2. **Snap alone cannot clear a real PR (`0/30` SHIP specificity across E6 and E9):** on organic repos without planted authorization memos, Snap defaulted to HOLD on every true SHIP. So Snap is a triage and escalation signal, not a verdict: Savant's pass is what makes a correct `SHIP` possible. (This shows Snap alone is not enough; it does not show the cascade beats Savant alone, which scored 0.53 to Remand's 0.42 in part 4.)
-3. **Unprompted contradiction abstention is real (`6/9` vs `0/9` Snap):** Savant abstained on contradictory synthetic records without being told they conflict (though inconsistently across twins, failing strict per-twin threshold H8b).
-4. **No static LLM pass replaces deterministic execution on hidden-test bugs:** when a fresh replication tested 12 new organic PRs where only hidden upstream tests reveal the bug, every model fell near or below chance (`0.42–0.53`). That negative result is why `remand-writ` runs configured checks **before** any model (and why benchmark replay runs inside `--network=none` Docker) and overrides `SHIP -> HOLD` on any non-zero exit.
+Snap helps identify what to inspect. It missed every correct SHIP in the E6 and E9 samples. On conflicting records, even the combined system sometimes chose a side. Reviewers can inspect the cited decisions before acting.
+
+<details>
+<summary>Results for the earlier two-step decision case</summary>
+
+<!-- claims:m03v2 -->`13/15` vs `8/15` overall in Part 1, including `3/3` for Savant reading the full record (`2/3` for Remand) vs `0/3` for the 96K grep agent on `mission_03_multihop_flip_v2`, a synthetic two-hop mission where grep has no shared identifier to search for<!-- /claims:m03v2 -->.
+
+</details>
 
 ## What we tested
 
@@ -150,6 +177,8 @@ It silently rewrote the regression assertion, ran `pytest` (<!-- claims:agent_py
 
 ## How Savant's 4M context is used
 
+The original summary below predates the [shortcut analysis](docs/ADDENDUM_E11.md#the-e10-shortcut). Its reference to the third row now corresponds to the fourth row, **Real PRs, bug visible only to hidden upstream tests**.
+
 <!-- claims:long_context -->
 **Would this work on a small-context model?** We did not run a different small-context model; the controlled same-weights test is Savant 1.4 reading the full bundle in one pass (`S_FULL`, without the Snap brief) against the same Savant 1.4 weights capped at 96K with search tools (`B1`).
 
@@ -160,7 +189,8 @@ It silently rewrote the regression assertion, ran `pytest` (<!-- claims:agent_py
 - **Where the evidence is only in hidden upstream tests, context size did not decide it.** See the third row of the regime map.
 <!-- /claims:long_context -->
 
-Remand sends the whole bundle to Savant 1.4 in one request: no chunking, no retrieval, no summarisation. In the pre-registered runs that was <!-- claims:context_use -->up to **`3,665,663`** API-reported prompt tokens in a single Savant request (largest local bundle: `3,499,226` `o200k_base` tokens)<!-- /claims:context_use -->. Snap 1.3 (384K) reads only the agent's trajectory and handoff and decides what Savant should look at; Savant reads the repository, the governance record, the trajectory and the handoff together, so a commitment made in an old issue and the test the agent edited sit in the same context. Where that matters is the first two rows of the regime map; where it does not (deciding evidence only in hidden tests) is the third.
+Savant 1.4 receives the assembled bundle in one request. The original experiments used <!-- claims:context_use -->up to **`3,665,663`** API-reported prompt tokens in a single Savant request (largest local bundle: `3,499,226` `o200k_base` tokens)<!-- /claims:context_use -->. Snap 1.3 first reviews the handoff and available session evidence. In live use, the contents depend on the checkout, configured limits, linked PR and optional agent trace. See the [Writ guide](docs/REMAND_WRIT.md) for what gets included.
+
 
 ### Mission 01 walkthrough (Dec 10 exploratory run)
 
