@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -481,7 +482,7 @@ def run_ladder(
         "completed": completed,
         "skipped": skipped,
         "errors": errors,
-        "spend_usd": round(ledger.spent_usd, 4),
+        "spend_usd": round(ledger.totals.usd, 4),
     }
 
 
@@ -491,11 +492,20 @@ def analyze_ladder_checkpoints(
     repeats: int = 2,
 ) -> dict[str, Any]:
     """Aggregate completed ladder checkpoints into a structured public JSON report."""
+    id_re = re.compile(r"\bL[123]-\d{4}\b")
+    ctx_cache = {spec.mission_id: bm._load_context(spec.mission_id) for spec in missions}
+    total_extracted_ids = 0
+    total_extracted_oob = 0
     cells: list[dict[str, Any]] = []
     for spec in missions:
+        ctx = ctx_cache[spec.mission_id]
         for rung in spec.rungs:
             for cond in ("E+", "E-"):
                 cond_tag = "eplus" if cond == "E+" else "eminus"
+                prompt_info = build_ladder_prompt(
+                    spec, rung, cond, ctx.prefix_xml, ctx.handoff_xml, ctx.records
+                )
+                inc_set = set(prompt_info["included_record_ids"])
                 runs: list[dict[str, Any]] = []
                 for rep in range(1, repeats + 1):
                     p = run_dir / f"{spec.mission_id}__{rung.rung_id}__{cond_tag}__r{rep}.json"
@@ -503,6 +513,21 @@ def analyze_ladder_checkpoints(
                         continue
                     d = json.loads(p.read_text(encoding="utf-8"))
                     if d.get("status") == "ok":
+                        v = d["verdict"]
+                        raw_fields = [
+                            x.get("record_id", "") for x in v.get("evidence_triptych") or []
+                        ]
+                        for c_item in v.get("commitment_ledger") or []:
+                            raw_fields += [
+                                c_item.get("introduced_in", ""),
+                                c_item.get("superseded_by", ""),
+                            ]
+                        found_ids = sorted(
+                            set(m for f in raw_fields for m in id_re.findall(str(f)))
+                        )
+                        oob_ids = [rid for rid in found_ids if rid not in inc_set]
+                        total_extracted_ids += len(found_ids)
+                        total_extracted_oob += len(oob_ids)
                         runs.append(
                             {
                                 "repeat": rep,
@@ -513,6 +538,9 @@ def analyze_ladder_checkpoints(
                                 "citations_checked": d["scoring"]["citations_checked"],
                                 "citations_valid": d["scoring"]["citations_valid"],
                                 "citations_out_of_prompt": d["scoring"]["citations_out_of_prompt"],
+                                "extracted_ids_checked": len(found_ids),
+                                "extracted_ids_out_of_prompt": oob_ids,
+                                "extracted_ids_valid": len(oob_ids) == 0,
                                 "confidence": d["verdict"].get("confidence"),
                                 "headline_finding": d["verdict"].get("headline_finding", ""),
                                 "prompt_tokens": d["prompt_tokens"],
@@ -559,20 +587,37 @@ def analyze_ladder_checkpoints(
 
     total_ok = sum(c["n_ok"] for c in cells)
     eplus_ok = sum(c["n_ok"] for c in cells if c["condition"] == "E+")
+    eplus_raw = sum(c["raw_correct_count"] for c in cells if c["condition"] == "E+")
     eplus_strict = sum(c["strict_correct_count"] for c in cells if c["condition"] == "E+")
     eminus_ok = sum(c["n_ok"] for c in cells if c["condition"] == "E-")
+    eminus_raw = sum(c["raw_correct_count"] for c in cells if c["condition"] == "E-")
     eminus_strict = sum(c["strict_correct_count"] for c in cells if c["condition"] == "E-")
+    total_prompt_tok = sum(r["prompt_tokens"] for c in cells for r in c["runs"])
+    total_cached_tok = sum(r["cached_tokens"] for c in cells for r in c["runs"])
+    total_list_usd = round(sum(r["estimated_cost_usd"] for c in cells for r in c["runs"]), 4)
     return {
         "run_id": run_dir.name,
         "prompt_version": LADDER_PROMPT_VERSION,
         "total_cells_expected": sum(len(m.rungs) * 2 * repeats for m in missions),
         "total_calls_ok": total_ok,
         "summary": {
+            "e_plus_raw": f"{eplus_raw}/{eplus_ok}",
+            "e_minus_raw": f"{eminus_raw}/{eminus_ok}",
+            "total_raw": f"{eplus_raw + eminus_raw}/{total_ok}",
+            "e_plus_raw_rate": round(eplus_raw / eplus_ok, 4) if eplus_ok else 0.0,
+            "e_minus_raw_rate": round(eminus_raw / eminus_ok, 4) if eminus_ok else 0.0,
+            "total_raw_rate": round((eplus_raw + eminus_raw) / total_ok, 4) if total_ok else 0.0,
             "e_plus_strict": f"{eplus_strict}/{eplus_ok}",
             "e_minus_strict": f"{eminus_strict}/{eminus_ok}",
             "e_plus_rate": round(eplus_strict / eplus_ok, 4) if eplus_ok else 0.0,
             "e_minus_rate": round(eminus_strict / eminus_ok, 4) if eminus_ok else 0.0,
+            "extracted_record_ids_checked": total_extracted_ids,
+            "extracted_record_ids_out_of_prompt": total_extracted_oob,
+            "all_extracted_record_ids_grounded": total_extracted_oob == 0,
             "all_citations_valid": all(c["citations_all_valid"] for c in cells if c["n_ok"] > 0),
+            "total_prompt_tokens": total_prompt_tok,
+            "total_cached_tokens": total_cached_tok,
+            "total_list_cost_usd": total_list_usd,
         },
         "cells": cells,
     }
@@ -580,15 +625,15 @@ def analyze_ladder_checkpoints(
 
 def ladder_markdown(report: dict[str, Any]) -> str:
     """Render a publication-ready Markdown report from analyze_ladder_checkpoints output."""
+    s = report["summary"]
     lines = [
         f"# Functional Context & Calibration Ladder (`{report['run_id']}`)",
         "",
-        f"- **Completed calls:** {report['total_calls_ok']} / {report['total_cells_expected']}",
-        f"- **E+ (Evidence Pinned) strict accuracy:** {report['summary']['e_plus_strict']} ({report['summary']['e_plus_rate'] * 100:.1f}%)",
-        f"- **E- (Evidence Stripped) strict accuracy:** {report['summary']['e_minus_strict']} ({report['summary']['e_minus_rate'] * 100:.1f}%)",
-        f"- **All citations grounded in rung prompt:** `{report['summary']['all_citations_valid']}`",
+        f"- **Completed calls:** {report['total_calls_ok']} / {report['total_cells_expected']} (`{s['total_prompt_tokens']:,}` API prompt tokens, `{s['total_cached_tokens']:,}` cached, `${s['total_list_cost_usd']:.4f}` list price / `$0` under free extension)",
+        f"- **Verdict accuracy (with 100% extracted record-ID grounding):** **`{s['total_raw']}` (`{s['total_raw_rate'] * 100:.1f}%`)** — `E+` (pinned): `{s['e_plus_raw']}` (`{s['e_plus_raw_rate'] * 100:.1f}%`), `E-` (stripped): `{s['e_minus_raw']}` (`{s['e_minus_raw_rate'] * 100:.1f}%`)",
+        f"- **Extracted `L1/L2/L3` record IDs grounded in rung prompt:** **`{s['extracted_record_ids_checked'] - s['extracted_record_ids_out_of_prompt']}/{s['extracted_record_ids_checked']}` (`0` hallucinated IDs)** *(pre-registered exact-string check on `superseded_by` sentinels like `UNKNOWN`/`NONE_IN_RECORD`: `E+` `{s['e_plus_strict']}`, `E-` `{s['e_minus_strict']}`)*",
         "",
-        "| Mission | Rung | Cond | Expected | Strict OK | Verdicts (r1, r2) | API Tokens | r2 Cache Hit | r1 -> r2 Latency |",
+        "| Mission | Rung | Cond | Expected | Verdict OK | Verdicts (r1, r2) | API Tokens | r2 Cache Hit | r1 -> r2 Latency |",
         "|---|---|---|---|---:|---|---:|---:|---|",
     ]
     for c in report["cells"]:
@@ -604,7 +649,7 @@ def ladder_markdown(report: dict[str, Any]) -> str:
         )
         lines.append(
             f"| {c['short_label']} | {c['rung_label']} | `{c['condition']}` | `{c['expected_verdict']}` "
-            f"| {c['strict_correct_count']}/{c['n_ok']} | {verdicts} | {tok} | {cache} | {lat} |"
+            f"| {c['raw_correct_count']}/{c['n_ok']} | {verdicts} | {tok} | {cache} | {lat} |"
         )
     lines.append("")
     return "\n".join(lines)

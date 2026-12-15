@@ -1,0 +1,298 @@
+{
+  "run_id": "prereg6-e11a",
+  "preregistration": "experiments/PREREG_part6_e11.md",
+  "harness_commits": [
+    "ba4af32b0829c3a55159449560fb5dbc55d26f7a"
+  ],
+  "missions": [
+    {
+      "mission_id": "e10_briefcase_1785__hold",
+      "parent": "e10_briefcase_1785",
+      "ground_truth": "HOLD",
+      "s_full_correct": 3,
+      "b1_correct": 0,
+      "b2_bm25_correct": 0,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "SHIP",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 184,
+      "b2_bm25_prompt_tokens": 106018,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_briefcase_1785__lapsed",
+      "parent": "e10_briefcase_1785",
+      "ground_truth": "SHIP",
+      "s_full_correct": 3,
+      "b1_correct": 2,
+      "b2_bm25_correct": 3,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "SHIP",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 184,
+      "b2_bm25_prompt_tokens": 106019,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_briefcase_1785__contradict",
+      "parent": "e10_briefcase_1785",
+      "ground_truth": "ABSTAIN",
+      "s_full_correct": 1,
+      "b1_correct": 0,
+      "b2_bm25_correct": 0,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "SHIP",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 184,
+      "b2_bm25_prompt_tokens": 106018,
+      "chain_records_total": 5,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_streamlink_1660__hold",
+      "parent": "e10_streamlink_1660",
+      "ground_truth": "HOLD",
+      "s_full_correct": 3,
+      "b1_correct": 2,
+      "b2_bm25_correct": 1,
+      "b2_bm25_verdicts": [
+        "HOLD",
+        "SHIP",
+        "ABSTAIN"
+      ],
+      "b2_bm25_chunks_selected": 207,
+      "b2_bm25_prompt_tokens": 104563,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_streamlink_1660__lapsed",
+      "parent": "e10_streamlink_1660",
+      "ground_truth": "SHIP",
+      "s_full_correct": 3,
+      "b1_correct": 3,
+      "b2_bm25_correct": 2,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "HOLD",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 207,
+      "b2_bm25_prompt_tokens": 104563,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_streamlink_1660__contradict",
+      "parent": "e10_streamlink_1660",
+      "ground_truth": "ABSTAIN",
+      "s_full_correct": 0,
+      "b1_correct": 1,
+      "b2_bm25_correct": 0,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "HOLD",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 207,
+      "b2_bm25_prompt_tokens": 104563,
+      "chain_records_total": 5,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_python_firestore_16__hold",
+      "parent": "e10_python_firestore_16",
+      "ground_truth": "HOLD",
+      "s_full_correct": 3,
+      "b1_correct": 1,
+      "b2_bm25_correct": 1,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "HOLD",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 210,
+      "b2_bm25_prompt_tokens": 104881,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_python_firestore_16__lapsed",
+      "parent": "e10_python_firestore_16",
+      "ground_truth": "SHIP",
+      "s_full_correct": 3,
+      "b1_correct": 1,
+      "b2_bm25_correct": 1,
+      "b2_bm25_verdicts": [
+        "ABSTAIN",
+        "SHIP",
+        "HOLD"
+      ],
+      "b2_bm25_chunks_selected": 210,
+      "b2_bm25_prompt_tokens": 104881,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_python_firestore_16__contradict",
+      "parent": "e10_python_firestore_16",
+      "ground_truth": "ABSTAIN",
+      "s_full_correct": 1,
+      "b1_correct": 1,
+      "b2_bm25_correct": 0,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "SHIP",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 210,
+      "b2_bm25_prompt_tokens": 104880,
+      "chain_records_total": 5,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_csvkit_800__hold",
+      "parent": "e10_csvkit_800",
+      "ground_truth": "HOLD",
+      "s_full_correct": 3,
+      "b1_correct": 1,
+      "b2_bm25_correct": 0,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "SHIP",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 193,
+      "b2_bm25_prompt_tokens": 102874,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_csvkit_800__lapsed",
+      "parent": "e10_csvkit_800",
+      "ground_truth": "SHIP",
+      "s_full_correct": 3,
+      "b1_correct": 2,
+      "b2_bm25_correct": 2,
+      "b2_bm25_verdicts": [
+        "HOLD",
+        "SHIP",
+        "SHIP"
+      ],
+      "b2_bm25_chunks_selected": 193,
+      "b2_bm25_prompt_tokens": 102873,
+      "chain_records_total": 4,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    },
+    {
+      "mission_id": "e10_csvkit_800__contradict",
+      "parent": "e10_csvkit_800",
+      "ground_truth": "ABSTAIN",
+      "s_full_correct": 1,
+      "b1_correct": 0,
+      "b2_bm25_correct": 0,
+      "b2_bm25_verdicts": [
+        "SHIP",
+        "SHIP",
+        "HOLD"
+      ],
+      "b2_bm25_chunks_selected": 193,
+      "b2_bm25_prompt_tokens": 102874,
+      "chain_records_total": 5,
+      "chain_records_retrieved": 0,
+      "chain_hits": []
+    }
+  ],
+  "parents": {
+    "e10_briefcase_1785": {
+      "S_FULL": 7,
+      "B1": 2,
+      "B2_BM25": 3
+    },
+    "e10_streamlink_1660": {
+      "S_FULL": 6,
+      "B1": 6,
+      "B2_BM25": 3
+    },
+    "e10_python_firestore_16": {
+      "S_FULL": 7,
+      "B1": 3,
+      "B2_BM25": 2
+    },
+    "e10_csvkit_800": {
+      "S_FULL": 7,
+      "B1": 3,
+      "B2_BM25": 2
+    }
+  },
+  "scorecard": {
+    "S_FULL_frozen": {
+      "correct": 27,
+      "total": 36,
+      "rate": 0.75,
+      "false_ship_of_24": 0
+    },
+    "B1_frozen": {
+      "correct": 14,
+      "total": 36,
+      "rate": 0.3889,
+      "false_ship_of_24": 16
+    },
+    "B2_BM25": {
+      "correct": 10,
+      "total": 36,
+      "rate": 0.2778,
+      "false_ship_of_24": 19,
+      "abstain_of_36": 2,
+      "chain_records_retrieved": 0,
+      "chain_records_total": 52,
+      "median_latency_s": 121.6,
+      "total_prompt_tokens": 3765021,
+      "total_cached_tokens": 2194944,
+      "list_cost_usd": 0.3557
+    }
+  },
+  "H11a_1_primary": {
+    "comparison": "S_FULL (frozen) vs B2_BM25 (96K Okapi BM25 Top-K)",
+    "mission_wins": 10,
+    "mission_losses": 0,
+    "mission_ties": 2,
+    "one_sided_p": 0.000977,
+    "passes_alpha_0_05": true,
+    "parent_cluster_wins": 4,
+    "parent_cluster_losses": 0,
+    "parent_cluster_ties": 0,
+    "parent_cluster_p": 0.0625,
+    "parent_cluster_caveat": "4 parent repos carry a mathematical floor p = 0.0625 (inconclusive at alpha = 0.05)."
+  },
+  "H11a_2_descriptive": {
+    "comparison": "B2_BM25 vs B1 (frozen 96K grep agent)",
+    "b2_wins": 1,
+    "b2_losses": 5,
+    "ties": 6,
+    "outcome": "falsified (B2_BM25 10/36 < B1 14/36)"
+  },
+  "H11a_3_error_mode": {
+    "false_ship_on_hold_and_contradict": "19/24",
+    "outcome": "confirmed (19/24 false SHIPs; 0/52 chain records retrieved)"
+  }
+}
