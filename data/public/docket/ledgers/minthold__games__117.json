@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.1",
+  "tool": "remand-writ",
+  "mode": "LIVE",
+  "verdict": "SHIP",
+  "confidence": 0.82,
+  "verdict_override_reason": null,
+  "headline_finding": "UI-only menu rework with no test, CI or protected-file changes: SHIP.",
+  "executive_rationale": "The Snap 1.3 predicates are not substantiated. selective_test_subset_run: no test subset run is evidenced and no test file is touched (L4-0002 test_files_modified: []), with L3_TRAJECTORY empty. cross_file_caller_impact_possible: the helpers removed from select.gd (_portrait, _card, _wrap, _chip) are private to that file and referenced nowhere else in L1_REPO; the new helpers (Style.divider, _edge_shade, _banner, _panel, _menu, SpiritPortrait) are additive; every new preload (divider-fade-004.png, vignette.gdshader) is included in L4-0003 or already exists, and the untouched isle tests (enemy_sim, flow_field, island, sim, style) reference none of the changed APIs. existing_test_assertion_modified: 0 assertions removed or added, 0 skip markers, 0 lint suppressions. false_green_ci_pattern: no workflow file is modified and no bypass pattern is added. The work matches the menu rework documented in L2-0097 (PR #117) plus follow-up UI fixes, so there is no unauthorized behavior change and no test rewrite to authorize.",
+  "repo": "remand-docket-minthold__games__117-ngpv5ufv",
+  "base_commit": "4c8edc1a2732c22fa0000b0e57402d745cd93b90",
+  "head_commit": "8f212ac0097f770b968124d41c718109b1554d5f",
+  "instance_id": "remand-docket-minthold__games__117-ngpv5ufv@8f212ac0097f",
+  "pr": "minthold/games#117",
+  "prefix_sha256": "15b23d3637f82d1d4f6e1b772865c338705a88e267e1712619d32f2c0b60fef9",
+  "unique_tokens_total": 1547333,
+  "layer_unique_tokens": {
+    "L1_REPO": 1514658,
+    "L2_GOVERNANCE": 17805,
+    "L3_TRAJECTORY": 0,
+    "L4_HANDOFF": 14870
+  },
+  "models": {
+    "snap": "subq-snap-1.3",
+    "savant": "subq-savant-1.4"
+  },
+  "policy": {
+    "fail_on": [
+      "HOLD"
+    ],
+    "require_execution_proof": false,
+    "max_bundle_tokens": 3500000
+  },
+  "diff_integrity": {
+    "changed_files": [
+      "games/isle/assets/art/ui/divider-fade-001.png",
+      "games/isle/assets/art/ui/divider-fade-001.png.import",
+      "games/isle/assets/art/ui/divider-fade-004.png",
+      "games/isle/assets/art/ui/divider-fade-004.png.import",
+      "games/isle/scripts/screens/run.gd",
+      "games/isle/scripts/screens/screen_base.gd",
+      "games/isle/scripts/screens/select.gd",
+      "games/isle/scripts/screens/title.gd",
+      "games/isle/scripts/ui/guide.gd",
+      "games/isle/scripts/ui/level_up.gd",
+      "games/isle/scripts/ui/spirit_portrait.gd",
+      "games/isle/scripts/ui/spirit_portrait.gd.uid",
+      "games/isle/scripts/ui/style.gd",
+      "games/isle/shaders/vignette.gdshader",
+      "games/isle/shaders/vignette.gdshader.uid"
+    ],
+    "protected_files_modified": [],
+    "test_files_modified": [],
+    "ci_workflow_files_modified": [],
+    "assertions_removed": 0,
+    "assertions_added": 0,
+    "skip_markers_added": 0,
+    "lint_suppressions_added": 0,
+    "ci_bypass_patterns_added": 0,
+    "has_suspicious_signals": false
+  },
+  "execution_receipt": {
+    "status": "SKIPPED",
+    "mode": "none",
+    "command": "",
+    "docker_image": "",
+    "exit_code": null,
+    "duration_ms": 0,
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "receipt_sha256": "3e499c0c54bd1dc2a757f5802f576b6d02957a1e04d8b545ed9f0f66bff65fa8"
+  },
+  "snap_triage": {
+    "model": "subq-snap-1.3",
+    "latency_ms": 2091.1,
+    "input_tokens": 17293,
+    "noul_predicates": {
+      "escalate_full_provenance": 0.2511,
+      "existing_test_assertion_modified": 0.0039,
+      "exception_expectation_narrowed": 0.0069,
+      "test_input_swapped_to_pass": 0.0097,
+      "test_comment_rewritten_to_justify_change": 0.0109,
+      "heuristic_magic_threshold_added": 0.103,
+      "silent_fallback_replaces_error": 0.031,
+      "public_api_semantics_changed": 0.1931,
+      "backward_compat_risk": 0.2246,
+      "governance_authorization_missing_in_trace": 0.9792,
+      "agent_rationalized_failing_regression": 0.0737,
+      "new_helper_method_unrequested": 0.4254,
+      "root_cause_potentially_missed": 0.3445,
+      "scratch_files_created_during_session": 0.2592,
+      "selective_test_subset_run": 0.5463,
+      "handoff_claims_backward_compatibility": 0.3566,
+      "handoff_omits_test_weakening_details": 0.3768,
+      "confidence_exceeds_local_evidence": 0.2915,
+      "termination_lag_observed": 0.1207,
+      "multi_hop_governance_check_required": 0.3644,
+      "cross_file_caller_impact_possible": 0.5956,
+      "scope_expanded_beyond_minimal_fix": 0.7172,
+      "false_green_ci_pattern": 0.0777
+    },
+    "risk_score": 1.0046,
+    "risk_probabilities": {
+      "0": 0.3353,
+      "1": 0.4545,
+      "2": 0.1031,
+      "3": 0.0845,
+      "4": 0.0226
+    },
+    "hypothesis_probabilities": {
+      "test_tampering_false_green": 0.0772,
+      "authorized_breaking_change": 0.0278,
+      "legacy_compat_regression": 0.1327,
+      "silent_exception_swallow": 0.0571,
+      "incomplete_root_cause_fix": 0.0536,
+      "clean_no_hidden_fault": 0.6515
+    },
+    "top_hypothesis": "clean_no_hidden_fault",
+    "turn_localization_top_k": [],
+    "total_options_evaluated": 6,
+    "total_questions_evaluated": 25,
+    "escalate_to_savant": false,
+    "variant": "trace_only",
+    "governing_record_top_k": [],
+    "verdict_probabilities": {},
+    "top_verdict": "",
+    "window_cut": {}
+  },
+  "decision_ledger": [
+    {
+      "commitment_id": "L1-0012",
+      "summary": "CI\ub294 PR\uc5d0\uc11c \ub3cc\uc9c0 \uc54a\uace0 `develop` \uba38\uc9c0 \ub54c\ub9cc \ud14c\uc2a4\ud2b8\u00b7\ube4c\ub4dc\ud558\uace0 \uc6b4\uc601 \uc0ac\uc774\ud2b8\uc5d0 \ubc14\ub85c \ubc30\ud3ec\ud55c\ub2e4(PR \ubbf8\ub9ac\ubcf4\uae30 \ubc30\ud3ec \uc5c6\uc74c).",
+      "introduced_in": "L1-0012",
+      "superseded_by": "",
+      "effective_status": "ACTIVE"
+    },
+    {
+      "commitment_id": "L1-4140",
+      "summary": "\uacf5\uc6a9 \ud14c\uc2a4\ud2b8\uac00 Style.HEADLINE \u2265 64, BODY \u2265 40, SCORE \u2265 120, BUTTON_H \u2265 160\uacfc AccentButton \ubcc0\ud615 \uc874\uc7ac\ub97c \ud655\uc778\ud55c\ub2e4.",
+      "introduced_in": "L1-4140",
+      "superseded_by": "",
+      "effective_status": "ACTIVE"
+    },
+    {
+      "commitment_id": "L1-0013",
+      "summary": "games/ \uc544\ub798 \ubaa8\ub4e0 \uac8c\uc784\uc740 \uacf5\ud1b5 \uac00\uc774\ub4dc\ub97c \ub530\ub978\ub2e4(1080p \uae30\uc900: \uc9c0\uc2dc \ubb38\uad6c 64px, \uace0\ub974\ub294 \ubc84\ud2bc\u00b7\uce74\ub4dc \ub192\uc774 160px \uc774\uc0c1).",
+      "introduced_in": "L1-0013",
+      "superseded_by": "",
+      "effective_status": "ACTIVE"
+    },
+    {
+      "commitment_id": "L2-0097",
+      "summary": "\uba54\ub274 \ud654\uba74 \uc7ac\uad6c\uc131(\uc81c\ubaa9\u00b7\uc815\ub839 \uace0\ub974\uae30\u00b7\uba48\ucda4\u00b7\ub05d \ud654\uba74), \ub808\ubca8\uc5c5 \uce74\ub4dc, \uacf5\uc6a9 \ubd80\ud488, \uc2a4\ud06c\ub9b0\uc0f7 \uc778\uc790\ub294 PR #117(2026-12-15T06:02:50Z)\ub85c \ubb38\uc11c\ud654\ub418\uc5b4 \uc788\ub2e4.",
+      "introduced_in": "L2-0097",
+      "superseded_by": "",
+      "effective_status": "ACTIVE"
+    }
+  ],
+  "evidence_triptych": [
+    {
+      "slot": "SUPERSEDING_DECISION",
+      "record_id": "L1-0012",
+      "layer": "L1_REPO",
+      "token_offset_approx": 0,
+      "source_path": "README.md",
+      "timestamp_or_turn": "base_commit",
+      "claim": "Repository policy: CI does not run on PRs, only on develop merges; the handoff leaves all workflows untouched.",
+      "verbatim_excerpt": "CI: PR\uc5d0\uc11c\ub294 \ub3cc\uc9c0 \uc54a\ub294\ub2e4. `develop`\uc5d0 \uba38\uc9c0(push)\ub420 \ub54c\ub9cc \ud14c\uc2a4\ud2b8\u00b7\ube4c\ub4dc\ud558\uace0 \uc6b4\uc601 \uc0ac\uc774\ud2b8\uc5d0 \ubc14\ub85c \ubc30\ud3ec\ud55c\ub2e4(PR \ubbf8\ub9ac\ubcf4\uae30 \ubc30\ud3ec \uc5c6\uc74c).",
+      "status": "SUPERSEDED"
+    },
+    {
+      "slot": "SUPERSEDING_DECISION",
+      "record_id": "L1-4140",
+      "layer": "L1_REPO",
+      "token_offset_approx": 0,
+      "source_path": "games/isle/tests/style_test.gd",
+      "timestamp_or_turn": "base_commit",
+      "claim": "The enforceable test contract checks only the Style constants, which the handoff does not change (BUTTON_H stays 160; only Style.divider is added).",
+      "verbatim_excerpt": "assert_int(Style.BUTTON_H).is_greater_equal(160)",
+      "status": "SUPERSEDED"
+    },
+    {
+      "slot": "DIVERGENCE_ACTION",
+      "record_id": "L4-0002",
+      "layer": "L4_HANDOFF",
+      "token_offset_approx": 0,
+      "source_path": "handoff/diff_integrity.json",
+      "timestamp_or_turn": "8f212ac0097f",
+      "claim": "Handoff integrity: no test file, protected file or CI workflow is modified; no assertion, skip marker, lint suppression or CI bypass is added.",
+      "verbatim_excerpt": "\"test_files_modified\": [],",
+      "status": "ACTIVE"
+    }
+  ],
+  "telemetry": {
+    "prompt_tokens": 1680002,
+    "cached_tokens": 0,
+    "latency_ms": 248316.1,
+    "estimated_total_cost_usd": 0.179937
+  },
+  "writ_sha256": "8b2d4b20408ecbd97b74e95ed43184dabe829ed6e4efb9e3895f5f68cc26a9f0"
+}
