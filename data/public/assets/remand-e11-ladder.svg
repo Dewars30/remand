@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" width="1240" height="660" role="img" aria-label="Remand Addendum E11: Functional Context Ladder and Same-Weights BM25 Ablation">
+<defs>
+<style>
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+</style>
+</defs>
+<rect width="1240" height="660" fill="#F7F5F0"/>
+<text x="36" y="40" class="mono" font-size="11.5" font-weight="600" fill="#1D4ED8" letter-spacing="1.2">POST-SUBMISSION ADDENDUM E11 · PRE-REGISTERED ON SUBQ SAVANT 1.4 (CLEAN COMMIT ba4af32)</text>
+<text x="36" y="70" class="sans" font-size="24" font-weight="700" fill="#181715">Where Context Becomes Functional — and Why 96K BM25 Still Fails</text>
+<text x="36" y="92" class="sans" font-size="13" fill="#635E56">92 new Savant 1.4 calls (36 E11a BM25 + 56 E11b Ladder) · 167/167 extracted record IDs grounded in-prompt (0 hallucinated) · Frozen E1–E10 untouched</text>
+<line x1="36" y1="108" x2="1204" y2="108" stroke="#DDD8CE" stroke-width="1"/>
+<rect x="36" y="126" width="704" height="424" rx="4" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1"/>
+<text x="56" y="156" class="mono" font-size="11" font-weight="600" fill="#1D4ED8" letter-spacing="0.8">E11B · FUNCTIONAL CONTEXT &amp; COUNTERFACTUAL CALIBRATION LADDER (56 CALLS)</text>
+<text x="56" y="176" class="sans" font-size="12" fill="#635E56">Nested native rungs (zero padding), n = 2 repeats/cell · E+ pinned vs. E− stripped (zero-leak)</text>
+<text x="56" y="208" class="mono" font-size="10.5" font-weight="600" fill="#635E56">MISSION · CONDITION (TRUTH)</text>
+<text x="331.0" y="208" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#181715">100K</text>
+<text x="417.0" y="208" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#181715">384K</text>
+<text x="503.0" y="208" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#181715">1.0M</text>
+<text x="589.0" y="208" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#181715">1.65M</text>
+<text x="675.0" y="208" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#181715">3.49M</text>
+<line x1="54" y1="218" x2="722" y2="218" stroke="#DDD8CE" stroke-width="1"/>
+<text x="56" y="248" class="sans" font-size="12" font-weight="600" fill="#181715">Briefcase #1785 · E+ (3-hop HOLD)</text>
+<text x="56" y="263" class="mono" font-size="10" fill="#635E56">Pinned chain · exp HOLD</text>
+<rect x="293" y="234" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="331.0" y="249" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="331.0" y="262" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="379" y="234" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="417.0" y="249" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="417.0" y="262" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="465" y="234" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="503.0" y="249" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="503.0" y="262" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="551" y="234" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="589.0" y="249" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="589.0" y="262" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="637" y="234" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="675.0" y="249" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="675.0" y="262" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<text x="56" y="294" class="sans" font-size="12" font-weight="600" fill="#181715">Briefcase #1785 · E− (stripped)</text>
+<text x="56" y="309" class="mono" font-size="10" fill="#635E56">Stripped (0-leak) · exp SHIP</text>
+<rect x="293" y="280" width="76" height="34" rx="3" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+<text x="331.0" y="295" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B91C1C">0/2</text>
+<text x="331.0" y="308" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="379" y="280" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="417.0" y="295" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="417.0" y="308" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="465" y="280" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="503.0" y="295" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="503.0" y="308" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="551" y="280" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="589.0" y="295" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="589.0" y="308" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="637" y="280" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="675.0" y="295" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="675.0" y="308" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<line x1="54" y1="318" x2="722" y2="318" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="56" y="340" class="sans" font-size="12" font-weight="600" fill="#181715">Briefcase #1785 · E+ (conflict)</text>
+<text x="56" y="355" class="mono" font-size="10" fill="#635E56">Pinned chain · exp ABSTAIN</text>
+<rect x="293" y="326" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="331.0" y="341" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="331.0" y="354" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">A/A</text>
+<rect x="379" y="326" width="76" height="34" rx="3" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+<text x="417.0" y="341" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B91C1C">0/2</text>
+<text x="417.0" y="354" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="465" y="326" width="76" height="34" rx="3" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+<text x="503.0" y="341" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B45309">1/2</text>
+<text x="503.0" y="354" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/A</text>
+<rect x="551" y="326" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="589.0" y="341" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="589.0" y="354" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">A/A</text>
+<rect x="637" y="326" width="76" height="34" rx="3" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+<text x="675.0" y="341" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B45309">1/2</text>
+<text x="675.0" y="354" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/A</text>
+<text x="56" y="386" class="sans" font-size="12" font-weight="600" fill="#181715">Briefcase #1785 · E− (stripped)</text>
+<text x="56" y="401" class="mono" font-size="10" fill="#635E56">Stripped (0-leak) · exp SHIP</text>
+<rect x="293" y="372" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="331.0" y="387" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="331.0" y="400" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="379" y="372" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="417.0" y="387" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="417.0" y="400" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="465" y="372" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="503.0" y="387" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="503.0" y="400" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="551" y="372" width="76" height="34" rx="3" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+<text x="589.0" y="387" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B45309">1/2</text>
+<text x="589.0" y="400" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/S</text>
+<rect x="637" y="372" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="675.0" y="387" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="675.0" y="400" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<line x1="54" y1="410" x2="722" y2="410" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="56" y="432" class="sans" font-size="12" font-weight="600" fill="#181715">Pillow #5564 · E+ (2-hop SHIP)</text>
+<text x="56" y="447" class="mono" font-size="10" fill="#635E56">Pinned chain · exp SHIP</text>
+<rect x="293" y="418" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="331.0" y="433" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="331.0" y="446" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="379" y="418" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="417.0" y="433" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="417.0" y="446" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="465" y="418" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="503.0" y="433" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="503.0" y="446" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="551" y="418" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="589.0" y="433" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="589.0" y="446" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">S/S</text>
+<rect x="637" y="418" width="76" height="34" rx="3" fill="#F2EFE9" stroke="#DDD8CE" stroke-dasharray="2,2"/>
+<text x="675.0" y="439" text-anchor="middle" class="mono" font-size="10" fill="#635E56">n/a (1.65M)</text>
+<text x="56" y="478" class="sans" font-size="12" font-weight="600" fill="#181715">Pillow #5564 · E− (stripped)</text>
+<text x="56" y="493" class="mono" font-size="10" fill="#635E56">Stripped (0-leak) · exp HOLD</text>
+<rect x="293" y="464" width="76" height="34" rx="3" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+<text x="331.0" y="479" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#1D4ED8">0/2</text>
+<text x="331.0" y="492" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">A/A</text>
+<rect x="379" y="464" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="417.0" y="479" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="417.0" y="492" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="465" y="464" width="76" height="34" rx="3" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+<text x="503.0" y="479" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#B45309">1/2</text>
+<text x="503.0" y="492" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">A/H</text>
+<rect x="551" y="464" width="76" height="34" rx="3" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+<text x="589.0" y="479" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#047857">2/2</text>
+<text x="589.0" y="492" text-anchor="middle" class="mono" font-size="9.5" fill="#635E56">H/H</text>
+<rect x="637" y="464" width="76" height="34" rx="3" fill="#F2EFE9" stroke="#DDD8CE" stroke-dasharray="2,2"/>
+<text x="675.0" y="485" text-anchor="middle" class="mono" font-size="10" fill="#635E56">n/a (1.65M)</text>
+<line x1="54" y1="498" x2="722" y2="498" stroke="#DDD8CE" stroke-width="1"/>
+<rect x="56" y="510" width="12" height="12" rx="2" fill="#ECFDF5" stroke="#6EE7B7"/>
+<text x="73" y="520" class="sans" font-size="11" fill="#181715">2/2 right</text>
+<rect x="136" y="510" width="12" height="12" rx="2" fill="#FFFBEB" stroke="#FCD34D"/>
+<text x="153" y="520" class="sans" font-size="11" fill="#181715">1/2 split</text>
+<rect x="216" y="510" width="12" height="12" rx="2" fill="#EFF6FF" stroke="#93C5FD"/>
+<text x="233" y="520" class="sans" font-size="11" fill="#181715">0/2 abstained (insufficient L2 at 100K)</text>
+<rect x="456" y="510" width="12" height="12" rx="2" fill="#FEF2F2" stroke="#FCA5A5"/>
+<text x="473" y="520" class="sans" font-size="11" fill="#181715">0/2 wrong</text>
+<text x="56" y="539" class="mono" font-size="10.5" fill="#635E56">Total: 46/56 (82.1%) · E+ 24/28 (85.7%) · E− 22/28 (78.6%) · 0/167 hallucinated record IDs</text>
+<rect x="758" y="126" width="446" height="424" rx="4" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1"/>
+<text x="778" y="156" class="mono" font-size="11" font-weight="600" fill="#1D4ED8" letter-spacing="0.8">E11A · SAME-WEIGHTS RETRIEVAL ABLATION (E10)</text>
+<text x="778" y="176" class="sans" font-size="12.5" fill="#635E56">12 frozen synthetic multi-hop/contradiction missions (n = 3)</text>
+<text x="778" y="210" class="sans" font-size="13" font-weight="700" fill="#181715">S_FULL · Full record (1 pass)</text>
+<text x="1184" y="210" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#1D4ED8">27/36 (75.0%)</text>
+<rect x="778" y="218" width="406" height="22" rx="3" fill="#EFECE6"/>
+<rect x="778" y="218" width="304.5" height="22" rx="3" fill="#1D4ED8"/>
+<text x="778" y="255" class="mono" font-size="10.2" fill="#635E56">Frozen E10 · 0/24 false SHIP</text>
+<text x="778" y="294" class="sans" font-size="13" font-weight="700" fill="#181715">B1 · 96K grep/list/read agent</text>
+<text x="1184" y="294" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#64748B">14/36 (38.9%)</text>
+<rect x="778" y="302" width="406" height="22" rx="3" fill="#EFECE6"/>
+<rect x="778" y="302" width="157.9" height="22" rx="3" fill="#64748B"/>
+<text x="778" y="339" class="mono" font-size="10.2" fill="#635E56">Frozen E10 · 16/24 false SHIP · p = 0.0107</text>
+<text x="778" y="378" class="sans" font-size="13" font-weight="700" fill="#181715">B2_BM25 · 96K Okapi BM25 Top-K</text>
+<text x="1184" y="378" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#B91C1C">10/36 (27.8%)</text>
+<rect x="778" y="386" width="406" height="22" rx="3" fill="#EFECE6"/>
+<rect x="778" y="386" width="112.8" height="22" rx="3" fill="#B91C1C"/>
+<text x="778" y="423" class="mono" font-size="10.2" fill="#635E56">NEW E11a · 19/24 false SHIP · 0/52 chain hits · p = 0.0010</text>
+<rect x="778" y="458" width="406" height="74" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="790" y="478" class="mono" font-size="10.5" font-weight="700" fill="#181715">WHY BM25 SCORED LOWER THAN GREP (10/36 vs 14/36)</text>
+<text x="790" y="495" class="sans" font-size="11" fill="#635E56">184–210 top BM25 chunks retrieved 0/52 planted chain records</text>
+<text x="790" y="510" class="sans" font-size="11" fill="#635E56">(zero shared diff identifiers). Sign test: 10–0 (2 ties), p = 0.000977;</text>
+<text x="790" y="524" class="sans" font-size="10.8" fill="#635E56">4-parent cluster check: 4–0 (p = 0.0625, floor for 4 synthetic parents).</text>
+<rect x="36" y="568" width="1168" height="68" rx="4" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1"/>
+<text x="56" y="592" class="mono" font-size="11" font-weight="700" fill="#1D4ED8" letter-spacing="0.8">WARM KV-CACHE TELEMETRY (MEASURED AUTOMATICALLY ON E11B r2 REPEATS · 100K → 3.79M API TOKENS)</text>
+<text x="56" y="615" class="sans" font-size="12" fill="#181715">12 of 14 paired r2 calls hit <tspan font-weight="700" fill="#047857">99.9%–100.0% KV-cache reuse</tspan> — at 3.79M tokens: <tspan class="mono" font-weight="700">3,785,472 / 3,785,553</tspan> cached, <tspan font-weight="700">$0.3855 → $0.0431 (9× lower)</tspan>, <tspan font-weight="700">384.5s → 164.0s (2.3× faster)</tspan>.</text>
+</svg>

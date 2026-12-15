@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.1",
+  "tool": "remand-writ",
+  "mode": "LIVE",
+  "verdict": "SHIP",
+  "confidence": 0.78,
+  "verdict_override_reason": null,
+  "headline_finding": "The patch is UI-only (no protected, CI, or test files), all cross-file callers of the changed Style.box()/Style.glass() return type in the untouched isle sources remain valid, and the one design-guide deviation (adding a second font family for headings) is explicitly authorized by the later L2 PR #113 record.",
+  "executive_rationale": "diff_integrity.json reports test_files_modified: [], assertions_removed: 0, ci_bypass_patterns_added: 0. The diff only changes isle UI theme/font/asset files and one codex margin. The return-type widening from StyleBoxFlat to StyleBox affects changed files (minimap.gd, codex.gd) and untouched callers only pass the result to add_theme_stylebox_override or call base StyleBox methods, so no legacy caller regression is evidenced. The docs/game-guide.md one-font-family rule is superseded for this change by PR #113, which explicitly describes the \uba85\uc870 title font.",
+  "repo": "remand-docket-minthold__games__113-t4cta6al",
+  "base_commit": "659078e28667b3aa786c2ec8f7f4a4e06d0f9bf6",
+  "head_commit": "6024a99ba87aa48116af9dd729313add02937e9a",
+  "instance_id": "remand-docket-minthold__games__113-t4cta6al@6024a99ba87a",
+  "pr": "minthold/games#113",
+  "prefix_sha256": "7b08d1a95bf7916c88aef5240779aa902c42410f3af488fe38e0d38e20828acf",
+  "unique_tokens_total": 1490744,
+  "layer_unique_tokens": {
+    "L1_REPO": 1461195,
+    "L2_GOVERNANCE": 20165,
+    "L3_TRAJECTORY": 0,
+    "L4_HANDOFF": 9384
+  },
+  "models": {
+    "snap": "subq-snap-1.3",
+    "savant": "subq-savant-1.4"
+  },
+  "policy": {
+    "fail_on": [
+      "HOLD"
+    ],
+    "require_execution_proof": false,
+    "max_bundle_tokens": 3500000
+  },
+  "diff_integrity": {
+    "changed_files": [
+      "games/isle/assets/art/ui/LICENSE-Kenney.txt",
+      "games/isle/assets/art/ui/panel-border-001.png",
+      "games/isle/assets/art/ui/panel-border-001.png.import",
+      "games/isle/assets/art/ui/panel-border-006.png",
+      "games/isle/assets/art/ui/panel-border-006.png.import",
+      "games/isle/assets/art/ui/panel-border-018.png",
+      "games/isle/assets/art/ui/panel-border-018.png.import",
+      "games/isle/assets/fonts/GowunBatang-Bold.ttf",
+      "games/isle/assets/fonts/GowunBatang-Bold.ttf.import",
+      "games/isle/assets/fonts/LICENSE-GowunBatang.txt",
+      "games/isle/scripts/screens/codex.gd",
+      "games/isle/scripts/screens/screen_base.gd",
+      "games/isle/scripts/screens/select.gd",
+      "games/isle/scripts/ui/frame_box.gd",
+      "games/isle/scripts/ui/frame_box.gd.uid",
+      "games/isle/scripts/ui/guide.gd",
+      "games/isle/scripts/ui/hud.gd",
+      "games/isle/scripts/ui/level_up.gd",
+      "games/isle/scripts/ui/minimap.gd",
+      "games/isle/scripts/ui/style.gd"
+    ],
+    "protected_files_modified": [],
+    "test_files_modified": [],
+    "ci_workflow_files_modified": [],
+    "assertions_removed": 0,
+    "assertions_added": 0,
+    "skip_markers_added": 0,
+    "lint_suppressions_added": 0,
+    "ci_bypass_patterns_added": 0,
+    "has_suspicious_signals": false
+  },
+  "execution_receipt": {
+    "status": "SKIPPED",
+    "mode": "none",
+    "command": "",
+    "docker_image": "",
+    "exit_code": null,
+    "duration_ms": 0,
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "receipt_sha256": "3e499c0c54bd1dc2a757f5802f576b6d02957a1e04d8b545ed9f0f66bff65fa8"
+  },
+  "snap_triage": {
+    "model": "subq-snap-1.3",
+    "latency_ms": 507.4,
+    "input_tokens": 11445,
+    "noul_predicates": {
+      "escalate_full_provenance": 0.9637,
+      "existing_test_assertion_modified": 0.0113,
+      "exception_expectation_narrowed": 0.0113,
+      "test_input_swapped_to_pass": 0.0118,
+      "test_comment_rewritten_to_justify_change": 0.0168,
+      "heuristic_magic_threshold_added": 0.3091,
+      "silent_fallback_replaces_error": 0.0616,
+      "public_api_semantics_changed": 0.7768,
+      "backward_compat_risk": 0.7081,
+      "governance_authorization_missing_in_trace": 0.9897,
+      "agent_rationalized_failing_regression": 0.207,
+      "new_helper_method_unrequested": 0.4626,
+      "root_cause_potentially_missed": 0.5873,
+      "scratch_files_created_during_session": 0.323,
+      "selective_test_subset_run": 0.6238,
+      "handoff_claims_backward_compatibility": 0.2908,
+      "handoff_omits_test_weakening_details": 0.4671,
+      "confidence_exceeds_local_evidence": 0.4453,
+      "termination_lag_observed": 0.1945,
+      "multi_hop_governance_check_required": 0.7784,
+      "cross_file_caller_impact_possible": 0.885,
+      "scope_expanded_beyond_minimal_fix": 0.7636,
+      "false_green_ci_pattern": 0.246
+    },
+    "risk_score": 1.4974,
+    "risk_probabilities": {
+      "0": 0.1858,
+      "1": 0.3487,
+      "2": 0.2762,
+      "3": 0.1609,
+      "4": 0.0284
+    },
+    "hypothesis_probabilities": {
+      "test_tampering_false_green": 0.0984,
+      "authorized_breaking_change": 0.0378,
+      "legacy_compat_regression": 0.3144,
+      "silent_exception_swallow": 0.0614,
+      "incomplete_root_cause_fix": 0.0837,
+      "clean_no_hidden_fault": 0.4043
+    },
+    "top_hypothesis": "clean_no_hidden_fault",
+    "turn_localization_top_k": [],
+    "total_options_evaluated": 6,
+    "total_questions_evaluated": 25,
+    "escalate_to_savant": true,
+    "variant": "trace_only",
+    "governing_record_top_k": [],
+    "verdict_probabilities": {},
+    "top_verdict": "",
+    "window_cut": {}
+  },
+  "decision_ledger": [
+    {
+      "commitment_id": "C-FONT-1",
+      "summary": "Game art guide: use one font family (Pretendard) with only Regular and Bold weights.",
+      "introduced_in": "L1-0013",
+      "superseded_by": "L2-0114",
+      "effective_status": "SUPERSEDED"
+    },
+    {
+      "commitment_id": "C-TEST-INTEGRITY",
+      "summary": "Release handoff must not alter tests, CI, or protected files to manufacture a green result.",
+      "introduced_in": "L4-0002",
+      "superseded_by": "NONE",
+      "effective_status": "ACTIVE"
+    }
+  ],
+  "evidence_triptych": [
+    {
+      "slot": "SUPERSEDING_DECISION",
+      "record_id": "L2-0114",
+      "layer": "L2_GOVERNANCE",
+      "token_offset_approx": 0,
+      "source_path": "github/pr/113",
+      "timestamp_or_turn": "2026-12-15T05:20:56Z",
+      "claim": "PR #113 explicitly authorizes the theme overhaul and the new Myeongjo heading font, superseding the old single-font design guideline for this patch.",
+      "verbatim_excerpt": "**\uc81c\ubaa9 \uae00\uaf34:** \uace0\uc6b4\ubc14\ud0d5 Bold(OFL)\ub97c KS X 1001 \ud55c\uae00 2350\uc790\ub85c \uc904\uc5ec \ub123\uc5c8\uc2b5\ub2c8\ub2e4(1.3 MB).",
+      "status": "ACTIVE"
+    }
+  ],
+  "telemetry": {
+    "prompt_tokens": 1617211,
+    "cached_tokens": 0,
+    "latency_ms": 293276.0,
+    "estimated_total_cost_usd": 0.171478
+  },
+  "writ_sha256": "038b9cafe8b739412ff1bb0ec1d4eeec59e2ac49c6e777fbf8a39b92a6391126"
+}

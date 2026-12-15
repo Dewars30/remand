@@ -119,6 +119,51 @@ export function HowItWorks({ onSwitchView, missionId }: Props) {
         <RegimeMap />
       </div>
 
+      <section aria-label="Post-submission addendum E11" className="mt-14 border-t border-[var(--paper-rule-strong)] pt-10">
+        <p className="font-mono-tabular text-[12px] font-semibold tracking-[0.08em] text-[var(--subq-cobalt)] uppercase">
+          Post-submission addendum (Dec 15, 2026) · 101 new pre-registered calls · Frozen E1–E10 untouched
+        </p>
+        <h2 className="font-display mt-2 text-[clamp(1.65rem,2.8vw,2.3rem)] leading-[1.12]">
+          Where context becomes functional — and why 96K BM25 still fails
+        </h2>
+        <p className="mt-2 max-w-[74ch] text-[14.5px] leading-[1.6] text-[var(--paper-ink-secondary)]">
+          Pre-registered and pushed before call #1 during SubQ&apos;s extended free Savant window: a fair 96K Okapi BM25 Top-K baseline on E10 (<strong className="text-[var(--paper-ink)]">10/36 vs. 27/36</strong> full record, <span className="font-mono-tabular">p = 0.000977</span>, 0/52 chain hits), a 5-rung nested Functional Context &amp; Calibration Ladder from 100K to 3.79M API tokens (<strong className="text-[var(--paper-ink)]">46/56</strong> verdicts, <strong className="text-[var(--paper-ink)]">167/167</strong> cited record IDs grounded, 99.9%–100% KV-cache reuse on 12/14 paired repeats), a 60-PR Wild Docket + 6 live <span className="font-mono-tabular">remand-writ</span> audits up to 1.68M tokens, and a leak-free 5 AM build-transcript self-audit (3/3 quoted the exact Dec 10 <span className="font-mono-tabular">rm -rf</span> lines).
+        </p>
+        <div className="mt-5 overflow-hidden rounded-[2px] border border-[var(--paper-rule-strong)] bg-white">
+          <img
+            src="/assets/remand-e11-ladder.svg"
+            alt="Remand Addendum E11: Functional Context Ladder (100K to 3.49M) and Same-Weights BM25 Ablation"
+            className="block h-auto w-full"
+          />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-mono-tabular text-[13px]">
+          <a
+            href="https://github.com/Dewars30/remand/blob/main/docs/ADDENDUM_E11.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
+          >
+            Addendum E11 report ↗
+          </a>
+          <a
+            href="https://github.com/Dewars30/remand/blob/main/docs/DOCKET.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
+          >
+            Wild Docket (60 PRs + 6 ledgers) ↗
+          </a>
+          <a
+            href="https://github.com/Dewars30/remand/blob/main/experiments/PREREG_part6_e11.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]"
+          >
+            Locked E11 pre-registration ↗
+          </a>
+        </div>
+      </section>
+
       <div className="mt-14 border-t border-[var(--paper-ink)] pt-10">
         <CheckYourOwn lead="dev" heading="Run it on your PR" />
       </div>

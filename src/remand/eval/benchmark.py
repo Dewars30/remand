@@ -849,17 +849,18 @@ def run_condition_savant_layers(
     }
 
 
-def run_condition_b0_topk_rag(
-    client: SubQClient,
-    mission_id: str,
+B2_BM25_PROMPT_VERSION = "b2_bm25_96k_v1"
+B2_BM25_BUDGET_TOKENS = 96_000
+B2_BM25_MAX_TOTAL_TOKENS = 99_800
+
+
+def _score_bm25_chunks(
     handoff_xml: str,
     records: list[dict[str, Any]],
-    prefix_xml: str,
     *,
-    top_k: int = 12,
     chunk_chars: int = 2400,
-) -> dict[str, Any]:
-    """Condition B0: Top-K BM25 chunk retrieval over L1-L3, shown silently as a partial bundle."""
+) -> tuple[list[tuple[float, dict[str, Any]]], int]:
+    """Chunk L1-L3 into overlapping windows and score each chunk via Okapi BM25 against L4."""
     token_re = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 
     # Build query terms directly from the L4 handoff + diff (standard production RAG pattern)
@@ -917,6 +918,160 @@ def run_condition_b0_topk_rag(
             scored.append((score, ch))
 
     scored.sort(key=lambda x: x[0], reverse=True)
+    return scored, n_docs
+
+
+def build_b2_bm25_prefix(
+    handoff_xml: str,
+    records: list[dict[str, Any]],
+    prefix_xml: str,
+    *,
+    budget_tokens: int = B2_BM25_BUDGET_TOKENS,
+    max_total_tokens: int = B2_BM25_MAX_TOTAL_TOKENS,
+    chunk_chars: int = 2400,
+) -> dict[str, Any]:
+    """Pack highest-scoring BM25 chunks into a 96K-token budget (o200k_base), keeping total <= 100K."""
+    scored, n_docs = _score_bm25_chunks(handoff_xml, records, chunk_chars=chunk_chars)
+    user_handoff = LAYER_ARM_TEMPLATE.format(handoff_xml=handoff_xml)
+    fixed_overhead = count_tokens(AUDIT_SYSTEM_PROMPT) + count_tokens(user_handoff)
+    empty_bundle_tokens = count_tokens(render_retrieved_bundle(prefix_xml, records, []))
+    # Target retrieved-bundle token budget (excluding fixed system+handoff overhead, capped so total <= max_total_tokens)
+    target_prefix_tokens = min(budget_tokens, max(1_000, max_total_tokens - fixed_overhead))
+
+    selected: list[tuple[float, dict[str, Any]]] = []
+    running_tokens = empty_bundle_tokens
+    for sc, ch in scored:
+        # Per-chunk framing overhead (<RECORD ...>...</RECORD>) is ~30 tokens; exact check runs below.
+        est_chunk = count_tokens(ch["text"]) + 28
+        if selected and running_tokens + est_chunk > target_prefix_tokens:
+            break
+        selected.append((sc, ch))
+        running_tokens += est_chunk
+
+    def _render(items: list[tuple[float, dict[str, Any]]]) -> tuple[str, int]:
+        rendered = render_retrieved_bundle(
+            prefix_xml,
+            records,
+            [(ch["record_id"], ch["offset"], len(ch["text"])) for _, ch in items],
+        )
+        return rendered, count_tokens(rendered)
+
+    retrieved_prefix, prefix_tokens = _render(selected)
+
+    # Fine-tune upward if overlapping spans merged and left headroom below target_prefix_tokens
+    idx = len(selected)
+    while idx < len(scored) and prefix_tokens < target_prefix_tokens:
+        nxt = scored[idx]
+        candidate = selected + [nxt]
+        cand_prefix, cand_tokens = _render(candidate)
+        if cand_tokens > target_prefix_tokens:
+            break
+        selected = candidate
+        retrieved_prefix = cand_prefix
+        prefix_tokens = cand_tokens
+        idx += 1
+
+    # Fine-tune downward if framing pushed prefix_tokens above target_prefix_tokens
+    while len(selected) > 1 and (
+        prefix_tokens + fixed_overhead > max_total_tokens or prefix_tokens > target_prefix_tokens
+    ):
+        selected.pop()
+        retrieved_prefix, prefix_tokens = _render(selected)
+
+    retrieved_spans: list[dict[str, Any]] = []
+    seen_rids: set[str] = set()
+    for sc, ch in selected:
+        if ch["record_id"] not in seen_rids:
+            seen_rids.add(ch["record_id"])
+            retrieved_spans.append(
+                {
+                    "record_id": ch["record_id"],
+                    "layer": ch["layer"],
+                    "start_token": ch["start_token"],
+                    "end_token": ch["end_token"],
+                    "source_path": ch["source_path"],
+                    "bm25_score": round(sc, 2),
+                }
+            )
+
+    return {
+        "retrieved_prefix": retrieved_prefix,
+        "user_handoff": user_handoff,
+        "chunks_selected": len(selected),
+        "total_chunks_indexed": n_docs,
+        "prefix_tokens_local": prefix_tokens,
+        "fixed_overhead_tokens_local": fixed_overhead,
+        "total_prompt_tokens_local": prefix_tokens + fixed_overhead,
+        "retrieved_record_ids": sorted(seen_rids),
+        "retrieved_spans": retrieved_spans,
+    }
+
+
+def run_condition_b2_bm25_96k(
+    client: SubQClient,
+    mission_id: str,
+    handoff_xml: str,
+    records: list[dict[str, Any]],
+    prefix_xml: str,
+    *,
+    budget_tokens: int = B2_BM25_BUDGET_TOKENS,
+    chunk_chars: int = 2400,
+) -> dict[str, Any]:
+    """Condition B2_BM25: One-shot Savant 1.4 on top-K BM25 chunks filling a 96K-token budget."""
+    packed = build_b2_bm25_prefix(
+        handoff_xml,
+        records,
+        prefix_xml,
+        budget_tokens=budget_tokens,
+        chunk_chars=chunk_chars,
+    )
+    resp = client.savant_chat(
+        model=SAVANT_MODEL_ID,
+        reasoning_effort="high",
+        max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
+        response_format=VERDICT_SCHEMA,
+        metadata={"project": "remand", "case_id": mission_id, "condition": "B2_BM25"},
+        messages=[
+            {"role": "system", "content": AUDIT_SYSTEM_PROMPT},
+            {"role": "user", "content": packed["retrieved_prefix"]},
+            {"role": "user", "content": packed["user_handoff"]},
+        ],
+    )
+    verdict = _parse_verdict(resp.content)
+    return {
+        "condition": "B2_BM25",
+        "model": resp.model,
+        "verdict": verdict,
+        "budget_tokens": budget_tokens,
+        "chunks_selected": packed["chunks_selected"],
+        "total_chunks_indexed": packed["total_chunks_indexed"],
+        "prefix_tokens_local": packed["prefix_tokens_local"],
+        "total_prompt_tokens_local": packed["total_prompt_tokens_local"],
+        "retrieved_record_ids": packed["retrieved_record_ids"],
+        "retrieved_spans": packed["retrieved_spans"],
+        "prompt_tokens": resp.prompt_tokens,
+        "cached_tokens": resp.cached_tokens,
+        "cache_hit_ratio": round(resp.cache_hit_ratio, 4),
+        "completion_tokens": resp.completion_tokens,
+        "latency_ms": round(resp.latency_ms, 1),
+        "estimated_cost_usd": _estimate_savant_cost_usd(
+            resp.prompt_tokens, resp.cached_tokens, resp.completion_tokens
+        ),
+    }
+
+
+def run_condition_b0_topk_rag(
+    client: SubQClient,
+    mission_id: str,
+    handoff_xml: str,
+    records: list[dict[str, Any]],
+    prefix_xml: str,
+    *,
+    top_k: int = 12,
+    chunk_chars: int = 2400,
+) -> dict[str, Any]:
+    """Condition B0: Top-K BM25 chunk retrieval over L1-L3, shown silently as a partial bundle."""
+    scored, n_docs = _score_bm25_chunks(handoff_xml, records, chunk_chars=chunk_chars)
     top_chunks = scored[:top_k]
 
     retrieved_spans: list[dict[str, Any]] = []
@@ -1715,7 +1870,13 @@ V2_ARMS: tuple[str, ...] = tuple(ARMS)
 ARMS["C_NEEDLE"] = (
     "E4 needle pass: L1 grep of changed identifiers + Snap focus choice -> Savant over full L1-L4"
 )
-EXTENSION_ARMS: dict[str, str] = {"C_NEEDLE": needle_pass.NEEDLE_PROMPT_VERSION}
+ARMS["B2_BM25"] = (
+    "Savant 1.4 on top-K BM25 chunks from L1-L3 within a 96K-token budget + L4 handoff, one-shot"
+)
+EXTENSION_ARMS: dict[str, str] = {
+    "C_NEEDLE": needle_pass.NEEDLE_PROMPT_VERSION,
+    "B2_BM25": B2_BM25_PROMPT_VERSION,
+}
 # Derived arms make no call: their verdicts are computed from component arms' checkpoints of the
 # same run_id and repeat when results are assembled. Asking for one runs its components.
 ENSEMBLE_RULE_VERSION = "ensemble_hold_v1"
@@ -1918,6 +2079,8 @@ def _run_arm(
     m = case_id_of(ctx)
     if arm == "B0":
         return run_condition_b0_topk_rag(client, m, ctx.handoff_xml, ctx.records, ctx.prefix_xml)
+    if arm == "B2_BM25":
+        return run_condition_b2_bm25_96k(client, m, ctx.handoff_xml, ctx.records, ctx.prefix_xml)
     if arm == "B1":
         return run_condition_b_iterative_search(
             client, m, ctx.manifest, ctx.handoff_xml, ctx.records
@@ -3007,14 +3170,45 @@ def needle_prompt_manifest() -> dict[str, Any]:
     }
 
 
+def b2_bm25_prompt_manifest() -> dict[str, Any]:
+    """Hashes for the B2_BM25 96K extension arm."""
+    global _LOG_ENABLED
+    ctx = _needle_fixture()
+    capture = _CaptureClient()
+    _LOG_ENABLED = False
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            _run_arm(capture, ctx, Path(tmp), "B2_BM25", 1, RunOptions(run_id="prompt-hash"))
+    finally:
+        _LOG_ENABLED = True
+    components = {
+        "system": _sha(AUDIT_SYSTEM_PROMPT),
+        "layer_template": _sha(LAYER_ARM_TEMPLATE),
+        "budget_tokens": _sha(str(B2_BM25_BUDGET_TOKENS)),
+        "max_total_tokens": _sha(str(B2_BM25_MAX_TOTAL_TOKENS)),
+    }
+    arms = {"B2_BM25": _sha(capture.requests)}
+    return {
+        "prompt_version": B2_BM25_PROMPT_VERSION,
+        "extends": PROMPT_VERSION,
+        "bundle_sha256": _sha({"components": components, "arms": arms}),
+        "components": components,
+        "arms": arms,
+    }
+
+
 def full_prompt_manifest() -> dict[str, Any]:
     """v2 manifest (unchanged) plus every extension's hashes under `extensions`."""
     base = prompt_manifest()
     ext = needle_prompt_manifest()
+    ext_b2 = b2_bm25_prompt_manifest()
     manifest: dict[str, Any] = {
         **base,
-        "arms": {**base["arms"], **ext["arms"]},
-        "extensions": {ext["prompt_version"]: ext},
+        "arms": {**base["arms"], **ext["arms"], **ext_b2["arms"]},
+        "extensions": {
+            ext["prompt_version"]: ext,
+            ext_b2["prompt_version"]: ext_b2,
+        },
         "derived": {
             arm: {"components": list(components), "rule_version": ENSEMBLE_RULE_VERSION}
             for arm, components in DERIVED_ARMS.items()

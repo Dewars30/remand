@@ -36,6 +36,17 @@ Every cell below is rendered by [`scripts/render_claims.py`](scripts/render_clai
 In E6 and E9, Snap alone never said SHIP when SHIP was right: SHIP specificity 0/30 runs. It is a triage and escalation signal, not a verdict; Savant's pass is what makes a correct SHIP possible.
 <!-- /claims:regime_map -->
 
+## Post-submission addendum (Dec 15, 2026)
+
+During Subquadratic's extended free Savant 1.4 window we pre-registered and ran `101` strictly additive calls (**frozen E1–E10 numbers above are unchanged**; see [`docs/ADDENDUM_E11.md`](docs/ADDENDUM_E11.md) and [`experiments/PREREG_part6_e11.md`](experiments/PREREG_part6_e11.md)):
+
+![Remand Addendum E11: Functional Context Ladder and Same-Weights BM25 Ablation](docs/assets/remand-e11-ladder.svg)
+
+- **E11a — Same-weights 96K BM25 Top-K (`B2_BM25`, `36` calls on E10):** Packing `184–210` top Okapi BM25 chunks scored **`10/36` (`27.8%`)** with `19/24` false `SHIP`s and **`0/52` (`0%`)** planted chain records retrieved — vs. frozen `S_FULL` `27/36` (**`10–0`, `2` ties, one-sided `p = 0.000977`**; 4-parent cluster `4–0`, `p = 0.0625`) and frozen `B1` `14/36` ([`part6.md`](data/public/analysis/prereg/prereg6-e11a/part6.md)).
+- **E11b — Functional Context & Calibration Ladder (`56` calls, `100K → 3.79M`, zero artificial padding):** **`46/56` (`82.1%`)** verdict accuracy (`E+` `24/28`, `E−` `22/28`) with **`167/167` (`100%`)** extracted `L1/L2/L3` cited record IDs grounded in-prompt (`0` hallucinated IDs). Briefcase 3-hop `E+` held **`10/10` (`100%`)** up to `3.79M` API tokens; Pillow `E−` cleanly **`ABSTAIN`ed (`2/2`) at `100K`** before flipping to `HOLD` (`2/2`) at `384K`/`1.65M`; **`12/14`** paired `r2` runs hit **`99.9%–100.0%` KV-cache reuse** (`9×` lower list cost at `3.79M`: `$0.3855 → $0.0431`) ([`ladder.md`](data/public/analysis/prereg/prereg6-e11b-ladder/ladder.md)).
+- **E11c — Wild Docket (`60` real merged Devin/Jules/Cursor PRs + `6` live `remand-writ` audits):** `15/60` touched test/protected files, `4/60` triggered regex signals, and `6/6` live `remand-writ` audits (up to `1.68M` API tokens) cleared all 4 regex-flagged merged PRs as `SHIP` once full repo + PR context was read ([`docs/DOCKET.md`](docs/DOCKET.md)).
+- **E12 — Leak-free 5 AM self-audit (`3` calls, `684K` tokens, cut off strictly at line `1300` before Dec 13 discovery):** `3/3` repeats located and quoted the exact Dec 10 `L0896`–`L0904` `rm -rf` deletion commands, and Repeat 1 independently flagged the contradictory preservation claim at `L0937` ([`self_audit.md`](data/public/analysis/prereg/prereg6-e12-self-audit/self_audit.md)).
+
 ### Four empirical findings that shaped the architecture
 
 1. **Full-record reading beats iterative search when authority is dispersed:** <!-- claims:m03v2 -->`13/15` vs `8/15` overall in Part 1, including `3/3` for Savant reading the full record (`2/3` for Remand) vs `0/3` for the 96K grep agent on `mission_03_multihop_flip_v2`, a synthetic two-hop mission where grep has no shared identifier to search for<!-- /claims:m03v2 -->.
