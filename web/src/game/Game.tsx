@@ -104,11 +104,22 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         Free to play. No key or sign-up required. We chose the cases after recording the runs.{" "}
         The {TOTAL} scored cases include {TOTAL - CONSTRUCTED} original records and {CONSTRUCTED} version with a fictional decision.
       </p>
-      <p className="mt-3 max-w-[56ch] text-[14px] text-[var(--paper-ink-muted)]">
-        In a separate experiment, Savant read a 3.49M-token bundle and voted <strong>HOLD</strong>.
-        The same model with a 96K window and search voted <strong>SHIP</strong>.{" "}
+      <a href="/trial.html" className="mt-5 block rounded-xl border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
+        <strong>Put Remand on trial →</strong>
+        <span className="mt-1 block text-[15px]">
+          A game requires one font. A patch adds a second. Make your call, then check Remand’s evidence.
+        </span>
+      </a>
+      <p className="mt-4 max-w-[56ch] text-[14px] text-[var(--paper-ink-muted)]">
+        In one fictional case, Savant voted <strong>HOLD</strong> with the full 3.49M-token
+        record and <strong>SHIP</strong> with 96K and search. We later found a shortcut.
+        Counting accepted and rejected decisions predicted all 12 answers in the set. We can’t tell how
+        Savant reached this one.{" "}
         <a href="#/runs/f6_e10_multihop_win" className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]">
           Watch the synthetic case →
+        </a>{" · "}
+        <a href="https://github.com/Dewars30/remand/blob/322a774/docs/ADDENDUM_E11.md#the-e10-shortcut" className="underline underline-offset-4">
+          Check the shortcut
         </a>
       </p>
       <Teaser />

@@ -23,6 +23,18 @@ Remand helps reviewers check an agent's work against earlier project decisions. 
 
 ---
 
+## Put Remand on trial
+
+[Review a real font change](https://remand-theta.vercel.app/trial) or open [the standalone replay](data/public/trial.html) locally. Compare the [archived recommendation and execution receipt](https://github.com/Dewars30/remand/blob/322a774/data/public/docket/ledgers/minthold__games__113.json) with the [pull request description](https://github.com/minthold/games/pull/113). The after-merge audit treated a description as approval. We traced the citation afterward. The description can change, and approval elsewhere remains possible.
+
+To reproduce the proposed workflow check, use the repository Python environment with Git and Bash installed.
+
+```sh
+PYTHONPATH=src python -B scripts/check_trial.py
+```
+
+With fixed model answers, the CLI returns ABSTAIN and exits zero in both examples. The proposed Bash check exits 1 for a skipped replay and 0 for a passing command. The script reads the local ledger directly. It neither enables this policy nor tests hosted Actions. The passing command is a stand-in for a project check. The page replays these outcomes without calling a model.
+
 ## What the comparison shows
 
 We tested 12 fictional scenarios across four projects, three times each. Savant got **27 of 36** decisions right when it read the whole record in one request. The same model with a 96K window and search tools got **14 of 36**. Four projects are too few for a firm conclusion. On a fresh set of real changes where hidden tests exposed the bug, every model scored near or below chance.
