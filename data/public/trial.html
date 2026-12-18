@@ -495,7 +495,7 @@ footer p + p { margin-top: 8px; }
     <div class="brief">
       <div>
         <h1 id="review-heading" class="headline" tabindex="-1">Would you accept this change?</h1>
-        <p class="lede">You’re reviewing a real change to a game’s typography. Decide what you would do with the evidence at hand.</p>
+        <p class="lede">You’re reviewing a real change to a game’s typography. You’re evaluating Remand’s evidence, not the people who merged the change.</p>
       </div>
       <article class="case" aria-label="Pull request brief">
         <div class="meta">minthold/games #113 / after-merge audit</div>
@@ -553,11 +553,11 @@ footer p + p { margin-top: 8px; }
     </div>
     <div class="format">
       <dl class="comparison">
-        <div><dt>Public formatter / local re-render</dt><dd class="caution">PASS · SHIP</dd></div>
-        <div><dt>Proposed heading / same ledger</dt><dd>Replay: SKIPPED ·&nbsp;Recommendation: SHIP</dd></div>
+        <div><dt>Original formatter · same ledger</dt><dd class="caution">PASS · SHIP</dd></div>
+        <div><dt>Current formatter · same ledger</dt><dd>Replay SKIPPED · Recommendation SHIP</dd></div>
       </dl>
-      <p>Savant recommended SHIP. The formatter added PASS even though no replay command ran. The proposed wording just exposes the receipt. Both are local renders. Whether a report was posted on the PR is unknown.</p>
-      <a class="links" href="https://github.com/Dewars30/remand/blob/322a774/src/remand/writ_reporters.py#L179-L230">Inspect the formatter</a>
+      <p>The old formatter added PASS even though no replay ran. We changed the heading to show the receipt and the recommendation separately. Both examples render the archived audit locally. We don’t know whether anyone posted a report on the PR.</p>
+      <a class="links" href="https://github.com/Dewars30/remand/blob/322a774/src/remand/writ_reporters.py#L179-L230">Original formatter</a> · <a class="links" href="https://github.com/Dewars30/remand/blob/main/src/remand/writ_reporters.py">Current formatter</a>
     </div>
     <div class="actions">
       <button class="secondary" type="button" data-go="review">Back</button>
@@ -569,8 +569,8 @@ footer p + p { margin-top: 8px; }
     <div class="workflow-head">
       <h2 id="workflow-heading" tabindex="-1">Did the check run?</h2>
       <div class="workflow-intro">
-        <div class="meta kind">Proposed workflow</div>
-        <p>A design owner can confirm approval. CI can verify that the check ran. Our proposed rule for live audits requires a <code>PASS</code> receipt. <code>HOLD</code> still blocks.</p>
+        <div class="meta kind">Remand’s own workflow</div>
+        <p>A design owner can confirm approval. CI can verify that the check ran. Our repository’s rule for live audit requests requires a <code>PASS</code> receipt. <code>HOLD</code> still blocks.</p>
       </div>
     </div>
     <fieldset>
@@ -592,7 +592,7 @@ footer p + p { margin-top: 8px; }
       </dl>
     </div>
     <p class="workflow-limit">These local CLI and Bash tests used fixed model responses. PASS means the configured command exited zero. A passing check alone cannot prove a model ran. Hosted execution remains untested.</p>
-    <p class="links"><a href="context.html">Explore 56 Savant calls</a><a href="/">Play five cases</a><a href="/#/runs/f6_e10_multihop_win">Compare full context with search</a><a href="https://github.com/Dewars30/remand#put-remand-on-trial">Reproduce the local runs</a></p>
+    <p class="links"><a href="context.html">Explore 56 Savant calls</a><a href="https://github.com/Dewars30/remand/blob/main/.github/workflows/remand-writ.yml">Inspect the workflow</a><a href="/">Play five cases</a><a href="/#/runs/f6_e10_multihop_win">Compare full context with search</a><a href="https://github.com/Dewars30/remand#put-remand-on-trial">Reproduce the local runs</a></p>
     <div class="actions">
       <button class="secondary" type="button" data-go="citation">Back</button>
       <button type="button" id="restart">Start over</button>
@@ -623,7 +623,7 @@ footer p + p { margin-top: 8px; }
         </div>
         <div>
           <h3>What was tested locally</h3>
-          <p>The proposed heading uses the saved receipt. The two local runs demonstrate the proposed replay check. The fixture passes the replay status directly to Bash. It does not test the hosted workflow or credential fallback.</p>
+          <p>The heading reflects the saved receipt. These examples use the Bash check from Remand’s manual workflow. The fixture passes the replay status directly to Bash. It does not test the hosted workflow or credential fallback.</p>
           <p>This page replays saved evidence. There are no new model runs or observations of a reviewer using it. Evidence links open GitHub.</p>
         </div>
       </div>
@@ -646,7 +646,7 @@ const fixtures = {
     "execution": "SKIPPED",
     "cli_exit": 0,
     "gate_exit": 1,
-    "reason": "The check never ran. Remand changed SHIP to ABSTAIN, but the CLI still exited zero. The proposed gate caught the missing proof."
+    "reason": "The check never ran. Remand changed SHIP to ABSTAIN, but the CLI still exited zero. The workflow’s replay check caught the missing proof."
   },
   "checked": {
     "verdict": "ABSTAIN",

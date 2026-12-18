@@ -41,11 +41,22 @@ jobs:
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
           output-dir: .remand-writ
 
+      - name: Require a passing replay for live audits
+        if: ${{ !inputs.dry_run }}
+        env:
+          REPLAY_STATUS: ${{ steps.writ.outputs.replay-status }}
+        run: |
+          if [[ "$REPLAY_STATUS" != "PASS" ]]; then
+            echo "::error::Live audits require a passing replay. Check the execution receipt."
+            exit 1
+          fi
+
       - name: Upload hash-bound Decision Ledger, in-toto Statement, and SARIF
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: remand-writ-artifacts
+          include-hidden-files: true
           path: |
             .remand-writ/decision_ledger.json
             .remand-writ/decision_ledger.md

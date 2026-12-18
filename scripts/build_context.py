@@ -12,6 +12,14 @@ if (
     != "d689842811beaaf7bf7e02ea66bf1227f01197e840f9a66db9beaf9b10d32bb1"
 ):
     raise ValueError("Recorded calls changed. Recheck the case descriptions.")
+comparison = (PUBLIC / "analysis/prereg/prereg6-e11a/part6.json").read_bytes()
+if (
+    hashlib.sha256(comparison).hexdigest()
+    != "66337caf81910e3c40fee74dbf608279e421fc264cd34f15f02d9c5fe0f08ec3"
+):
+    raise ValueError("Retrieval results changed. Recheck the comparison.")
+fields = ("ground_truth", "s_full_correct", "b1_correct", "b2_bm25_correct")
+missions = [{key: row[key] for key in fields} for row in json.loads(comparison)["missions"]]
 data = {}
 for c in json.loads(raw)["cells"]:
     runset = data.setdefault(c["mission_id"], {}).setdefault(c["rung_label"].split()[0], {})
@@ -24,6 +32,7 @@ for c in json.loads(raw)["cells"]:
                 "raw_correct",
                 "strict_correct",
                 "citations_valid",
+                "citations_out_of_prompt",
                 "latency_ms",
                 "prompt_tokens",
                 "headline_finding",
@@ -83,6 +92,7 @@ page = (
     (ROOT / "scripts/context.template.html")
     .read_text()
     .replace("/*fonts*/", fonts)
+    .replace("__SEARCH__", json.dumps(missions).replace("<", "\\u003c"))
     .replace("__DATA__", json.dumps(cases).replace("<", "\\u003c"))
 )
 (PUBLIC / "context.html").write_text(page)

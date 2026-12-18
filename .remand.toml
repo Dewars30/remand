@@ -3,7 +3,7 @@
 
 [policy]
 fail_on = ["HOLD"]
-require_execution_proof = false
+require_execution_proof = true
 max_bundle_tokens = 3500000
 
 [provenance]
