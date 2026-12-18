@@ -6,6 +6,22 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Put Remand on trial</title>
+<meta name="description" content="Review a real pull request, decide whether to merge it, and inspect the evidence behind Remand’s recommendation.">
+<link rel="canonical" href="https://remand-theta.vercel.app/trial">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Remand">
+<meta property="og:url" content="https://remand-theta.vercel.app/trial">
+<meta property="og:title" content="Put Remand on trial">
+<meta property="og:description" content="Review a real pull request, decide whether to merge it, and inspect the evidence behind Remand’s recommendation.">
+<meta property="og:image" content="https://remand-theta.vercel.app/og/landing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Spot the fake green: the agent reported passing tests. Would you merge it?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Put Remand on trial">
+<meta name="twitter:description" content="Review a real pull request, decide whether to merge it, and inspect the evidence behind Remand’s recommendation.">
+<meta name="twitter:image" content="https://remand-theta.vercel.app/og/landing.png">
+<meta name="twitter:image:alt" content="Spot the fake green: the agent reported passing tests. Would you merge it?">
 <style>
 /* Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif) InstrumentSerif-Italic.ttf: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
@@ -324,7 +340,8 @@ body[data-step="citation"], body[data-step="workflow"] { background: var(--black
   gap: 16px;
 }
 .top { padding-block: 17px; border-bottom: 1px solid var(--line); }
-.wordmark { font: 400 37px/1 var(--display); }
+.wordmark { font: 400 34px/1 var(--display); color: var(--ink); text-decoration: none; text-underline-offset: 4px; }
+.wordmark:hover { text-decoration: underline; }
 .meta { font: 400 12px/1.55 var(--mono); color: var(--muted); }
 .steps {
   display: grid;
@@ -453,7 +470,6 @@ footer p + p { margin-top: 8px; }
 @media (max-width: 700px) {
   .panel { padding-block: 24px; }
   .top { padding-block: 13px; }
-  .wordmark { font-size: 32px; }
   .steps { margin-top: 13px; }
   .steps li { padding-top: 6px; }
   .brief, .citation-grid, .workflow-head, footer .disclosure { grid-template-columns: 1fr; gap: 17px; }
@@ -574,10 +590,13 @@ footer p + p { margin-top: 8px; }
       </div>
     </div>
     <fieldset>
-      <legend>Compare two local runs</legend>
+      <legend>Compare five local runs</legend>
       <div class="choices">
         <label><input type="radio" name="fixture" value="skipped" checked>Skipped replay</label>
         <label><input type="radio" name="fixture" value="checked">Passing replay, unrelated abstention</label>
+        <label><input type="radio" name="fixture" value="pr">Passing replay, PR cites itself</label>
+        <label><input type="radio" name="fixture" value="issue">Passing replay, separate issue cited</label>
+        <label><input type="radio" name="fixture" value="altered">Same issue, altered quote</label>
       </div>
     </fieldset>
     <div class="result" aria-live="polite" aria-atomic="true">
@@ -591,7 +610,7 @@ footer p + p { margin-top: 8px; }
         <div><dt>Final recommendation</dt><dd id="test-verdict"></dd></div>
       </dl>
     </div>
-    <p class="workflow-limit">These local CLI and Bash tests used fixed model responses. PASS means the configured command exited zero. A passing check alone cannot prove a model ran. Hosted execution remains untested.</p>
+    <p class="workflow-limit">These are local CLI and Bash tests with fixed answers. The last three use fictional records that say “Use a second font for headings.” PASS means the command exited zero. Hosted execution remains untested.</p>
     <p class="links"><a href="context.html">Explore 56 Savant calls</a><a href="https://github.com/Dewars30/remand/blob/main/.github/workflows/remand-writ.yml">Inspect the workflow</a><a href="/">Play five cases</a><a href="/#/runs/f6_e10_multihop_win">Compare full context with search</a><a href="https://github.com/Dewars30/remand#put-remand-on-trial">Reproduce the local runs</a></p>
     <div class="actions">
       <button class="secondary" type="button" data-go="citation">Back</button>
@@ -614,7 +633,7 @@ footer p + p { margin-top: 8px; }
           <h3>Could a short lookup do it?</h3>
           <p>A direct citation lookup surfaced the approval gap here. This replay supplies no evidence that the game case needed long context.</p>
           <p>In a separate synthetic benchmark, counting accepted and rejected decisions predicted all 12 answers. We can’t tell whether Savant used that shortcut.</p>
-          <div class="links"><a href="https://github.com/Dewars30/remand/blob/322a774/docs/ADDENDUM_E11.md#the-e10-shortcut">Published benchmark correction</a></div>
+          <div class="links"><a href="https://github.com/Dewars30/remand/blob/158e4f5d682e3373cea8415dd77134122223d576/docs/ADDENDUM_E11.md#the-e10-shortcut">Published benchmark correction</a></div>
         </div>
         <div>
           <h3>What the source match establishes</h3>
@@ -654,6 +673,27 @@ const fixtures = {
     "cli_exit": 0,
     "gate_exit": 0,
     "reason": "The check passed. The reviewer was uncertain for another reason, so ABSTAIN stays advisory."
+  },
+  "pr": {
+    "verdict": "ABSTAIN",
+    "execution": "PASS",
+    "cli_exit": 0,
+    "gate_exit": 0,
+    "reason": "The model said SHIP. The exception cites the PR under review. Our citation rule changes SHIP to ABSTAIN. The replay gate still passes. Ask the design owner."
+  },
+  "issue": {
+    "verdict": "SHIP",
+    "execution": "PASS",
+    "cli_exit": 0,
+    "gate_exit": 0,
+    "reason": "Same words, this time in a separate issue. SHIP stands because the source passes this narrow check. A reviewer still needs to verify who wrote it and whether they could approve the exception."
+  },
+  "altered": {
+    "verdict": "ABSTAIN",
+    "execution": "PASS",
+    "cli_exit": 0,
+    "gate_exit": 0,
+    "reason": "The issue ID is real in this fixture. The model quoted “Approved by the design owner.” Those words never appear in the issue. Remand withholds SHIP even though the check passed."
   }
 };
 const fixtureInputs = document.querySelectorAll('[name="fixture"]');

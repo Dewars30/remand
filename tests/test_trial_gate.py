@@ -42,4 +42,7 @@ def test_fixed_cli_cases_use_repository_policy(capsys):
     assert capsys.readouterr().out.splitlines() == [
         "Fixed SHIP | replay SKIPPED | final ABSTAIN | CLI 0 | gate 1",
         "Fixed ABSTAIN | replay PASS | final ABSTAIN | CLI 0 | gate 0",
+        "Fixed SHIP via github/pr/113 | replay PASS | final ABSTAIN | CLI 0 | gate 0",
+        "Fixed SHIP via github/issue/42 | replay PASS | final SHIP | CLI 0 | gate 0",
+        "Fixed SHIP via github/issue/42 (altered quote) | replay PASS | final ABSTAIN | CLI 0 | gate 0",
     ]

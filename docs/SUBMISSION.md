@@ -4,6 +4,13 @@
 
 [Play the cases](https://remand-theta.vercel.app/) · [Inspect the Briefcase run](https://remand-theta.vercel.app/#/runs/f6_e10_multihop_win) · [Try the CLI](REMAND_WRIT.md) · [Read the launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
+## Two minutes with the evidence
+
+1. [Remove four deciding records](https://remand-theta.vercel.app/context). Compare Briefcase at 100K and full size, then switch to Conflict. [See the search comparison](https://remand-theta.vercel.app/context#search).
+2. [Put Remand on trial](https://remand-theta.vercel.app/trial). Judge the font change, inspect the archived citation and compare five local policy outcomes. Switch the source of a fictional exception, then change only the quoted words.
+
+[Read the article](https://x.com/TonyDiefenbach/status/2132638024056066449) · [Watch the film](https://x.com/TonyDiefenbach/status/2133816500326985971) · [December 18 update](https://x.com/TonyDiefenbach/status/2133962998548980116)
+
 ## How to read the results
 
 - **The model comparison.** Savant read the assembled record in one request. The comparison used the same model with a 96K window and search tools. The separate Remand workflow adds Snap triage and runs configured checks first.

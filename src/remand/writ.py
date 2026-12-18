@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -37,6 +38,7 @@ from remand.writ_reporters import (
     build_intoto_statement,
     build_sarif_report,
     fetch_github_pr_governance,
+    parse_pr_spec,
     render_writ_markdown,
     upsert_sticky_pr_comment,
 )
@@ -422,6 +424,79 @@ def _snap_triage_without_trace(
     )
 
 
+def _citation_guard_reason(
+    verdict: dict[str, Any],
+    records: list[dict[str, Any]],
+    pr_spec: str | None,
+    *,
+    distinct_base: bool = False,
+) -> str | None:
+    """Check citation IDs and superseding-record provenance for a proposed SHIP."""
+    anchors = verdict["evidence_triptych"]
+    if not anchors:
+        return "The model cited no records."
+
+    records_by_id = {record["record_id"]: record for record in records}
+    for index, anchor in enumerate(anchors, 1):
+        record = records_by_id.get(anchor["record_id"])
+        if record is None:
+            return f"Evidence anchor {index} record_id is absent from the compiled bundle."
+        if anchor["layer"] != record["layer"] or anchor["source_path"] != record["source_path"]:
+            return f"Evidence anchor {index} layer or source path differs from the compiled record."
+        excerpt = anchor["verbatim_excerpt"]
+        if record["deduped"] or not excerpt.strip() or excerpt not in record["text"]:
+            return f"Evidence anchor {index} has no exact quotation in its cited record."
+
+    superseding_ids = []
+    for index, entry in enumerate(verdict["commitment_ledger"], 1):
+        if entry["introduced_in"] not in records_by_id:
+            return f"Commitment {index} introduced_in is absent from the compiled bundle."
+        superseded_by = entry["superseded_by"]
+        if entry["effective_status"] == "SUPERSEDED":
+            if superseded_by not in records_by_id:
+                return f"Commitment {index} superseded_by is absent from the compiled bundle."
+            superseding_ids.append(superseded_by)
+        elif superseded_by != "NONE":
+            return f"Commitment {index} superseded_by must be NONE when not SUPERSEDED."
+
+    superseding_ids.extend(
+        anchor["record_id"] for anchor in anchors if anchor["slot"] == "SUPERSEDING_DECISION"
+    )
+    if not superseding_ids:
+        return None
+
+    current_pr_path = None
+    if pr_spec:
+        try:
+            _, _, pr_num = parse_pr_spec(pr_spec)
+        except ValueError:
+            return "Cannot identify the current PR to check superseding-record provenance."
+        current_pr_path = f"github/pr/{pr_num}"
+
+    for record_id in superseding_ids:
+        record = records_by_id[record_id]
+        path = record["source_path"]
+        if path == current_pr_path:
+            return (
+                f"Superseding record {record_id} is the current PR record ({current_pr_path}). "
+                "Its combined body and comments do not establish a distinct authority source."
+            )
+        # Checkout docs can be edited by the patch. Never count them as separate decisions.
+        linked = current_pr_path and re.fullmatch(r"github/(?:pr|issue)/[0-9]+", path)
+        historical = distinct_base and re.fullmatch(r"git/commit/[0-9a-f]{12}", path)
+        if (
+            record["layer"] != "L2_GOVERNANCE"
+            or record["deduped"]
+            or not record["text"].strip()
+            or not (linked or historical)
+        ):
+            return (
+                f"Superseding record {record_id} must be a concrete L2 governance record "
+                "from a separate GitHub issue or PR, or from base commit history."
+            )
+    return None
+
+
 def _write_json_artifact(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -527,6 +602,7 @@ def run_writ(
             "policy": {
                 "fail_on": effective_fail_on,
                 "require_execution_proof": policy.policy.require_execution_proof,
+                "require_citation_proof": policy.policy.require_citation_proof,
                 "max_bundle_tokens": policy.policy.max_bundle_tokens,
             },
             "diff_integrity": diff_integrity,
@@ -571,16 +647,25 @@ def run_writ(
         ):
             override_reason = "missing_execution_proof"
             final_verdict = "ABSTAIN"
-            final_rationale = (
-                f"{final_rationale} (Policy requires an execution proof, and replay was skipped.)"
-            ).strip()
+            final_headline = "Execution proof is missing."
+            final_rationale = "This policy requires a replay, but the configured check did not run."
+        elif policy.policy.require_citation_proof and final_verdict == "SHIP":
+            citation_guard_reason = _citation_guard_reason(
+                verdict, records, pr_spec, distinct_base=manifest["base_commit"] != head_sha
+            )
+            if citation_guard_reason is not None:
+                override_reason = "missing_citation_proof"
+                final_verdict = "ABSTAIN"
+                final_headline = "Citation guard withheld the model's SHIP recommendation."
+                final_rationale = citation_guard_reason
 
+        withheld = override_reason is not None and final_verdict == "ABSTAIN"
         ledger = {
             "schema_version": "1.1",
             "tool": "remand-writ",
             "mode": "LIVE",
             "verdict": final_verdict,
-            "confidence": final_conf,
+            "confidence": None if withheld else final_conf,
             "verdict_override_reason": override_reason,
             "headline_finding": final_headline,
             "executive_rationale": final_rationale,
@@ -596,6 +681,7 @@ def run_writ(
             "policy": {
                 "fail_on": effective_fail_on,
                 "require_execution_proof": policy.policy.require_execution_proof,
+                "require_citation_proof": policy.policy.require_citation_proof,
                 "max_bundle_tokens": policy.policy.max_bundle_tokens,
             },
             "diff_integrity": diff_integrity,
@@ -610,6 +696,16 @@ def run_writ(
                 "estimated_total_cost_usd": cond_c["estimated_total_cost_usd"],
             },
         }
+
+        if override_reason == "missing_citation_proof":
+            ledger["citation_guard_reason"] = final_rationale
+        if withheld:
+            ledger["model_recommendation"] = {
+                "verdict": verdict["verdict"],
+                "confidence": verdict["confidence"],
+                "headline_finding": verdict["headline_finding"],
+                "executive_rationale": verdict["executive_rationale"],
+            }
 
     if manifest.get("base_ref_note"):
         ledger["base_ref_note"] = manifest["base_ref_note"]
