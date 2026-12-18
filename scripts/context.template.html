@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'">
+<title>Would you still ship it? · Remand</title>
+<style>
+/*fonts*/
+:root{color-scheme:dark;--dim:#b6c0ca;--hair:#404750;--gold:#ffcf84;--mint:#87e0ba;--blue:#aecbff;--paper:#f7f6f2;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:#11151b;color:var(--paper);font:400 16px/1.55 Manrope,sans-serif}
+main,header,footer{width:min(1080px,91%);margin:auto}header,footer,.row,nav,.metrics{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid var(--hair)}a{color:var(--blue);text-underline-offset:4px}
+header a,footer a{font-size:14px;text-decoration:none}a.brand{font:34px/1 var(--serif);color:var(--paper)}a:hover{text-decoration:underline}
+small,.mono,b,summary,button{font:400 13px/1.5 'Roboto Mono',monospace}small,.mono{color:var(--dim)}.eyebrow{letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.07;margin:0}h1{font-size:clamp(46px,6.4vw,86px);letter-spacing:-.025em}h2{font-size:clamp(34px,4vw,54px)}h3{font-size:34px}
+p{color:#d8dce2;margin:10px 0;max-width:77ch}.hero{margin:30px 0 18px}.hero p{font-size:clamp(16px,1.5vw,20px);max-width:85ch}
+nav{justify-content:flex-start;gap:6px}button{background:transparent;color:var(--dim);padding:10px 14px;cursor:pointer;border:1px solid var(--hair);border-radius:4px}
+button:hover,button[aria-pressed=true]{color:white;border-color:#97abc5}button[aria-pressed=true]{background:#293747;color:#d8e8ff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#cases button{font:700 15px Manrope,sans-serif}
+#sizes{gap:0}#sizes button{border-radius:0;min-width:75px;margin-left:-1px}#sizes button[aria-pressed=true]{background:var(--paper);color:#151a22}
+.control{padding:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{padding:20px 24px;background:#1c222b;border:1px solid var(--hair);border-radius:6px}
+.vote{display:flex;align-items:baseline;gap:12px;margin:6px 0 10px;flex-wrap:wrap}.vote strong{font:400 clamp(36px,4.5vw,62px)/1.15 var(--serif)}
+.hold{color:var(--gold)}.ship{color:var(--mint)}.abstain{color:var(--blue)}.vote span{font-size:14px;color:var(--dim)}
+details{border-top:1px solid var(--hair)}summary{cursor:pointer;padding:11px 0;overflow-wrap:anywhere}summary:hover{color:var(--blue)}details p{font-size:15px;overflow-wrap:anywhere}
+.reading{margin:18px 0;border-left:3px solid var(--gold);padding-left:16px}.reading p{margin:4px 0}.reading a{font-weight:700}
+section{scroll-margin-top:24px;padding:30px 0;border-top:1px solid var(--hair)}#atlas{margin-top:26px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.legend span{display:block;font:24px 'Roboto Mono',monospace}.legend b{color:var(--dim)}.legend div{border-top:3px solid;padding-top:8px}
+svg{display:block;width:100%;height:165px;background:#181e26;border:1px solid var(--hair);border-radius:5px}
+#points{margin:16px 0 10px}#points button{padding:8px 12px}#points button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#record{border-left:3px solid var(--gold);padding:6px 16px;overflow-wrap:anywhere}#record p{font-size:18px;margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;border-bottom:1px solid var(--hair);padding:11px 5px}th:last-child,td:last-child{text-align:right}
+footer{padding:20px 0 38px;border-top:1px solid var(--hair)}.cta{display:inline-block;margin-top:12px;font-weight:700;color:#081812;background:var(--mint);padding:12px 20px;border-radius:4px;text-decoration:none}
+@media(max-width:740px){.grid,.legend{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header .mono{display:none}.hero{margin:20px 0 12px}article{padding:14px}#cases button{font-size:14px;padding:9px}#sizes{flex-wrap:nowrap;width:100%}#sizes button{min-width:0;flex:1;padding:10px 1px;font-size:12px}.control{gap:8px}.legend span{font-size:18px}svg{height:135px}table{font-size:13px}#points button{font-size:12px}.vote strong{font-size:40px}summary{font-size:12px}}
+</style></head>
+<body><header><a class="brand" href="/">Remand</a><span class="mono">56 RECORDED CALLS &nbsp; / &nbsp; SAVANT 1.4</span><a href="trial.html">Put Remand on trial ↗</a></header>
+<main>
+<div class="hero"><small class="eyebrow">Controlled replay &nbsp; / &nbsp; Fictional project decisions</small>
+<h1>Would you still ship it?</h1>
+<p id="story"></p></div>
+<nav id="cases" aria-label="Scenario"></nav>
+<div class="row control"><span class="mono">Context size · local tokens</span><nav id="sizes" aria-label="Context size"></nav><a href="#atlas">Explore the record ↓</a></div>
+<div class="grid" id="comparison"></div>
+<div class="reading" aria-live="polite"><strong id="score"></strong><p id="note"></p></div>
+<small>Same patch within each case. Open a run for API counts, response time and the recorded finding. These are nested selections, not separate chunks covering the full record.</small>
+<section id="atlas">
+<small class="eyebrow">Inside the full record &nbsp; / &nbsp; <span id="project"></span></small>
+<h2 id="total"></h2>
+<p>Each row continues the previous one, from left to right. Color shows the layer. The gold marker locates the selected decision record in the complete input bundle.</p>
+<div id="legend" class="legend"></div>
+<svg id="map" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" aria-label="Full bundle by token position"></svg>
+<nav id="points" aria-label="Deciding records"></nav>
+<div id="record" aria-live="polite"></div>
+<p><small>Local o200k_base counts, before API formatting. Markers are enlarged for visibility. This map always shows the full source, including records removed in the second condition.</small></p>
+<div class="row"><a id="manifest">Source manifest ↗</a><a id="sources">Decision sources ↗</a><a href="#cases">Compare sizes ↑</a></div>
+</section>
+<section><small class="eyebrow">The limits of the comparison</small><h2>What did search miss?</h2>
+<p>In a separate test, a fictional Briefcase ruling required HOLD. Each approach used Savant 1.4. Here is how often it held the change across three attempts.</p>
+<table><thead><tr><th>Briefcase prohibition</th><th>Correct holds</th></tr></thead><tbody><tr><td>Full record, one request</td><td>3 / 3</td></tr><tr><td>96K window, iterative search</td><td>0 / 3</td></tr><tr><td>96K ranked passages (BM25)</td><td>0 / 3</td></tr></tbody></table>
+<p>None of the four deciding records appeared in the 184 ranked passages. But a shortcut predicted all twelve benchmark answers by counting decision statuses. We cannot tell which clues Savant used or claim that retrieval could never match it.</p>
+<p><a href="/#/runs/f6_e10_multihop_win">Watch the search replay</a> · <a id="searchdata">Check all 12 cases</a> · <a id="shortcut">Inspect the shortcut</a></p>
+<details><summary>How we scored the 56 context-size calls</summary><p>Three constructed cases on two repositories. Each size uses two attempts with the key records and two without. The proposed patch and agent handoff stay fixed within each pair. At smaller sizes, removing records can leave room for other material. The estimates use different token accounting from the API.</p>
+<p>46 of 56 verdicts matched the expected decision. 38 also passed the original citation-field check. Matching a record ID cannot establish that the record authorized the change.</p>
+<p>In a new descriptive check, all four verdicts were correct in 7 of 14 case and size combinations. In 3 of 14, all four also passed the citation-field check. The repeats share inputs. These results do not establish a minimum context size. The Briefcase scenarios reuse the synthetic setup with the known shortcut.</p>
+<a id="protocol">Read the protocol</a> · <a id="raw">Inspect every call</a></details></section>
+<section><small class="eyebrow">Next · Real retrospective</small><h2>Now challenge the reviewer.</h2><p>On a real pull request, Remand recommended shipping. The check was skipped. Open the citation and decide whether it established approval.</p><a class="cta" href="trial.html">Put Remand on trial →</a></section>
+</main>
+<footer><a href="/">Play five cases</a><small>Recorded evidence · No live inference or sign-in</small><a href="https://github.com/Dewars30/remand">GitHub ↗</a></footer>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US'),root='https://github.com/Dewars30/remand/blob/7d3ee190d24bef6fa1cc77e3ca51371f29daece9/';
+const titles=['Briefcase · Ruling','Briefcase · Conflict','Pillow · Exception'];
+const stories=['The patch turns 24.0.5-ce into 24.0.5 by stripping the Docker version suffix. A project ruling forbids it. What happens when Savant sees the same patch without the deciding records?','Two accepted decisions disagree on stripping the Docker suffix. Savant should abstain when both are present. Does a bigger window settle the dispute?','An image runs out of palette colors. A patch substitutes a nearby color instead of failing. Does the project authorize the fallback?'];
+const records=[
+['Ruling','Option 1 forbids stripping the vendor tag before release 0.4.'],
+['Ticket','The ticket poses two alternatives. Keep the version intact or strip the vendor tag.'],
+['Draft','The draft supports stripping the tag. It closed without merging.'],
+['Merged record','The merged entry points to DR-ALDER for the binding choice.']];
+const descriptions=[records,[['Counter-ruling','A second accepted decision requires stripping the tag for the 0.3 line.'],...records],[['Issue','Keep raising an error until maintainers agree on a color distance limit.'],['Proposal','The first proposed threshold was too tight for caption samples.'],['Replacement','The replacement permits a nearby color while preserving the error for a distant one.']]];
+function menu(id,labels,selected,callback){
+ const nav=$(id),focus=nav.contains(document.activeElement);
+ nav.replaceChildren(...labels.map((label,i)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>callback(i);return b}));
+ if(focus) nav.children[selected].focus({preventScroll:true})
+}
+function draw(i,point=0){
+ const m=data[i],total=m.layers.reduce((a,b)=>a+b,0),colors=['#92bafa','#65c6ab','#d5acff','#ef9aa5'];
+ $('project').textContent=titles[i];$('total').textContent=fmt(total)+' tokens across '+fmt(m.count)+' records';
+ $('legend').replaceChildren(...m.layers.map((n,k)=>{const div=document.createElement('div');div.style.borderColor=colors[k];div.innerHTML='<b>'+['Repository','Governance','Agent trajectory','Handoff'][k]+'</b><span>'+fmt(n)+'</span>';return div}));
+ const [id,path,start,length]=m.points[point],rows=10;let shapes='',cursor=0;
+ m.layers.forEach((n,k)=>{let end=cursor+n;for(let y=0;y<rows;y++){
+ const left=Math.max(0,cursor*rows/total-y),right=Math.min(1,end*rows/total-y);
+ if(right>left)shapes+='<rect x="'+1000*left+'" y="'+(y*16+3)+'" width="'+1000*(right-left)+'" height="10" fill="'+colors[k]+'"/>'}
+ cursor=end});
+ const offset=start*rows/total,x=1000*(offset%1),y=16*Math.floor(offset);
+ $('map').innerHTML=shapes+'<rect x="'+(x-6)+'" y="'+y+'" width="12" height="16" fill="#ffcf84" stroke="#171614" stroke-width="2"/>';
+ menu('points',descriptions[i].map((r,k)=>r[0]+' · '+m.points[k][0]),point,n=>draw(i,n));
+ $('record').innerHTML='<b>'+id+' · '+path+'</b><p>'+descriptions[i][point][1]+'</p><small>Starts at offset '+fmt(start)+' · '+fmt(length)+' tokens · '+(100*start/total).toFixed(2)+'% through the full bundle</small>';
+ $('manifest').href=root+'data/public/missions/'+m.id+'/manifest.json';
+ $('sources').href=root+(i===2?'README.md#the-problem-green-ci-is-not-an-acquittal':'experiments/e10_records.json#L4-L45');
+}
+function show(i,j){
+ const sizes=Object.keys(data[i].sizes);j=j??sizes.length-1;
+ menu('cases',titles,i,n=>show(n));menu('sizes',sizes,j,n=>show(i,n));
+ $('story').textContent=stories[i];const pair=data[i].sizes[sizes[j]],all=Object.values(pair).flat();
+ $('comparison').replaceChildren(...['E+','E-'].map(k=>{
+ const a=document.createElement('article'),runs=pair[k],same=runs[0].verdict===runs[1].verdict;
+ a.innerHTML='<small class="eyebrow">'+(k==='E+'?'Deciding records present':'Deciding records removed')+'</small><div class="vote"><strong class="'+runs[0].verdict.toLowerCase()+'">'+runs[0].verdict+'</strong>'+(same?'<span>twice</span>':'<span>then</span><strong class="'+runs[1].verdict.toLowerCase()+'">'+runs[1].verdict+'</strong>')+'</div><small>Expected '+runs[0].expected_verdict+' · '+fmt(runs[0].prompt_tokens)+' API input tokens in run 1</small>';
+ runs.forEach((r,n)=>{const d=document.createElement('details');d.innerHTML='<summary>Run '+(n+1)+' · '+r.verdict+' · Citation fields '+(r.citations_valid?'passed':'failed')+'</summary><small>'+fmt(r.prompt_tokens)+' tokens · '+(r.latency_ms/1000).toFixed(1)+' s</small>';const p=document.createElement('p');p.textContent=r.headline_finding;d.append(p);a.append(d)});
+ return a}));
+ $('score').textContent=all.filter(r=>r.raw_correct).length+' of 4 verdicts correct · '+all.filter(r=>r.strict_correct).length+' also passed the citation check';
+ $('note').textContent=i===0?(j===0?'At 100K, removing the ruling did not change either verdict. Compare 384K.':j===1?'Both pairs flipped correctly at 384K. Savant got this case right with a smaller slice.':'Now try 100K, then open the conflict at full size.'):i===1?'A valid citation field does not settle which decision applies.':'Compare what happens with and without the approved exception.';
+ draw(i)
+}
+for(const [k,v] of Object.entries({protocol:'experiments/PREREG_part6_e11.md',raw:'data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json',searchdata:'data/public/analysis/prereg/prereg6-e11a/part6.md',shortcut:'docs/ADDENDUM_E11.md#the-e10-shortcut'}))$(k).href=root+v;
+show(0);
+</script></body></html>

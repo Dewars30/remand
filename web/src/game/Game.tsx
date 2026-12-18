@@ -104,6 +104,12 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         Free to play. No key or sign-up required. We chose the cases after recording the runs.{" "}
         The {TOTAL} scored cases include {TOTAL - CONSTRUCTED} original records and {CONSTRUCTED} version with a fictional decision.
       </p>
+      <a href="/context.html" className="mt-5 block rounded-xl border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
+        <strong>Explore 3.79 million prompt tokens →</strong>
+        <span className="mt-1 block text-[15px]">
+          Same patch. Remove a fictional ruling and see when Savant changes its mind.
+        </span>
+      </a>
       <a href="/trial.html" className="mt-5 block rounded-xl border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
         <strong>Put Remand on trial →</strong>
         <span className="mt-1 block text-[15px]">
@@ -208,6 +214,9 @@ function Score({ answers, onReplay }: { answers: Record<string, Ruling>; onRepla
         </div>
       </section>
       <section className="mx-auto max-w-[760px] px-5 py-8 sm:px-8">
+        <a href="/context.html" className="mb-6 block text-lg font-semibold underline underline-offset-4">
+          Explore the evidence behind 56 Savant calls →
+        </a>
         <a
           href="#/hard"
           className="mb-6 flex items-center justify-between gap-4 rounded-[2px] border border-[var(--paper-ink)] border-l-[4px] border-l-[var(--subq-cobalt)] bg-white p-4 text-[17px] font-semibold leading-[1.4] text-[var(--paper-ink)] transition-colors hover:bg-[var(--paper-surface)]"

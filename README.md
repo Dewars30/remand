@@ -23,6 +23,14 @@ Remand helps reviewers check an agent's work against earlier project decisions. 
 
 ---
 
+## Would you still ship it?
+
+[Explore 56 recorded Savant calls](https://remand-theta.vercel.app/context) · [Inspect the data](data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json)
+
+On the same Briefcase patch, Savant voted HOLD twice with a fictional ruling present (3,785,392 prompt tokens) and SHIP twice with the deciding records removed (3,784,610). One HOLD failed the citation-field check. The 384K slice also got all four verdicts right. The slices contain different evidence, and [a shortcut in the earlier benchmark](docs/ADDENDUM_E11.md) limits what we can infer about reasoning or the need for long context.
+
+Run `python3 scripts/build_context.py` to regenerate the standalone replay from the public records and trial fonts.
+
 ## Put Remand on trial
 
 [Review a real font change](https://remand-theta.vercel.app/trial) or open [the standalone replay](data/public/trial.html) locally. Compare the [archived recommendation and execution receipt](https://github.com/Dewars30/remand/blob/322a774/data/public/docket/ledgers/minthold__games__113.json) with the [pull request description](https://github.com/minthold/games/pull/113). The after-merge audit treated a description as approval. We traced the citation afterward. The description can change, and approval elsewhere remains possible.
