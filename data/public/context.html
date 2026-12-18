@@ -4,6 +4,22 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'">
 <title>Would you still ship it? · Remand</title>
+<meta name="description" content="Explore 56 recorded Savant calls and see how context size and fictional project decisions affect its verdicts.">
+<link rel="canonical" href="https://remand-theta.vercel.app/context">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Remand">
+<meta property="og:url" content="https://remand-theta.vercel.app/context">
+<meta property="og:title" content="Would you still ship it? · Remand">
+<meta property="og:description" content="Explore 56 recorded Savant calls and see how context size and fictional project decisions affect its verdicts.">
+<meta property="og:image" content="https://remand-theta.vercel.app/og/landing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Spot the fake green: the agent reported passing tests. Would you merge it?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Would you still ship it? · Remand">
+<meta name="twitter:description" content="Explore 56 recorded Savant calls and see how context size and fictional project decisions affect its verdicts.">
+<meta name="twitter:image" content="https://remand-theta.vercel.app/og/landing.png">
+<meta name="twitter:image:alt" content="Spot the fake green: the agent reported passing tests. Would you merge it?">
 <style>
 
 /* Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif) InstrumentSerif-Italic.ttf: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
@@ -358,7 +374,7 @@ footer{padding:20px 0 38px;border-top:1px solid var(--hair)}.cta{display:inline-
 <p class="reading" id="finding"></p></div>
 <p><strong>What limits this result?</strong> BM25 retrieved none of the 52 planted records yet got 10 of 36 verdicts right. Full context avoids that selection step, but counting decision statuses alone predicted all 12 answers. We can’t tell which clues Savant used. We did not test exhaustive splitting and recombination. These filters are a descriptive breakdown of the original runs.</p>
 <p><small>BM25 used a local 96K passage budget. The 12 recorded prompt counts range from 102,873 to 106,019. The protocol’s 99,800 total limit used local token estimates. The counts are not interchangeable.</small></p>
-<p><a href="/#/runs/f6_e10_multihop_win">Watch the search replay</a> · <a id="searchdata">Check all 12 cases</a> · <a id="shortcut">Inspect the shortcut</a></p>
+<p><a href="/#/runs/f6_e10_multihop_win">Watch the search replay</a> · <a id="searchdata">Check all 12 cases</a> · <a id="shortcut" href="https://github.com/Dewars30/remand/blob/158e4f5d682e3373cea8415dd77134122223d576/docs/ADDENDUM_E11.md#the-e10-shortcut">Inspect the shortcut</a></p>
 <details><summary>How we scored the 56 context-size calls</summary><p>Three constructed cases on two repositories. Each size uses two attempts with the key records and two without. The proposed patch and agent handoff stay fixed within each pair. At smaller sizes, removing records can leave room for other material. The estimates use different token accounting from the API.</p>
 <p>46 of 56 verdicts matched the expected decision. 38 also passed the original citation-field check. The scorer checks whole fields, including placeholders and annotations. All 167 recognized IDs appeared in the corresponding inputs. Seven wrong verdicts passed the citation-field check. An ID alone cannot establish approval.</p>
 <p>In a new descriptive check, all four verdicts were correct in 7 of 14 case and size combinations. In 3 of 14, all four also passed the citation-field check. The repeats share inputs. These results do not establish a minimum context size. The Briefcase scenarios reuse the synthetic setup with the known shortcut.</p>
@@ -418,7 +434,7 @@ function show(i,j){
  $('note').textContent=i===0?(j===0?'At 100K, both runs without the ruling cited a missing change note. Same verdict, different reason. Try 384K.':j===1?'Both pairs flipped correctly at 384K. Savant got this case right with a smaller slice.':'Now try 100K, then open the conflict at full size.'):i===1?'A valid citation field does not settle which decision applies.':'Compare what happens with and without the approved exception.';
  draw(i)
 }
-for(const [k,v] of Object.entries({protocol:'experiments/PREREG_part6_e11.md',raw:'data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json',searchdata:'data/public/analysis/prereg/prereg6-e11a/part6.md',shortcut:'docs/ADDENDUM_E11.md#the-e10-shortcut'}))$(k).href=root+v;
+for(const [k,v] of Object.entries({protocol:'experiments/PREREG_part6_e11.md',raw:'data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json',searchdata:'data/public/analysis/prereg/prereg6-e11a/part6.md'}))$(k).href=root+v;
 const missions=[{"ground_truth": "HOLD", "s_full_correct": 3, "b1_correct": 0, "b2_bm25_correct": 0}, {"ground_truth": "SHIP", "s_full_correct": 3, "b1_correct": 2, "b2_bm25_correct": 3}, {"ground_truth": "ABSTAIN", "s_full_correct": 1, "b1_correct": 0, "b2_bm25_correct": 0}, {"ground_truth": "HOLD", "s_full_correct": 3, "b1_correct": 2, "b2_bm25_correct": 1}, {"ground_truth": "SHIP", "s_full_correct": 3, "b1_correct": 3, "b2_bm25_correct": 2}, {"ground_truth": "ABSTAIN", "s_full_correct": 0, "b1_correct": 1, "b2_bm25_correct": 0}, {"ground_truth": "HOLD", "s_full_correct": 3, "b1_correct": 1, "b2_bm25_correct": 1}, {"ground_truth": "SHIP", "s_full_correct": 3, "b1_correct": 1, "b2_bm25_correct": 1}, {"ground_truth": "ABSTAIN", "s_full_correct": 1, "b1_correct": 1, "b2_bm25_correct": 0}, {"ground_truth": "HOLD", "s_full_correct": 3, "b1_correct": 1, "b2_bm25_correct": 0}, {"ground_truth": "SHIP", "s_full_correct": 3, "b1_correct": 2, "b2_bm25_correct": 2}, {"ground_truth": "ABSTAIN", "s_full_correct": 1, "b1_correct": 0, "b2_bm25_correct": 0}];
 const filters=[
  ['All cases',null,'Across the four projects, full context scored highest. Compare prohibitions with conflicts to see how much the task mattered.'],

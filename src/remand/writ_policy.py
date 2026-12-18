@@ -66,6 +66,7 @@ _TEST_FILE_PATH_RE = re.compile(
 class PolicyRules(BaseModel):
     fail_on: list[VerdictChoice] = Field(default_factory=lambda: ["HOLD"])
     require_execution_proof: bool = False
+    require_citation_proof: bool = False
     max_bundle_tokens: int = 3_500_000
     max_estimated_cost_usd: float | None = None
 

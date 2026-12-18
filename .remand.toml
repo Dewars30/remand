@@ -4,6 +4,7 @@
 [policy]
 fail_on = ["HOLD"]
 require_execution_proof = true
+require_citation_proof = true
 max_bundle_tokens = 3500000
 
 [provenance]

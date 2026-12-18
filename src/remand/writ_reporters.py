@@ -210,6 +210,19 @@ def render_writ_markdown(ledger: dict[str, Any]) -> str:
             ]
         )
 
+    if ledger.get("citation_guard_reason"):
+        advisory = "ABSTAIN is advisory under the configured fail_on policy."
+        if "ABSTAIN" in ledger.get("policy", {}).get("fail_on", ["HOLD"]):
+            advisory = "ABSTAIN is blocking under the configured fail_on policy."
+        lines.extend(
+            [
+                "",
+                f"> **Citation guard:** {advisory} "
+                "The guard checks record references, exact excerpts and superseding sources. "
+                "Commitment and evidence claims below remain model assertions.",
+            ]
+        )
+
     if ledger.get("headline_finding"):
         lines.extend(["", f"**Finding:** {ledger['headline_finding']}"])
     if ledger.get("executive_rationale"):

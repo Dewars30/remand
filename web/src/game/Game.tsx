@@ -104,13 +104,13 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         Free to play. No key or sign-up required. We chose the cases after recording the runs.{" "}
         The {TOTAL} scored cases include {TOTAL - CONSTRUCTED} original records and {CONSTRUCTED} version with a fictional decision.
       </p>
-      <a href="/context.html" className="mt-5 block rounded-xl border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
+      <a href="/context.html" className="mt-5 block rounded-[2px] border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
         <strong>Explore 3.79 million prompt tokens →</strong>
         <span className="mt-1 block text-[15px]">
           Same patch. Remove a fictional ruling and see when Savant changes its mind.
         </span>
       </a>
-      <a href="/trial.html" className="mt-5 block rounded-xl border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
+      <a href="/trial.html" className="mt-5 block rounded-[2px] border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
         <strong>Put Remand on trial →</strong>
         <span className="mt-1 block text-[15px]">
           A game requires one font. A patch adds a second. Make your call, then check Remand’s evidence.
@@ -124,7 +124,7 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         <a href="#/runs/f6_e10_multihop_win" className="font-medium text-[var(--subq-cobalt)] underline underline-offset-4 hover:text-[var(--paper-ink)]">
           Watch the synthetic case →
         </a>{" · "}
-        <a href="https://github.com/Dewars30/remand/blob/322a774/docs/ADDENDUM_E11.md#the-e10-shortcut" className="underline underline-offset-4">
+        <a href="https://github.com/Dewars30/remand/blob/158e4f5d682e3373cea8415dd77134122223d576/docs/ADDENDUM_E11.md#the-e10-shortcut" className="underline underline-offset-4">
           Check the shortcut
         </a>
       </p>

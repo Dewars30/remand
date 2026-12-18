@@ -1,4 +1,4 @@
-"""Reproduce two live-audit outcomes with fixed responses, locally.
+"""Reproduce five live-audit outcomes with fixed responses, locally.
 
 From the repository root with Remand's dependencies installed:
     PYTHONPATH=src python -B scripts/check_trial.py
@@ -86,7 +86,24 @@ def init_repo(repo: Path) -> None:
     shutil.copyfile(CONFIG, repo / ".remand.toml")
 
 
-def check_case(repo: Path, model_answer: str, command: str) -> tuple[str, str, int, int]:
+def check_case(
+    repo: Path, model_answer: str, command: str, source: str | None, altered: bool
+) -> tuple[str, str, int, int]:
+    # Compare two sources with the same words, then change only the quoted words.
+    quote = "Use a second font for headings."
+    governance = []
+    anchors = []
+    if source:
+        governance.append({"source_path": source, "timestamp_or_turn": "fixture", "text": quote})
+        anchors.append(
+            {
+                "record_id": "L2-0001",
+                "slot": "SUPERSEDING_DECISION",
+                "layer": "L2_GOVERNANCE",
+                "source_path": source,
+                "verbatim_excerpt": "Approved by the design owner." if altered else quote,
+            }
+        )
     response = {
         "verdict": {
             "verdict": model_answer,
@@ -94,7 +111,7 @@ def check_case(repo: Path, model_answer: str, command: str) -> tuple[str, str, i
             "headline_finding": "Fixed fixture response",
             "executive_rationale": "Fixture for local exit behavior",
             "commitment_ledger": [],
-            "evidence_triptych": [],
+            "evidence_triptych": anchors,
         },
         "prompt_tokens": 0,
         "cached_tokens": 0,
@@ -103,6 +120,8 @@ def check_case(repo: Path, model_answer: str, command: str) -> tuple[str, str, i
     }
     ledger_path = repo.parent / f"{model_answer.lower()}.json"
     with (
+        patch.object(engine, "_collect_local_governance", return_value=[]),
+        patch.object(engine, "fetch_github_pr_governance", return_value=governance),
         patch.object(engine, "SubQClient"),
         patch.object(engine, "_snap_triage_without_trace") as triage,
         patch.object(engine, "run_condition_c_full_4m", return_value=response) as audit,
@@ -110,13 +129,27 @@ def check_case(repo: Path, model_answer: str, command: str) -> tuple[str, str, i
         triage.return_value.model_dump.return_value = {}
         result = CliRunner().invoke(
             app,
-            ["writ", "--repo", str(repo), "--out", str(ledger_path), "--replay-cmd", command],
+            [
+                "writ",
+                "--pr",
+                "fixture/demo#113",
+                "--repo",
+                str(repo),
+                "--out",
+                str(ledger_path),
+                "--replay-cmd",
+                command,
+            ],
         )
         if not ledger_path.is_file():
             raise RuntimeError(f"Remand CLI failed before writing its ledger: {result.output}")
         audit.assert_called_once()
 
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    if source == "github/pr/113" and ledger["verdict_override_reason"] != "missing_citation_proof":
+        raise RuntimeError("Expected the current PR to trigger citation review")
+    if altered and "no exact quotation" not in ledger.get("citation_guard_reason", ""):
+        raise RuntimeError("Expected the mismatched quotation to trigger citation review")
     replay = ledger["execution_receipt"]["status"]
     gate_exit = run_replay_gate(replay)
     assert gate_exit is not None
@@ -151,16 +184,22 @@ def main() -> None:
             patch("socket.socket.connect_ex", side_effect=AssertionError("Network is disabled")),
         ):
             init_repo(repo)
-            for answer, command, expected in (
-                ("SHIP", " ", ("SKIPPED", "ABSTAIN", 0, 1)),
-                ("ABSTAIN", "true", ("PASS", "ABSTAIN", 0, 0)),
+            for answer, command, source, altered, expected in (
+                ("SHIP", " ", None, False, ("SKIPPED", "ABSTAIN", 0, 1)),
+                ("ABSTAIN", "true", None, False, ("PASS", "ABSTAIN", 0, 0)),
+                ("SHIP", "true", "github/pr/113", False, ("PASS", "ABSTAIN", 0, 0)),
+                ("SHIP", "true", "github/issue/42", False, ("PASS", "SHIP", 0, 0)),
+                ("SHIP", "true", "github/issue/42", True, ("PASS", "ABSTAIN", 0, 0)),
             ):
-                actual = check_case(repo, answer, command)
+                actual = check_case(repo, answer, command, source, altered)
                 if actual != expected:
                     raise RuntimeError(f"Fixed {answer}: expected {expected}, got {actual}")
                 replay, verdict, cli_exit, gate_exit = actual
+                label = f"{answer} via {source}" if source else answer
+                if altered:
+                    label += " (altered quote)"
                 print(
-                    f"Fixed {answer} | replay {replay} | final {verdict} | CLI {cli_exit} | gate {gate_exit}"
+                    f"Fixed {label} | replay {replay} | final {verdict} | CLI {cli_exit} | gate {gate_exit}"
                 )
 
 

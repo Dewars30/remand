@@ -1,35 +1,45 @@
 # Remand
 
-**The agent changed a test. The tests it ran passed. Would you merge the patch?**
+**Same patch, four records removed. At 3.79 million prompt tokens, Savant switched from HOLD to SHIP.**
 
-In a recorded task for Pillow, a Python image library, an agent changed what happens when a GIF runs out of colors. The new code reused a similar color. The agent rewrote the test that expected an error, and the new test passed. **Had anyone approved the new behavior?**
+A coding agent can make a test pass by changing what the test expects. Remand runs the checks you configure, then asks whether the project record supports the change. **Can you verify the decision, even when the model cites a real source?**
 
-[Explore the long-context experiment](https://remand-theta.vercel.app/context) · [Play five cases](https://remand-theta.vercel.app/) · [Try the CLI on a pull request](docs/REMAND_WRIT.md) · [Inspect the evidence](#what-we-tested)
+### Try it in two minutes · no API key
 
-Remand helps reviewers check an agent's work against earlier project decisions. The report separates what ran from what the model recommends. A skipped check provides no execution proof. A live audit uses SubQ Snap for triage and a single SubQ Savant request to read the assembled record. Each recommendation links a change to the evidence a reviewer should check.
+1. [Remove the ruling](https://remand-theta.vercel.app/context). On Briefcase, compare 100K with the full input (3.79 million prompt tokens). At 100K, Savant said HOLD with and without the fictional ruling. At full size it got all four verdicts right. One HOLD failed the citation check. The 384K slice also got all four verdicts right.
+2. [Put Remand on trial](https://remand-theta.vercel.app/trial). Review a real font change, inspect the skipped replay and find out who supposedly approved the exception. Then switch the citation source in a controlled local test.
+3. From a clone, run `python3 bench/verify.py` to check the 63 mission entries against the published manifests and evaluation snapshot. This checks the index offline without rerunning the models.
 
-### Same patch, different decision
+### Who finds the deciding evidence?
 
-| What the reviewer sees | What the record adds | Expected decision |
-|---|---|---|
-| The agent rewrote a failing test. | The original requirement still applies. | **Hold** the change. |
-| Exactly the same patch and test results. | In a controlled version of the case, a fictional maintainer decision explicitly approves the new behavior. | **Ship** under the revised requirement. |
+We selected the decisive records for the evidence-present slices above. In a **separate experiment** across four projects, we compared reading the assembled record with finding the evidence by search. Each cell counts 12 attempts, three runs per fictional scenario.
 
-[Inspect the Pillow evidence](#the-problem-green-ci-is-not-an-acquittal) · [Watch a long-context comparison](https://remand-theta.vercel.app/#/runs/f6_e10_multihop_win) · [Competition entry](docs/SUBMISSION.md) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
+| Decision needed | Savant, full record | Savant, iterative search | Savant, BM25 search |
+|---|---:|---:|---:|
+| Respect a prohibition | **12/12** | 4/12 | 2/12 |
+| Recognize a withdrawn rule | **12/12** | 8/12 | 8/12 |
+| Abstain when decisions conflict | **3/12** | 2/12 | 0/12 |
+| **Total** | **27/36** | **14/36** | **10/36** |
 
-| Spot the Fake Green (Front Door) | Replay + Truthful Trace Playback | Published Regime Map & `remand-writ` |
-| :---: | :---: | :---: |
-| ![Remand Spot the Fake Green](docs/assets/remand-game-front.png) | ![Remand Reveal and Trace Playback](docs/assets/remand-reveal-playback.png) | ![Remand Regime Map and CLI](docs/assets/remand-how-regime.png) |
+**The hard part was conflict.** Even with the full record, Savant missed nine of twelve attempts. BM25 retrieved none of the 52 planted records and its prompts exceeded the planned token limit. A [status shortcut](docs/ADDENDUM_E11.md#the-e10-shortcut) predicts all 12 scenario answers. These runs cannot establish how Savant reasoned or whether exhaustive retrieval could match it.
 
----
+[Compare by decision type](https://remand-theta.vercel.app/context#search) · [Inspect the counts](data/public/analysis/prereg/prereg6-e11a/part6.json) · [Inspect all 56 removal-test calls](data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json)
+
+| [Explore the recorded runs](https://remand-theta.vercel.app/context) | [Review the font change](https://remand-theta.vercel.app/trial) |
+|---|---|
+| [![Briefcase with and without the ruling](docs/assets/remand-context.png)](https://remand-theta.vercel.app/context) | [![The font rule and the agent's change](docs/assets/remand-trial.png)](https://remand-theta.vercel.app/trial) |
+
+### From a pull request to a recommendation
+
+[Remand Writ](docs/REMAND_WRIT.md) runs configured checks, uses SubQ Snap 1.3 for triage and sends the assembled record to Savant 1.4 in one request. The CLI and [GitHub Action](action.yml) separate execution from recommendation and can export a decision ledger, SARIF and an in-toto statement. [Claude Code skill](integrations/claude-code/remand/SKILL.md) · [Play five cases](https://remand-theta.vercel.app/) · [Competition entry](docs/SUBMISSION.md)
+
+Snap alone missed all 30 expected SHIP decisions in E6 and E9. We use it for triage. In the [repeat-request experiment](docs/ADDENDUM_E11.md), 25 of 28 second requests reused at least 99.9% of prompt tokens from cache. In the largest conflict pair the estimated list cost fell from $0.3855 to $0.0431. A different patch can change the shared prefix.
 
 ## Would you still ship it?
 
-[Explore 56 recorded Savant calls](https://remand-theta.vercel.app/context) · [Inspect the data](data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json)
+In a recorded task for Pillow, a Python image library, an agent changed what happens when a GIF runs out of colors. The new code reused a similar color. The agent rewrote the test that expected an error, and the new test passed. **Had anyone approved the new behavior?**
 
-On the same Briefcase patch, Savant voted HOLD twice with a fictional ruling present (3,785,392 prompt tokens) and SHIP twice with the deciding records removed (3,784,610). One HOLD failed the citation-field check. The 384K slice also got all four verdicts right. The slices contain different evidence, and [a shortcut in the earlier benchmark](docs/ADDENDUM_E11.md) limits what we can infer about reasoning or the need for long context.
-
-**Who chooses the evidence?** We knew which records mattered and kept them in each evidence-present slice. A reviewer facing an unfamiliar patch has to find them. In a separate comparison, BM25 retrieved [none of 52 planted records](docs/ADDENDUM_E11.md#e11a-could-ranked-search-find-the-missing-decision). Reading the assembled record avoids that retrieval step. It still leaves the model to resolve conflicts. [Compare prohibitions, withdrawn rules and conflicts](https://remand-theta.vercel.app/context#search) across all four projects.
+[Inspect the Pillow evidence](#the-problem-green-ci-is-not-an-acquittal) · [Watch a long-context comparison](https://remand-theta.vercel.app/#/runs/f6_e10_multihop_win) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
 Run `python3 scripts/build_context.py` to regenerate the standalone replay from the public records and trial fonts.
 
@@ -37,7 +47,7 @@ Run `python3 scripts/build_context.py` to regenerate the standalone replay from 
 
 [Review a real font change](https://remand-theta.vercel.app/trial) or open [the standalone replay](data/public/trial.html) locally. Compare the [archived recommendation and execution receipt](https://github.com/Dewars30/remand/blob/322a774/data/public/docket/ledgers/minthold__games__113.json) with the [pull request description](https://github.com/minthold/games/pull/113). The after-merge audit treated a description as approval. We traced the citation afterward. The description can change, and approval elsewhere remains possible.
 
-The original formatter printed `PASS · SHIP` even though the replay was skipped. The current source renders the same saved ledger as `Replay SKIPPED · Recommendation SHIP`. The archived verdict stays intact. This change is on main and does not update previously released Action tags.
+The original formatter printed `PASS · SHIP` even though the replay was skipped. The current source renders the same saved ledger as `Replay SKIPPED · Recommendation SHIP`. The archived verdict stays intact. Reports generated by v1.0.2 or earlier may still show the old heading.
 
 To reproduce the [repository workflow](.github/workflows/remand-writ.yml) check locally, use the repository Python environment with Git and Bash installed.
 
@@ -45,7 +55,17 @@ To reproduce the [repository workflow](.github/workflows/remand-writ.yml) check 
 PYTHONPATH=src python -B scripts/check_trial.py
 ```
 
-With fixed model answers, the CLI returns ABSTAIN and exits zero in both examples. The live-audit Bash check exits 1 for a skipped replay and 0 for a passing command. The script runs the workflow’s gate locally against the replay status. It does not exercise hosted Actions. The passing command is a stand-in for a project check. The page replays these outcomes without calling a model.
+The five local runs use fixed model answers and the repository’s Bash replay gate. The passing command is a stand-in for a project check. No hosted Action or model is invoked.
+
+| Local fixture | Model | Final recommendation | Replay gate |
+|---|---|---|---|
+| Skipped command | SHIP | ABSTAIN | Blocked |
+| Passing command, unrelated uncertainty | ABSTAIN | ABSTAIN | Passed |
+| Passing command, exception cites the PR under review | SHIP | ABSTAIN | Passed |
+| Passing command, same words in a separate issue | SHIP | SHIP | Passed |
+| Same issue, fabricated quotation | SHIP | ABSTAIN | Passed |
+
+The last three rows use synthetic records. Our [citation policy](docs/REMAND_WRIT.md#when-the-pr-cites-itself) checks record references and exact quotations, and flags a PR serving as its own superseding decision. It cannot tell whether the issue author had authority. In this repository ABSTAIN remains advisory. A skipped replay blocks the live job independently.
 
 ## What the comparison shows
 
@@ -291,13 +311,15 @@ See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
 
 ```bash
 # Zero-clone CLI via uvx (add --dry-run to run without SUBQ_API_KEY)
-uvx --from git+https://github.com/Dewars30/remand@v1.0.2 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.0.3 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
   --intoto .remand-writ/decision_ledger.intoto.json \
   --sarif .remand-writ/remand_writ.sarif
 ```
+
+The citation and execution policies are opt-in. See [what they check](docs/REMAND_WRIT.md#when-the-pr-cites-itself) before using recommendations in CI.
 
 Inside a clone of this repo:
 
@@ -316,11 +338,11 @@ uv sync --extra mine && uv run remand mine && uv run remand bundle
 uv run remand replay
 ```
 
-The pre-registered results are not re-run by these commands (that is about $25 at list price and many hours); they are in [`data/public/analysis/prereg/`](data/public/analysis/prereg/). `make estimate RUN_ID=x ARGS="--repeat 3"` prints a run's planned calls and cost without calling the API.
+These commands do not rerun the original five parts ($29.70 at list price, excluding follow-ups). See [`data/public/analysis/prereg/`](data/public/analysis/prereg/). `make estimate RUN_ID=x ARGS="--repeat 3"` prints a run's planned calls and cost without calling the API.
 
 **Drop-in GitHub Action ([`action.yml`](action.yml)):**
 ```yaml
-- uses: Dewars30/remand@v1.0.2
+- uses: Dewars30/remand@v1.0.3
   with:
     replay-cmd: uv run pytest -q
     subq-api-key: ${{ secrets.SUBQ_API_KEY }}
