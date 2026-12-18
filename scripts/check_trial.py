@@ -1,4 +1,4 @@
-"""Reproduce two proposed live-audit outcomes with fixed responses, locally.
+"""Reproduce two live-audit outcomes with fixed responses, locally.
 
 From the repository root with Remand's dependencies installed:
     PYTHONPATH=src python -B scripts/check_trial.py
@@ -10,9 +10,12 @@ verdicts and exit codes, not production token counts or hosted Actions.
 
 import json
 import os
+import re
+import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from textwrap import dedent
 from unittest.mock import patch
 
 import tiktoken
@@ -22,12 +25,51 @@ import remand.writ as engine
 from remand.bundle import compiler
 from remand.cli import app
 
-REPLAY_GATE = """\
-if [[ "$REPLAY_STATUS" != "PASS" ]]; then
-  echo "::error::Live audits require a passing replay. Check the execution receipt."
-  exit 1
-fi
-"""
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github/workflows/remand-writ.yml"
+CONFIG = ROOT / ".remand.toml"
+
+
+def replay_gate_script(workflow: Path = WORKFLOW) -> str:
+    """Read the gate's literal run block, requiring its expected step wiring."""
+    steps = re.split(r"(?m)^      - ", workflow.read_text(encoding="utf-8"))
+    gates = [
+        step
+        for step in steps
+        if step.startswith("name: Require a passing replay for live audits\n")
+    ]
+    if len(gates) != 1:
+        raise RuntimeError("Expected one live-audit replay gate in the repository workflow")
+    # This is intentionally limited to the current literal YAML step format.
+    # If the condition or output binding changes, update the local simulation.
+    match = re.fullmatch(
+        r"name: Require a passing replay for live audits\n"
+        r"        if: \${{ !inputs\.dry_run }}\n"
+        r"        env:\n"
+        r"          REPLAY_STATUS: \${{ steps\.writ\.outputs\.replay-status }}\n"
+        r"        run: \|\n"
+        r"((?: {10}[^\n]*\n)+)\n*",
+        gates[0],
+    )
+    if match is None:
+        raise RuntimeError("Live-audit replay gate wiring changed; update the local simulation")
+    return dedent(match[1])
+
+
+def run_replay_gate(replay: str | None, *, dry_run: bool = False) -> int | None:
+    script = replay_gate_script()
+    if dry_run:
+        return None  # GitHub Actions skips the gate for explicit dry runs.
+    env = {} if replay is None else {"REPLAY_STATUS": replay}
+    gate = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", script],
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    return gate.returncode
 
 
 def init_repo(repo: Path) -> None:
@@ -41,10 +83,7 @@ def init_repo(repo: Path) -> None:
         (repo / "example.py").write_text(f"EXAMPLE = {value}\n", encoding="utf-8")
         git("add", "example.py")
         git("commit", "--quiet", "-m", f"Set example to {value}")
-    (repo / ".remand.toml").write_text(
-        '[policy]\nfail_on = ["HOLD"]\nrequire_execution_proof = true\n',
-        encoding="utf-8",
-    )
+    shutil.copyfile(CONFIG, repo / ".remand.toml")
 
 
 def check_case(repo: Path, model_answer: str, command: str) -> tuple[str, str, int, int]:
@@ -79,15 +118,9 @@ def check_case(repo: Path, model_answer: str, command: str) -> tuple[str, str, i
 
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     replay = ledger["execution_receipt"]["status"]
-    gate = subprocess.run(
-        ["bash", "-eo", "pipefail", "-c", REPLAY_GATE],
-        env={"REPLAY_STATUS": replay},
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    return replay, ledger["verdict"], result.exit_code, gate.returncode
+    gate_exit = run_replay_gate(replay)
+    assert gate_exit is not None
+    return replay, ledger["verdict"], result.exit_code, gate_exit
 
 
 def main() -> None:

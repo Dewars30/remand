@@ -44,7 +44,7 @@ Conflict cases were harder. With two opposing accepted decisions, Savant alone a
 ## E11a. Could ranked search find the missing decision?
 
 
-We took keywords from the agent's handoff and used BM25 to rank overlapping passages of 2,400 characters. The prompt included the highest-ranked passages that fit a 96K retrieval budget, or 184 to 210 passages per case. We estimated token counts locally. The [preregistered comparison](../experiments/PREREG_part6_e11.md) reused the saved full-record and iterative search results from E10.
+We took keywords from the agent's handoff and used BM25 to rank overlapping passages of 2,400 characters. The prompt included the highest-ranked passages that fit a 96K retrieval budget, or 184 to 210 passages per case. The [packer](../src/remand/eval/benchmark.py#L930-L1004) estimates the 96,000 passage budget and 99,800 total limit locally with o200k_base. The 12 [recorded BM25 prompt counts](../data/public/analysis/prereg/prereg6-e11a/part6.json) range from 102,873 to 106,019. All exceed 99,800 on that measure. We cannot claim an API-token ceiling of 99,800 or equal token expenditure across methods. The [preregistered comparison](../experiments/PREREG_part6_e11.md) reused the saved full-record and iterative search results from E10.
 
 | Arm | Same Savant 1.4 Weights | Correct / 36 | Accuracy | False `SHIP` on `HOLD`/`ABSTAIN` | Chain Records Retrieved | Mission Sign Test vs. `S_FULL` | 4-Parent Cluster Check |
 |---|---|---:|---:|---:|---:|---|---|
@@ -75,7 +75,7 @@ We ran three cases twice per context size and condition, using records from each
 | Expected verdict plus the preregistered citation check | 38/56 | For `record_id`, `introduced_in` and `superseded_by`, the scorer skips blank values, `NONE` and `L4-*`. It checks each remaining field as a whole against the record IDs in the input. |
 | IDs extracted from citation fields after the run | 167/167 | Each recognized ID existed in the corresponding prompt. This checks membership only. |
 
-Eleven runs had at least one invalid citation field, including eight with the right verdict. Some fields contained free text or placeholders such as `UNKNOWN`. The preregistered zero-error citation criterion therefore failed. Extracting IDs separately helps explain the discrepancy. A reviewer still needs to check the quote, its meaning and the author's authority.
+Eleven runs had at least one invalid citation field, including eight with the right verdict. Conversely, seven wrong verdicts passed the field check. At full size, the second Briefcase prohibition HOLD failed on the placeholder `NONE_IN_RECORD`. At 100K, a field contained a valid ID plus a note. These still count as failures under the original rule. Some fields contained free text or placeholders such as `UNKNOWN`. The preregistered zero-error citation criterion therefore failed. Extracting IDs separately helps explain the discrepancy. A reviewer still needs to check the quote, its meaning and the author's authority.
 
 [Scoring logic](../src/remand/eval/ladder.py#L248-L280) · [Individual runs](../data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json)
 

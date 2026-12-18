@@ -33,6 +33,12 @@ svg{display:block;width:100%;height:165px;background:#181e26;border:1px solid va
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;border-bottom:1px solid var(--hair);padding:11px 5px}th:last-child,td:last-child{text-align:right}
 footer{padding:20px 0 38px;border-top:1px solid var(--hair)}.cta{display:inline-block;margin-top:12px;font-weight:700;color:#081812;background:var(--mint);padding:12px 20px;border-radius:4px;text-decoration:none}
 @media(max-width:740px){.grid,.legend{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header .mono{display:none}.hero{margin:20px 0 12px}article{padding:14px}#cases button{font-size:14px;padding:9px}#sizes{flex-wrap:nowrap;width:100%}#sizes button{min-width:0;flex:1;padding:10px 1px;font-size:12px}.control{gap:8px}.legend span{font-size:18px}svg{height:135px}table{font-size:13px}#points button{font-size:12px}.vote strong{font-size:40px}summary{font-size:12px}}
+#filters{margin:20px 0}#breakdown td{font:16px 'Roboto Mono',monospace}
+#breakdown th{font-weight:500;width:52%}#breakdown td{white-space:nowrap}
+.track{display:inline-block;width:54%;margin-right:15px;height:10px;background:#303b49;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue)}tr:first-child .track i{background:var(--mint)}
+#search .reading{max-width:76ch}.rejected{display:block;color:var(--gold);overflow-wrap:anywhere;margin:12px 0}
+@media(max-width:600px){.track{display:block;width:100%;margin:0 0 6px}#breakdown td{font-size:14px}#filters button{padding:9px}}
 </style></head>
 <body><header><a class="brand" href="/">Remand</a><span class="mono">56 RECORDED CALLS &nbsp; / &nbsp; SAVANT 1.4</span><a href="trial.html">Put Remand on trial ↗</a></header>
 <main>
@@ -42,7 +48,7 @@ footer{padding:20px 0 38px;border-top:1px solid var(--hair)}.cta{display:inline-
 <nav id="cases" aria-label="Scenario"></nav>
 <div class="row control"><span class="mono">Context size · local tokens</span><nav id="sizes" aria-label="Context size"></nav><a href="#atlas">Explore the record ↓</a></div>
 <div class="grid" id="comparison"></div>
-<div class="reading" aria-live="polite"><strong id="score"></strong><p id="note"></p></div>
+<div class="reading" aria-live="polite"><strong id="score"></strong><p id="note"></p><a href="#search">Could search do the same job? Compare all 12 cases ↓</a></div>
 <small>Same patch within each case. Open a run for API counts, response time and the recorded finding. These are nested selections, not separate chunks covering the full record.</small>
 <section id="atlas">
 <small class="eyebrow">Inside the full record &nbsp; / &nbsp; <span id="project"></span></small>
@@ -55,13 +61,19 @@ footer{padding:20px 0 38px;border-top:1px solid var(--hair)}.cta{display:inline-
 <p><small>Local o200k_base counts, before API formatting. Markers are enlarged for visibility. This map always shows the full source, including records removed in the second condition.</small></p>
 <div class="row"><a id="manifest">Source manifest ↗</a><a id="sources">Decision sources ↗</a><a href="#cases">Compare sizes ↑</a></div>
 </section>
-<section><small class="eyebrow">The limits of the comparison</small><h2>What did search miss?</h2>
-<p>In a separate test, a fictional Briefcase ruling required HOLD. Each approach used Savant 1.4. Here is how often it held the change across three attempts.</p>
-<table><thead><tr><th>Briefcase prohibition</th><th>Correct holds</th></tr></thead><tbody><tr><td>Full record, one request</td><td>3 / 3</td></tr><tr><td>96K window, iterative search</td><td>0 / 3</td></tr><tr><td>96K ranked passages (BM25)</td><td>0 / 3</td></tr></tbody></table>
-<p>None of the four deciding records appeared in the 184 ranked passages. But a shortcut predicted all twelve benchmark answers by counting decision statuses. We cannot tell which clues Savant used or claim that retrieval could never match it.</p>
+<section id="search"><small class="eyebrow">Separate experiment · 12 fictional cases across 4 projects</small>
+<h2>Who chooses what Savant sees?</h2>
+<p>We knew which records mattered and kept them in each evidence-present slice above. A maintainer opening an unfamiliar patch has to find them first. In the Briefcase prohibition case, none of the 184 passages selected by BM25 included the four deciding records.</p>
+<p>Compare three approaches using Savant 1.4. Each case ran three times per approach. Choose a decision type to see where the full record helped and where it fell short.</p>
+<nav id="filters" aria-label="Filter retrieval results by decision"></nav>
+<div aria-live="polite">
+<table id="breakdown"><thead><tr><th scope="col">Evidence supplied</th><th scope="col">Correct verdicts</th></tr></thead><tbody id="results"></tbody></table>
+<p class="reading" id="finding"></p></div>
+<p><strong>What limits this result?</strong> BM25 retrieved none of the 52 planted records yet got 10 of 36 verdicts right. Full context avoids that selection step, but counting decision statuses alone predicted all 12 answers. We can’t tell which clues Savant used. We did not test exhaustive splitting and recombination. These filters are a descriptive breakdown of the original runs.</p>
+<p><small>BM25 used a local 96K passage budget. The 12 recorded prompt counts range from 102,873 to 106,019. The protocol’s 99,800 total limit used local token estimates. The counts are not interchangeable.</small></p>
 <p><a href="/#/runs/f6_e10_multihop_win">Watch the search replay</a> · <a id="searchdata">Check all 12 cases</a> · <a id="shortcut">Inspect the shortcut</a></p>
 <details><summary>How we scored the 56 context-size calls</summary><p>Three constructed cases on two repositories. Each size uses two attempts with the key records and two without. The proposed patch and agent handoff stay fixed within each pair. At smaller sizes, removing records can leave room for other material. The estimates use different token accounting from the API.</p>
-<p>46 of 56 verdicts matched the expected decision. 38 also passed the original citation-field check. Matching a record ID cannot establish that the record authorized the change.</p>
+<p>46 of 56 verdicts matched the expected decision. 38 also passed the original citation-field check. The scorer checks whole fields, including placeholders and annotations. All 167 recognized IDs appeared in the corresponding inputs. Seven wrong verdicts passed the citation-field check. An ID alone cannot establish approval.</p>
 <p>In a new descriptive check, all four verdicts were correct in 7 of 14 case and size combinations. In 3 of 14, all four also passed the citation-field check. The repeats share inputs. These results do not establish a minimum context size. The Briefcase scenarios reuse the synthetic setup with the known shortcut.</p>
 <a id="protocol">Read the protocol</a> · <a id="raw">Inspect every call</a></details></section>
 <section><small class="eyebrow">Next · Real retrospective</small><h2>Now challenge the reviewer.</h2><p>On a real pull request, Remand recommended shipping. The check was skipped. Open the citation and decide whether it established approval.</p><a class="cta" href="trial.html">Put Remand on trial →</a></section>
@@ -106,12 +118,41 @@ function show(i,j){
  $('comparison').replaceChildren(...['E+','E-'].map(k=>{
  const a=document.createElement('article'),runs=pair[k],same=runs[0].verdict===runs[1].verdict;
  a.innerHTML='<small class="eyebrow">'+(k==='E+'?'Deciding records present':'Deciding records removed')+'</small><div class="vote"><strong class="'+runs[0].verdict.toLowerCase()+'">'+runs[0].verdict+'</strong>'+(same?'<span>twice</span>':'<span>then</span><strong class="'+runs[1].verdict.toLowerCase()+'">'+runs[1].verdict+'</strong>')+'</div><small>Expected '+runs[0].expected_verdict+' · '+fmt(runs[0].prompt_tokens)+' API input tokens in run 1</small>';
- runs.forEach((r,n)=>{const d=document.createElement('details');d.innerHTML='<summary>Run '+(n+1)+' · '+r.verdict+' · Citation fields '+(r.citations_valid?'passed':'failed')+'</summary><small>'+fmt(r.prompt_tokens)+' tokens · '+(r.latency_ms/1000).toFixed(1)+' s</small>';const p=document.createElement('p');p.textContent=r.headline_finding;d.append(p);a.append(d)});
+ runs.forEach((r,n)=>{const d=document.createElement('details');d.innerHTML='<summary>Run '+(n+1)+' · '+r.verdict+' · Citation fields '+(r.citations_valid?'passed':'failed')+'</summary><small>'+fmt(r.prompt_tokens)+' tokens · '+(r.latency_ms/1000).toFixed(1)+' s</small>';const p=document.createElement('p');p.textContent=r.headline_finding;d.append(p);
+ if(!r.citations_valid){
+   const reason=document.createElement('small');
+   reason.className='rejected';
+   reason.textContent='Rejected field values · '+r.citations_out_of_prompt.join(' / ')+'. The scorer checks the entire field. An extra note or placeholder can fail even when the quoted ID exists.';
+   d.append(reason)
+ }
+ a.append(d)});
  return a}));
  $('score').textContent=all.filter(r=>r.raw_correct).length+' of 4 verdicts correct · '+all.filter(r=>r.strict_correct).length+' also passed the citation check';
- $('note').textContent=i===0?(j===0?'At 100K, removing the ruling did not change either verdict. Compare 384K.':j===1?'Both pairs flipped correctly at 384K. Savant got this case right with a smaller slice.':'Now try 100K, then open the conflict at full size.'):i===1?'A valid citation field does not settle which decision applies.':'Compare what happens with and without the approved exception.';
+ $('note').textContent=i===0?(j===0?'At 100K, both runs without the ruling cited a missing change note. Same verdict, different reason. Try 384K.':j===1?'Both pairs flipped correctly at 384K. Savant got this case right with a smaller slice.':'Now try 100K, then open the conflict at full size.'):i===1?'A valid citation field does not settle which decision applies.':'Compare what happens with and without the approved exception.';
  draw(i)
 }
 for(const [k,v] of Object.entries({protocol:'experiments/PREREG_part6_e11.md',raw:'data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json',searchdata:'data/public/analysis/prereg/prereg6-e11a/part6.md',shortcut:'docs/ADDENDUM_E11.md#the-e10-shortcut'}))$(k).href=root+v;
+const missions=__SEARCH__;
+const filters=[
+ ['All cases',null,'Across the four projects, full context scored highest. Compare prohibitions with conflicts to see how much the task mattered.'],
+ ['Prohibition','HOLD','The ruling forbids the change. With the whole record, Savant held the patch on every attempt.'],
+ ['Withdrawn rule','SHIP','The old restriction no longer applies. A correct reviewer should now allow the change.'],
+ ['Conflict','ABSTAIN','Two accepted decisions disagree. Even with both in view, Savant correctly abstained only three times in twelve attempts.']
+];
+function compare(index){
+ menu('filters',filters.map(f=>f[0]),index,compare);
+ const [,expected,explanation]=filters[index];
+ const selected=missions.filter(m=>!expected||m.ground_truth===expected);
+ const total=selected.length*3;
+ const methods=[['Full record · one request','s_full_correct'],['Iterative search · 96K window','b1_correct'],['BM25 · 96K local budget','b2_bm25_correct']];
+ $('results').replaceChildren(...methods.map(([label,key])=>{
+   const correct=selected.reduce((sum,m)=>sum+m[key],0);
+   const row=document.createElement('tr');
+   row.innerHTML='<th scope="row">'+label+'</th><td><span class="track" aria-hidden="true"><i style="width:'+100*correct/total+'%"></i></span>'+correct+' / '+total+'</td>';
+   return row
+ }));
+ $('finding').textContent=explanation;
+}
+compare(0);
 show(0);
 </script></body></html>

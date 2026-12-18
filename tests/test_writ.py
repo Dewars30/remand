@@ -112,7 +112,7 @@ command = "python3 -c 'print(1 + 1)'"
 
     md = (out_dir / "decision_ledger.md").read_text(encoding="utf-8")
     assert STICKY_COMMENT_MARKER in md
-    assert "OFFLINE · DRY_RUN" in md
+    assert "### Remand Writ — `Replay PASS · Recommendation DRY_RUN`" in md
 
     stmt = json.loads((out_dir / "decision_ledger.intoto.json").read_text(encoding="utf-8"))
     assert stmt["_type"] == "https://in-toto.io/Statement/v1"
@@ -200,9 +200,42 @@ def test_replay_failure_forces_hold_and_emits_sarif(tmp_path: Path) -> None:
         }
     ]
     rendered_md = render_writ_markdown(ledger_with_rows)
-    assert "BLOCKED · HOLD" in rendered_md
+    assert "### Remand Writ — `Replay FAIL · Recommendation HOLD`" in rendered_md
     assert "L2-0023 -> NONE" in rendered_md
     assert "SUPERSEDING_DECISION" in rendered_md
+
+
+@pytest.mark.parametrize(
+    ("ledger", "replay", "recommendation"),
+    [
+        ({"verdict": "SHIP", "execution_receipt": {"status": "SKIPPED"}}, "SKIPPED", "SHIP"),
+        ({"verdict": "SHIP", "execution_receipt": {"status": "PASS"}}, "PASS", "SHIP"),
+        ({"verdict": "HOLD", "execution_receipt": {"status": "PASS"}}, "PASS", "HOLD"),
+        ({"verdict": "ABSTAIN", "execution_receipt": {"status": "SKIPPED"}}, "SKIPPED", "ABSTAIN"),
+        ({"schema_version": "1.0", "verdict": "SHIP"}, "UNKNOWN", "SHIP"),
+        ({"verdict": "SHIP", "execution_receipt": {"status": None}}, "UNKNOWN", "SHIP"),
+        ({"execution_receipt": {"status": "PASS"}}, "PASS", "UNKNOWN"),
+        ({}, "UNKNOWN", "UNKNOWN"),
+    ],
+)
+def test_render_writ_markdown_labels_replay_and_recommendation(
+    ledger: dict, replay: str, recommendation: str
+) -> None:
+    rendered = render_writ_markdown(ledger)
+    assert rendered.splitlines()[1] == (
+        f"### Remand Writ — `Replay {replay} · Recommendation {recommendation}`"
+    )
+    assert f"| **Deterministic Replay** | `{replay}`" in rendered
+
+
+def test_render_writ_markdown_archived_font_ledger() -> None:
+    archive = (
+        Path(__file__).resolve().parents[1] / "data/public/docket/ledgers/minthold__games__113.json"
+    )
+    ledger = json.loads(archive.read_text(encoding="utf-8"))
+    rendered = render_writ_markdown(ledger)
+    assert rendered.splitlines()[1] == "### Remand Writ — `Replay SKIPPED · Recommendation SHIP`"
+    assert "| **Deterministic Replay** | `SKIPPED`" in rendered
 
 
 def test_github_pr_governance_and_sticky_comment_upsert() -> None:

@@ -4,9 +4,9 @@
 
 In a recorded task for Pillow, a Python image library, an agent changed what happens when a GIF runs out of colors. The new code reused a similar color. The agent rewrote the test that expected an error, and the new test passed. **Had anyone approved the new behavior?**
 
-[Play five cases](https://remand-theta.vercel.app/) · [Try the CLI on a pull request](docs/REMAND_WRIT.md) · [Inspect the evidence](#what-we-tested)
+[Explore the long-context experiment](https://remand-theta.vercel.app/context) · [Play five cases](https://remand-theta.vercel.app/) · [Try the CLI on a pull request](docs/REMAND_WRIT.md) · [Inspect the evidence](#what-we-tested)
 
-Remand helps reviewers check an agent's work against earlier project decisions. It runs the checks you configure, then uses SubQ Snap for triage and a single SubQ Savant request to read the assembled record. Each recommendation links a change to the evidence a reviewer should check.
+Remand helps reviewers check an agent's work against earlier project decisions. The report separates what ran from what the model recommends. A skipped check provides no execution proof. A live audit uses SubQ Snap for triage and a single SubQ Savant request to read the assembled record. Each recommendation links a change to the evidence a reviewer should check.
 
 ### Same patch, different decision
 
@@ -29,19 +29,23 @@ Remand helps reviewers check an agent's work against earlier project decisions. 
 
 On the same Briefcase patch, Savant voted HOLD twice with a fictional ruling present (3,785,392 prompt tokens) and SHIP twice with the deciding records removed (3,784,610). One HOLD failed the citation-field check. The 384K slice also got all four verdicts right. The slices contain different evidence, and [a shortcut in the earlier benchmark](docs/ADDENDUM_E11.md) limits what we can infer about reasoning or the need for long context.
 
+**Who chooses the evidence?** We knew which records mattered and kept them in each evidence-present slice. A reviewer facing an unfamiliar patch has to find them. In a separate comparison, BM25 retrieved [none of 52 planted records](docs/ADDENDUM_E11.md#e11a-could-ranked-search-find-the-missing-decision). Reading the assembled record avoids that retrieval step. It still leaves the model to resolve conflicts. [Compare prohibitions, withdrawn rules and conflicts](https://remand-theta.vercel.app/context#search) across all four projects.
+
 Run `python3 scripts/build_context.py` to regenerate the standalone replay from the public records and trial fonts.
 
 ## Put Remand on trial
 
 [Review a real font change](https://remand-theta.vercel.app/trial) or open [the standalone replay](data/public/trial.html) locally. Compare the [archived recommendation and execution receipt](https://github.com/Dewars30/remand/blob/322a774/data/public/docket/ledgers/minthold__games__113.json) with the [pull request description](https://github.com/minthold/games/pull/113). The after-merge audit treated a description as approval. We traced the citation afterward. The description can change, and approval elsewhere remains possible.
 
-To reproduce the proposed workflow check, use the repository Python environment with Git and Bash installed.
+The original formatter printed `PASS · SHIP` even though the replay was skipped. The current source renders the same saved ledger as `Replay SKIPPED · Recommendation SHIP`. The archived verdict stays intact. This change is on main and does not update previously released Action tags.
+
+To reproduce the [repository workflow](.github/workflows/remand-writ.yml) check locally, use the repository Python environment with Git and Bash installed.
 
 ```sh
 PYTHONPATH=src python -B scripts/check_trial.py
 ```
 
-With fixed model answers, the CLI returns ABSTAIN and exits zero in both examples. The proposed Bash check exits 1 for a skipped replay and 0 for a passing command. The script reads the local ledger directly. It neither enables this policy nor tests hosted Actions. The passing command is a stand-in for a project check. The page replays these outcomes without calling a model.
+With fixed model answers, the CLI returns ABSTAIN and exits zero in both examples. The live-audit Bash check exits 1 for a skipped replay and 0 for a passing command. The script runs the workflow’s gate locally against the replay status. It does not exercise hosted Actions. The passing command is a stand-in for a project check. The page replays these outcomes without calling a model.
 
 ## What the comparison shows
 

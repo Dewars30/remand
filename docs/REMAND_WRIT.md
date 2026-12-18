@@ -130,6 +130,10 @@ On the SQLGlot task, a single changed string mattered. Running the relevant test
 
 ## 3. Declarative Policy Configuration (`.remand.toml`)
 
+The Markdown heading on main reports the replay status and recommendation separately. For example, `Replay SKIPPED · Recommendation SHIP` means the model recommended shipping without a replay. Older releases, including v1.0.2, can display `PASS · SHIP` in that situation. Read the execution receipt when reviewing older reports.
+
+In Remand’s own [manual workflow](../.github/workflows/remand-writ.yml), a request for a live audit requires a `PASS` replay receipt, even if missing credentials cause the action to fall back to dry-run mode. A skipped or missing replay fails the job. With a passing replay, `ABSTAIN` stays advisory and `HOLD` still blocks. Explicit dry runs keep their existing behavior. This extra check belongs to the workflow. The CLI uses `fail_on` to set its exit status.
+
 Place a `.remand.toml` file at repository root (or pass `--config path/to/remand.toml`):
 
 ```toml
