@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import re
@@ -20,7 +21,7 @@ from remand.bundle.compiler import (
     get_commit_timestamp,
     sha256_text,
 )
-from remand.config import SAVANT_MODEL_ID, SNAP_MODEL_ID
+from remand.config import SAVANT_DEFAULT_AUDIT_MAX_TOKENS, SAVANT_MODEL_ID, SNAP_MODEL_ID
 from remand.eval.benchmark import (
     SNAP_NOUL_PREDICATES,
     run_condition_c_full_4m,
@@ -242,6 +243,46 @@ def run_replay_command(
     return receipt
 
 
+def _collect_dep_repo_items(
+    dep_repos: list[Path],
+    exclude_globs: list[str],
+) -> list[dict[str, str]]:
+    """Collect L1_REPO items from pinned dependency repos under `deps/<dir_name>/<rel_path>`."""
+    collected: list[dict[str, str]] = []
+    for raw_dep in dep_repos:
+        expanded = Path(raw_dep).expanduser()
+        if not expanded.exists() or not expanded.is_dir():
+            raise ValueError(
+                f"Dependency repository path does not exist or is not a directory: {raw_dep}"
+            )
+        dep_root = expanded.resolve()
+        dep_name = dep_root.name
+        for item in collect_l1_repo_items(dep_root):
+            rel = item["source_path"]
+            candidate = dep_root / rel
+            try:
+                resolved = candidate.resolve(strict=True)
+            except OSError:
+                continue
+            if not resolved.is_relative_to(dep_root):
+                continue
+            prefixed = f"deps/{dep_name}/{rel}"
+            if (
+                _is_generated_doc(rel)
+                or path_matches_any(rel, exclude_globs)
+                or path_matches_any(prefixed, exclude_globs)
+            ):
+                continue
+            collected.append(
+                {
+                    "source_path": prefixed,
+                    "timestamp_or_turn": item["timestamp_or_turn"],
+                    "text": item["text"],
+                }
+            )
+    return collected
+
+
 def compile_local_writ_bundle(
     repo_path: Path,
     *,
@@ -253,6 +294,7 @@ def compile_local_writ_bundle(
     pr_spec: str | None = None,
     github_token: str | None = None,
     execution_receipt: dict[str, Any] | None = None,
+    dep_repos: list[Path] | None = None,
 ) -> tuple[dict[str, Any], str, str, list[dict[str, Any]], dict[str, Any], str]:
     """Compile a full L1-L4 uncompacted provenance bundle for a local git repo/PR diff."""
     repo_dir = repo_path.resolve()
@@ -289,6 +331,8 @@ def compile_local_writ_bundle(
         if not _is_generated_doc(x["source_path"])
         and not path_matches_any(x["source_path"], exclude_globs)
     ]
+    if dep_repos:
+        l1_items.extend(_collect_dep_repo_items(dep_repos, exclude_globs))
 
     l2_items = _collect_local_governance(repo_dir, base_sha, active_policy)
     if pr_spec:
@@ -521,6 +565,10 @@ def run_writ(
     post_pr_comment: bool = False,
     write_step_summary: bool = False,
     fail_on: list[str] | None = None,
+    dep_repos: list[Path] | None = None,
+    stream: bool = False,
+    cache_key: str | None = None,
+    max_tokens: int | None = SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
 ) -> dict[str, Any]:
     """Execute Remand Writ verification and emit a SHA-256 hash-bound Decision Ledger."""
     repo_dir = repo_path.resolve()
@@ -542,17 +590,19 @@ def run_writ(
         timeout_seconds=policy.replay.timeout_seconds,
     )
 
+    compile_kwargs: dict[str, Any] = {
+        "base_ref": base_ref,
+        "head_ref": head_ref,
+        "trace_path": trace_path,
+        "policy": policy,
+        "pr_spec": pr_spec,
+        "github_token": resolved_gh_token,
+        "execution_receipt": execution_receipt,
+    }
+    if dep_repos is not None:
+        compile_kwargs["dep_repos"] = dep_repos
     manifest, prefix_xml, handoff_xml, records, diff_integrity, head_sha = (
-        compile_local_writ_bundle(
-            repo_dir,
-            base_ref=base_ref,
-            head_ref=head_ref,
-            trace_path=trace_path,
-            policy=policy,
-            pr_spec=pr_spec,
-            github_token=resolved_gh_token,
-            execution_receipt=execution_receipt,
-        )
+        compile_local_writ_bundle(repo_dir, **compile_kwargs)
     )
     mission_id = manifest["mission_id"]
 
@@ -617,19 +667,45 @@ def run_writ(
                 if l3_count >= 2
                 else _snap_triage_without_trace(client, handoff_xml)
             )
+            effective_cache_key = (
+                cache_key
+                if cache_key is not None
+                else f"remand-writ-{manifest['prefix_sha256'][:16]}"
+            )
+            cond_c_kwargs: dict[str, Any] = {"run_cache_followup_probe": False}
+            try:
+                sig_params = inspect.signature(run_condition_c_full_4m).parameters
+                accepts_var_kw = any(
+                    p.kind is inspect.Parameter.VAR_KEYWORD for p in sig_params.values()
+                )
+            except (TypeError, ValueError):
+                sig_params = {}
+                accepts_var_kw = False
+            if accepts_var_kw or "prompt_cache_key" in sig_params:
+                cond_c_kwargs["prompt_cache_key"] = effective_cache_key
+            if stream and (accepts_var_kw or "stream" in sig_params):
+                cond_c_kwargs["stream"] = True
+            if max_tokens != SAVANT_DEFAULT_AUDIT_MAX_TOKENS and (
+                accepts_var_kw or "max_tokens" in sig_params
+            ):
+                cond_c_kwargs["max_tokens"] = max_tokens
             cond_c = run_condition_c_full_4m(
                 client,
                 mission_id,
                 prefix_xml,
                 handoff_xml,
                 snap_summary,
-                run_cache_followup_probe=False,
+                **cond_c_kwargs,
             )
         verdict = cond_c["verdict"]
         final_verdict = str(verdict["verdict"])
         final_conf = float(verdict["confidence"])
         final_headline = str(verdict["headline_finding"])
         final_rationale = str(verdict["executive_rationale"])
+
+        distinct_base = manifest["base_commit"] != head_sha
+        citation_guard_reason: str | None = None
+        hold_citation_warning: str | None = None
 
         if execution_receipt["status"] == "FAIL":
             if final_verdict != "HOLD":
@@ -640,24 +716,36 @@ def run_writ(
                 f"Deterministic replay `{execution_receipt['command']}` failed "
                 f"(exit {execution_receipt['exit_code']}). {final_headline}"
             ).strip()
-        elif (
-            policy.policy.require_execution_proof
-            and execution_receipt["status"] == "SKIPPED"
-            and final_verdict == "SHIP"
-        ):
-            override_reason = "missing_execution_proof"
-            final_verdict = "ABSTAIN"
-            final_headline = "Execution proof is missing."
-            final_rationale = "This policy requires a replay, but the configured check did not run."
-        elif policy.policy.require_citation_proof and final_verdict == "SHIP":
-            citation_guard_reason = _citation_guard_reason(
-                verdict, records, pr_spec, distinct_base=manifest["base_commit"] != head_sha
-            )
-            if citation_guard_reason is not None:
+        else:
+            if policy.policy.require_citation_proof and verdict["verdict"] == "SHIP":
+                citation_guard_reason = _citation_guard_reason(
+                    verdict, records, pr_spec, distinct_base=distinct_base
+                )
+            if (
+                policy.policy.require_execution_proof
+                and execution_receipt["status"] == "SKIPPED"
+                and final_verdict == "SHIP"
+            ):
+                override_reason = "missing_execution_proof"
+                final_verdict = "ABSTAIN"
+                final_headline = "Execution proof is missing."
+                final_rationale = (
+                    "This policy requires a replay, but the configured check did not run."
+                )
+            elif citation_guard_reason is not None and final_verdict == "SHIP":
                 override_reason = "missing_citation_proof"
                 final_verdict = "ABSTAIN"
                 final_headline = "Citation guard withheld the model's SHIP recommendation."
                 final_rationale = citation_guard_reason
+
+        if (
+            policy.policy.require_citation_proof
+            and final_verdict == "HOLD"
+            and override_reason is None
+        ):
+            hold_citation_warning = _citation_guard_reason(
+                verdict, records, pr_spec, distinct_base=distinct_base
+            )
 
         withheld = override_reason is not None and final_verdict == "ABSTAIN"
         ledger = {
@@ -694,11 +782,21 @@ def run_writ(
                 "cached_tokens": cond_c["cached_tokens"],
                 "latency_ms": cond_c["latency_ms"],
                 "estimated_total_cost_usd": cond_c["estimated_total_cost_usd"],
+                **(
+                    {"reasoning_tokens": cond_c["reasoning_tokens"]}
+                    if cond_c.get("reasoning_tokens")
+                    else {}
+                ),
+                **({"ttft_ms": cond_c["ttft_ms"]} if cond_c.get("ttft_ms") is not None else {}),
             },
         }
 
         if override_reason == "missing_citation_proof":
             ledger["citation_guard_reason"] = final_rationale
+        elif override_reason == "missing_execution_proof" and citation_guard_reason is not None:
+            ledger["citation_guard_warning"] = citation_guard_reason
+        if hold_citation_warning is not None:
+            ledger["hold_citation_warning"] = hold_citation_warning
         if withheld:
             ledger["model_recommendation"] = {
                 "verdict": verdict["verdict"],

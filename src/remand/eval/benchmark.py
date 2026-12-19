@@ -1471,6 +1471,9 @@ def run_condition_c_full_4m(
     *,
     run_cache_followup_probe: bool = False,
     cache_probe_question: str = "",
+    prompt_cache_key: str | None = None,
+    stream: bool = False,
+    max_tokens: int | None = SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
 ) -> dict[str, Any]:
     """Condition C (Remand): Snap 1.3 (trace-only or L2+L3+L4) -> Single-pass Savant 1.4 over L1-L4.
 
@@ -1493,19 +1496,29 @@ def run_condition_c_full_4m(
         },
     ]
 
+    chat_kwargs: dict[str, Any] = {}
+    if prompt_cache_key is not None:
+        chat_kwargs["prompt_cache_key"] = prompt_cache_key
+    if stream:
+        chat_kwargs["stream"] = True
+
     resp = client.savant_chat(
         model=SAVANT_MODEL_ID,
         reasoning_effort="high",
-        max_tokens=SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
+        max_tokens=max_tokens,
         response_format=VERDICT_SCHEMA,
         metadata={"project": "remand", "case_id": mission_id, "condition": condition},
         messages=messages,
+        **chat_kwargs,
     )
     verdict = _parse_verdict(resp.content)
 
     cache_probe: dict[str, Any] | None = None
     if run_cache_followup_probe and cache_probe_question:
         # Measure real Savant 1.4 prefix-cache hit rate on the same L1+L2+L3 prefix
+        followup_kwargs: dict[str, Any] = {}
+        if prompt_cache_key is not None:
+            followup_kwargs["prompt_cache_key"] = prompt_cache_key
         followup = client.savant_chat(
             model=SAVANT_MODEL_ID,
             reasoning_effort="low",
@@ -1517,6 +1530,7 @@ def run_condition_c_full_4m(
                 {"role": "user", "content": prefix_xml},
                 {"role": "user", "content": cache_probe_question},
             ],
+            **followup_kwargs,
         )
         cache_probe = {
             "prompt_tokens": followup.prompt_tokens,
@@ -1533,7 +1547,7 @@ def run_condition_c_full_4m(
     savant_cost = _estimate_savant_cost_usd(
         resp.prompt_tokens, resp.cached_tokens, resp.completion_tokens
     )
-    return {
+    result: dict[str, Any] = {
         "condition": "C_L234_remand_two_model_4m" if is_l234 else "C_remand_two_model_4m",
         "model": resp.model,
         "verdict": verdict,
@@ -1548,6 +1562,13 @@ def run_condition_c_full_4m(
         "estimated_total_cost_usd": round(savant_cost + snap_cost, 6),
         "prefix_cache_followup_probe": cache_probe,
     }
+    reasoning_tokens = getattr(resp, "reasoning_tokens", 0)
+    if reasoning_tokens:
+        result["reasoning_tokens"] = reasoning_tokens
+    ttft_ms = getattr(resp, "ttft_ms", None)
+    if ttft_ms is not None:
+        result["ttft_ms"] = round(float(ttft_ms), 1)
+    return result
 
 
 def run_condition_c_needle(

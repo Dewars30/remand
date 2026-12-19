@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "remand"
-version = "1.0.3"
+version = "1.1.0"
 description = "Full Record. Final Verdict. Live Execution. Playable release-verification simulator and CLI audit instrument for autonomous coding agents on SubQ Snap 1.3 and Savant 1.4."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -32,6 +32,7 @@ Documentation = "https://github.com/Dewars30/remand/blob/main/docs/REMAND_WRIT.m
 [project.scripts]
 remand = "remand.cli:app"
 remand-writ = "remand.cli:writ_main"
+remand-mcp = "remand.mcp_server:main"
 
 [dependency-groups]
 dev = [
