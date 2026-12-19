@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "remand"
-version = "1.1.0"
+version = "1.1.1"
 description = "Full Record. Final Verdict. Live Execution. Playable release-verification simulator and CLI audit instrument for autonomous coding agents on SubQ Snap 1.3 and Savant 1.4."
 readme = "README.md"
 license = { file = "LICENSE" }

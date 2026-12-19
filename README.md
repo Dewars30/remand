@@ -6,10 +6,10 @@ A coding agent can make a test pass by changing what the test expects. Remand ru
 
 ### Try it in two minutes · no API key
 
-1. [Five green handoffs. Two checks left.](https://remand-theta.vercel.app/checks) Pick two of five live open coding-agent PRs before revealing `remand-writ`'s calls and Docker probes, then inspect the **`4,019,172`-token** pinned prefix (`99.99%` warm cache), cross-repo seams, Level-3 AST counting, and blind Snap 1.3 verification.
+1. [One `4,019,172`-token pass → Starlette/Uvicorn HTTP/1.0 replay](https://remand-theta.vercel.app/checks). Across 16 pinned Python repositories (`3,854,852` local `o200k_base` tokens; zero padding), Savant 1.4 flagged seam **S6**; we reproduced it offline with a real Unix-domain-socket HTTP/1.0 request and a working `Host` control. Comparators sit right beside it: `5/7` full vs `6/6` BM25 disjoint confirmed seams, `10/10` open-PR agreement (`3 HOLD / 7 SHIP`), and `81/81` precision / `81/92` (`88.0%`) recall on AST counts. Then try the 5 featured PRs from 10 (including GFW Common #116's stale example after intentional removal and PyPose #424's `torch.addcdiv(..., out=out)` probe).
 2. [Remove the ruling](https://remand-theta.vercel.app/context). On Briefcase, compare 100K with the full input (3.79 million prompt tokens). At 100K, Savant said HOLD with and without the fictional ruling. At full size it got all four verdicts right. One HOLD failed the citation check. The 384K slice also got all four verdicts right.
 3. [Put Remand on trial](https://remand-theta.vercel.app/trial). Review a real font change, inspect the skipped replay and find out who supposedly approved the exception. Then switch the citation source in a controlled local test.
-4. From a clone, run `make judge` (or `node scripts/check_live.mjs`) to verify the 63 mission entries, `checks_data.json`, `check_trial.py`, claims drift, and test suite offline with zero API keys.
+4. From a clone, run `make judge` (or `python3 scripts/verify_part7.py` and `node scripts/check_live.mjs`) to verify the 63 mission entries, Part 7 capsule hashes/ledger, `checks_data.json`, `check_trial.py`, claims drift, and test suite offline with zero API keys.
 
 [Judge walkthrough](docs/JUDGES.md) · [Claims ledger](docs/CLAIMS.md) · [60s walkthrough film](https://x.com/TonyDiefenbach/status/2133816500326985971) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
@@ -40,14 +40,14 @@ Snap alone missed all 30 expected SHIP decisions in E6 and E9. We use it for tri
 
 ## Part 7 (Dec 18, 2026): `4.02M` multi-repo seams, Level-3 counting & 10 live open PRs
 
-Pre-registered in [`experiments/PREREG_part7.md`](experiments/PREREG_part7.md) (`38/38` calls `ok`, `28` Savant 1.4 + `10` Snap 1.3, `$0.00` billed during SubQ's free window; `$1.7242` hypothetical post-free list cost). Explore interactively at [remand-theta.vercel.app/checks](https://remand-theta.vercel.app/checks) or verify offline with `python3 scripts/check_checks.py`.
+Summarized in [`experiments/PREREG_part7.md`](experiments/PREREG_part7.md) (privately frozen before the calls; public summary and capsule committed afterward with script amendments disclosed; `38/38` calls `ok`, `28` Savant 1.4 + `10` Snap 1.3, `$0.00` billed during SubQ's free window; `$1.7242` hypothetical post-free list cost). Explore interactively at [remand-theta.vercel.app/checks](https://remand-theta.vercel.app/checks) or verify offline with `python3 scripts/verify_part7.py` and `python3 scripts/check_checks.py`.
 
-### B2. `4,019,172` prompt tokens (`95.8%` of window, zero padding)
+### B2. `4,019,172` API prompt tokens (zero padding)
 
-Packed `16` pinned MIT/BSD-3/Apache-2.0 Python repositories (`1,342` files, `634` `.py` files, `3,854,852` `o200k_base` tokens) behind one byte-identical prefix (`prompt_cache_key = remand-b2-seam-20261218`). All three warm Level-3 calls reused **`4,018,560` cached tokens (`99.99%`)** in `166.1s–249.0s` (`$0.0466–$0.0499` list vs `$0.4524` cold).
+Packed `16` pinned MIT/BSD-3/Apache-2.0 Python repositories (`1,342` files, `634` `.py` files, `3,854,852` local `o200k_base` tokens) behind one byte-identical prefix (`prompt_cache_key = remand-b2-seam-20261218`). All three warm Level-3 calls reused **`4,018,560` cached tokens (`99.99%`)** in `166.1s–249.0s` (`$0.0466–$0.0499` list vs `$0.4524` cold).
 
-- **Cross-repo seams (B2a):** `14/14` verbatim quotes matched, **`5/7` confirmed in isolated Docker** (`--network=none --read-only`): `S1` (`fastapi`/`starlette` `HEAD` handling), `S6` (`starlette`/`uvicorn` Unix socket `:None`), `S7` (`uvicorn`/`h11` status `700`), and `S4`/`S5` (`pydantic` vs `pydantic-core`, separate distributions inside the single `pydantic/pydantic` monorepo). `S2`/`S3` returned `FAILED_PROBE`. The `256K` BM25 baseline independently found **`6/6` disjoint confirmed seams** (`0/7` overlap with `S1–S7`), so neither arm is a subset of the other.
-- **Level-3 "Count the Hay" (B2b):** Exact Python AST import-resolved file counts over the `634` `.py` files (full `4.02M` warm pass achieved **`81/81` = `100.0%` file precision**):
+- **Cross-repo seams (B2a) & real S6 replay:** `14/14` verbatim quotes matched, **`5/7` confirmed in isolated Docker** (`--network=none --read-only`): `S1` (`fastapi`/`starlette` `HEAD` handling), `S6` (`starlette`/`uvicorn` Unix socket `:None`, independently reproduced with a real HTTP/1.0 request + `Host` control via [`s6_uds_replay.py`](data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py) and [`Dockerfile.s6`](data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6)), `S7` (`uvicorn`/`h11` status `700`), and `S4`/`S5` (`pydantic` vs `pydantic-core`, separate distributions inside the single `pydantic/pydantic` monorepo). `S2`/`S3` returned `FAILED_PROBE`. The `256K` BM25 baseline independently found **`6/6` disjoint confirmed seams** (`0/7` overlap with `S1–S7`), so neither arm is a subset of the other.
+- **Level-3 "Count the Hay" (B2b):** Exact Python AST import-resolved file counts over the `634` `.py` files (full `4.02M` warm pass achieved **`81/81` = `100.0%` file precision** and **`81/92` = `88.0%` micro recall** with `11` misses; the deterministic AST oracle beats both models for this narrow task):
 
 | Query (symbol) | AST oracle | Literal grep | Savant `4.02M` warm (err · F1) | `256K` BM25 (err · F1) |
 |---|---:|---:|---:|---:|
@@ -57,24 +57,24 @@ Packed `16` pinned MIT/BSD-3/Apache-2.0 Python repositories (`1,342` files, `634
 
 ### B1. 10 live open green-CI coding-agent PRs (hash-committed before merge)
 
-Audited `10` open, non-draft, OSS-licensed Python PRs across `10` repositories and `5` coding agents (`copilot-swe-agent`, `devin-ai-integration`, `claude-code`, `codex`, `cursor`). Zero comments, reviews, or reactions were posted to GitHub.
+Audited `10` open, non-draft, OSS-licensed Python PRs across `10` repositories and `5` coding agents (`copilot-swe-agent`, `devin-ai-integration`, `claude-code`, `codex`, `cursor`; snapshot `2026-12-19T02:14:11Z`). Zero comments, reviews, or reactions were posted to GitHub.
 
 - **Verdicts & quotes:** `3` `HOLD` / `7` `SHIP` (`10/10` binary agreement with `256K` BM25; distinct underlying defects surfaced on `2/3` `HOLD`s). `53/54` (`98.1%`) full-arm quotes matched verbatim (`larskotthoff/notmuch-sync#21` had `1` unverified quote). `keycardai/python-sdk#619` returned `confidence=0.0` alongside a coherent `SHIP` rationale and is preserved unmodified.
-- **Docker `--network=none` probes:** **`2` confirmed probes** — `pypose/pypose#424` (`base_rc=0, head_rc=1` via `torch.addcdiv(..., out=out)` rather than the CUDA-graph issue mentioned in the headline) and `GlobalFishingWatch/gfw-common#116` (`base_rc=0, head_rc=1`, removing `create_external_table` broke `examples/example_create_external_table.py`). `rfsbraz/deleterr#463` returned `FAILED_PROBE` (`base_rc=0, head_rc=0`).
+- **Docker `--network=none` probes:** **`2` confirmed probes** — `pypose/pypose#424` (`base_rc=0, head_rc=1` via `torch.addcdiv(..., out=out)` rather than the CUDA-graph/AdamW claim in the headline) and `GlobalFishingWatch/gfw-common#116` (`base_rc=0, head_rc=1`, intentional removal of `create_external_table` left a stale caller in `examples/example_create_external_table.py#L11`; `145,135` full vs `151,358` BM25 tokens, separate from the `4.02M` stack). `rfsbraz/deleterr#463` returned `FAILED_PROBE` (`base_rc=0, head_rc=0`).
 
-### B3. Blind post-hoc Snap 1.3 verification (`net_lift`)
+### B3. Shuffled cross-PR relevance check (Snap 1.3 `net_lift`)
 
-Paired cited excerpts 1:1 with random non-cited distractors from other audited PRs (`seed=20261218`, shuffled unlabeled `ITEM_01..ITEM_N`, `p >= 0.5`) across all `6` Wild Docket ledgers plus `4` B1 PRs (`114` gates): **`48/57` (`84.2%`) cited supported vs `3/57` (`5.3%`) control FP (`net_lift = +0.7895`)**. This measures cross-PR relevance, **not** human approval (`minthold/games#113` scored `1/1` while `v1.0.3`'s deterministic self-attestation check rejected it).
+Paired cited excerpts 1:1 with unrelated distractors from other audited PRs (`seed=20261218`, shuffled unlabeled `ITEM_01..ITEM_N`, `p >= 0.5`) across all `6` Wild Docket ledgers plus `4` B1 PRs (`114` gates): **`48/57` (`84.2%`) cited supported vs `3/57` (`5.3%`) unrelated FP (`net_lift = +0.7895`)**. PR identity, rationale, and paths make cross-PR distractors easier than same-PR contradictory evidence; this is not semantic verification or proof of human approval (`minthold/games#113` scored `1/1` while `v1.0.3`'s deterministic self-attestation check rejected it).
 
 ### As posted (Dec 14) vs. Final (Dec 18)
 
-| Surface | As posted (Dec 14) | Final (Dec 18, `v1.1.0`) |
+| Surface | As posted (Dec 14) | Final (Dec 18, `v1.1.1`) |
 |---|---|---|
 | Pre-registered parts | Parts 1–5 (`2,554` calls) | Parts 1–7 (`2,554` + `101` Part 6 runs / `107` API calls + `38` Part 7 = `2,699` calls) |
-| Peak single Savant request | `3,665,663` API prompt tokens | **`4,019,172` API prompt tokens** (`95.8%` of `4.19M` window) |
+| Peak single Savant request | `3,665,663` API prompt tokens | **`4,019,172` API prompt tokens** (`3,854,852` local `o200k_base` estimate) |
 | Live interactive web views | `/` (game + trace viewer) | `/`, `/context`, `/trial`, `/checks` (dedicated OG cards) |
-| Product & agent tooling | `remand-writ` CLI + Action (`v1.0.2`), Claude Code skill | + `remand-mcp` stdio server, OpenCode/Codex skills, `--dep-repo`, SSE streaming, `prompt_cache_key`, citation/self-attestation guard (`v1.1.0`) |
-| Honest disclosures | Part 4 non-replication, E10 cluster `p = 0.125`, 5 AM deletion | + E10 status shortcut, BM25 overrun, `38/56` strict citations, `minthold#113` self-citation, `L3-2` loss & BM25 `6/6` disjoint seams |
+| Product & agent tooling | `remand-writ` CLI + Action (`v1.0.2`), Claude Code skill | + `remand-mcp` stdio server (planning-only by default), OpenCode/Codex skills, `--dep-repo` (collision-guarded), SSE streaming (EOF-checked), `prompt_cache_key`, citation/self-attestation guard (`v1.1.1`) |
+| Honest disclosures | Part 4 non-replication, E10 cluster `p = 0.125`, 5 AM deletion | + E10 status shortcut, BM25 overrun, `38/56` strict citations, `minthold#113` self-citation, `L3-2` loss, `81/92` recall, BM25 `6/6` disjoint seams, and Part 7 private-freeze/amendment note |
 
 ## Would you still ship it?
 
@@ -352,7 +352,7 @@ See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
 
 ```bash
 # Zero-clone CLI via uvx (add --dry-run to run without SUBQ_API_KEY)
-uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
@@ -383,7 +383,7 @@ These commands do not rerun the original five parts ($29.70 at list price, exclu
 
 **Drop-in GitHub Action ([`action.yml`](action.yml)):**
 ```yaml
-- uses: Dewars30/remand@v1.1.0
+- uses: Dewars30/remand@v1.1.1
   with:
     replay-cmd: uv run pytest -q
     subq-api-key: ${{ secrets.SUBQ_API_KEY }}
@@ -394,9 +394,9 @@ These commands do not rerun the original five parts ($29.70 at list price, exclu
 mkdir -p ~/.claude/skills/remand && curl -fsSL https://raw.githubusercontent.com/Dewars30/remand/main/integrations/claude-code/remand/SKILL.md -o ~/.claude/skills/remand/SKILL.md
 ```
 
-**MCP server (`remand-mcp`, stdio JSON-RPC 2.0, 4 tools):**
+**MCP server (`remand-mcp`, stdio JSON-RPC 2.0, 4 tools; planning-only by default — omits `.remand.toml` replay unless `replay_cmd` is explicitly supplied):**
 ```json
-{"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.0", "remand-mcp"]}}}
+{"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.1", "remand-mcp"]}}}
 ```
 
 Configured via [`.remand.toml`](.remand.toml), issuing a hash-bound `decision_ledger.json` (signable with Sigstore via `actions/attest`, opt-in `attest: true`) + sticky PR comments (`<!-- remand-writ:sticky-comment -->`) + an `in-toto` v1 Statement + SARIF 2.1.0 (`remand_writ.sarif`). See [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).

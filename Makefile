@@ -86,4 +86,5 @@ judge:
 	PYTHONPATH=src uv run python -B scripts/check_trial.py
 	uv run python scripts/render_claims.py --check
 	if [ -f scripts/check_checks.py ] && [ -f data/public/analysis/prereg/prereg7-dec18/checks_data.json ]; then python3 scripts/check_checks.py; fi
+	if [ -f scripts/verify_part7.py ] && [ -f data/public/analysis/prereg/prereg7-dec18/capsule_manifest.json ]; then python3 scripts/verify_part7.py; fi
 	uv run pytest -q

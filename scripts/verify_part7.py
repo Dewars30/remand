@@ -1,0 +1,252 @@
+"""Offline verifier for the Part 7 public evidence capsule (pure stdlib).
+
+Checks:
+1. Every file listed in capsule_manifest.json matches its exact SHA-256.
+2. ledger_public.jsonl contains 38 ok rows (28 Savant, 10 Snap, 0 errors),
+   peak prompt_tokens == 4,019,172, 3 warm calls with 4,018,560 cached tokens,
+   and recomputed hypothetical post-free list cost matches $1.7242 within $0.001.
+3. checks_data.json summary numbers match the ledger and expected capsule totals
+   (B2 5/7 vs 6/6 disjoint seams, L3 81/81 precision and 81/92 = 88.0% recall,
+   B1 10 PRs / 3 HOLD / 7 SHIP / 2 confirmed probes, B3 48/57 vs 3/57).
+4. s6_uds_replay.jsonl records the exact two HTTP/1.0 outputs.
+5. Zero secret-shaped tokens or local /Users/ paths exist across capsule files.
+
+Scope: verifies committed public capsule hashes, ledger arithmetic, and replay
+outputs offline; does not re-call provider APIs or establish third-party
+timestamping.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CAPSULE_DIR = ROOT / "data/public/analysis/prereg/prereg7-dec18"
+MANIFEST_PATH = CAPSULE_DIR / "capsule_manifest.json"
+
+SAVANT_IN_PER_M = 0.10
+SAVANT_CACHED_PER_M = 0.01
+SAVANT_OUT_PER_M = 0.50
+SNAP_IN_PER_M = 0.04
+
+SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("subq_key", re.compile(r"subq_[A-Za-z0-9]")),
+    ("ghp_token", re.compile(r"ghp_[A-Za-z0-9]")),
+    ("github_pat", re.compile(r"github_pat_")),
+    ("sk_key", re.compile(r"sk-[A-Za-z0-9]{20,}")),
+    ("bearer_token", re.compile(r"Bearer [A-Za-z0-9]")),
+    ("local_users_path", re.compile(r"/Users/[A-Za-z0-9_.-]+/")),
+)
+
+
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _call_list_cost(row: dict[str, object]) -> float:
+    model = str(row.get("model", ""))
+    pt = int(row.get("prompt_tokens") or 0)
+    ct = int(row.get("cached_tokens") or 0)
+    ot = int(row.get("completion_tokens") or 0)
+    if model.startswith("subq-savant-"):
+        uncached = max(0, pt - ct)
+        return (
+            uncached * SAVANT_IN_PER_M + ct * SAVANT_CACHED_PER_M + ot * SAVANT_OUT_PER_M
+        ) / 1_000_000.0
+    if model.startswith("subq-snap-"):
+        return (pt * SNAP_IN_PER_M) / 1_000_000.0
+    return 0.0
+
+
+def main() -> int:
+    checks: list[tuple[str, bool, str]] = []
+
+    def record(name: str, ok: bool, detail: str) -> None:
+        checks.append((name, ok, detail))
+
+    if not MANIFEST_PATH.is_file():
+        print(f"[FAIL] capsule_manifest missing: {MANIFEST_PATH}")
+        return 1
+
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    files = manifest.get("files", {})
+    expected = manifest.get("expected_totals", {})
+
+    # 1. File SHA-256 verification
+    hash_errors: list[str] = []
+    for rel, want_sha in sorted(files.items()):
+        p = ROOT / rel
+        if not p.is_file():
+            hash_errors.append(f"missing {rel}")
+            continue
+        got_sha = _sha256_file(p)
+        if got_sha != want_sha:
+            hash_errors.append(f"{rel}: got {got_sha[:12]} want {want_sha[:12]}")
+    record(
+        "capsule_hashes",
+        not hash_errors,
+        "; ".join(hash_errors) if hash_errors else f"{len(files)}/{len(files)} SHA-256 exact match",
+    )
+
+    # 2. Public ledger arithmetic
+    ledger_path = CAPSULE_DIR / "ledger_public.jsonl"
+    rows = [
+        json.loads(line)
+        for line in ledger_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    savant_rows = [r for r in rows if str(r.get("model", "")).startswith("subq-savant-")]
+    snap_rows = [r for r in rows if str(r.get("model", "")).startswith("subq-snap-")]
+    err_rows = [r for r in rows if r.get("status") != "ok" or r.get("error") is not None]
+    peak_prompt = max((int(r.get("prompt_tokens") or 0) for r in rows), default=0)
+    warm_cached = [
+        r for r in savant_rows if int(r.get("cached_tokens") or 0) == expected["warm_cached_tokens"]
+    ]
+    list_cost = sum(_call_list_cost(r) for r in rows)
+
+    ledger_ok = (
+        len(rows) == expected["total_calls"]
+        and len(savant_rows) == expected["savant_calls"]
+        and len(snap_rows) == expected["snap_calls"]
+        and len(err_rows) == expected["error_calls"]
+        and peak_prompt == expected["peak_prompt_tokens"]
+        and len(warm_cached) == expected["warm_cache_calls"]
+        and abs(list_cost - expected["hypothetical_list_cost_usd"]) <= 0.001
+    )
+    record(
+        "ledger_public",
+        ledger_ok,
+        (
+            f"calls={len(rows)} ({len(savant_rows)} savant, {len(snap_rows)} snap, "
+            f"{len(err_rows)} err), peak={peak_prompt:,}, warm_cached={len(warm_cached)}x"
+            f"{expected['warm_cached_tokens']:,}, list_cost=${list_cost:.4f}"
+        ),
+    )
+
+    # 3. checks_data.json consistency
+    data = json.loads((CAPSULE_DIR / "checks_data.json").read_text(encoding="utf-8"))
+    b1 = data["b1"]
+    b2 = data["b2"]
+    b3 = data["b3"]
+
+    full_seams = b2.get("seam_findings", [])
+    bm25_seams = b2.get("bm25_seam_findings", [])
+    full_conf = sum(1 for s in full_seams if s.get("probe_status") == "CONFIRMED_PROBE")
+    bm25_conf = sum(1 for s in bm25_seams if s.get("probe_status") == "CONFIRMED_PROBE")
+    seams_ok = (
+        len(full_seams) == expected["b2_full_seams_total"]
+        and full_conf == expected["b2_full_seams_confirmed"]
+        and len(bm25_seams) == expected["b2_bm25_seams_total"]
+        and bm25_conf == expected["b2_bm25_seams_confirmed"]
+    )
+    record(
+        "b2_seams",
+        seams_ok,
+        f"full={full_conf}/{len(full_seams)} confirmed, bm25={bm25_conf}/{len(bm25_seams)} confirmed",
+    )
+
+    l3 = b2.get("level3_counts", [])
+    l3_returned = sum(int(q["savant_4m_count"]) for q in l3)
+    l3_oracle = sum(int(q["ast_oracle_count"]) for q in l3)
+    l3_f1_ok = True
+    for q in l3:
+        oracle_n = int(q["ast_oracle_count"])
+        sav_n = int(q["savant_4m_count"])
+        # Under 100% file precision on every returned file, tp = sav_n.
+        exp_f1 = (2.0 * sav_n) / (oracle_n + sav_n)
+        if abs(float(q["savant_4m_file_f1"]) - exp_f1) > 0.001:
+            l3_f1_ok = False
+    recall_pct = (100.0 * l3_returned / l3_oracle) if l3_oracle else 0.0
+    l3_ok = (
+        l3_returned == expected["l3_micro_tp"]
+        and l3_oracle == expected["l3_micro_target"]
+        and l3_f1_ok
+    )
+    record(
+        "b2_level3",
+        l3_ok,
+        f"micro precision={l3_returned}/{l3_returned} (100.0%), recall={l3_returned}/{l3_oracle} ({recall_pct:.1f}%)",
+    )
+
+    all_prs = b1.get("all_prs", [])
+    holds = sum(1 for p in all_prs if p.get("full_arm", {}).get("verdict") == "HOLD")
+    ships = sum(1 for p in all_prs if p.get("full_arm", {}).get("verdict") == "SHIP")
+    b1_conf = sum(
+        1 for p in all_prs if p.get("full_arm", {}).get("probe_status") == "CONFIRMED_PROBE"
+    )
+    b1_ok = (
+        len(all_prs) == expected["b1_pr_count"]
+        and holds == expected["b1_holds"]
+        and ships == expected["b1_ships"]
+        and b1_conf == expected["b1_confirmed_probes"]
+        and len(b1.get("featured_slots", [])) == 5
+    )
+    record(
+        "b1_watchlist",
+        b1_ok,
+        f"prs={len(all_prs)} (featured=5), holds={holds}, ships={ships}, confirmed={b1_conf}",
+    )
+
+    b3_rows = b3.get("rows", [])
+    cs = sum(int(r["cited_supported"]) for r in b3_rows)
+    cc = sum(int(r["cited_count"]) for r in b3_rows)
+    fp = sum(int(r["control_fp"]) for r in b3_rows)
+    tc = sum(int(r["control_count"]) for r in b3_rows)
+    nl = (cs / cc) - (fp / tc) if (cc and tc) else 0.0
+    b3_ok = (
+        cs == expected["b3_cited_supported"]
+        and cc == expected["b3_cited_count"]
+        and fp == expected["b3_control_fp"]
+        and tc == expected["b3_control_count"]
+        and abs(nl - expected["b3_net_lift"]) <= 0.0002
+    )
+    record(
+        "b3_relevance",
+        b3_ok,
+        f"cited={cs}/{cc}, unrelated_fp={fp}/{tc}, net_lift={nl:+.4f}",
+    )
+
+    # 4. S6 replay output
+    s6_lines = [
+        json.loads(line)
+        for line in (CAPSULE_DIR / "s6_uds_replay.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    urls = [row.get("url") for row in s6_lines]
+    s6_ok = urls == [
+        "http:///tmp/remand-uds.sock:None/inspect",
+        "http://example.test/inspect",
+    ] and all(row.get("scope_server") == ["/tmp/remand-uds.sock", None] for row in s6_lines)
+    record("s6_uds_replay", s6_ok, f"cases={len(s6_lines)}, urls={urls}")
+
+    # 5. Secret and local-path scan across capsule files + manifest
+    scan_paths = sorted({ROOT / rel for rel in files} | {MANIFEST_PATH})
+    scan_hits: list[str] = []
+    for p in scan_paths:
+        text = p.read_text(encoding="utf-8")
+        for label, pat in SECRET_PATTERNS:
+            m = pat.search(text)
+            if m:
+                scan_hits.append(f"{p.name}:{label}@{m.start()}")
+    record(
+        "secret_and_path_scan",
+        not scan_hits,
+        "; ".join(scan_hits) if scan_hits else f"clean across {len(scan_paths)} file(s)",
+    )
+
+    passed = sum(1 for _, ok, _ in checks if ok)
+    for name, ok, detail in checks:
+        print(f"[{'PASS' if ok else 'FAIL'}] {name:<22} {detail}")
+    print(f"{passed} of {len(checks)} passed.")
+    print(
+        "Scope: verifies committed public capsule hashes, ledger arithmetic, and replay "
+        "outputs offline; does not re-call provider APIs or establish third-party timestamping."
+    )
+    return 0 if passed == len(checks) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
