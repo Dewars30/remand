@@ -146,11 +146,11 @@ git diff --stat 70acb95 2cc12c3 -- src prompts experiments Makefile pyproject.to
 
 `2cc12c3` also changed `scripts/error_table.py`, an analysis script the harness does not import. [`tests/test_provenance.py`](../tests/test_provenance.py) asserts the diff above (it skips on a shallow clone). For the E9 cells, the request re-rendering in "PREREG part 3 amendment 1: harness commits" above is the equivalent check: all 65 E9 requests rendered at `55e26a1` match `3aab94b`.
 
-**Check 2: every cell ran the registered prompt.** Each row in the public results carries the prompt hash the harness sent, and it equals the registered `prompts.effective_sha256` for that arm in every pre-registered run (prereg1 181/181 rows, E6 401/401, E4b 6/6, E8 81/81, E9 174/174, part 4 72/72). In the gitignored raw checkpoints, every E4b and E8 cell's `prompt_effective_sha256` equals the registered value: C_NEEDLE 6/6, C 27/27, SNAP_L234 27/27. So does every other `+dirty` checkpoint (E6 41/41, E9 16/16). Reproduce:
+**Check 2: registered prompts for Parts 1–5.** Each row in the public results carries the prompt hash the harness sent, and it equals the registered `prompts.effective_sha256` for that arm in the corresponding registered runs (prereg1 181/181 rows, E6 401/401, E4b 6/6, E8 81/81, E9 174/174, part 4 72/72). In the gitignored raw checkpoints, every E4b and E8 cell's `prompt_effective_sha256` equals the registered value: C_NEEDLE 6/6, C 27/27, SNAP_L234 27/27. So does every other `+dirty` checkpoint (E6 41/41, E9 16/16). Reproduce:
 
 ```bash
 uv run pytest tests/test_provenance.py      # public rows; raw checkpoints when present
-uv run python scripts/verify_prompt_hashes.py   # table by run, arm and +dirty; skips without data/raw
+uv run python scripts/verify_prompt_hashes.py   # Parts 1–5; skips without data/raw
 ```
 
 **Most likely cause.** The part-2 chain rewrites the tracked `data/public/eval_results.json` in the same checkout at the end of each pass, and that rewrite stays uncommitted. E6's last cell finished at 06:40:10Z and E4b started at 06:40:12Z, so E4b and E8 started in a checkout whose `eval_results.json` differed from `70acb95`. `benchmark.py` marks `+dirty` when `git status --porcelain --untracked-files=no` is non-empty. That is the most likely reason for the suffix; git cannot show the working tree's uncommitted state at the time, so it is not proven.

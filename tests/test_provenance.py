@@ -85,3 +85,51 @@ def test_interpreter_is_pinned_to_the_one_the_prompt_hashes_were_computed_on() -
     )
     assert pin == "3.13"
     assert ">=3.13,<3.14" in requires
+
+
+def test_prompt_hash_verifier_scopes_ledgers_and_rejects_missing_hashes(
+    tmp_path, monkeypatch
+) -> None:
+    spec = importlib.util.spec_from_file_location(
+        "verify_prompt_hashes", ROOT / "scripts" / "verify_prompt_hashes.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    checkpoint_root = tmp_path / "checkpoints"
+    early = checkpoint_root / "prereg1-example"
+    later = checkpoint_root / "prereg2-example"
+    outside = checkpoint_root / "prereg6-example"
+    for directory in (early, later, outside):
+        directory.mkdir(parents=True)
+    results = tmp_path / "results.json"
+    results.write_text(
+        json.dumps(
+            {"prompts": {"effective_sha256": {"ARM": "effective"}, "bundle_sha256": "bundle"}}
+        )
+    )
+    monkeypatch.setattr(mod, "CHECKPOINTS", checkpoint_root)
+    monkeypatch.setattr(mod, "EVAL_RESULTS", results)
+    (early / "cell.json").write_text(
+        json.dumps({"meta": {"arm": "ARM", "prompt_bundle_sha256": "bundle"}})
+    )
+    later_cell = later / "cell.json"
+    meta = {"arm": "ARM", "prompt_bundle_sha256": "bundle", "prompt_effective_sha256": "effective"}
+    later_cell.write_text(json.dumps({"meta": meta}))
+    (later / "spend_ledger.json").write_text("{}\n{}\n")
+    (outside / "cell.json").write_text("not a registered checkpoint")
+    assert mod.check(None) == 0
+    assert mod.check(["prereg6-example"]) == 2
+    assert mod.check(["prereg3-missing"]) == 2
+    (early / "cell.json").write_text(
+        json.dumps({"meta": {"arm": "UNKNOWN", "prompt_bundle_sha256": "bundle"}})
+    )
+    assert mod.check(["prereg1-example"]) == 1
+    (early / "cell.json").write_text(
+        json.dumps({"meta": {"arm": "ARM", "prompt_bundle_sha256": "bundle"}})
+    )
+    meta.pop("prompt_effective_sha256")
+    later_cell.write_text(json.dumps({"meta": meta}))
+    assert mod.check(None) == 1
+    later_cell.unlink()
+    assert mod.check(None) == 1
