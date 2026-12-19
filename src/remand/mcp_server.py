@@ -12,7 +12,7 @@ from typing import Any, TextIO
 
 from remand import __version__
 from remand.bundle.compiler import sha256_text
-from remand.config import SAVANT_MAX_CONTEXT_TOKENS
+from remand.config import SAVANT_DEFAULT_AUDIT_MAX_TOKENS, SAVANT_MAX_CONTEXT_TOKENS
 from remand.writ import _citation_guard_reason, compile_local_writ_bundle, run_writ
 from remand.writ_policy import load_writ_policy
 
@@ -24,7 +24,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "name": "remand_size",
         "description": (
             "Compile a local L1-L4 provenance bundle in a temporary directory (no API call) "
-            "and report exact unique o200k_base token counts and 4M-context fit."
+            "and report local o200k_base token estimates and context fit with output headroom."
         ),
         "inputSchema": {
             "type": "object",
@@ -35,7 +35,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "dep_repos": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Optional pinned dependency repository directories.",
+                    "description": "Optional local dependency repository working directories.",
                 },
                 "config": {"type": "string", "description": "Optional path to .remand.toml."},
             },
@@ -47,7 +47,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "name": "remand_audit",
         "description": (
             "Run a Remand Writ audit and return a hash-bound Decision Ledger summary. "
-            "Defaults to dry_run=true for safety (no SubQ API call)."
+            "Defaults to dry_run=true and planning-only: repository-configured .remand.toml "
+            "replay commands are NOT executed unless replay_cmd is explicitly supplied."
         ),
         "inputSchema": {
             "type": "object",
@@ -61,17 +62,24 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 },
                 "replay_cmd": {
                     "type": "string",
-                    "description": "Optional verification replay command.",
+                    "description": (
+                        "Optional explicit host shell verification command (executes on host only "
+                        "when supplied here in an authorized environment; omitted skips replay even "
+                        "if .remand.toml sets [replay].command)."
+                    ),
                 },
                 "dep_repos": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Optional pinned dependency repository directories.",
+                    "description": "Optional local dependency repository working directories.",
                 },
                 "dry_run": {
                     "type": "boolean",
                     "default": True,
-                    "description": "Compile bundle and replay without SubQ API (default true).",
+                    "description": (
+                        "Compile bundle without SubQ API (default true); replay stays skipped "
+                        "unless replay_cmd is explicitly supplied."
+                    ),
                 },
                 "config": {"type": "string", "description": "Optional path to .remand.toml."},
             },
@@ -192,10 +200,15 @@ def _tool_remand_size(args: dict[str, Any]) -> dict[str, Any]:
     total = int(manifest["unique_tokens_total"])
     return {
         "unique_tokens_total": total,
+        "token_estimate_kind": "local_o200k_base",
+        "savant_max_context_tokens": SAVANT_MAX_CONTEXT_TOKENS,
+        "output_headroom_reserved": SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
         "layer_unique_tokens": manifest["layer_unique_tokens"],
         "total_records": int(manifest["total_records"]),
         "prefix_sha256": manifest["prefix_sha256"],
         "fits_4m": total <= SAVANT_MAX_CONTEXT_TOKENS,
+        "fits_4m_with_headroom": (total + SAVANT_DEFAULT_AUDIT_MAX_TOKENS)
+        <= SAVANT_MAX_CONTEXT_TOKENS,
         "diff_integrity": diff_integrity,
     }
 
@@ -228,6 +241,7 @@ def _tool_remand_audit(args: dict[str, Any]) -> dict[str, Any]:
         pr_spec=pr,
         replay_cmd=replay_cmd,
         dep_repos=dep_repos,
+        allow_policy_replay=False,
     )
     receipt = ledger.get("execution_receipt") or {}
     summary: dict[str, Any] = {

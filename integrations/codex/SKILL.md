@@ -10,7 +10,7 @@ Remand reads a repository's full record (code, commit history, governance docs, 
 Only use real `remand-writ` flags listed below or returned by:
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ --help
+uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ --help
 ```
 
 ## Optional MCP server (`remand-mcp`)
@@ -18,12 +18,12 @@ uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ --help
 Register `remand-mcp` as a stdio MCP server with this 1-line JSON config snippet:
 
 ```json
-{"mcpServers":{"remand":{"command":"uvx","args":["--from","git+https://github.com/Dewars30/remand@v1.1.0","remand-mcp"]}}}
+{"mcpServers":{"remand":{"command":"uvx","args":["--from","git+https://github.com/Dewars30/remand@v1.1.1","remand-mcp"]}}}
 ```
 
 Exposed MCP tools:
 - `remand_size` — estimate bundle size and token counts for a repository/diff before calling the API.
-- `remand_audit` — run a Remand audit (supports dry-run and full SubQ-backed runs).
+- `remand_audit` — run a Remand audit (defaults to `dry_run=true` and planning-only; ignores `.remand.toml` `[replay].command` unless `replay_cmd` is explicitly supplied).
 - `remand_verify_ledger` — verify a saved `decision_ledger.json` and its recorded hashes/checks.
 - `remand_check_citation` — check whether a cited record ID and exact quotation match the bundled source.
 
@@ -37,7 +37,7 @@ Exposed MCP tools:
 ## Run (`remand-writ`)
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ \
   --repo . --base origin/<default-branch> --head HEAD \
   --replay-cmd "<test command>" \
   --markdown .remand-writ/decision_ledger.md

@@ -247,8 +247,9 @@ def _collect_dep_repo_items(
     dep_repos: list[Path],
     exclude_globs: list[str],
 ) -> list[dict[str, str]]:
-    """Collect L1_REPO items from pinned dependency repos under `deps/<dir_name>/<rel_path>`."""
+    """Collect L1_REPO items from local dependency repo working dirs under `deps/<dir_name>/<rel_path>`."""
     collected: list[dict[str, str]] = []
+    seen_names: dict[str, Path] = {}
     for raw_dep in dep_repos:
         expanded = Path(raw_dep).expanduser()
         if not expanded.exists() or not expanded.is_dir():
@@ -257,6 +258,13 @@ def _collect_dep_repo_items(
             )
         dep_root = expanded.resolve()
         dep_name = dep_root.name
+        if dep_name in seen_names:
+            raise ValueError(
+                f"Duplicate dependency repository directory name '{dep_name}' "
+                f"({seen_names[dep_name]} and {dep_root}); rename one checkout to avoid "
+                f"deps/{dep_name}/ collisions."
+            )
+        seen_names[dep_name] = dep_root
         for item in collect_l1_repo_items(dep_root):
             rel = item["source_path"]
             candidate = dep_root / rel
@@ -569,12 +577,17 @@ def run_writ(
     stream: bool = False,
     cache_key: str | None = None,
     max_tokens: int | None = SAVANT_DEFAULT_AUDIT_MAX_TOKENS,
+    allow_policy_replay: bool = True,
 ) -> dict[str, Any]:
     """Execute Remand Writ verification and emit a SHA-256 hash-bound Decision Ledger."""
     repo_dir = repo_path.resolve()
     policy = load_writ_policy(repo_dir, config_path=config_path)
 
-    effective_replay_cmd = replay_cmd if replay_cmd is not None else policy.replay.command
+    effective_replay_cmd = (
+        replay_cmd
+        if replay_cmd is not None
+        else (policy.replay.command if allow_policy_replay else "")
+    )
     effective_docker_image = (
         replay_docker_image if replay_docker_image is not None else policy.replay.docker_image
     )

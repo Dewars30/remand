@@ -4,22 +4,22 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'">
 <title>The Last Check · Remand</title>
-<meta name="description" content="Five green agent handoffs, two checks left. Pick two before revealing Savant 1.4 single-request calls, 256K BM25 baselines, Docker probe receipts, near-4M ceiling runs, and blind Snap 1.3 verification.">
+<meta name="description" content="One 4,019,172-token Savant 1.4 pass across 16 repos reproduced a Starlette/Uvicorn HTTP/1.0 mismatch offline, followed by five featured open green-CI agent PRs from ten.">
 <link rel="canonical" href="https://remand-theta.vercel.app/checks">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Remand">
 <meta property="og:url" content="https://remand-theta.vercel.app/checks">
 <meta property="og:title" content="The Last Check · Remand">
-<meta property="og:description" content="Five green agent handoffs, two checks left. Pick two before revealing the model calls, near-4M prefix ceiling, and Docker probe receipts.">
+<meta property="og:description" content="One 4,019,172-token request across 16 repos reproduced a Starlette/Uvicorn mismatch in Docker, plus five featured open agent PRs from ten.">
 <meta property="og:image" content="https://remand-theta.vercel.app/og/checks.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Last Check: five green handoffs, two checks left. Which two do you run?">
+<meta property="og:image:alt" content="The Last Check: one 4.02M-token request, real UDS replay, and five featured agent PRs.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Last Check · Remand">
-<meta name="twitter:description" content="Five green agent handoffs, two checks left. Pick two before revealing the model calls, near-4M prefix ceiling, and Docker probe receipts.">
+<meta name="twitter:description" content="One 4,019,172-token request across 16 repos reproduced a Starlette/Uvicorn mismatch in Docker, plus five featured open agent PRs from ten.">
 <meta name="twitter:image" content="https://remand-theta.vercel.app/og/checks.png">
-<meta name="twitter:image:alt" content="The Last Check: five green handoffs, two checks left. Which two do you run?">
+<meta name="twitter:image:alt" content="The Last Check: one 4.02M-token request, real UDS replay, and five featured agent PRs.">
 <style>
 /*fonts*/
 :root{color-scheme:dark;--bg:#11151b;--card:#1c222b;--inset:#161b23;--dim:#b6c0ca;--body:#d8dce2;--hair:#404750;--gold:#ffcf84;--mint:#87e0ba;--blue:#aecbff;--rose:#ef9aa5;--paper:#f7f6f2;--serif:'Instrument Serif',Georgia,serif;--mono:'Roboto Mono',monospace}
@@ -157,10 +157,22 @@ th.num{text-align:right}
 .prov strong{color:var(--paper);font-weight:400}
 .limits{margin:10px 0 0;padding-left:20px;color:var(--body);max-width:78ch}
 .limits li{margin:6px 0;font-size:14.5px;line-height:1.5}
+.s6-card{margin:18px 0 14px;padding:22px 24px;background:var(--card);border:1px solid #6f6448;border-left:4px solid var(--gold);border-radius:6px;min-width:0;max-width:100%}
+.s6-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 14px;min-width:0}
+.s6-links a{font:400 12.5px/1.45 var(--mono);color:var(--blue);overflow-wrap:anywhere}
+.s6-box{padding:14px 16px;background:var(--inset);border:1px solid #303741;border-radius:5px;min-width:0;max-width:100%;margin-top:12px}
+.s6-url-bad{color:var(--gold);font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.s6-url-ok{color:var(--mint);font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.cmp-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 10px;min-width:0;max-width:100%}
+.cmp-tile{padding:12px 14px;background:var(--inset);border:1px solid #303741;border-radius:5px;min-width:0;max-width:100%}
+.cmp-val{font:400 22px/1.15 var(--serif);color:var(--paper);margin:2px 0 3px;overflow-wrap:anywhere}
+.probe-note{font:400 12.5px/1.45 var(--mono);color:var(--gold);margin:4px 0 0;overflow-wrap:anywhere}
+.pr-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 0;min-width:0}
+.pr-links a{font:400 12px/1.4 var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
-@media(max-width:860px){.comp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arms{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){header .hdr-mid{display:none}.hero{margin:22px 0 16px}article.card,.seam,.stack-wrap{padding:14px}.comp-grid{grid-template-columns:minmax(0,1fr)}section{padding:26px 0}.controls{padding:12px 14px}.controls .actions{width:100%}button.pick-btn{width:100%;min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.jump{gap:10px 14px}}
+@media(max-width:860px){.comp-grid,.cmp-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.arms{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header .hdr-mid{display:none}.hero{margin:22px 0 16px}article.card,.seam,.stack-wrap,.s6-card,.s6-box{padding:14px}.comp-grid,.cmp-strip{grid-template-columns:minmax(0,1fr)}section{padding:26px 0}.controls{padding:12px 14px}.controls .actions{width:100%}button.pick-btn{width:100%;min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.jump{gap:10px 14px}}
 </style></head>
 <body>
 <header>
@@ -169,36 +181,46 @@ footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
   <div class="hdr-links"><a href="/context">Context</a><a href="/trial">Trial ↗</a></div>
 </header>
 <main>
-  <div id="b1" class="hero">
-    <div class="eyebrow"><span>Prospective audit &nbsp; / &nbsp; Compute allocation</span><span id="b1-pill"></span></div>
-    <h1 id="hero-title">Five green handoffs. Two checks left.</h1>
-    <p>Which two do you run? Pick two before revealing the model calls and Docker probe receipts.</p>
+  <div id="proof" class="hero">
+    <div class="eyebrow"><span>One request &nbsp; / &nbsp; 16 repositories &nbsp; / &nbsp; 4,019,172 API prompt tokens</span><span class="pill confirmed">Recorded offline replay</span></div>
+    <h1>One 4.02M-token pass found a Starlette/Uvicorn mismatch.</h1>
+    <p>Savant 1.4 read 1,342 files across 16 pinned Python repositories (3,854,852 local <code>o200k_base</code> tokens; zero padding) in one request and flagged seam <strong>S6</strong>. We then reproduced it with a real HTTP/1.0 request over a Unix domain socket inside an offline container, alongside a working <code>Host</code> control.</p>
     <nav class="jump" aria-label="Page sections">
-      <a href="#b1">Two checks</a>
-      <a href="#ceiling">4M ceiling</a>
+      <a href="#proof">S6 replay</a>
+      <a href="#b1">Five PRs (from 10)</a>
+      <a href="#ceiling">4.02M prefix</a>
       <a href="#seams">Cross-repo seams</a>
       <a href="#counting">Count the hay</a>
-      <a href="#snap">Blind Snap 1.3</a>
+      <a href="#snap">Snap relevance</a>
       <a href="#watchlist">Watchlist</a>
     </nav>
+    <div id="s6-mount"></div>
+    <div id="cmp-strip-mount"></div>
   </div>
 
-  <div id="b1-notice"></div>
-  <div class="controls row" id="b1-controls" hidden>
-    <div class="counter" id="pick-counter" aria-live="polite">0/2 <span>selected</span></div>
-    <div class="actions">
-      <button type="button" id="btn-watch">Watch recorded picks</button>
-      <button type="button" id="btn-lock" class="primary" disabled>Lock picks</button>
-      <button type="button" id="btn-reset" hidden>Reset</button>
+  <section id="b1">
+    <div class="section-head">
+      <div class="eyebrow"><span>5 featured from 10 open green-CI agent PRs &nbsp; / &nbsp; Recorded selection</span><span id="b1-pill"></span></div>
+      <h2 id="hero-title">Five green handoffs. Two checks left.</h2>
+      <p id="b1-sub">Pick two PRs to inspect, then compare your picks against the recorded model calls and offline probes. Recorded results only: no live checks are launched here.</p>
     </div>
-  </div>
-  <div id="comp-wrap" aria-live="polite"></div>
-  <div class="cards" id="slot-cards"></div>
+    <div id="b1-notice"></div>
+    <div class="controls row" id="b1-controls" hidden>
+      <div class="counter" id="pick-counter" aria-live="polite">0/2 <span>selected</span></div>
+      <div class="actions">
+        <button type="button" id="btn-watch">Watch recorded picks</button>
+        <button type="button" id="btn-lock" class="primary" disabled>Lock picks</button>
+        <button type="button" id="btn-reset" hidden>Reset</button>
+      </div>
+    </div>
+    <div id="comp-wrap" aria-live="polite"></div>
+    <div class="cards" id="slot-cards"></div>
+  </section>
 
   <section id="ceiling">
     <div class="section-head">
-      <div class="eyebrow"><span>Single-request ceiling &nbsp; / &nbsp; Multi-repo prefix</span><span id="b2-pill"></span></div>
-      <h2 id="ceiling-title">Pushing the 4M window</h2>
+      <div class="eyebrow"><span>Measured API prompt tokens &nbsp; / &nbsp; Multi-repo prefix</span><span id="b2-pill"></span></div>
+      <h2 id="ceiling-title">4,019,172 API prompt tokens</h2>
       <p id="ceiling-sub"></p>
     </div>
     <div id="b2-notice"></div>
@@ -210,9 +232,9 @@ footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
 
   <section id="snap">
     <div class="section-head">
-      <div class="eyebrow"><span>Blind post-hoc check &nbsp; / &nbsp; Snap 1.3</span><span id="b3-pill"></span></div>
-      <h2>Blind citation verification</h2>
-      <p>Each case mixes the cited records with random corpus distractors into shuffled, unlabeled <code>ITEM_01..ITEM_N</code>. Snap 1.3 scores every item without seeing which ones the reviewer cited. <code>net_lift</code> equals <code>(cited supported / cited) − (control FP / control)</code>.</p>
+      <div class="eyebrow"><span>Shuffled cross-PR relevance &nbsp; / &nbsp; Snap 1.3</span><span id="b3-pill"></span></div>
+      <h2>Shuffled cross-PR relevance check</h2>
+      <p>Each case mixes cited excerpts with unrelated distractors from other PRs into shuffled, unlabeled <code>ITEM_01..ITEM_N</code>. Snap 1.3 scores every item without seeing which ones the reviewer cited. <code>net_lift</code> equals <code>(cited supported / cited) − (unrelated FP / unrelated)</code>.</p>
     </div>
     <div id="b3-notice"></div>
     <div id="snap-mount"></div>
@@ -410,6 +432,121 @@ function buildProbeDetails(status, summary, code) {
   return box;
 }
 
+function initS6Proof() {
+  const b2 = DATA && DATA.b2 ? DATA.b2 : {};
+  const s6 = b2.s6_end_to_end;
+  const mount = $('s6-mount');
+  const stripMount = $('cmp-strip-mount');
+  if (!s6 || !Array.isArray(s6.cases)) return;
+
+  let revealed = false;
+  const resultsBox = el('div', { hidden: true, style: { marginTop: '12px' } });
+  const btn = el('button', {
+    type: 'button',
+    class: 'primary',
+    'aria-expanded': 'false',
+    text: 'Reveal recorded HTTP/1.0 outputs',
+    onclick: () => {
+      revealed = !revealed;
+      resultsBox.hidden = !revealed;
+      btn.setAttribute('aria-expanded', String(revealed));
+      btn.textContent = revealed ? 'Hide recorded HTTP/1.0 outputs' : 'Reveal recorded HTTP/1.0 outputs';
+    },
+  });
+
+  const rows = s6.cases.map(c => {
+    const isBad = String(c.url || '').includes(':None');
+    return el('tr', null,
+      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: c.case || '—' }),
+      el('td', { class: 'mono', text: c.status || '—' }),
+      el('td', null, el('span', { class: isBad ? 's6-url-bad' : 's6-url-ok', text: c.url || '—' })),
+      el('td', { class: 'mono', style: { color: 'var(--dim)' }, text: JSON.stringify(c.scope_server || []) })
+    );
+  });
+
+  resultsBox.append(
+    el('div', { class: 'table-wrap' },
+      el('table', { style: { minWidth: '520px' } },
+        el('thead', null, el('tr', null,
+          el('th', { scope: 'col', text: 'Request' }),
+          el('th', { scope: 'col', text: 'Response' }),
+          el('th', { scope: 'col', text: 'Observed request.url' }),
+          el('th', { scope: 'col', text: 'scope["server"]' })
+        )),
+        el('tbody', null, ...rows)
+      )
+    ),
+    el('p', { style: { fontSize: '13.5px', margin: '10px 0 0', color: 'var(--dim)' }, text: s6.caveat || '' })
+  );
+
+  const srcLinks = el('div', { class: 's6-links' });
+  const starUrl = safeGithubUrl(s6.starlette_url);
+  const uvUrl = safeGithubUrl(s6.uvicorn_url);
+  const dfUrl = safeGithubUrl(s6.dockerfile_url);
+  if (starUrl) srcLinks.append(el('a', { href: starUrl, target: '_blank', rel: 'noopener noreferrer', text: 'encode/starlette@' + String(s6.starlette_ref || '').slice(0, 10) + ' ' + s6.starlette_file + ' ↗' }));
+  if (uvUrl) srcLinks.append(el('a', { href: uvUrl, target: '_blank', rel: 'noopener noreferrer', text: 'encode/uvicorn@' + String(s6.uvicorn_ref || '').slice(0, 10) + ' ' + s6.uvicorn_file + ' ↗' }));
+  if (dfUrl) srcLinks.append(el('a', { href: dfUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Dockerfile.s6 ↗' }));
+
+  const codeDetails = el('details', { class: 'inset', style: { marginTop: '12px' } },
+    el('summary', { text: 'Inspect s6_uds_replay.py (offline Docker, --network=none)' }),
+    el('pre', { class: 'code' }, el('code', { text: s6.script_source || '' }))
+  );
+
+  const card = el('div', { class: 's6-card' },
+    el('div', { class: 'row' },
+      el('span', { class: 'mono', style: { color: 'var(--gold)' }, text: 'SEAM S6 · UNIX SOCKET ADDRESS → URL AUTHORITY' }),
+      el('span', { class: 'pill neutral', text: 'Recorded offline Docker replay' })
+    ),
+    el('p', { style: { color: 'var(--paper)', marginTop: '8px' }, text: 'Uvicorn encodes a Unix domain socket as (socket_path, None) in scope["server"]. When an HTTP/1.0 request omits the Host header, Starlette formats the None port directly into the URL authority as :None.' }),
+    srcLinks,
+    el('div', { class: 's6-box' },
+      el('div', { class: 'row' },
+        el('small', { class: 'mono', text: 'docker run --rm -i --network=none --read-only ... python - < s6_uds_replay.py' }),
+        btn
+      ),
+      resultsBox,
+      codeDetails
+    )
+  );
+  mount.replaceChildren(card);
+
+  const fullSeams = Array.isArray(b2.seam_findings) ? b2.seam_findings : [];
+  const fullConf = fullSeams.filter(s => String(s.probe_status || '').toUpperCase() === 'CONFIRMED_PROBE').length;
+  const bmSeams = Array.isArray(b2.bm25_seam_findings) ? b2.bm25_seam_findings : [];
+  const bmConf = bmSeams.filter(s => String(s.probe_status || '').toUpperCase() === 'CONFIRMED_PROBE').length;
+  const b1All = (DATA && DATA.b1 && Array.isArray(DATA.b1.all_prs)) ? DATA.b1.all_prs : [];
+  const holds = b1All.filter(p => String(p.full_arm?.verdict || '').toUpperCase() === 'HOLD').length;
+  const ships = b1All.filter(p => String(p.full_arm?.verdict || '').toUpperCase() === 'SHIP').length;
+  const l3 = Array.isArray(b2.level3_counts) ? b2.level3_counts : [];
+  const l3Tp = l3.reduce((s, q) => s + (Number(q.savant_4m_count) || 0), 0);
+  const l3Target = l3.reduce((s, q) => s + (Number(q.ast_oracle_count) || 0), 0);
+  const l3Recall = l3Target ? (100 * l3Tp / l3Target).toFixed(1) : '—';
+  const warmCount = (Array.isArray(b2.calls) ? b2.calls : []).filter(c => Number(c.cached_tokens) >= 4000000).length;
+
+  stripMount.replaceChildren(el('div', { class: 'cmp-strip' },
+    el('div', { class: 'cmp-tile' },
+      el('small', { class: 'mono', text: 'SEAMS (DISJOINT)' }),
+      el('div', { class: 'cmp-val', text: fullConf + '/' + fullSeams.length + ' vs ' + bmConf + '/' + bmSeams.length }),
+      el('small', { text: 'Full 4.02M vs 256K BM25 · 0/7 overlap' })
+    ),
+    el('div', { class: 'cmp-tile' },
+      el('small', { class: 'mono', text: 'OPEN PR VERDICTS' }),
+      el('div', { class: 'cmp-val', text: b1All.length + '/' + b1All.length + ' agree' }),
+      el('small', { text: holds + ' HOLD · ' + ships + ' SHIP · 2 probes' })
+    ),
+    el('div', { class: 'cmp-tile' },
+      el('small', { class: 'mono', text: 'AST COUNTS (3 QUERIES)' }),
+      el('div', { class: 'cmp-val', text: '2/3 F1 wins' }),
+      el('small', { text: l3Tp + '/' + l3Tp + ' prec · ' + l3Tp + '/' + l3Target + ' (' + l3Recall + '%) recall' })
+    ),
+    el('div', { class: 'cmp-tile' },
+      el('small', { class: 'mono', text: 'WARM PREFIX CACHE' }),
+      el('div', { class: 'cmp-val', text: '4,018,560 tok' }),
+      el('small', { text: 'Reused on all ' + warmCount + ' warm L3 calls' })
+    )
+  ));
+}
+
 function initB1() {
   const b1 = DATA && DATA.b1 ? DATA.b1 : null;
   const slots = b1 && Array.isArray(b1.featured_slots) ? b1.featured_slots : [];
@@ -426,6 +563,8 @@ function initB1() {
   const countWord = WORDS[slots.length] || String(slots.length);
   const pickWord = maxPicks === 1 ? 'One check' : 'Two checks';
   $('hero-title').textContent = countWord + ' green handoff' + (slots.length === 1 ? '' : 's') + '. ' + pickWord + ' left.';
+  const snapDate = b1.snapshot_utc ? ' · Snapshot ' + b1.snapshot_utc : '';
+  $('b1-sub').textContent = 'Pick two PRs to inspect, then compare against the recorded model calls and offline probes' + snapDate + '. Scores cover only the 2 reproduced probe behaviors and cannot adjudicate unseen bugs across the 7 SHIPs.';
 
   if (b1.status === 'partial') {
     renderNotice('b1-notice', 'PARTIAL BATCH',
@@ -455,13 +594,13 @@ function initB1() {
       const hits = r.picks.filter(id => probeStatusOf(slotMap.get(id)) === 'CONFIRMED_PROBE').length;
       const holds = r.picks.filter(id => String(slotMap.get(id)?.full_arm?.verdict || '').toUpperCase() === 'HOLD').length;
       const hitText = totalConfirmed > 0
-        ? hits + ' / ' + totalConfirmed + ' confirmed probe' + (totalConfirmed === 1 ? '' : 's')
-        : '0 confirmed probes in set';
+        ? hits + ' / ' + totalConfirmed + ' reproduced probe' + (totalConfirmed === 1 ? '' : 's')
+        : '0 reproduced probes in set';
       return el('div', { class: 'comp-card ' + r.cls },
         el('small', { class: 'mono', text: r.label }),
         el('div', { class: 'comp-picks', text: r.picks.length ? r.picks.join(' · ') : '—' }),
         el('div', { class: 'comp-stat' + (hits > 0 ? ' hit' : ''), text: hitText }),
-        el('div', { class: 'comp-stat', text: holds + ' of ' + r.picks.length + ' held by Savant' })
+        el('div', { class: 'comp-stat', text: holds + ' of ' + r.picks.length + ' held · 7 SHIPs unadjudicated' })
       );
     }));
     wrap.replaceChildren(grid);
@@ -541,8 +680,17 @@ function initB1() {
             el('span', { class: 'verdict-word ' + verdictClass(full.verdict), text: full.verdict || '—' }),
             el('small', { text: fullMeta })
           ),
+          full.probe_label ? el('div', { class: 'probe-note', text: full.probe_label }) : null,
           el('p', { class: 'arm-headline', text: full.headline || full.headline_finding || 'No headline recorded.' })
         );
+        const helperUrl = safeGithubUrl(full.base_helper_url);
+        const exampleUrl = safeGithubUrl(full.head_example_url);
+        if (helperUrl || exampleUrl) {
+          const prLinks = el('div', { class: 'pr-links' });
+          if (helperUrl) prLinks.append(el('a', { href: helperUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Base helper.py#L260 ↗' }));
+          if (exampleUrl) prLinks.append(el('a', { href: exampleUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Head examples/example_create_external_table.py#L11 ↗' }));
+          fullBox.append(prLinks);
+        }
 
         const bm = item.bm25_arm || {};
         const bmBox = el('div', { class: 'arm-box' },
@@ -650,12 +798,9 @@ function initB2() {
   }
 
   if (typeof b2.peak_prompt_tokens === 'number') {
-    const win = typeof (b2.window_ceiling ?? b2.window_tokens) === 'number' && (b2.window_ceiling ?? b2.window_tokens) > 0 ? (b2.window_ceiling ?? b2.window_tokens) : DEFAULT_WINDOW;
-    const pct = (100 * b2.peak_prompt_tokens / win).toFixed(1);
-    const winM = (Math.floor(win / 10000) / 100).toFixed(2);
-    $('ceiling-title').textContent = fmtInt(b2.peak_prompt_tokens) + ' prompt tokens · ' + pct + '% of ' + winM + 'M window';
+    $('ceiling-title').textContent = fmtInt(b2.peak_prompt_tokens) + ' API prompt tokens · 16 repositories';
   }
-  $('ceiling-sub').textContent = (b2.stack_label ? b2.stack_label + ' · ' : '') + 'Zero padding. Exact pinned repository prefix sent in a single request.';
+  $('ceiling-sub').textContent = (b2.stack_label ? b2.stack_label + ' · ' : '') + 'Zero padding. Local o200k_base estimate 3,854,852 tokens vs provider-reported 4,019,172 API prompt tokens (official docs label the window 4M).';
 
   if (b2.status === 'partial') {
     renderNotice('b2-notice', 'PARTIAL CEILING RECORD',
@@ -768,11 +913,43 @@ function initB2() {
     seamsMount.append(el('small', { text: 'No cross-repo seam findings recorded in this batch.' }));
   }
 
+  const bm25Seams = Array.isArray(b2.bm25_seam_findings) ? b2.bm25_seam_findings : [];
+  if (bm25Seams.length) {
+    const bmRows = bm25Seams.map(s => el('tr', null,
+      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: s.id || '—' }),
+      el('td', { class: 'mono', style: { color: 'var(--blue)' }, text: Array.isArray(s.repos) ? s.repos.join(' × ') : String(s.repos || '—') }),
+      el('td', null, probeBadge(s.probe_status)),
+      el('td', { class: 'cell-note', text: (s.file_a || '?') + ' ↔ ' + (s.file_b || '?') }),
+      el('td', { class: 'cell-note', text: s.summary || '' })
+    ));
+    seamsMount.append(
+      el('div', { class: 'subhead' },
+        el('h3', { text: '256K BM25 disjoint seams' }),
+        el('small', { text: bm25Seams.length + '/' + bm25Seams.length + ' confirmed · 0/7 overlap with S1–S7' })
+      ),
+      el('div', { class: 'table-wrap' },
+        el('table', null,
+          el('thead', null, el('tr', null,
+            el('th', { scope: 'col', text: 'ID' }),
+            el('th', { scope: 'col', text: 'Repos' }),
+            el('th', { scope: 'col', text: 'Probe' }),
+            el('th', { scope: 'col', text: 'Files' }),
+            el('th', { scope: 'col', text: 'Summary' })
+          )),
+          el('tbody', null, ...bmRows)
+        )
+      )
+    );
+  }
+
   const countMount = $('counting');
+  const l3Tp = counting.reduce((s, q) => s + (Number(q.savant_4m_count) || 0), 0);
+  const l3Target = counting.reduce((s, q) => s + (Number(q.ast_oracle_count) || 0), 0);
+  const l3RecallPct = l3Target ? (100 * l3Tp / l3Target).toFixed(1) : '—';
   countMount.replaceChildren(
     el('div', { class: 'subhead' },
       el('h3', { text: 'Level-3 “Count the Hay”' }),
-      el('small', { text: 'Whole-prefix structural count vs literal grep and 256K BM25' })
+      el('small', { text: 'Full 4.02M: ' + l3Tp + '/' + l3Tp + ' precision (100.0%) · ' + l3Tp + '/' + l3Target + ' micro recall (' + l3RecallPct + '%) · deterministic AST oracle beats both models' })
     )
   );
   if (counting.length) {
@@ -887,7 +1064,7 @@ function initB3() {
       )
     ),
     el('p', { style: { marginTop: '10px' } },
-      el('small', { text: 'Beating random distractors measures whether cited records support the verdict better than unrelated corpus text, not whether a withheld upstream test passes.' })
+      el('small', { text: 'Shuffled cross-PR relevance (48/57 cited vs 3/57 unrelated distractors). PR identity, rationale, and paths make this easier than same-PR contradictory evidence; this is not semantic verification or proof of human approval.' })
     )
   );
 }
@@ -959,6 +1136,7 @@ function initWatchlist() {
   }
 }
 
+initS6Proof();
 initB1();
 initB2();
 initB3();

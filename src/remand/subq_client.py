@@ -64,6 +64,7 @@ class SavantResponse:
     raw: dict[str, Any]
     reasoning_tokens: int = 0
     ttft_ms: float | None = None
+    usage_reported: bool = True
 
     @property
     def cache_hit_ratio(self) -> float:
@@ -84,6 +85,7 @@ class SnapResponse:
     raw: dict[str, Any]
     reasoning_tokens: int = 0
     ttft_ms: float | None = None
+    usage_reported: bool = True
 
 
 def validate_versioned_model(model: str, expected_prefix: str) -> str:
@@ -229,7 +231,9 @@ class SubQClient:
             content_parts: list[str] = []
             resp_model = model
             finish_reason = "unknown"
+            saw_finish_reason = False
             usage: dict[str, Any] = {}
+            saw_usage = False
             last_chunk: dict[str, Any] = {}
 
             try:
@@ -272,6 +276,7 @@ class SubQClient:
                         chunk_usage = chunk.get("usage")
                         if isinstance(chunk_usage, dict) and chunk_usage:
                             usage = chunk_usage
+                            saw_usage = True
                         choices = chunk.get("choices") or []
                         if choices:
                             choice = choices[0]
@@ -294,12 +299,19 @@ class SubQClient:
                             fr = choice.get("finish_reason")
                             if fr:
                                 finish_reason = str(fr)
+                                saw_finish_reason = True
             except httpx.HTTPError as exc:
                 if received_delta or attempt >= self._max_retries:
                     label = "Mid-stream transport error" if received_delta else "Transport error"
                     raise SubQAPIError(0, f"{label}: {exc}") from exc
                 self._sleep_jitter(attempt)
                 continue
+
+            if not saw_finish_reason:
+                raise SubQAPIError(
+                    0,
+                    "Incomplete SSE stream: reached EOF without a terminal finish_reason.",
+                )
 
             latency_ms = (time.perf_counter() - t0) * 1000.0
             content = "".join(content_parts)
@@ -314,6 +326,7 @@ class SubQClient:
                     }
                 ],
                 "usage": usage,
+                "usage_reported": saw_usage,
                 "streamed": True,
                 "last_chunk": last_chunk,
             }
@@ -328,6 +341,7 @@ class SubQClient:
                 raw=raw,
                 reasoning_tokens=int(completion_details.get("reasoning_tokens") or 0),
                 ttft_ms=ttft_ms,
+                usage_reported=saw_usage,
             )
 
         assert last_error is not None
@@ -474,6 +488,7 @@ class SubQClient:
             latency_ms=latency_ms,
             raw=payload,
             reasoning_tokens=int(completion_details.get("reasoning_tokens") or 0),
+            usage_reported=bool(usage),
         )
 
     def smoke_test(self) -> dict[str, Any]:

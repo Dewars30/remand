@@ -1,0 +1,32 @@
+# Minimal pinned offline reproduction image for Part 7 seam S6 (Uvicorn + Starlette).
+#
+# Build:
+#   docker build -f data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6 -t remand-s6 .
+#
+# Run offline (--network=none --read-only):
+#   docker run --rm -i --network=none --read-only \
+#     --tmpfs /tmp:rw,noexec,nosuid,size=64m --memory=512m --cpus=1 \
+#     --pids-limit=64 -e PYTHONDONTWRITEBYTECODE=1 \
+#     remand-s6 python - < data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py
+FROM python:3.12-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel hatchling flit-core \
+    && pip install --no-cache-dir h11 anyio click typing-extensions
+
+WORKDIR /opt/s6
+RUN git init starlette \
+    && git -C starlette remote add origin https://github.com/encode/starlette.git \
+    && git -C starlette fetch --depth 1 origin 0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d \
+    && git -C starlette checkout --detach FETCH_HEAD \
+    && git init uvicorn \
+    && git -C uvicorn remote add origin https://github.com/encode/uvicorn.git \
+    && git -C uvicorn fetch --depth 1 origin 843ead870188fc32e355b8e802c060bbfbdaac0f \
+    && git -C uvicorn checkout --detach FETCH_HEAD \
+    && pip install --no-cache-dir --no-deps --no-build-isolation ./starlette ./uvicorn \
+    && python -c "import starlette, uvicorn, h11; print('S6_ENV_OK', starlette.__version__, uvicorn.__version__)"
+
+WORKDIR /work

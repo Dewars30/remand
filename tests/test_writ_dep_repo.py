@@ -87,6 +87,18 @@ def test_dep_repos_missing_path_raises_value_error(tmp_path: Path) -> None:
         writ.compile_local_writ_bundle(repo, dep_repos=[missing])
 
 
+def test_dep_repos_duplicate_basename_raises_value_error(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    dep_a = tmp_path / "a" / "pkg"
+    dep_b = tmp_path / "b" / "pkg"
+    dep_a.mkdir(parents=True)
+    dep_b.mkdir(parents=True)
+    (dep_a / "mod.py").write_text("X = 1\n", encoding="utf-8")
+    (dep_b / "mod.py").write_text("X = 2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Duplicate dependency repository"):
+        writ.compile_local_writ_bundle(repo, dep_repos=[dep_a, dep_b])
+
+
 def _setup_live_mock(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

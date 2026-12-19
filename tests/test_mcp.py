@@ -237,3 +237,59 @@ def test_unknown_method_and_stdio_framing() -> None:
     assert lines[0]["id"] == 9 and lines[0]["error"]["code"] == -32601
     assert lines[1]["id"] == 10 and lines[1]["error"]["code"] == -32602
     assert lines[2]["error"]["code"] == -32700
+
+
+def test_remand_audit_skips_policy_replay_by_default_and_runs_explicit_cmd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import typer
+    from typer.testing import CliRunner
+
+    from remand.cli import writ as writ_cmd
+
+    repo = _init_repo(tmp_path)
+    (repo / ".remand.toml").write_text(
+        '[replay]\ncommand = "touch mcp-replay-marker"\n',
+        encoding="utf-8",
+    )
+    _git(repo, "add", ".remand.toml")
+    _git(repo, "commit", "-m", "add policy replay")
+
+    monkeypatch.delenv("SUBQ_API_KEY", raising=False)
+    policy_marker = repo / "mcp-replay-marker"
+    explicit_marker = repo / "explicit-replay-marker"
+
+    # Default MCP audit is planning-only and must NOT run .remand.toml [replay].command.
+    is_err, skipped = _call_tool("remand_audit", {"repo": str(repo)})
+    assert not is_err
+    assert skipped["mode"] == "DRY_RUN"
+    assert skipped["replay_status"] == "SKIPPED"
+    assert not policy_marker.exists()
+
+    # Explicitly supplied replay_cmd runs on host while policy replay still stays unused.
+    is_err, explicit = _call_tool(
+        "remand_audit",
+        {"repo": str(repo), "replay_cmd": "touch explicit-replay-marker"},
+    )
+    assert not is_err
+    assert explicit["replay_status"] == "PASS"
+    assert explicit_marker.exists()
+    assert not policy_marker.exists()
+
+    # Direct CLI contract still runs .remand.toml [replay].command on trusted checkouts.
+    standalone = typer.Typer()
+    standalone.command()(writ_cmd)
+    res = CliRunner().invoke(standalone, ["--repo", str(repo), "--dry-run"])
+    assert res.exit_code == 0, res.output
+    assert "replay=PASS" in res.output
+    assert policy_marker.exists()
+
+
+def test_remand_size_reports_local_estimate_and_output_headroom(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    is_err, sized = _call_tool("remand_size", {"repo": str(repo)})
+    assert not is_err
+    assert sized["token_estimate_kind"] == "local_o200k_base"
+    assert sized["savant_max_context_tokens"] == 4_000_000
+    assert sized["output_headroom_reserved"] > 0
+    assert sized["fits_4m_with_headroom"] is True

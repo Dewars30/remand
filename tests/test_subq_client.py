@@ -216,3 +216,95 @@ def test_streaming_does_not_retry_mid_stream_after_content() -> None:
         client.savant_chat(messages=[{"role": "user", "content": "stream"}], stream=True)
 
     assert calls == 1
+
+
+def test_streaming_premature_eof_without_finish_reason_fails_without_retry() -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            content=_sse_bytes([{"choices": [{"delta": {"content": '{"verdict": "SHIP"}'}}]}]),
+        )
+
+    with (
+        _make_client(handler, max_retries=3) as client,
+        pytest.raises(SubQAPIError, match="Incomplete SSE stream"),
+    ):
+        client.savant_chat(messages=[{"role": "user", "content": "stream"}], stream=True)
+
+    assert calls == 1
+
+
+def test_streaming_done_without_finish_reason_fails_without_retry() -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            content=_sse_bytes(
+                [
+                    {"choices": [{"delta": {"content": '{"verdict": "SHIP"}'}}]},
+                    "[DONE]",
+                ]
+            ),
+        )
+
+    with (
+        _make_client(handler, max_retries=3) as client,
+        pytest.raises(SubQAPIError, match="Incomplete SSE stream"),
+    ):
+        client.savant_chat(messages=[{"role": "user", "content": "stream"}], stream=True)
+
+    assert calls == 1
+
+
+def test_streaming_distinguishes_missing_usage_from_reported_usage() -> None:
+    def handler_no_usage(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            content=_sse_bytes(
+                [
+                    {"choices": [{"delta": {"content": "ok"}, "finish_reason": "stop"}]},
+                    "[DONE]",
+                ]
+            ),
+        )
+
+    def handler_with_usage(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            content=_sse_bytes(
+                [
+                    {"choices": [{"delta": {"content": "ok"}, "finish_reason": "stop"}]},
+                    {"choices": [], "usage": {"prompt_tokens": 0, "completion_tokens": 0}},
+                    "[DONE]",
+                ]
+            ),
+        )
+
+    with _make_client(handler_no_usage) as client:
+        resp_missing = client.savant_chat(
+            messages=[{"role": "user", "content": "no usage"}], stream=True
+        )
+    assert resp_missing.finish_reason == "stop"
+    assert resp_missing.prompt_tokens == 0
+    assert resp_missing.usage_reported is False
+    assert resp_missing.raw["usage_reported"] is False
+
+    with _make_client(handler_with_usage) as client:
+        resp_zero = client.savant_chat(
+            messages=[{"role": "user", "content": "zero usage"}], stream=True
+        )
+    assert resp_zero.finish_reason == "stop"
+    assert resp_zero.prompt_tokens == 0
+    assert resp_zero.usage_reported is True
+    assert resp_zero.raw["usage_reported"] is True

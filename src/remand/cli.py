@@ -377,7 +377,7 @@ def writ(
         list[str] | None,
         typer.Option(
             "--dep-repo",
-            help="Pinned dependency repository directory to pack under L1_REPO/deps/ (repeatable).",
+            help="Local dependency repository working directory to pack under L1_REPO/deps/ (repeatable; reads working tree).",
         ),
     ] = None,
     stream: bool = typer.Option(
