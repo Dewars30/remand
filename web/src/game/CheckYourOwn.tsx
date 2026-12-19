@@ -8,17 +8,17 @@ const SKILL_URL =
 export const INSTALL_SKILL = `mkdir -p ~/.claude/skills/remand && \\
   curl -fsSL ${SKILL_URL} \\
   -o ~/.claude/skills/remand/SKILL.md`;
-export const DRY_RUN = `uvx --from git+https://github.com/Dewars30/remand@v1.0.3 remand-writ \\
+export const DRY_RUN = `uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ \\
   --repo . --base origin/main --head HEAD \\
   --dry-run`;
-export const CLI = `uvx --from git+https://github.com/Dewars30/remand@v1.0.3 remand-writ \\
+export const CLI = `uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ \\
   --repo . --base origin/main --head HEAD \\
   --replay-cmd "uv run pytest -q" \\
   --markdown .remand-writ/decision_ledger.md`;
 export const ACTION = `- uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: Dewars30/remand@v1.0.3
+- uses: Dewars30/remand@v1.1.0
   with:
     replay-cmd: uv run pytest -q
     subq-api-key: \${{ secrets.SUBQ_API_KEY }}`;

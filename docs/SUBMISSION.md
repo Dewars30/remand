@@ -2,7 +2,7 @@
 
 **A coding agent changed a test and reported success. Was the change approved?** Play the same patch under two different project decisions, then inspect the checks and records behind each verdict.
 
-[Play the cases](https://remand-theta.vercel.app/) · [Inspect the Briefcase run](https://remand-theta.vercel.app/#/runs/f6_e10_multihop_win) · [Try the CLI](REMAND_WRIT.md) · [Read the launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
+[Two checks left (`/checks`)](https://remand-theta.vercel.app/checks) · [Context ladder (`/context`)](https://remand-theta.vercel.app/context) · [Put Remand on trial (`/trial`)](https://remand-theta.vercel.app/trial) · [Play the cases](https://remand-theta.vercel.app/) · [Judge walkthrough](JUDGES.md) · [Claims ledger](CLAIMS.md) · [60s walkthrough film](https://x.com/TonyDiefenbach/status/2133816500326985971) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
 ## Two minutes with the evidence
 
