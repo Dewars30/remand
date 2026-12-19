@@ -3,10 +3,27 @@
 ## The first minute
 
 1. [Compare the two requests](https://remand-theta.vercel.app/checks). Click **Compare the two requests**. Both returned 200. Look at what happened to the URL when we omitted one HTTP header.
+   [Show what search could see](https://remand-theta.vercel.app/checks#retrieval). Compare the recorded selection with the hindsight symptom query at the same budget. Read the [coverage evidence](../data/public/analysis/prereg/prereg7-dec18/retrieval_coverage.json). Only the original 256K search was sent to Savant. Alternate queries show retrospective evidence coverage. A search informed by the URL symptom includes both cited passages.
 2. [See the other findings](https://remand-theta.vercel.app/checks#seams). Savant saw 1,342 files across 16 repositories in one request. We reproduced five of seven findings. With BM25 search, the same model proposed six different findings. All six reproduced. The two lists share no identical file pair. A targeted search could still find the URL case.
 3. [Open the file lists](https://remand-theta.vercel.app/checks#counting). In a separate comparison, expand `contextlib.contextmanager`. Search found six correct files the full record missed. The full record found three that search missed. Across all three questions the full record found 81 correct matches and search found 75. A parser provides the answer key for these narrow questions.
 
 **Try a review yourself.** [Pick two of five pull requests](https://remand-theta.vercel.app/checks#b1) and compare the recorded tests. Then [challenge Remand’s own citation](https://remand-theta.vercel.app/trial) or [remove the deciding evidence](https://remand-theta.vercel.app/context). All browser results are recorded. No key or sign-in is needed.
+
+## Change the regression requirement
+
+[Choose the test in the browser](https://remand-theta.vercel.app/checks#regression), then run the same requirement locally with Python 3 (standard library only). [Download the executable check](https://raw.githubusercontent.com/Dewars30/remand/main/data/public/analysis/prereg/prereg7-dec18/s6_url_gate.py) or inspect the [source](../data/public/analysis/prereg/prereg7-dec18/s6_url_gate.py).
+
+```bash
+D=data/public/analysis/prereg/prereg7-dec18
+python3 "$D/s6_url_gate.py" --criterion status "$D/s6_uds_replay.jsonl"
+echo $? # 0: both status lines are 200
+python3 "$D/s6_url_gate.py" --criterion url "$D/s6_uds_replay.jsonl"
+echo $? # 1: the no-Host case lacks an absolute URL with a hostname
+```
+
+Each command prints both case results. URL scoring also requires status 200, the `http` scheme, a nonempty hostname and the `/inspect` path; malformed ports fail. Missing, duplicate or unknown cases, invalid JSON, or invalid field types exit 2 without printing partial case results. Input may also be supplied on stdin. This is an example caller requirement for an application that depends on the returned absolute URL. It does not establish what either upstream library guarantees.
+
+The frozen [two-record replay](../data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.jsonl) contains the observed responses. An offline Docker replay using the command below matched both lines during release preparation (image `sha256:401160be3e3cfd190e57e92d938eb8c6e2921ae4feac4ce69aadda6082647f86`). Re-run the comparison to check the reproduction independently.
 
 ## Reproduce the two responses
 

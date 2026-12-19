@@ -84,6 +84,8 @@ def main() -> int:
             "s6_uds_replay.py",
             "s6_uds_replay.jsonl",
             "Dockerfile.s6",
+            "retrieval_coverage.json",
+            "s6_url_gate.py",
         )
     } | {"experiments/PREREG_part7.md"}
     if set(files) != required_files:

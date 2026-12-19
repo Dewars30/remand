@@ -71,6 +71,12 @@ def main() -> None:
     raw = args.input.read_bytes()
     data = json.loads(raw.decode("utf-8"))
     add_path_breakdown(data, args.input.with_name("l3_path_overlap.json"))
+    coverage_path = args.input.with_name("retrieval_coverage.json")
+    if coverage_path.is_file():
+        coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+        data["retrieval_coverage"] = {
+            key: coverage[key] for key in ("queries", "cases", "metadata")
+        }
     rendered = render_checks(data).encode("utf-8")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

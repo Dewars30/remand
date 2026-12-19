@@ -83,6 +83,9 @@ verify: lint test claims-check motion-check web-build share-check
 
 evidence-check:
 	python3 scripts/verify_part7.py
+	python3 scripts/verify_retrieval_coverage.py
+	python3 data/public/analysis/prereg/prereg7-dec18/s6_url_gate.py --criterion status data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.jsonl
+	@rc=0; python3 data/public/analysis/prereg/prereg7-dec18/s6_url_gate.py --criterion url data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.jsonl || rc=$$?; test "$$rc" -eq 1
 	python3 scripts/check_checks.py
 
 judge: evidence-check

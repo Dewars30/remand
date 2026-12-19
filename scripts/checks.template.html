@@ -179,13 +179,22 @@ th.num{text-align:right}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
 @media(max-width:860px){.cmp-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.arms{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){header .hdr-mid{display:none}.hero{margin:22px 0 16px}article.card,.seam,.stack-wrap,.s6-card,.s6-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:10px}
-.s6-pair code{display:block;font-size:clamp(13px,1.25vw,17px);margin-top:8px}
-.s6-pair .row{gap:4px 12px}
-.s6-card p{font-size:16px;margin:12px 0 0;max-width:88ch}
-.paths{overflow-wrap:anywhere}
-.paths ul{font:13px/1.7 var(--mono);margin:4px 0 12px;padding-left:18px}
-.s6-box{padding:14px}.cmp-strip{grid-template-columns:minmax(0,1fr)}section{padding:26px 0}.controls{padding:12px 14px}.controls .actions{width:100%}button.pick-btn{width:100%;min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.jump{gap:10px 14px}}
+.coverage-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin:14px 0}
+.coverage-controls label,.criterion-label{display:grid;gap:4px;font:400 12.5px/1.45 var(--mono);color:var(--dim);max-width:100%;min-width:0}
+.coverage-controls select,.criterion-label select{font:inherit;color:var(--paper);background:var(--inset);border:1px solid var(--hair);border-radius:4px;padding:10px;max-width:100%}
+.coverage-controls button[aria-pressed=true]{background:var(--mint);color:#081812;border-color:var(--mint)}
+.coverage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:12px 0}
+.coverage-grid .s6-box{margin:0}
+.coverage-grid .s6-box small,.coverage-grid .s6-box code{display:block;overflow-wrap:anywhere}
+.coverage-grid .s6-box code{margin:8px 0 10px;font-family:var(--mono)}
+#retrieval .s6-note{font-size:13px;line-height:1.55;max-width:95ch}
+.evidence-bar{display:flex;gap:4px;margin:10px 0 4px}
+.evidence-bar span{flex:1;height:10px;background:#48505b;border-radius:2px}
+.evidence-bar .complete{background:var(--mint)}
+.evidence-bar .partial{background:linear-gradient(90deg,var(--gold) 50%,#48505b 50%)}
+.coverage-detail{font:400 12.5px/1.5 var(--mono);overflow-wrap:anywhere;padding:8px 0;border-bottom:1px solid var(--hair)}
+.criterion-label{width:fit-content;margin-top:16px}
+@media(max-width:640px){header .hdr-mid{display:none}.hero{margin:22px 0 16px}article.card,.seam,.stack-wrap,.s6-card{padding:14px}.s6-box{padding:14px}.cmp-strip{grid-template-columns:minmax(0,1fr)}section{padding:26px 0}.controls{padding:12px 14px}.controls .actions{width:100%}button.pick-btn{width:100%;min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.jump{gap:10px 14px}}
 </style></head>
 <body>
 <header>
@@ -199,8 +208,11 @@ footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
     <h1 class="hero-h1">Both requests returned 200. Why did one produce a broken URL?</h1>
     <p>In one request, Savant read 1,342 files and flagged a mismatch between Uvicorn and Starlette. We tested it by changing one HTTP header.</p>
     <div id="s6-mount"></div>
+    <div id="retrieval" class="anchor-target"></div>
     <nav class="jump" aria-label="Page sections">
       <a href="#proof">Replay</a>
+      <a href="#retrieval">Search visibility</a>
+      <a href="#regression">Change the test</a>
       <a href="#b1">Five PRs (from 10)</a>
       <a href="#ceiling">Inside the request</a>
       <a href="#seams">All findings</a>
@@ -398,6 +410,92 @@ function buildProbeDetails(status, summary, code) {
   return box;
 }
 
+function initRetrievalCoverage() {
+  const coverage = DATA && DATA.retrieval_coverage;
+  if (!coverage) return;
+  const { queries, cases } = coverage;
+  const mount = $('retrieval');
+  const query = el('select', null, ...queries.map((q, i) => el('option', { value: i, text: q.title })));
+  const budget = el('select', null, ...queries[0].cells.map((c, i) => el('option', { value: i, text: fmtInt(c.limit) + ' tokens' })));
+  const mode = el('span', { class: 'pill neutral' });
+  const stats = el('span', { class: 'mono' });
+  const title = el('h3');
+  const passages = el('div', { class: 'coverage-grid' });
+  const scores = el('div', { class: 'coverage-grid' });
+  const details = el('div');
+  const queryText = el('pre', { class: 'code' });
+  const original = el('button', { type: 'button', text: 'Original audit', onclick: () => choose(0) });
+  const symptom = el('button', { type: 'button', text: 'Give search the symptom', onclick: () => choose(3) });
+  function choose(index) {
+    query.value = String(index);
+    budget.value = '2';
+    render();
+  }
+  function render() {
+    const q = queries[Number(query.value)];
+    const cell = q.cells[Number(budget.value)];
+    const actual = query.value === '0' && budget.value === '2';
+    const s6 = cases.findIndex(c => c.id === 'F6');
+    const pair = cell.values[s6];
+    mode.textContent = actual ? 'Original request' : 'Post hoc · retrieval only';
+    stats.textContent = fmtInt(cell.count) + ' of 6,966 excerpts · ' + fmtInt(cell.used) + ' local tokens';
+    title.textContent = ['Neither cited passage made it in.', 'One cited passage made it in.', 'Both cited passages made it in.'][pair.filter(Boolean).length];
+    passages.replaceChildren(...cases[s6].targets.map((target, i) => el('div', { class: 's6-box' },
+      el('small', { text: target.path + ' · lines ' + target.lines.join(', ') }),
+      el('code', { text: ['netloc = … f"{host}:{port}"', 'return (info, None)'][i] }),
+      el('div', { class: 'row' },
+        el('span', { class: pair[i] ? 'v-ship' : 'v-hold', text: pair[i] ? 'Included' : 'Outside selection' }),
+        el('span', { class: 'mono', text: q.ranks[i] ? 'Rank ' + fmtInt(q.ranks[i]) : 'Unranked' })
+      )
+    )));
+    scores.replaceChildren(...['Full request', 'Original search'].map((label, group) => {
+      const values = cell.values.filter((v, i) => cases[i].reproduced && cases[i].id.startsWith(group === 0 ? 'F' : 'B'));
+      const complete = values.filter(v => v.every(Boolean)).length;
+      const partial = values.filter(v => v.some(Boolean) && !v.every(Boolean)).length;
+      return el('div', { class: 's6-box' },
+        el('small', { text: 'Reproduced findings from the ' + label.toLowerCase() }),
+        el('div', { class: 'cmp-val', text: complete + ' / ' + values.length + ' complete pairs' }),
+        el('div', { class: 'evidence-bar', 'aria-hidden': 'true' },
+          ...values.map(v => el('span', { class: v.every(Boolean) ? 'complete' : v.some(Boolean) ? 'partial' : '' }))),
+        el('small', { text: partial + ' partial · ' + (values.length - complete - partial) + ' missing both' })
+      );
+    }));
+    details.replaceChildren(...cases.map((c, i) => el('div', { class: 'coverage-detail' },
+      el('b', { text: (c.id.startsWith('F') ? 'Full ' : 'Search ') + c.source + ' · ' + (c.reproduced ? 'Reproduced' : 'Failed test') }),
+      ...c.targets.map((t, j) => el('div', null,
+        el('span', { class: cell.values[i][j] ? 'v-ship' : 'v-hold', text: cell.values[i][j] ? 'Included · ' : 'Outside selection · ' }),
+        t.path + ' L' + t.lines.join(',')
+      ))
+    )));
+    queryText.textContent = q.query;
+    original.setAttribute('aria-pressed', String(actual));
+    symptom.setAttribute('aria-pressed', String(query.value === '3' && budget.value === '2'));
+  }
+  query.addEventListener('change', render);
+  budget.addEventListener('change', render);
+  choose(0);
+  mount.replaceChildren(
+    el('div', { class: 's6-card' },
+      el('h2', { text: 'What if you knew what to search for?' }),
+      el('p', { text: 'Change the search query or its local token budget to see which exact cited passages it would select.' }),
+      el('div', { class: 'coverage-controls' }, original, symptom),
+      el('div', { class: 'coverage-controls' },
+        el('label', null, 'BM25 query', query),
+        el('label', null, 'Local token budget', budget)
+      ),
+      el('div', { 'aria-live': 'polite' }, el('div', { class: 'row' }, mode, stats), title, passages,
+        el('h3', { text: 'Which evidence fits?' }), scores),
+      el('small', { text: 'Each bar segment is a reproduced finding. Mint = both citations, gold = one, grey = neither.' }),
+      el('details', { class: 'inset' }, el('summary', { text: 'Inspect the query and all 13 citation pairs (including two failed tests)' }), queryText, details),
+      el('div', { class: 's6-links' },
+        el('a', { href: '/analysis/prereg/prereg7-dec18/retrieval_coverage.json', download: 'retrieval_coverage.json', text: 'Download the ranked coverage receipt' }),
+        el('a', { href: 'https://github.com/Dewars30/remand/blob/main/scripts/verify_retrieval_coverage.py', text: 'Inspect the offline verifier ↗' })
+      ),
+      el('p', { class: 's6-note', text: 'Only the original audit at 256,000 local tokens was sent to Savant for this search comparison (268,115 API prompt tokens). The other selections replay BM25 offline after the answer was known. Exact quoted evidence coverage depends on the citations each run produced. A model could find other evidence or miss evidence it sees. No new model verdicts or discoveries were measured.' })
+    )
+  );
+}
+
 function initS6Proof() {
   const b2 = DATA && DATA.b2 ? DATA.b2 : {};
   const s6 = b2.s6_end_to_end;
@@ -440,11 +538,46 @@ function initS6Proof() {
   if (uvUrl) srcLinks.append(el('a', { href: uvUrl, target: '_blank', rel: 'noopener noreferrer', text: 'encode/uvicorn@' + String(s6.uvicorn_ref || '').slice(0, 10) + ' ' + s6.uvicorn_file + ' ↗' }));
   if (dfUrl) srcLinks.append(el('a', { href: dfUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Dockerfile.s6 ↗' }));
 
+  const criterion = el('select', null,
+    el('option', { value: 'status', text: 'HTTP status is 200' }),
+    el('option', { value: 'url', text: 'The application must return a usable absolute URL' })
+  );
+  const gateResult = el('div', { class: 'coverage-grid', 'aria-live': 'polite' });
+  function applyCriterion() {
+    gateResult.replaceChildren(...s6.cases.map(c => {
+      let passed = /^HTTP\/\d+(?:\.\d+)? 200(?: |$)/.test(c.status);
+      if (criterion.value === 'url') {
+        try {
+          const url = new URL(c.url);
+          passed = passed && /^http:\/\/[^/]/i.test(c.url) &&
+            url.protocol === 'http:' && Boolean(url.hostname) && url.pathname === '/inspect' && !/[\s\x00-\x1f]/.test(c.url);
+        } catch {
+          passed = false;
+        }
+      }
+      return el('div', { class: 's6-box' },
+        el('small', { text: c.case }),
+        el('div', { class: 'cmp-val' }, el('span', { class: passed ? 'v-ship' : 'v-hold', text: passed ? 'PASS' : 'FAIL' }))
+      );
+    }));
+  }
+  criterion.addEventListener('change', applyCriterion);
+  applyCriterion();
+  const gate = el('div', { id: 'regression', class: 'anchor-target' },
+    el('label', { class: 'criterion-label' }, 'Choose the acceptance criterion', criterion),
+    gateResult,
+    el('p', { class: 's6-note', text: 'An example caller requirement applied to the two recorded responses. It does not establish either library’s guarantees.' }),
+    el('div', { class: 's6-links' },
+      el('a', { href: 'https://github.com/Dewars30/remand/blob/main/docs/JUDGES.md#change-the-regression-requirement', text: 'Try the stricter test locally ↗' }),
+      el('a', { href: '/analysis/prereg/prereg7-dec18/s6_url_gate.py', download: 's6_url_gate.py', text: 'Download the executable check' })
+    )
+  );
+
   resultsBox.append(
     el('small', { text: 'GET /inspect · Unix socket' }),
     el('div', { class: 's6-pair' }, ...rows),
     el('p', { text: 'A Unix socket has a path but no port. Without a Host header, Starlette wrote the missing port as :None. Adding Host: example.test fixed the URL.' }),
-    el('p', { class: 's6-note', text: 'This is an unusual HTTP/1.0 case. A test checking only the status would pass twice. Check the URL too.' }),
+    gate,
     el('p', null, 'Did search catch it? Savant with BM25 search saw ' + searchTokens + ' prompt tokens. It reported six different findings, all reproduced. We reproduced five of seven from the full request, including this one. Targeted search could still find it. ',
       el('a', { href: '#seams', text: 'Compare all 13 findings' })),
     srcLinks,
@@ -460,10 +593,22 @@ function initS6Proof() {
   mount.replaceChildren(
     el('div', { class: 'hero-cta-row' },
       btn,
+      el('a', { href: '#retrieval', text: 'Change the search query ↓' }),
       el('small', { class: 'mono', text: 'Recorded results · no API key' })
     ),
     resultsBox
   );
+
+  function openRegressionFromHash() {
+    if (location.hash !== '#regression') return;
+    revealed = true;
+    resultsBox.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.textContent = 'Hide the two requests';
+    requestAnimationFrame(() => gate.scrollIntoView());
+  }
+  openRegressionFromHash();
+  window.addEventListener('hashchange', openRegressionFromHash);
 
   const fullSeams = Array.isArray(b2.seam_findings) ? b2.seam_findings : [];
   const fullConf = fullSeams.filter(s => String(s.probe_status || '').toUpperCase() === 'CONFIRMED_PROBE').length;
@@ -1155,6 +1300,7 @@ function initWatchlist() {
 }
 
 initS6Proof();
+initRetrievalCoverage();
 initB1();
 initB2();
 initB3();

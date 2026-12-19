@@ -1,14 +1,15 @@
 # Remand · Contextmaxxing Competition
 
-**Both requests returned 200. One produced a broken URL.** In one 4,019,172-token request across 16 repositories, SubQ Savant flagged a mismatch between Uvicorn and Starlette. We reproduced it by changing a single HTTP header.
+**Both requests returned 200. One produced a broken URL.** In one 4,019,172-token request across 16 repositories, SubQ Savant flagged a mismatch between Uvicorn and Starlette. We reproduced it by changing a single HTTP header. The original search selection omitted both source files behind the URL. Give the search its symptom afterward and both cited passages fit into the same budget. The query comparison reconstructs evidence availability, while the original recorded Savant answers remain fixed.
 
 [Compare the two requests](https://remand-theta.vercel.app/checks) · [Context ladder (`/context`)](https://remand-theta.vercel.app/context) · [Put Remand on trial (`/trial`)](https://remand-theta.vercel.app/trial) · [Play the cases](https://remand-theta.vercel.app/) · [Judge walkthrough](JUDGES.md) · [Claims ledger](CLAIMS.md) · [60s walkthrough film](https://x.com/TonyDiefenbach/status/2133816500326985971) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
 ## Two minutes with the evidence
 
-1. [Compare the file lists](https://remand-theta.vercel.app/checks#counting). Inspect where long context helped and where search found more. [Run the replay locally](JUDGES.md#reproduce-the-two-responses).
-2. [Remove four deciding records](https://remand-theta.vercel.app/context). Compare Briefcase at 100K and full size, then switch to Conflict. [See the search comparison](https://remand-theta.vercel.app/context#search).
-3. [Put Remand on trial](https://remand-theta.vercel.app/trial). Judge the font change, inspect the archived citation and compare five local policy outcomes. Switch the source of a fictional exception, then change only the quoted words.
+1. [Change the search query](https://remand-theta.vercel.app/checks#retrieval) and [change the test](https://remand-theta.vercel.app/checks#regression).
+2. [Compare the file lists](https://remand-theta.vercel.app/checks#counting). Inspect where long context helped and where search found more. [Run the replay locally](JUDGES.md#reproduce-the-two-responses).
+3. [Remove four deciding records](https://remand-theta.vercel.app/context). Compare Briefcase at 100K and full size, then switch to Conflict. [See the search comparison](https://remand-theta.vercel.app/context#search).
+4. [Put Remand on trial](https://remand-theta.vercel.app/trial). Judge the font change, inspect the archived citation and compare five local policy outcomes. Switch the source of a fictional exception, then change only the quoted words.
 
 [Read the article](https://x.com/TonyDiefenbach/status/2132638024056066449) · [Watch the film](https://x.com/TonyDiefenbach/status/2133816500326985971) · [December 18 update](https://x.com/TonyDiefenbach/status/2133962998548980116)
 
