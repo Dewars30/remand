@@ -57,6 +57,8 @@
     "data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py": "f413f950d824790de005a34101aa337faf4f0de590de4adbeff8fb4f1266cc46",
     "data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.jsonl": "7b01d9c7be4a58e0a7af70f5340703ea401b26544ed19bb2a2d5d32f383bf9ca",
     "data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6": "d71ded86a092a11f8ec6438e8a307bf11e1b24fe6a334bd7a0c9e3d68a01e77e",
-    "experiments/PREREG_part7.md": "84b7172a81c72a7397a473ca15f21bfb1355917f3167854bcf25f0fcad962f1c"
+    "experiments/PREREG_part7.md": "84b7172a81c72a7397a473ca15f21bfb1355917f3167854bcf25f0fcad962f1c",
+    "data/public/analysis/prereg/prereg7-dec18/retrieval_coverage.json": "70e104d98cfe576a9787806c040e0726bb9cc1dd44249e525df2de530e20a713",
+    "data/public/analysis/prereg/prereg7-dec18/s6_url_gate.py": "7136146085c8941581f0a6a77c3de9fb490f30af036e726bcf21834acfa36799"
   }
 }
