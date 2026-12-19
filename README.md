@@ -1,8 +1,10 @@
 # Remand
 
-**Both requests returned 200. One produced a broken URL.** [Compare the two requests](https://remand-theta.vercel.app/checks) · [Reproduce them locally](docs/JUDGES.md#reproduce-the-two-responses)
+**Can you trust a coding agent's release decision after it has read millions of tokens?** Remand reviews agent handoffs against the project record. Snap helps triage the record, Savant can read the assembled evidence in one request, and a configured replay produces a separate execution receipt. Deterministic guards check cited quotations and flag self-attestation.
 
-Remand asks whether you can trust an AI’s decision after it reads millions of tokens. It gives reviewers the proposed verdict, the evidence behind it and a separate record of what actually ran.
+[Judge a recorded review](https://remand-theta.vercel.app/trial) · [Compare what search could see](https://remand-theta.vercel.app/checks#retrieval) · [Install CLI, Action or MCP](docs/REMAND_WRIT.md) · [Judge walkthrough](docs/JUDGES.md)
+
+**The 4.02M-token experiment. Both requests returned 200. One produced a broken URL.** [Compare the two requests](https://remand-theta.vercel.app/checks) · [Reproduce them locally](docs/JUDGES.md#reproduce-the-two-responses)
 
 We gave SubQ Savant 1.4 **1,342 files from 16 repositories in one 4,019,172-token request**. It spotted a mismatch between [Uvicorn](https://github.com/encode/uvicorn/blob/843ead870188fc32e355b8e802c060bbfbdaac0f/uvicorn/protocols/utils.py#L29-L36) and [Starlette](https://github.com/encode/starlette/blob/0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d/starlette/datastructures.py#L51-L56). We replayed two HTTP/1.0 requests over the same Unix socket. Without a `Host` header, the application built a URL with `:None` where a port should be. Adding the header fixed it. A status check alone would pass both.
 
@@ -248,7 +250,7 @@ Part 1 also pre-registered a falsification condition: if `S_L234`, which fits a 
 - **Synthetic controlled cases.** The strongest results rest on constructed records: 3 of the 5 part-1 missions, all 9 E8 twins, and all 12 part-5 E10 synthetic multi-hop and contradiction missions add governance/decision records (under `synthetic/`) to real repositories.
 - **One model family.** Every arm, including the 96K grep agent, runs on SubQ Savant 1.4 and Snap 1.3. Nothing here says how other models would do.
 - **Ground truth from upstream tests.** Organic truth is the dataset's hidden-test verdict (`resolved`). Two E6 missions (csvkit-770 and csvkit-800) are SHIP under it but fail the full suite; they are scored both ways.
-- **Harness tree cleanliness.** Part 1, Part 4, and all 72 primary Part 5 (E10 synthetic multi-hop and contradiction) `S_FULL` and `B1` cells ran on clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages logged `+dirty` (attributed in the ledger to the Stage 1 `eval_results.json` rewrite, not independently proven from checkpoints alone). Every cell's prompt hash matches the committed prompts (`uv run python scripts/verify_prompt_hashes.py`); provenance details are in [`docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits`](docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits).
+- **Harness tree cleanliness.** Part 1, Part 4, and all 72 primary Part 5 (E10 synthetic multi-hop and contradiction) `S_FULL` and `B1` cells ran on clean commits; `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6` cells, and 16 `prereg3-E9` `SNAP_L234` cells ran with uncommitted harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages logged `+dirty` (attributed in the ledger to the Stage 1 `eval_results.json` rewrite, not independently proven from checkpoints alone). The available registered checkpoint prompt hashes for Parts 1–5 match the committed prompts; Part 6 is outside this verifier's scope (`uv run python scripts/verify_prompt_hashes.py`); provenance details are in [`docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits`](docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits).
 <!-- /claims:limits -->
 
 ---

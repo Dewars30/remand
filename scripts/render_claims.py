@@ -1215,7 +1215,7 @@ def block_limits(data: dict[str, Any]) -> str:
                 "harness edits (`+dirty` in the ledger), and Part 5's secondary `A`/`C` stages "
                 "logged `+dirty` (attributed in the ledger to the Stage 1 `eval_results.json` "
                 "rewrite, not independently proven from checkpoints alone). "
-                "Every cell's prompt hash matches the committed prompts "
+                "The available registered checkpoint prompt hashes for Parts 1–5 match the committed prompts; Part 6 is outside this verifier's scope "
                 "(`uv run python scripts/verify_prompt_hashes.py`); provenance details are in "
                 "[`docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits`]"
                 "(docs/EXPERIMENT_LEDGER.md#provenance-notes-dirty-harness-commits).",

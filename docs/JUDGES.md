@@ -1,5 +1,11 @@
 # Judge Walkthrough · Remand
 
+Remand reviews a coding agent’s handoff with a project evidence record and a separate execution receipt. The CLI, GitHub Action and MCP server support that workflow. The three web studies test its components.
+
+- **Product and workflow.** [challenge a real review and its citation](https://remand-theta.vercel.app/trial), then inspect the [CLI, Action and MCP documentation](REMAND_WRIT.md).
+- **Research.** [inspect the original retrieval selection and hindsight controls](https://remand-theta.vercel.app/checks#retrieval), [the context removal experiment](https://remand-theta.vercel.app/context) and [the claims ledger](CLAIMS.md).
+- **Reproduction.** compare the recorded HTTP responses below, then run both URL criteria locally.
+
 ## The first minute
 
 1. [Compare the two requests](https://remand-theta.vercel.app/checks). Click **Compare the two requests**. Both returned 200. Look at what happened to the URL when we omitted one HTTP header.
@@ -93,4 +99,4 @@ We publish every miss alongside every win (full ledger in [`docs/CLAIMS.md`](CLA
 - **E8, E9, and Snap alone:** E8 per-twin abstention H8b held on `2/3` twins (not supported); E9 tied at `0.82` vs `0.82`; Snap alone never returned `SHIP` when `SHIP` was right (`0/30` in E6/E9).
 - **Live audit self-citation & heading fix (E11c / PR #12):** `minthold/games#113` cited its own PR description with a skipped replay, and v1.0.2 printed `PASS · SHIP`. Fixed in `v1.0.3` to render `Replay SKIPPED · Recommendation SHIP` and enforce exact-quote + self-attestation checks.
 - **Part 7 caveats (`4.02M` seams, Level-3, open PRs, Snap, provenance):** BM25's `256K` seam run found `6/6` *disjoint* confirmed seams (`0/7` overlap with the `4.02M` pass); `S4`/`S5` compare `pydantic` vs `pydantic-core` inside one monorepo; `S6` triggers only on HTTP/1.0 without a `Host` header (not a severity/vulnerability claim); `L3` micro recall is `81/92` (`88.0%`) and the deterministic AST oracle beats both models; `L3-2` (`contextlib.contextmanager`) lost to `256K` BM25 (`0.800` vs `0.809` F1); `B1` binary verdicts tied `10/10` (`3 HOLD / 7 SHIP`), `pypose#424`'s confirmed probe tests `torch.addcdiv(..., out=out)` rather than CUDA graphs, `gfw-common#116` intentionally removed `create_external_table` while leaving a stale example caller, `deleterr#463` failed its probe, `larskotthoff/notmuch-sync#21` had 1 unverified quote (`53/54`), and `keycardai/python-sdk#619` returned `confidence=0.0` (kept raw); `B3` `net_lift=+0.7895` measures shuffled cross-PR relevance (`48/57` cited vs `3/57` unrelated distractors), **not** semantic verification or human approval (`minthold/games#113` scored `1/1` while `v1.0.3` deterministic self-attestation rejected it). Part 7's public summary/capsule were committed after calls with `assemble.py` export edit disclosed.
-- **Dirty harness commits on some early runs:** `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6`, 16 `prereg3-E9` `SNAP_L234`, and Part 5 secondary `A`/`C` stages logged `+dirty` (see [`docs/EXPERIMENT_LEDGER.md`](EXPERIMENT_LEDGER.md)); all prompt hashes still match committed prompts.
+- **Dirty harness commits on some early runs:** `prereg2-E4b`, `prereg2-E8`, some `prereg2-E6`, 16 `prereg3-E9` `SNAP_L234`, and Part 5 secondary `A`/`C` stages logged `+dirty` (see [`docs/EXPERIMENT_LEDGER.md`](EXPERIMENT_LEDGER.md)); available registered checkpoint prompt hashes for Parts 1–5 match committed prompts. The Part 6 checkpoint hashes are outside this verifier's scope.

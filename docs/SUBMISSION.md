@@ -1,5 +1,7 @@
 # Remand · Contextmaxxing Competition
 
+Remand reviews a coding agent's handoff against the project record and reports execution receipts separately from model advice. It ships a CLI, GitHub Action and MCP server; the web studies demonstrate how discovery, evidence and verification fit together.
+
 **Both requests returned 200. One produced a broken URL.** In one 4,019,172-token request across 16 repositories, SubQ Savant flagged a mismatch between Uvicorn and Starlette. We reproduced it by changing a single HTTP header. The original search selection omitted both source files behind the URL. Give the search its symptom afterward and both cited passages fit into the same budget. The query comparison reconstructs evidence availability, while the original recorded Savant answers remain fixed.
 
 [Compare the two requests](https://remand-theta.vercel.app/checks) · [Context ladder (`/context`)](https://remand-theta.vercel.app/context) · [Put Remand on trial (`/trial`)](https://remand-theta.vercel.app/trial) · [Play the cases](https://remand-theta.vercel.app/) · [Judge walkthrough](JUDGES.md) · [Claims ledger](CLAIMS.md) · [60s walkthrough film](https://x.com/TonyDiefenbach/status/2133816500326985971) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
