@@ -5,8 +5,8 @@ request served by Uvicorn (`h11`) into a Starlette route handler:
 - encode/starlette @ 0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d (starlette/datastructures.py)
 - encode/uvicorn   @ 843ead870188fc32e355b8e802c060bbfbdaac0f (uvicorn/protocols/utils.py)
 
-Zero network access and zero provider API calls required.
-Build and run offline with:
+Building the image downloads packages and two pinned Git revisions.
+The replay runs offline and needs no provider key.
   docker build -f data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6 -t remand-s6 .
   docker run --rm -i --network=none --read-only \\
     --tmpfs /tmp:rw,noexec,nosuid,size=64m --memory=512m --cpus=1 \\

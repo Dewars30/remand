@@ -148,27 +148,81 @@ def main() -> int:
         f"full={full_conf}/{len(full_seams)} confirmed, bm25={bm25_conf}/{len(bm25_seams)} confirmed",
     )
 
+    # Compute exact L3 overlap, precision, recall, and F1 from l3_path_overlap.json
+    ov_path = CAPSULE_DIR / "l3_path_overlap.json"
+    ov_doc = json.loads(ov_path.read_text(encoding="utf-8"))
+    ov_queries = {q["id"]: q for q in ov_doc["queries"]}
     l3 = b2.get("level3_counts", [])
-    l3_returned = sum(int(q["savant_4m_count"]) for q in l3)
-    l3_oracle = sum(int(q["ast_oracle_count"]) for q in l3)
+    totals_calc = {
+        "shared": 0,
+        "full_only": 0,
+        "retrieval_only": 0,
+        "missed_by_both": 0,
+        "full_fp": 0,
+        "retrieval_fp": 0,
+    }
     l3_f1_ok = True
+    l3_full_tp = 0
+    l3_full_ret = 0
+    l3_bm_tp = 0
+    l3_bm_ret = 0
+    l3_oracle = 0
     for q in l3:
-        oracle_n = int(q["ast_oracle_count"])
-        sav_n = int(q["savant_4m_count"])
-        # Under 100% file precision on every returned file, tp = sav_n.
-        exp_f1 = (2.0 * sav_n) / (oracle_n + sav_n)
-        if abs(float(q["savant_4m_file_f1"]) - exp_f1) > 0.001:
+        oq = ov_queries.get(q["id"])
+        if not oq:
             l3_f1_ok = False
-    recall_pct = (100.0 * l3_returned / l3_oracle) if l3_oracle else 0.0
+            continue
+        t_set = set(oq["ast_oracle_files"])
+        f_set = set(oq["savant_4m_files"])
+        b_set = set(oq["bm25_256k_files"])
+        sh = len(f_set & b_set & t_set)
+        fo = len((f_set - b_set) & t_set)
+        ro = len((b_set - f_set) & t_set)
+        mb = len(t_set - (f_set | b_set))
+        ffp = len(f_set - t_set)
+        bfp = len(b_set - t_set)
+        totals_calc["shared"] += sh
+        totals_calc["full_only"] += fo
+        totals_calc["retrieval_only"] += ro
+        totals_calc["missed_by_both"] += mb
+        totals_calc["full_fp"] += ffp
+        totals_calc["retrieval_fp"] += bfp
+
+        f_tp = len(f_set & t_set)
+        b_tp = len(b_set & t_set)
+        l3_full_tp += f_tp
+        l3_full_ret += len(f_set)
+        l3_bm_tp += b_tp
+        l3_bm_ret += len(b_set)
+        l3_oracle += len(t_set)
+
+        f_f1 = (2.0 * f_tp) / (len(t_set) + len(f_set)) if (t_set or f_set) else 0.0
+        b_f1 = (2.0 * b_tp) / (len(t_set) + len(b_set)) if (t_set or b_set) else 0.0
+        if (
+            abs(float(q["savant_4m_file_f1"]) - f_f1) > 0.001
+            or abs(float(q["bm25_256k_file_f1"]) - b_f1) > 0.001
+            or len(f_set) != int(q["savant_4m_count"])
+            or len(b_set) != int(q["bm25_256k_count"])
+            or len(t_set) != int(q["ast_oracle_count"])
+        ):
+            l3_f1_ok = False
+    recall_pct = (100.0 * l3_full_tp / l3_oracle) if l3_oracle else 0.0
     l3_ok = (
-        l3_returned == expected["l3_micro_tp"]
+        l3_full_tp == expected["l3_micro_tp"]
         and l3_oracle == expected["l3_micro_target"]
+        and totals_calc == ov_doc["totals"]
+        and totals_calc["full_fp"] == 0
         and l3_f1_ok
     )
     record(
         "b2_level3",
         l3_ok,
-        f"micro precision={l3_returned}/{l3_returned} (100.0%), recall={l3_returned}/{l3_oracle} ({recall_pct:.1f}%)",
+        (
+            f"full={l3_full_tp}/{l3_full_ret} prec (fp={totals_calc['full_fp']}), "
+            f"bm25={l3_bm_tp}/{l3_bm_ret} prec (fp={totals_calc['retrieval_fp']}), "
+            f"recall={l3_full_tp}/{l3_oracle} ({recall_pct:.1f}%), "
+            f"overlap={totals_calc['shared']}/{totals_calc['full_only']}/{totals_calc['retrieval_only']}/{totals_calc['missed_by_both']}"
+        ),
     )
 
     all_prs = b1.get("all_prs", [])

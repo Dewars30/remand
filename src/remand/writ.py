@@ -589,7 +589,9 @@ def run_writ(
         else (policy.replay.command if allow_policy_replay else "")
     )
     effective_docker_image = (
-        replay_docker_image if replay_docker_image is not None else policy.replay.docker_image
+        replay_docker_image
+        if replay_docker_image is not None
+        else (policy.replay.docker_image if allow_policy_replay else "")
     )
     effective_fail_on = fail_on if fail_on is not None else list(policy.policy.fail_on)
     resolved_gh_token = (

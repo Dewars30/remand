@@ -387,14 +387,17 @@ class SubQClient:
             body["images"] = images
 
         payload, latency_ms = self._request_with_retry("POST", SUBQ_DECISIONS_URL, json_body=body)
-        usage = payload.get("usage", {})
+        raw_usage = payload.get("usage")
+        usage = raw_usage if isinstance(raw_usage, dict) else {}
+        usage_reported = isinstance(raw_usage, dict) and bool(raw_usage)
         return SnapResponse(
             model=payload.get("model", model),
             answers=payload.get("answers", {}),
-            input_tokens=int(usage.get("input_tokens", 0)),
-            output_tokens=int(usage.get("output_tokens", 0)),
+            input_tokens=int(usage.get("input_tokens") or 0),
+            output_tokens=int(usage.get("output_tokens") or 0),
             latency_ms=latency_ms,
             raw=payload,
+            usage_reported=usage_reported,
         )
 
     def savant_chat(
@@ -474,7 +477,9 @@ class SubQClient:
         message = choice.get("message", {})
         content = message.get("content") or ""
         finish_reason = choice.get("finish_reason") or "unknown"
-        usage = payload.get("usage", {})
+        raw_usage = payload.get("usage")
+        usage = raw_usage if isinstance(raw_usage, dict) else {}
+        usage_reported = isinstance(raw_usage, dict) and bool(raw_usage)
         prompt_details = usage.get("prompt_tokens_details") or {}
         completion_details = usage.get("completion_tokens_details") or {}
 
@@ -482,13 +487,13 @@ class SubQClient:
             model=payload.get("model", model),
             content=content,
             finish_reason=finish_reason,
-            prompt_tokens=int(usage.get("prompt_tokens", 0)),
-            cached_tokens=int(prompt_details.get("cached_tokens", 0)),
-            completion_tokens=int(usage.get("completion_tokens", 0)),
+            prompt_tokens=int(usage.get("prompt_tokens") or 0),
+            cached_tokens=int(prompt_details.get("cached_tokens") or 0),
+            completion_tokens=int(usage.get("completion_tokens") or 0),
             latency_ms=latency_ms,
             raw=payload,
             reasoning_tokens=int(completion_details.get("reasoning_tokens") or 0),
-            usage_reported=bool(usage),
+            usage_reported=usage_reported,
         )
 
     def smoke_test(self) -> dict[str, Any]:
