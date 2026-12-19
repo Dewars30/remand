@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'">
+<title>The Last Check · Remand</title>
+<meta name="description" content="Five green agent handoffs, two checks left. Pick two before revealing Savant 1.4 single-request calls, 256K BM25 baselines, Docker probe receipts, near-4M ceiling runs, and blind Snap 1.3 verification.">
+<link rel="canonical" href="https://remand-theta.vercel.app/checks">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Remand">
+<meta property="og:url" content="https://remand-theta.vercel.app/checks">
+<meta property="og:title" content="The Last Check · Remand">
+<meta property="og:description" content="Five green agent handoffs, two checks left. Pick two before revealing the model calls, near-4M prefix ceiling, and Docker probe receipts.">
+<meta property="og:image" content="https://remand-theta.vercel.app/og/checks.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Last Check: five green handoffs, two checks left. Which two do you run?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Last Check · Remand">
+<meta name="twitter:description" content="Five green agent handoffs, two checks left. Pick two before revealing the model calls, near-4M prefix ceiling, and Docker probe receipts.">
+<meta name="twitter:image" content="https://remand-theta.vercel.app/og/checks.png">
+<meta name="twitter:image:alt" content="The Last Check: five green handoffs, two checks left. Which two do you run?">
+<style>
+/*fonts*/
+:root{color-scheme:dark;--bg:#11151b;--card:#1c222b;--inset:#161b23;--dim:#b6c0ca;--body:#d8dce2;--hair:#404750;--gold:#ffcf84;--mint:#87e0ba;--blue:#aecbff;--rose:#ef9aa5;--paper:#f7f6f2;--serif:'Instrument Serif',Georgia,serif;--mono:'Roboto Mono',monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{overflow-x:clip;max-width:100%}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--paper);font:400 16px/1.55 Manrope,sans-serif;-webkit-font-smoothing:antialiased}
+main,header,footer{width:min(1080px,91%);max-width:100%;min-width:0;margin:auto}
+header,footer,.row,nav,.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+header>*,footer>*,.row>*,.card-top>*,.controls>*,.reveal-head>*,.subhead>*,.prov>*,main>*,section>*{min-width:0;max-width:100%}
+header{padding:20px 0;border-bottom:1px solid var(--hair)}
+.hdr-links,.ftr-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+a{color:var(--blue);text-underline-offset:4px}
+header a,footer a{font-size:14px;text-decoration:none}
+a.brand{font:34px/1 var(--serif);color:var(--paper);text-decoration:none}
+a.brand:hover{text-decoration:none;opacity:.88}
+a:hover{text-decoration:underline}
+small,.mono,b,summary,button,.pill,th{font:400 12.5px/1.45 var(--mono)}
+small,.mono{color:var(--dim)}
+.eyebrow{letter-spacing:.08em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.06;margin:0;color:var(--paper);overflow-wrap:anywhere}
+h1{font-size:clamp(38px,6.2vw,84px);letter-spacing:-.025em;margin-top:8px}
+h2{font-size:clamp(28px,3.9vw,52px);letter-spacing:-.015em;margin-top:6px}
+h3{font-size:clamp(22px,2.5vw,32px);line-height:1.12}
+p{color:var(--body);margin:10px 0;max-width:78ch;overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+.hero{margin:34px 0 22px}
+.hero p{font-size:clamp(16px,1.5vw,20px);max-width:74ch;margin-top:12px}
+.jump{justify-content:flex-start;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid #282f39}
+.jump a{font:400 12.5px/1.4 var(--mono);color:var(--dim);text-decoration:none}
+.jump a:hover{color:var(--paper);text-decoration:underline}
+section,.anchor-target{scroll-margin-top:24px}section{padding:36px 0;border-top:1px solid var(--hair)}
+.section-head{margin-bottom:20px}
+.subhead{margin:28px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{background:transparent;color:var(--body);padding:10px 16px;cursor:pointer;border:1px solid var(--hair);border-radius:4px;max-width:100%;transition:border-color .12s,background-color .12s,color .12s}
+button:hover:not(:disabled){color:var(--paper);border-color:#97abc5}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.primary{background:var(--mint);color:#081812;border-color:var(--mint);font:700 13px/1.4 Manrope,sans-serif;letter-spacing:.01em;padding:10px 18px}
+button.primary:hover:not(:disabled){background:#9ee8c8;border-color:#9ee8c8;color:#06120e}
+button.primary:disabled{background:#243330;color:#7c978d;border-color:#324640;opacity:1}
+button.pick-btn[aria-pressed=true]{background:#223244;color:var(--paper);border-color:var(--blue)}
+button.pick-btn{min-width:128px;text-align:center}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--hair);border-radius:3px;color:var(--dim);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pill.neutral{background:#181e27;color:var(--dim);border-color:var(--hair)}
+.pill.picked{background:#223244;color:#d8e8ff;border-color:var(--blue)}
+.pill.confirmed{background:#1c2d27;color:var(--mint);border-color:var(--mint)}
+.pill.gold{background:#2c2518;color:var(--gold);border-color:var(--gold)}
+.pill.failed{background:#2d1d22;color:var(--rose);border-color:#8a525f}
+.pill.blocked{background:#1b2432;color:var(--blue);border-color:#5d7496}
+.pill.partial{background:#2c2518;color:var(--gold);border-color:#8c7040;font-size:11.5px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;max-width:100%;padding:14px 18px;background:var(--card);border:1px solid var(--hair);border-radius:6px;margin:18px 0}
+.controls .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.counter{font:400 13.5px/1.4 var(--mono);color:var(--paper);font-variant-numeric:tabular-nums}
+.counter span{color:var(--dim)}
+.notice{padding:16px 20px;background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--gold);border-radius:4px;margin:14px 0}
+.notice p{margin:4px 0;font-size:15px}
+.comp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px;min-width:0;max-width:100%}
+.comp-card{padding:16px 18px;background:var(--card);border:1px solid var(--hair);border-radius:6px;display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}
+.comp-card.mine{border-top:3px solid var(--blue)}
+.comp-card.savant{border-top:3px solid var(--mint)}
+.comp-card.bm25{border-top:3px solid var(--gold)}
+.comp-card.diff{border-top:3px solid #7f8b99}
+.comp-picks{font:400 28px/1.1 var(--serif);color:var(--paper);margin-top:2px}
+.comp-stat{font:400 12.5px/1.45 var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
+.comp-stat.hit{color:var(--mint)}
+.cards{display:flex;flex-direction:column;gap:14px;min-width:0;max-width:100%}
+article.card{padding:20px 24px;background:var(--card);border:1px solid var(--hair);border-radius:6px;min-width:0;max-width:100%;transition:border-color .12s,background-color .12s}
+article.card.selected{border-color:var(--blue);background:#1f2733}
+article.card.is-confirmed{border-left:4px solid var(--gold);border-color:#6f6448}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;min-width:0}
+.card-body{flex:1 1 240px;min-width:0;max-width:100%}
+.card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;min-width:0}
+.slot-id{font:400 28px/1 var(--serif);color:var(--paper);letter-spacing:-.01em;margin-right:4px}
+.card-summary{font-size:17px;color:var(--paper);margin:4px 0 6px;max-width:74ch;line-height:1.48;overflow-wrap:anywhere}
+.card-stats{font:400 12.5px/1.45 var(--mono);color:var(--dim);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.reveal{margin-top:16px;padding-top:16px;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%}
+.reveal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.repo-link{font:700 14.5px/1.4 Manrope,sans-serif;color:var(--blue);overflow-wrap:anywhere}
+.arms{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;min-width:0;max-width:100%}
+.arm-box{padding:14px 16px;background:var(--inset);border:1px solid #303741;border-radius:5px;min-width:0;max-width:100%}
+.verdict-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.verdict-word{font:400 34px/1 var(--serif)}
+.v-hold{color:var(--gold)}
+.v-ship{color:var(--mint)}
+.v-abstain{color:var(--blue)}
+.v-other{color:var(--dim)}
+.arm-headline{font-size:14.5px;color:var(--body);margin:4px 0 0;line-height:1.48}
+details{margin-top:10px;border-top:1px solid #2e3540;min-width:0;max-width:100%}
+details.inset{margin-top:0;border:1px solid #303741;border-radius:4px;padding:0 12px;background:var(--inset)}
+summary{cursor:pointer;padding:10px 0;color:var(--dim);overflow-wrap:anywhere;list-style-position:inside}
+summary:hover{color:var(--paper)}
+pre.code{margin:0 0 12px;padding:12px 14px;max-width:100%;min-width:0;background:#0e1218;border:1px solid #2a313b;border-radius:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;font:400 12.5px/1.5 var(--mono);color:#d7dfe8;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.cites{display:flex;flex-direction:column;gap:10px;padding:4px 0 12px;min-width:0}
+.cite{padding:10px 12px;background:#0e1218;border-left:2px solid var(--hair);border-radius:0 4px 4px 0;min-width:0;max-width:100%}
+.cite.ok{border-left-color:var(--mint)}
+.cite.bad{border-left-color:var(--gold)}
+.cite-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.cite blockquote{margin:4px 0 0;font-size:13.5px;color:var(--body);line-height:1.45;overflow-wrap:anywhere}
+.stack-wrap{margin:18px 0 22px;padding:18px 20px;background:var(--card);border:1px solid var(--hair);border-radius:6px;min-width:0;max-width:100%}
+.stack-bar{display:flex;width:100%;max-width:100%;height:26px;background:#0e1218;border:1px solid var(--hair);border-radius:4px;overflow:hidden;margin:12px 0 16px}
+.stack-seg{height:100%;border-right:1px solid var(--bg);min-width:2px}
+.stack-seg:last-child{border-right:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;min-width:0}
+.legend-item{border-top:3px solid;padding-top:8px;min-width:0}
+.legend-repo{font:700 14px/1.35 Manrope,sans-serif;color:var(--paper);overflow-wrap:anywhere}
+.legend-val{font:400 19px/1.3 var(--mono);color:var(--paper);font-variant-numeric:tabular-nums;margin:2px 0}
+.table-wrap{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--hair);border-radius:6px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th,td{text-align:left;border-bottom:1px solid #2d343e;padding:11px 12px;vertical-align:top}
+thead th{color:var(--dim);background:#171c24;border-bottom:1px solid var(--hair);text-transform:uppercase;letter-spacing:.04em;font-size:11.5px;white-space:nowrap}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#202733}
+.num{text-align:right;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+.cell-query{font-family:var(--mono);font-size:12.5px;color:var(--paper);max-width:30ch;overflow-wrap:anywhere}
+.cell-note{font-size:13.5px;color:var(--body);max-width:34ch;overflow-wrap:anywhere}
+.bar-track{display:block;width:100%;min-width:72px;height:6px;background:#2a323e;border-radius:2px;overflow:hidden;margin-top:5px}
+.bar-fill{display:block;height:100%;border-radius:2px}
+.bar-savant{background:var(--mint)}
+.bar-bm25{background:var(--gold)}
+.bar-grep{background:var(--blue)}
+.bar-oracle{background:var(--paper)}
+.seams{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;max-width:100%}
+.seam{padding:16px 20px;background:var(--card);border:1px solid var(--hair);border-radius:6px;min-width:0;max-width:100%}
+.seam.is-confirmed{border-left:4px solid var(--gold)}
+.seam-pair{font:400 12.5px/1.5 var(--mono);color:var(--blue);margin:6px 0;overflow-wrap:anywhere}
+.lift-hi{color:var(--mint)}
+.lift-mid{color:var(--gold)}
+.lift-lo{color:var(--rose)}
+.prov{display:flex;gap:12px 18px;flex-wrap:wrap;min-width:0;max-width:100%;margin:16px 0 12px;padding:12px 16px;background:var(--card);border:1px solid var(--hair);border-radius:5px}
+.prov span{font:400 12.5px/1.45 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.prov strong{color:var(--paper);font-weight:400}
+.limits{margin:10px 0 0;padding-left:20px;color:var(--body);max-width:78ch}
+.limits li{margin:6px 0;font-size:14.5px;line-height:1.5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
+@media(max-width:860px){.comp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arms{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header .hdr-mid{display:none}.hero{margin:22px 0 16px}article.card,.seam,.stack-wrap{padding:14px}.comp-grid{grid-template-columns:minmax(0,1fr)}section{padding:26px 0}.controls{padding:12px 14px}.controls .actions{width:100%}button.pick-btn{width:100%;min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.jump{gap:10px 14px}}
+</style></head>
+<body>
+<header>
+  <a class="brand" href="/">Remand</a>
+  <span class="mono hdr-mid">THE LAST CHECK &nbsp; / &nbsp; DEC 18, 2026</span>
+  <div class="hdr-links"><a href="/context">Context</a><a href="/trial">Trial ↗</a></div>
+</header>
+<main>
+  <div id="b1" class="hero">
+    <div class="eyebrow"><span>Prospective audit &nbsp; / &nbsp; Compute allocation</span><span id="b1-pill"></span></div>
+    <h1 id="hero-title">Five green handoffs. Two checks left.</h1>
+    <p>Which two do you run? Pick two before revealing the model calls and Docker probe receipts.</p>
+    <nav class="jump" aria-label="Page sections">
+      <a href="#b1">Two checks</a>
+      <a href="#ceiling">4M ceiling</a>
+      <a href="#seams">Cross-repo seams</a>
+      <a href="#counting">Count the hay</a>
+      <a href="#snap">Blind Snap 1.3</a>
+      <a href="#watchlist">Watchlist</a>
+    </nav>
+  </div>
+
+  <div id="b1-notice"></div>
+  <div class="controls row" id="b1-controls" hidden>
+    <div class="counter" id="pick-counter" aria-live="polite">0/2 <span>selected</span></div>
+    <div class="actions">
+      <button type="button" id="btn-watch">Watch recorded picks</button>
+      <button type="button" id="btn-lock" class="primary" disabled>Lock picks</button>
+      <button type="button" id="btn-reset" hidden>Reset</button>
+    </div>
+  </div>
+  <div id="comp-wrap" aria-live="polite"></div>
+  <div class="cards" id="slot-cards"></div>
+
+  <section id="ceiling">
+    <div class="section-head">
+      <div class="eyebrow"><span>Single-request ceiling &nbsp; / &nbsp; Multi-repo prefix</span><span id="b2-pill"></span></div>
+      <h2 id="ceiling-title">Pushing the 4M window</h2>
+      <p id="ceiling-sub"></p>
+    </div>
+    <div id="b2-notice"></div>
+    <div id="stack-mount"></div>
+    <div id="calls-mount"></div>
+    <div id="seams" class="anchor-target"></div>
+    <div id="counting" class="anchor-target"></div>
+  </section>
+
+  <section id="snap">
+    <div class="section-head">
+      <div class="eyebrow"><span>Blind post-hoc check &nbsp; / &nbsp; Snap 1.3</span><span id="b3-pill"></span></div>
+      <h2>Blind citation verification</h2>
+      <p>Each case mixes the cited records with random corpus distractors into shuffled, unlabeled <code>ITEM_01..ITEM_N</code>. Snap 1.3 scores every item without seeing which ones the reviewer cited. <code>net_lift</code> equals <code>(cited supported / cited) − (control FP / control)</code>.</p>
+    </div>
+    <div id="b3-notice"></div>
+    <div id="snap-mount"></div>
+  </section>
+
+  <section id="watchlist">
+    <div class="section-head">
+      <div class="eyebrow"><span>Complete record &nbsp; / &nbsp; Zero cherry-picking</span><span id="wl-count" class="pill neutral"></span></div>
+      <h2>Complete prospective watchlist</h2>
+      <p>Every pull request audited in this batch, including quiet runs, failed probes, and blocked setups.</p>
+    </div>
+    <div id="watchlist-mount"></div>
+    <div id="prov-mount"></div>
+    <div id="limits-mount"></div>
+  </section>
+</main>
+<footer>
+  <div class="ftr-links">
+    <a href="/">Play five cases</a>
+    <a href="/context">Context</a>
+    <a href="/trial">Trial</a>
+    <a href="https://github.com/Dewars30/remand" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+  <small>Recorded evidence · No live inference or sign-in</small>
+</footer>
+<script>
+const DATA = __DATA__;
+const $ = id => document.getElementById(id);
+const PALETTE = ['#92bafa', '#65c6ab', '#ffcf84', '#d5acff', '#ef9aa5', '#88d4e8'];
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const DEFAULT_WINDOW = 4194304;
+
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') node.className = v;
+      else if (k === 'text') node.textContent = String(v);
+      else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+      else if (v === true) node.setAttribute(k, '');
+      else node.setAttribute(k, String(v));
+    }
+  }
+  for (const ch of children) {
+    if (ch === null || ch === undefined || ch === false) continue;
+    node.append(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+  }
+  return node;
+}
+
+function fmtInt(n) {
+  return typeof n === 'number' && Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—';
+}
+
+function fmtTok(n) {
+  return typeof n === 'number' && Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') + ' tok' : '—';
+}
+
+function fmtMs(ms) {
+  if (typeof ms !== 'number' || !Number.isFinite(ms)) return '—';
+  return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms) + ' ms';
+}
+
+function fmtCost(v) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
+  return '$' + (v < 0.01 ? v.toFixed(4) : v.toFixed(3));
+}
+
+function fmtPct(v, digits = 1) {
+  return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) + '%' : '—';
+}
+
+function fmtF1(v) {
+  return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(2) : '—';
+}
+
+function safeGithubUrl(url) {
+  return typeof url === 'string' && url.startsWith('https://github.com/') ? url : null;
+}
+
+function verdictClass(v) {
+  const u = String(v || '').toUpperCase();
+  if (u === 'HOLD') return 'v-hold';
+  if (u === 'SHIP') return 'v-ship';
+  if (u === 'ABSTAIN') return 'v-abstain';
+  return 'v-other';
+}
+
+function probeBadge(status) {
+  const s = String(status || 'NONE').toUpperCase();
+  if (s === 'CONFIRMED_PROBE') return el('span', { class: 'pill confirmed', text: 'Confirmed probe' });
+  if (s === 'FAILED_PROBE') return el('span', { class: 'pill failed', text: 'Failed probe' });
+  if (s === 'SETUP_BLOCKED') return el('span', { class: 'pill blocked', text: 'Setup blocked' });
+  return el('span', { class: 'pill neutral', text: 'No probe' });
+}
+
+function renderStatusPill(mountId, section, isEmpty) {
+  const mount = $(mountId);
+  mount.replaceChildren();
+  if (isEmpty) {
+    mount.append(el('span', { class: 'pill partial', text: 'Not yet populated' }));
+  } else if (section && section.status === 'partial') {
+    mount.append(el('span', { class: 'pill partial', text: 'Partial record' }));
+  }
+}
+
+function renderNotice(mountId, title, body) {
+  const mount = $(mountId);
+  mount.replaceChildren(el('div', { class: 'notice' },
+    el('strong', { class: 'mono', style: { color: 'var(--gold)' }, text: title }),
+    el('p', { text: body })
+  ));
+}
+
+function probeStatusOf(item) {
+  return String(item?.full_arm?.probe_status ?? item?.probe_status ?? 'NONE').toUpperCase();
+}
+
+function probeSummaryOf(item) {
+  return item?.full_arm?.probe_summary ?? item?.probe_summary ?? '';
+}
+
+function probePyOf(item) {
+  return item?.full_arm?.probe_py ?? item?.probe_py ?? '';
+}
+
+function lineTotals(item) {
+  const files = item.files_changed ?? item.file_count;
+  const add = item.additions ?? item.lines_added;
+  const del = item.deletions ?? item.lines_deleted;
+  const changed = item.diff_lines ?? item.lines_changed ?? ((typeof add === 'number' ? add : 0) + (typeof del === 'number' ? del : 0));
+  const parts = [];
+  if (typeof files === 'number') parts.push(fmtInt(files) + (files === 1 ? ' file' : ' files'));
+  if (typeof add === 'number' && typeof del === 'number') parts.push('+' + fmtInt(add) + ' / −' + fmtInt(del) + ' lines');
+  else if (typeof changed === 'number' && changed > 0) parts.push(fmtInt(changed) + ' lines changed');
+  return { text: parts.join(' · ') || 'Diff size not recorded', total: changed || 0 };
+}
+
+function verdictWeight(v) {
+  const u = String(v || '').toUpperCase();
+  if (u === 'HOLD') return 0;
+  if (u === 'ABSTAIN') return 1;
+  if (u === 'SHIP') return 2;
+  return 3;
+}
+
+function resolveArmPicks(b1, slots, maxPicks) {
+  const valid = new Set(slots.map(s => s.slot));
+  const clean = arr => Array.isArray(arr) ? arr.filter(x => valid.has(x)).slice(0, maxPicks) : [];
+  const p = b1.picks || {};
+
+  const rankBy = armKey => [...slots].sort((a, b) => {
+    const ar = a[armKey] && typeof a[armKey].rank === 'number' ? a[armKey].rank : 999;
+    const br = b[armKey] && typeof b[armKey].rank === 'number' ? b[armKey].rank : 999;
+    if (ar !== br) return ar - br;
+    const aw = verdictWeight(a[armKey]?.verdict);
+    const bw = verdictWeight(b[armKey]?.verdict);
+    if (aw !== bw) return aw - bw;
+    const ac = typeof a[armKey]?.confidence === 'number' ? a[armKey].confidence : -1;
+    const bc = typeof b[armKey]?.confidence === 'number' ? b[armKey].confidence : -1;
+    if (ac !== bc) return bc - ac;
+    return lineTotals(b).total - lineTotals(a).total;
+  }).slice(0, maxPicks).map(s => s.slot);
+
+  const byDiff = [...slots].sort((a, b) => {
+    const af = a.diff_rule_flag === true ? 0 : 1;
+    const bf = b.diff_rule_flag === true ? 0 : 1;
+    if (af !== bf) return af - bf;
+    return lineTotals(b).total - lineTotals(a).total;
+  }).slice(0, maxPicks).map(s => s.slot);
+
+  const savant = clean(b1.savant_picks || p.savant_full || p.savant);
+  const bm25 = clean(b1.bm25_picks || p.bm25);
+  const diff = clean(b1.diff_size_picks || p.diff_size);
+  const recorded = clean(b1.recorded_picks || b1.recorded_human_picks || p.recorded);
+
+  return {
+    savant: savant.length ? savant : rankBy('full_arm'),
+    bm25: bm25.length ? bm25 : rankBy('bm25_arm'),
+    diff: diff.length ? diff : byDiff,
+    recorded: recorded.length ? recorded : slots.slice(0, maxPicks).map(s => s.slot),
+  };
+}
+
+function buildProbeDetails(status, summary, code) {
+  if (!summary && !code) return null;
+  const label = String(status || '').toUpperCase() === 'CONFIRMED_PROBE'
+    ? 'Inspect Docker probe receipt (confirmed)'
+    : 'Inspect Docker probe note';
+  const box = el('details', { class: 'inset' }, el('summary', { text: label }));
+  if (summary) box.append(el('p', { style: { fontSize: '14px', margin: '2px 0 10px' }, text: summary }));
+  if (code) box.append(el('pre', { class: 'code' }, el('code', { text: code })));
+  return box;
+}
+
+function initB1() {
+  const b1 = DATA && DATA.b1 ? DATA.b1 : null;
+  const slots = b1 && Array.isArray(b1.featured_slots) ? b1.featured_slots : [];
+  const empty = !b1 || slots.length === 0;
+  renderStatusPill('b1-pill', b1, empty);
+
+  if (empty) {
+    renderNotice('b1-notice', 'NO FEATURED SLOTS RECORDED',
+      (b1 && b1.status_note) || 'No featured handoffs are present in this dataset yet.');
+    return;
+  }
+
+  const maxPicks = Math.min(2, slots.length);
+  const countWord = WORDS[slots.length] || String(slots.length);
+  const pickWord = maxPicks === 1 ? 'One check' : 'Two checks';
+  $('hero-title').textContent = countWord + ' green handoff' + (slots.length === 1 ? '' : 's') + '. ' + pickWord + ' left.';
+
+  if (b1.status === 'partial') {
+    renderNotice('b1-notice', 'PARTIAL BATCH',
+      b1.status_note || 'This section contains a partial batch; remaining prospective audits are still pending.');
+  }
+
+  const controls = $('b1-controls');
+  controls.hidden = false;
+  const armPicks = resolveArmPicks(b1, slots, maxPicks);
+  const slotMap = new Map(slots.map(s => [s.slot, s]));
+  const totalConfirmed = slots.filter(s => probeStatusOf(s) === 'CONFIRMED_PROBE').length;
+
+  let selected = [];
+  let locked = false;
+  let usedRecorded = false;
+
+  function renderComparison() {
+    const wrap = $('comp-wrap');
+    if (!locked) { wrap.replaceChildren(); return; }
+    const rows = [
+      { cls: 'mine', label: usedRecorded ? 'Recorded picks' : 'Your ' + maxPicks + ' picks', picks: selected },
+      { cls: 'savant', label: 'Savant full-record', picks: armPicks.savant },
+      { cls: 'bm25', label: '256K BM25', picks: armPicks.bm25 },
+      { cls: 'diff', label: 'Diff-size heuristic', picks: armPicks.diff },
+    ];
+    const grid = el('div', { class: 'comp-grid' }, ...rows.map(r => {
+      const hits = r.picks.filter(id => probeStatusOf(slotMap.get(id)) === 'CONFIRMED_PROBE').length;
+      const holds = r.picks.filter(id => String(slotMap.get(id)?.full_arm?.verdict || '').toUpperCase() === 'HOLD').length;
+      const hitText = totalConfirmed > 0
+        ? hits + ' / ' + totalConfirmed + ' confirmed probe' + (totalConfirmed === 1 ? '' : 's')
+        : '0 confirmed probes in set';
+      return el('div', { class: 'comp-card ' + r.cls },
+        el('small', { class: 'mono', text: r.label }),
+        el('div', { class: 'comp-picks', text: r.picks.length ? r.picks.join(' · ') : '—' }),
+        el('div', { class: 'comp-stat' + (hits > 0 ? ' hit' : ''), text: hitText }),
+        el('div', { class: 'comp-stat', text: holds + ' of ' + r.picks.length + ' held by Savant' })
+      );
+    }));
+    wrap.replaceChildren(grid);
+  }
+
+  function renderCards() {
+    const mount = $('slot-cards');
+    mount.replaceChildren(...slots.map(item => {
+      const isSel = selected.includes(item.slot);
+      const itemProbeStatus = probeStatusOf(item);
+      const confirmed = locked && itemProbeStatus === 'CONFIRMED_PROBE';
+      const cardCls = 'card' + (isSel ? ' selected' : '') + (confirmed ? ' is-confirmed' : '');
+      const stats = lineTotals(item);
+
+      const meta = el('div', { class: 'card-meta' },
+        el('span', { class: 'slot-id', text: item.slot || 'PR' }),
+        item.agent_label ? el('span', { class: 'pill neutral', text: item.agent_label }) : null,
+        item.ci_status ? el('span', { class: 'pill neutral', text: 'CI: ' + item.ci_status }) : null,
+        locked && isSel ? el('span', { class: 'pill picked', text: usedRecorded ? 'Recorded pick' : 'Your pick' }) : null
+      );
+
+      let toggleBtn = null;
+      if (!locked) {
+        const atCap = !isSel && selected.length >= maxPicks;
+        toggleBtn = el('button', {
+          type: 'button',
+          class: 'pick-btn',
+          'aria-pressed': String(isSel),
+          disabled: atCap,
+          text: isSel ? 'Selected ✓' : 'Pick ' + (item.slot || ''),
+          onclick: () => {
+            if (isSel) selected = selected.filter(x => x !== item.slot);
+            else if (selected.length < maxPicks) selected = [...selected, item.slot];
+            sync();
+          },
+        });
+      }
+
+      const card = el('article', { class: cardCls },
+        el('div', { class: 'card-top' },
+          el('div', { class: 'card-body' },
+            meta,
+            el('p', { class: 'card-summary', text: item.plain_summary || 'No summary provided.' }),
+            el('div', { class: 'card-stats', text: stats.text })
+          ),
+          toggleBtn
+        )
+      );
+
+      if (item.diff_excerpt) {
+        card.append(el('details', null,
+          el('summary', { text: 'Inspect diff excerpt' }),
+          el('pre', { class: 'code' }, el('code', { text: item.diff_excerpt }))
+        ));
+      }
+
+      if (locked) {
+        const reveal = el('div', { class: 'reveal' });
+        const repoLabel = (item.repo || 'unknown/repo') + (item.pr_number !== undefined && item.pr_number !== null ? '#' + item.pr_number : '');
+        const url = safeGithubUrl(item.pr_url);
+        const repoNode = url
+          ? el('a', { class: 'repo-link', href: url, target: '_blank', rel: 'noopener noreferrer', text: repoLabel + ' ↗' })
+          : el('span', { class: 'repo-link', style: { color: 'var(--paper)' }, text: repoLabel });
+
+        reveal.append(el('div', { class: 'reveal-head' }, repoNode, probeBadge(itemProbeStatus)));
+
+        const full = item.full_arm || {};
+        const fullMeta = [
+          fmtTok(full.prompt_tokens ?? full.tokens),
+          'TTFT ' + fmtMs(full.ttft_ms ?? (typeof full.ttft_s === 'number' ? full.ttft_s * 1000 : null)),
+          'total ' + fmtMs(full.latency_ms ?? (typeof full.latency_s === 'number' ? full.latency_s * 1000 : null)),
+        ].join(' · ');
+
+        const fullBox = el('div', { class: 'arm-box' },
+          el('small', { class: 'mono', text: 'SAVANT 1.4 · FULL RECORD' }),
+          el('div', { class: 'verdict-line' },
+            el('span', { class: 'verdict-word ' + verdictClass(full.verdict), text: full.verdict || '—' }),
+            el('small', { text: fullMeta })
+          ),
+          el('p', { class: 'arm-headline', text: full.headline || full.headline_finding || 'No headline recorded.' })
+        );
+
+        const bm = item.bm25_arm || {};
+        const bmBox = el('div', { class: 'arm-box' },
+          el('small', { class: 'mono', text: '256K BM25 BASELINE' }),
+          el('div', { class: 'verdict-line' },
+            el('span', { class: 'verdict-word ' + verdictClass(bm.verdict), text: bm.verdict || '—' })
+          ),
+          bm.headline || bm.headline_finding
+            ? el('p', { class: 'arm-headline', text: bm.headline || bm.headline_finding })
+            : el('small', { text: 'Baseline verdict only.' })
+        );
+
+        reveal.append(el('div', { class: 'arms' }, fullBox, bmBox));
+
+        const cites = Array.isArray(full.citations) ? full.citations : [];
+        if (cites.length) {
+          const verifiedCount = cites.filter(c => c.quote_verified === true).length;
+          const citeDetails = el('details', { class: 'inset' },
+            el('summary', { text: 'Citations · ' + verifiedCount + ' of ' + cites.length + ' quotes verified' }),
+            el('div', { class: 'cites' }, ...cites.map(c => {
+              const ok = c.quote_verified === true;
+              const loc = [c.record_id, c.source_path || c.path || c.file].filter(Boolean).join(' · ');
+              return el('div', { class: 'cite ' + (ok ? 'ok' : 'bad') },
+                el('div', { class: 'cite-head' },
+                  el('span', { class: 'mono', style: { color: 'var(--paper)' }, text: loc || 'Citation' }),
+                  el('span', { class: 'pill ' + (ok ? 'confirmed' : 'gold'), text: ok ? 'Quote verified' : 'Unverified' })
+                ),
+                c.quote || c.excerpt || c.claim ? el('blockquote', { text: c.quote || c.excerpt || c.claim }) : null
+              );
+            }))
+          );
+          reveal.append(citeDetails);
+        }
+
+        const probeDetails = buildProbeDetails(itemProbeStatus, probeSummaryOf(item), probePyOf(item));
+        if (probeDetails) reveal.append(probeDetails);
+
+        card.append(reveal);
+      }
+
+      return card;
+    }));
+  }
+
+  function sync() {
+    const counter = $('pick-counter');
+    counter.replaceChildren();
+    if (locked) {
+      counter.append(document.createTextNode(usedRecorded ? 'Revealed · ' : 'Locked · '),
+        el('span', { text: selected.join(' + ') }));
+    } else {
+      counter.append(document.createTextNode(selected.length + '/' + maxPicks + ' '),
+        el('span', { text: 'selected' }));
+    }
+    const lockBtn = $('btn-lock');
+    const watchBtn = $('btn-watch');
+    const resetBtn = $('btn-reset');
+    lockBtn.hidden = locked;
+    lockBtn.disabled = selected.length !== maxPicks;
+    watchBtn.hidden = locked;
+    resetBtn.hidden = !locked && selected.length === 0;
+    renderComparison();
+    renderCards();
+  }
+
+  $('btn-lock').addEventListener('click', () => {
+    if (selected.length !== maxPicks) return;
+    locked = true;
+    usedRecorded = false;
+    sync();
+    $('comp-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  $('btn-watch').addEventListener('click', () => {
+    selected = [...armPicks.recorded];
+    locked = true;
+    usedRecorded = true;
+    sync();
+    $('comp-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  $('btn-reset').addEventListener('click', () => {
+    selected = [];
+    locked = false;
+    usedRecorded = false;
+    sync();
+  });
+
+  sync();
+}
+
+function initB2() {
+  const b2 = DATA && DATA.b2 ? DATA.b2 : null;
+  const calls = b2 && Array.isArray(b2.calls) ? b2.calls : [];
+  const repos = b2 && Array.isArray(b2.stack_repos || b2.repos || b2.prefix_repos) ? (b2.stack_repos || b2.repos || b2.prefix_repos) : [];
+  const seams = b2 && Array.isArray(b2.seams || b2.seam_findings) ? (b2.seams || b2.seam_findings) : [];
+  const counting = b2 && Array.isArray(b2.level3_counts || b2.counting || b2.count_tasks) ? (b2.level3_counts || b2.counting || b2.count_tasks) : [];
+  const empty = !b2 || (calls.length === 0 && repos.length === 0 && seams.length === 0 && counting.length === 0 && !b2.peak_prompt_tokens);
+  renderStatusPill('b2-pill', b2, empty);
+
+  if (empty) {
+    renderNotice('b2-notice', 'NO 4M CEILING RUNS RECORDED',
+      (b2 && b2.status_note) || 'No near-4M prefix telemetry is present in this dataset yet.');
+    return;
+  }
+
+  if (typeof b2.peak_prompt_tokens === 'number') {
+    const win = typeof (b2.window_ceiling ?? b2.window_tokens) === 'number' && (b2.window_ceiling ?? b2.window_tokens) > 0 ? (b2.window_ceiling ?? b2.window_tokens) : DEFAULT_WINDOW;
+    const pct = (100 * b2.peak_prompt_tokens / win).toFixed(1);
+    const winM = (Math.floor(win / 10000) / 100).toFixed(2);
+    $('ceiling-title').textContent = fmtInt(b2.peak_prompt_tokens) + ' prompt tokens · ' + pct + '% of ' + winM + 'M window';
+  }
+  $('ceiling-sub').textContent = (b2.stack_label ? b2.stack_label + ' · ' : '') + 'Zero padding. Exact pinned repository prefix sent in a single request.';
+
+  if (b2.status === 'partial') {
+    renderNotice('b2-notice', 'PARTIAL CEILING RECORD',
+      b2.status_note || 'Some ceiling telemetry, seam probes, or counting rows are still pending.');
+  }
+
+  if (repos.length) {
+    const total = repos.reduce((s, r) => s + (Number(r.tokens_local ?? r.tokens ?? r.prompt_tokens) || 0), 0) || 1;
+    const bar = el('div', { class: 'stack-bar', role: 'img', 'aria-label': 'Pinned prefix token share by repository' });
+    const legend = el('div', { class: 'legend' });
+    repos.forEach((r, idx) => {
+      const tok = Number(r.tokens_local ?? r.tokens ?? r.prompt_tokens) || 0;
+      const share = typeof r.share_pct === 'number' ? r.share_pct : (100 * tok / total);
+      const color = PALETTE[idx % PALETTE.length];
+      const name = r.repo || r.name || 'repo-' + (idx + 1);
+      const sha = r.ref || r.sha || r.commit_sha || r.commit || '';
+      bar.append(el('div', {
+        class: 'stack-seg',
+        style: { width: share + '%', background: color },
+        title: name + ': ' + fmtInt(tok) + ' tokens (' + share.toFixed(1) + '%)',
+      }));
+      legend.append(el('div', { class: 'legend-item', style: { borderColor: color } },
+        el('div', { class: 'legend-repo', text: name }),
+        el('div', { class: 'legend-val', text: fmtInt(tok) }),
+        el('small', { text: share.toFixed(1) + '%' + (sha ? ' · ' + sha.slice(0, 10) : ''), title: sha || '' })
+      ));
+    });
+    $('stack-mount').replaceChildren(el('div', { class: 'stack-wrap' },
+      el('div', { class: 'row' },
+        el('small', { class: 'mono', text: 'PINNED PREFIX COMPOSITION' }),
+        el('small', { class: 'mono', text: fmtInt(total) + ' tokens across ' + repos.length + ' repos' })
+      ),
+      bar,
+      legend
+    ));
+  }
+
+  if (calls.length) {
+    const tbody = el('tbody', null, ...calls.map(c => {
+      const pt = c.prompt_tokens;
+      const ct = c.cached_tokens;
+      const cp = typeof (c.cache_pct ?? c.cached_pct) === 'number'
+        ? (c.cache_pct ?? c.cached_pct)
+        : (typeof pt === 'number' && pt > 0 && typeof ct === 'number' ? (100 * ct / pt) : null);
+      const st = String(c.status || '—');
+      const stUp = st.toUpperCase();
+      const stCls = stUp === 'OK' || stUp === 'COMPLETE' || stUp === 'SUCCESS' ? 'confirmed'
+        : stUp.includes('ERR') || stUp.includes('FAIL') ? 'failed' : 'neutral';
+      const ttftMs = c.ttft_ms ?? (typeof c.ttft_s === 'number' ? c.ttft_s * 1000 : null);
+      const latMs = c.latency_ms ?? (typeof c.latency_s === 'number' ? c.latency_s * 1000 : null);
+      return el('tr', null,
+        el('th', { scope: 'row', style: { fontFamily: 'Manrope,sans-serif', fontWeight: '700', fontSize: '14px', color: 'var(--paper)' }, text: c.label || 'Call' }),
+        el('td', { class: 'num', text: fmtInt(pt) }),
+        el('td', { class: 'num', text: typeof ct === 'number' ? fmtInt(ct) + ' (' + fmtPct(cp) + ')' : '—' }),
+        el('td', { class: 'num', text: fmtInt(c.reasoning_tokens) }),
+        el('td', { class: 'num', text: fmtMs(ttftMs) }),
+        el('td', { class: 'num', text: fmtMs(latMs) }),
+        el('td', { class: 'num', text: fmtCost(c.list_cost_usd ?? c.est_cost_usd ?? c.cost_usd ?? c.est_list_cost) }),
+        el('td', null, el('span', { class: 'pill ' + stCls, text: st }))
+      );
+    }));
+    $('calls-mount').replaceChildren(
+      el('div', { class: 'subhead' }, el('h3', { text: 'Call telemetry' }), el('small', { text: calls.length + ' recorded request' + (calls.length === 1 ? '' : 's') })),
+      el('div', { class: 'table-wrap' },
+        el('table', null,
+          el('thead', null, el('tr', null,
+            el('th', { scope: 'col', text: 'Label' }),
+            el('th', { scope: 'col', class: 'num', text: 'Prompt tokens' }),
+            el('th', { scope: 'col', class: 'num', text: 'Cached / %' }),
+            el('th', { scope: 'col', class: 'num', text: 'Reasoning' }),
+            el('th', { scope: 'col', class: 'num', text: 'TTFT' }),
+            el('th', { scope: 'col', class: 'num', text: 'Total latency' }),
+            el('th', { scope: 'col', class: 'num', text: 'Est. list cost' }),
+            el('th', { scope: 'col', text: 'Status' })
+          )),
+          tbody
+        )
+      )
+    );
+  }
+
+  const seamsMount = $('seams');
+  seamsMount.replaceChildren(
+    el('div', { class: 'subhead' },
+      el('h3', { text: 'Cross-repo seam findings' }),
+      el('small', { text: seams.length + ' finding' + (seams.length === 1 ? '' : 's') })
+    )
+  );
+  if (seams.length) {
+    seamsMount.append(el('div', { class: 'seams' }, ...seams.map(s => {
+      const confirmed = String(s.probe_status || '').toUpperCase() === 'CONFIRMED_PROBE';
+      const repoList = Array.isArray(s.repos) ? s.repos.join('  ×  ') : String(s.repos || '');
+      const bmFound = s.found_by_bm25 === true;
+      const box = el('article', { class: 'seam' + (confirmed ? ' is-confirmed' : '') },
+        el('div', { class: 'row' },
+          el('span', { class: 'mono', style: { color: 'var(--paper)' }, text: repoList || 'Cross-repo seam' }),
+          el('div', { class: 'row', style: { gap: '8px' } },
+            probeBadge(s.probe_status),
+            el('span', { class: 'pill ' + (bmFound ? 'neutral' : 'gold'), text: bmFound ? 'Found by BM25' : 'Missed by BM25' })
+          )
+        ),
+        el('p', { style: { margin: '8px 0 4px', color: 'var(--paper)' }, text: s.summary || '' }),
+        (s.file_a || s.file_b) ? el('div', { class: 'seam-pair', text: (s.file_a || '?') + '  ↔  ' + (s.file_b || '?') }) : null
+      );
+      const pd = buildProbeDetails(s.probe_status, s.probe_summary, s.probe_py);
+      if (pd) { pd.style.marginTop = '10px'; box.append(pd); }
+      return box;
+    })));
+  } else {
+    seamsMount.append(el('small', { text: 'No cross-repo seam findings recorded in this batch.' }));
+  }
+
+  const countMount = $('counting');
+  countMount.replaceChildren(
+    el('div', { class: 'subhead' },
+      el('h3', { text: 'Level-3 “Count the Hay”' }),
+      el('small', { text: 'Whole-prefix structural count vs literal grep and 256K BM25' })
+    )
+  );
+  if (counting.length) {
+    const tbody = el('tbody', null, ...counting.map(row => {
+      const oracle = Number(row.ast_oracle_count ?? row.ast_oracle ?? row.oracle ?? row.ast_count ?? 0);
+      const grep = Number(row.literal_grep_count ?? row.literal_grep ?? row.grep_count ?? row.grep ?? 0);
+      const sav = row.savant_warm || row.savant || {
+        count: row.savant_4m_count ?? row.savant_count,
+        abs_err: row.savant_4m_abs_err ?? row.savant_abs_err,
+        file_f1: row.savant_4m_file_f1 ?? row.savant_file_f1,
+      };
+      const bm = row.bm25 || row.bm25_256k || {
+        count: row.bm25_256k_count ?? row.bm25_count,
+        abs_err: row.bm25_256k_abs_err ?? row.bm25_abs_err,
+        file_f1: row.bm25_256k_file_f1 ?? row.bm25_file_f1,
+      };
+      const maxVal = Math.max(oracle, grep, Number(sav.count) || 0, Number(bm.count) || 0, 1);
+
+      const barCell = (val, cls, extra) => {
+        const w = typeof val === 'number' && Number.isFinite(val) ? Math.min(100, (100 * val / maxVal)) : 0;
+        return el('td', { class: 'num' },
+          el('div', { text: fmtInt(val) + (extra ? ' · ' + extra : '') }),
+          el('span', { class: 'bar-track', 'aria-hidden': 'true' },
+            el('span', { class: 'bar-fill ' + cls, style: { width: w + '%' } })
+          )
+        );
+      };
+
+      const savExtra = [
+        typeof sav.abs_err === 'number' ? '±' + fmtInt(sav.abs_err) : null,
+        typeof sav.file_f1 === 'number' ? 'F1 ' + fmtF1(sav.file_f1) : null,
+      ].filter(Boolean).join(' · ');
+      const bmExtra = [
+        typeof bm.abs_err === 'number' ? '±' + fmtInt(bm.abs_err) : null,
+        typeof bm.file_f1 === 'number' ? 'F1 ' + fmtF1(bm.file_f1) : null,
+      ].filter(Boolean).join(' · ');
+
+      return el('tr', null,
+        el('th', { scope: 'row', class: 'cell-query', text: row.query || '—' }),
+        barCell(oracle, 'bar-oracle', ''),
+        barCell(grep, 'bar-grep', ''),
+        barCell(sav.count, 'bar-savant', savExtra),
+        barCell(bm.count, 'bar-bm25', bmExtra)
+      );
+    }));
+    countMount.append(el('div', { class: 'table-wrap' },
+      el('table', null,
+        el('thead', null, el('tr', null,
+          el('th', { scope: 'col', text: 'Query' }),
+          el('th', { scope: 'col', class: 'num', text: 'AST oracle' }),
+          el('th', { scope: 'col', class: 'num', text: 'Literal grep' }),
+          el('th', { scope: 'col', class: 'num', text: 'Savant 4M warm' }),
+          el('th', { scope: 'col', class: 'num', text: '256K BM25' })
+        )),
+        tbody
+      )
+    ));
+  } else {
+    countMount.append(el('small', { text: 'No counting rows recorded in this batch.' }));
+  }
+}
+
+function initB3() {
+  const b3 = DATA && DATA.b3 ? DATA.b3 : null;
+  const cases = b3 && Array.isArray(b3.cases || b3.rows) ? (b3.cases || b3.rows) : [];
+  const empty = !b3 || cases.length === 0;
+  renderStatusPill('b3-pill', b3, empty);
+
+  if (empty) {
+    renderNotice('b3-notice', 'NO BLIND VERIFICATION CASES RECORDED',
+      (b3 && b3.status_note) || 'No Snap 1.3 blind verification rows are present in this dataset yet.');
+    return;
+  }
+
+  if (b3.status === 'partial') {
+    renderNotice('b3-notice', 'PARTIAL VERIFICATION RECORD',
+      b3.status_note || 'Additional blind verification cases are still pending.');
+  }
+
+  const tbody = el('tbody', null, ...cases.map(c => {
+    const lift = typeof c.net_lift === 'number' && Number.isFinite(c.net_lift) ? c.net_lift : null;
+    const liftCls = lift === null ? '' : lift >= 0.25 ? 'lift-hi' : lift >= 0 ? 'lift-mid' : 'lift-lo';
+    const liftStr = lift === null ? '—' : (lift >= 0 ? '+' : '−') + Math.abs(lift).toFixed(2);
+    const rv = c.verdict_reviewed || c.reviewed_verdict || c.verdict || '—';
+    const b3LatMs = c.latency_ms ?? (typeof c.latency_s === 'number' ? c.latency_s * 1000 : null);
+    return el('tr', null,
+      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: c.case_id || c.case || c.label || '—' }),
+      el('td', { class: 'mono', style: { color: 'var(--dim)' }, text: c.source || '—' }),
+      el('td', null, el('span', { class: 'mono ' + verdictClass(rv), text: rv })),
+      el('td', { class: 'num', text: fmtInt(c.cited_supported) + ' / ' + fmtInt(c.cited_count) }),
+      el('td', { class: 'num', text: fmtInt(c.control_fp) + ' / ' + fmtInt(c.control_count) }),
+      el('td', { class: 'num ' + liftCls, text: liftStr }),
+      el('td', { class: 'num', text: fmtMs(b3LatMs) }),
+      el('td', { class: 'cell-note', text: c.note || '—' })
+    );
+  }));
+
+  $('snap-mount').replaceChildren(
+    el('div', { class: 'table-wrap' },
+      el('table', null,
+        el('thead', null, el('tr', null,
+          el('th', { scope: 'col', text: 'Case' }),
+          el('th', { scope: 'col', text: 'Source' }),
+          el('th', { scope: 'col', text: 'Reviewed verdict' }),
+          el('th', { scope: 'col', class: 'num', text: 'Cited supported' }),
+          el('th', { scope: 'col', class: 'num', text: 'Control FP' }),
+          el('th', { scope: 'col', class: 'num', text: 'net_lift' }),
+          el('th', { scope: 'col', class: 'num', text: 'Latency' }),
+          el('th', { scope: 'col', text: 'Note' })
+        )),
+        tbody
+      )
+    ),
+    el('p', { style: { marginTop: '10px' } },
+      el('small', { text: 'Beating random distractors measures whether cited records support the verdict better than unrelated corpus text, not whether a withheld upstream test passes.' })
+    )
+  );
+}
+
+function initWatchlist() {
+  const b1 = DATA && DATA.b1 ? DATA.b1 : {};
+  const prs = Array.isArray(b1.all_prs) ? b1.all_prs : [];
+  $('wl-count').textContent = prs.length + ' PR' + (prs.length === 1 ? '' : 's') +
+    (typeof b1.confirmed_probes === 'number' ? ' · ' + b1.confirmed_probes + ' confirmed' : '');
+
+  if (prs.length) {
+    const tbody = el('tbody', null, ...prs.map(pr => {
+      const label = (pr.repo || 'unknown/repo') + (pr.pr_number !== undefined && pr.pr_number !== null ? '#' + pr.pr_number : '');
+      const url = safeGithubUrl(pr.pr_url);
+      const prCell = url
+        ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: label })
+        : document.createTextNode(label);
+      const fv = pr.full_verdict ?? pr.full_arm?.verdict ?? '—';
+      const bv = pr.bm25_verdict ?? pr.bm25_arm?.verdict ?? '—';
+      const tok = pr.prompt_tokens ?? pr.full_arm?.prompt_tokens;
+      const hl = pr.headline ?? pr.full_arm?.headline ?? pr.plain_summary ?? '—';
+      return el('tr', null,
+        el('th', { scope: 'row', style: { fontFamily: 'Manrope,sans-serif', fontWeight: '700', fontSize: '13.5px', whiteSpace: 'nowrap' } }, prCell),
+        el('td', { class: 'mono', text: pr.slot || '—' }),
+        el('td', { class: 'mono', style: { color: 'var(--dim)' }, text: pr.agent_label || '—' }),
+        el('td', null, el('span', { class: 'mono ' + verdictClass(fv), text: fv })),
+        el('td', null, el('span', { class: 'mono ' + verdictClass(bv), text: bv })),
+        el('td', null, probeBadge(probeStatusOf(pr))),
+        el('td', { class: 'num', text: fmtInt(tok) }),
+        el('td', { class: 'cell-note', text: hl })
+      );
+    }));
+    $('watchlist-mount').replaceChildren(el('div', { class: 'table-wrap' },
+      el('table', null,
+        el('thead', null, el('tr', null,
+          el('th', { scope: 'col', text: 'Pull request' }),
+          el('th', { scope: 'col', text: 'Slot' }),
+          el('th', { scope: 'col', text: 'Agent' }),
+          el('th', { scope: 'col', text: 'Savant full' }),
+          el('th', { scope: 'col', text: '256K BM25' }),
+          el('th', { scope: 'col', text: 'Probe' }),
+          el('th', { scope: 'col', class: 'num', text: 'Prompt tokens' }),
+          el('th', { scope: 'col', text: 'Headline' })
+        )),
+        tbody
+      )
+    ));
+  } else {
+    $('watchlist-mount').replaceChildren(el('div', { class: 'notice' },
+      el('strong', { class: 'mono', style: { color: 'var(--gold)' }, text: 'EMPTY WATCHLIST' }),
+      el('p', { text: 'No audited pull requests are recorded in b1.all_prs yet.' })
+    ));
+  }
+
+  const shortHash = h => typeof h === 'string' && h.length ? h.slice(0, 12) : '—';
+  const prov = el('div', { class: 'prov' },
+    el('span', null, 'generated_utc ', el('strong', { text: DATA.generated_utc || '—' })),
+    el('span', { title: DATA.protocol_sha256 || '' }, 'protocol_sha256 ', el('strong', { text: shortHash(DATA.protocol_sha256) })),
+    el('span', { title: DATA.freeze_sha256 || '' }, 'freeze_sha256 ', el('strong', { text: shortHash(DATA.freeze_sha256) }))
+  );
+  $('prov-mount').replaceChildren(prov);
+
+  const limits = Array.isArray(DATA.limits) ? DATA.limits : [];
+  if (limits.length) {
+    $('limits-mount').replaceChildren(
+      el('div', { class: 'subhead' }, el('h3', { text: 'Limits & disclosures' })),
+      el('ul', { class: 'limits' }, ...limits.map(line => el('li', { text: line })))
+    );
+  }
+}
+
+initB1();
+initB2();
+initB3();
+initWatchlist();
+</script>
+</body></html>

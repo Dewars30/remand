@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,6 +62,8 @@ class SavantResponse:
     completion_tokens: int
     latency_ms: float
     raw: dict[str, Any]
+    reasoning_tokens: int = 0
+    ttft_ms: float | None = None
 
     @property
     def cache_hit_ratio(self) -> float:
@@ -79,6 +82,8 @@ class SnapResponse:
     output_tokens: int
     latency_ms: float
     raw: dict[str, Any]
+    reasoning_tokens: int = 0
+    ttft_ms: float | None = None
 
 
 def validate_versioned_model(model: str, expected_prefix: str) -> str:
@@ -162,6 +167,7 @@ class SubQClient:
         json_body: dict[str, Any] | None = None,
         files: Any = None,
         data: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> tuple[dict[str, Any], float]:
         """Execute an HTTP request with full-jitter exponential backoff on 429/529/5xx."""
         last_error: SubQAPIError | None = None
@@ -174,6 +180,7 @@ class SubQClient:
                     json=json_body,
                     files=files,
                     data=data,
+                    headers=headers,
                 )
             except httpx.HTTPError as exc:
                 if attempt >= self._max_retries:
@@ -193,8 +200,6 @@ class SubQClient:
 
             last_error = SubQAPIError(resp.status_code, str(err_payload), err_payload)
             if resp.status_code in RETRYABLE_STATUS_CODES and attempt < self._max_retries:
-                import sys
-
                 print(
                     f"[subq_client] HTTP {resp.status_code} on {url} (attempt {attempt + 1}/{self._max_retries + 1}); retrying...",
                     file=sys.stderr,
@@ -203,6 +208,127 @@ class SubQClient:
                 self._sleep_jitter(attempt)
                 continue
             raise last_error
+
+        assert last_error is not None
+        raise last_error
+
+    def _stream_chat_with_retry(
+        self,
+        url: str,
+        *,
+        json_body: dict[str, Any],
+        model: str,
+        headers: dict[str, str] | None = None,
+    ) -> SavantResponse:
+        """Stream an SSE chat completion, retrying only before any delta is received."""
+        last_error: SubQAPIError | None = None
+        for attempt in range(self._max_retries + 1):
+            t0 = time.perf_counter()
+            ttft_ms: float | None = None
+            received_delta = False
+            content_parts: list[str] = []
+            resp_model = model
+            finish_reason = "unknown"
+            usage: dict[str, Any] = {}
+            last_chunk: dict[str, Any] = {}
+
+            try:
+                with self._http.stream("POST", url, json=json_body, headers=headers) as resp:
+                    if not (200 <= resp.status_code < 300):
+                        raw_err = resp.read()
+                        try:
+                            err_payload: Any = json.loads(raw_err)
+                        except Exception:
+                            err_payload = raw_err.decode("utf-8", errors="replace")
+                        last_error = SubQAPIError(resp.status_code, str(err_payload), err_payload)
+                        if (
+                            resp.status_code in RETRYABLE_STATUS_CODES
+                            and attempt < self._max_retries
+                        ):
+                            print(
+                                f"[subq_client] HTTP {resp.status_code} on {url} (attempt {attempt + 1}/{self._max_retries + 1}); retrying...",
+                                file=sys.stderr,
+                                flush=True,
+                            )
+                            self._sleep_jitter(attempt)
+                            continue
+                        raise last_error
+
+                    for line in resp.iter_lines():
+                        if not line or not line.startswith("data:"):
+                            continue
+                        data_str = line[5:].strip()
+                        if not data_str:
+                            continue
+                        if data_str == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(data_str)
+                        except json.JSONDecodeError as exc:
+                            raise SubQAPIError(0, f"Malformed SSE chunk: {exc}") from exc
+                        last_chunk = chunk
+                        if chunk.get("model"):
+                            resp_model = str(chunk["model"])
+                        chunk_usage = chunk.get("usage")
+                        if isinstance(chunk_usage, dict) and chunk_usage:
+                            usage = chunk_usage
+                        choices = chunk.get("choices") or []
+                        if choices:
+                            choice = choices[0]
+                            delta = choice.get("delta") or {}
+                            delta_content = delta.get("content")
+                            delta_reasoning = (
+                                delta.get("reasoning")
+                                if delta.get("reasoning") is not None
+                                else delta.get("reasoning_content")
+                            )
+                            if delta_content:
+                                if ttft_ms is None:
+                                    ttft_ms = (time.perf_counter() - t0) * 1000.0
+                                received_delta = True
+                                content_parts.append(str(delta_content))
+                            if delta_reasoning:
+                                if ttft_ms is None:
+                                    ttft_ms = (time.perf_counter() - t0) * 1000.0
+                                received_delta = True
+                            fr = choice.get("finish_reason")
+                            if fr:
+                                finish_reason = str(fr)
+            except httpx.HTTPError as exc:
+                if received_delta or attempt >= self._max_retries:
+                    label = "Mid-stream transport error" if received_delta else "Transport error"
+                    raise SubQAPIError(0, f"{label}: {exc}") from exc
+                self._sleep_jitter(attempt)
+                continue
+
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+            content = "".join(content_parts)
+            prompt_details = usage.get("prompt_tokens_details") or {}
+            completion_details = usage.get("completion_tokens_details") or {}
+            raw = {
+                "model": resp_model,
+                "choices": [
+                    {
+                        "message": {"role": "assistant", "content": content},
+                        "finish_reason": finish_reason,
+                    }
+                ],
+                "usage": usage,
+                "streamed": True,
+                "last_chunk": last_chunk,
+            }
+            return SavantResponse(
+                model=resp_model,
+                content=content,
+                finish_reason=finish_reason,
+                prompt_tokens=int(usage.get("prompt_tokens") or 0),
+                cached_tokens=int(prompt_details.get("cached_tokens") or 0),
+                completion_tokens=int(usage.get("completion_tokens") or 0),
+                latency_ms=latency_ms,
+                raw=raw,
+                reasoning_tokens=int(completion_details.get("reasoning_tokens") or 0),
+                ttft_ms=ttft_ms,
+            )
 
         assert last_error is not None
         raise last_error
@@ -269,6 +395,9 @@ class SubQClient:
         tools: list[dict[str, Any]] | None = None,
         metadata: dict[str, str] | None = None,
         allow_small_max_tokens: bool = False,
+        prompt_cache_key: str | None = None,
+        session_id: str | None = None,
+        stream: bool = False,
     ) -> SavantResponse:
         """Call SubQ Savant 1.4 (/v1/chat/completions) with strict parameter guards."""
         validate_versioned_model(model, "subq-savant-")
@@ -294,8 +423,10 @@ class SubQClient:
             "model": model,
             "messages": messages,
             "reasoning_effort": reasoning_effort,
-            "stream": False,
+            "stream": stream,
         }
+        if stream:
+            body["stream_options"] = {"include_usage": True}
         if max_tokens is not None:
             body["max_tokens"] = max_tokens
         if temperature is not None:
@@ -306,14 +437,32 @@ class SubQClient:
             body["tools"] = tools
         if metadata is not None:
             body["metadata"] = metadata
+        if prompt_cache_key:
+            body["prompt_cache_key"] = prompt_cache_key
 
-        payload, latency_ms = self._request_with_retry("POST", SUBQ_CHAT_URL, json_body=body)
+        headers = {"x-session-id": session_id} if session_id else None
+
+        if stream:
+            return self._stream_chat_with_retry(
+                SUBQ_CHAT_URL,
+                json_body=body,
+                model=model,
+                headers=headers,
+            )
+
+        payload, latency_ms = self._request_with_retry(
+            "POST",
+            SUBQ_CHAT_URL,
+            json_body=body,
+            headers=headers,
+        )
         choice = payload["choices"][0]
         message = choice.get("message", {})
         content = message.get("content") or ""
         finish_reason = choice.get("finish_reason") or "unknown"
         usage = payload.get("usage", {})
         prompt_details = usage.get("prompt_tokens_details") or {}
+        completion_details = usage.get("completion_tokens_details") or {}
 
         return SavantResponse(
             model=payload.get("model", model),
@@ -324,6 +473,7 @@ class SubQClient:
             completion_tokens=int(usage.get("completion_tokens", 0)),
             latency_ms=latency_ms,
             raw=payload,
+            reasoning_tokens=int(completion_details.get("reasoning_tokens") or 0),
         )
 
     def smoke_test(self) -> dict[str, Any]:

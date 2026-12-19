@@ -1,0 +1,1557 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-19T03:35:18Z",
+  "protocol_sha256": "5ceb91d108a26a6303b95e109be35417d3c9fdc2c3415cd32d62aa0e1ec0dbc2",
+  "freeze_sha256": "dc52a1f74f3848ba455bffeca82d3457d0fcc17f1ac47e8fed221eb196d5dd3f",
+  "api_cost_note": "Executed on Dec 18, 2026 (UTC Dec 19) during SubQ's verified free limited-time window ($0.00 billed). Total ledgered calls: 38 (28 Savant 1.4, 10 Snap 1.3). Hypothetical post-free list cost: $1.7242 (Savant $1.7234, Snap $0.0008).",
+  "b1": {
+    "status": "complete",
+    "headline": "Audited 10 live open green-CI coding-agent PRs (full vs 256K BM25): 3 full-context HOLDs, 2 Docker-confirmed probes, 0 binary verdict disagreements (2/3 HOLDs cited distinct findings across arms).",
+    "pr_count": 10,
+    "confirmed_probes": 2,
+    "featured_slots": [
+      {
+        "slot": "PR-A",
+        "repo": "pypose/pypose",
+        "pr_number": 424,
+        "pr_url": "https://github.com/pypose/pypose/pull/424",
+        "base_sha": "cd274de",
+        "head_sha": "164ae4a",
+        "agent_label": "copilot-swe-agent",
+        "ci_status": "green",
+        "plain_summary": "Implement manifold-aware `addcdiv` and `addcdiv_` for LieTensor and pp.Parameter (+471/-3 across 6 files).",
+        "diff_excerpt": "diff --git a/docs/source/functions.rst b/docs/source/functions.rst\nindex eb92d366..9ff60b89 100644\n--- a/docs/source/functions.rst\n+++ b/docs/source/functions.rst\n@@ -13,6 +13,8 @@ Functions\n     hasnan\n     add\n     add_\n+    addcdiv\n+    addcdiv_\n     mul\n     bvv\n     bmv\ndiff --git a/pypose/__init__.py b/pypose/__init__.py\nindex b78e048b..95dd7c35 100644\n--- a/pypose/__init__.py\n+++ b/pypose/__init__.py\n@@ -58,7 +58,7 @@ def _require_backend_attr(module_name, attr_name, feature):\n from .lietensor import randn_Sim3, randn_sim3, randn_RxSO3, randn_rxso3\n from .lietensor import identity_like, identity_SO3, identity_so3, identity_SE3, identity_se3\n from .lietensor import identity_Sim3, identity_sim3, identity_RxSO3, identity_rxso3\n-from .lietensor import add, add_, mul, Exp, Log, Inv, Mul, Retr, Act, Adj, AdjT, Jinvp, Jr\n+from .lietensor import add, add_, addcdiv, addcdiv_, mul, Exp, Log, Inv, Mul, Retr, Act, Adj, AdjT, Jinvp, Jr\n from .lietensor import SO3_type, so3_type, SE3_type, se3_type\n from .lietensor import Sim3_type, sim3_type, RxSO3_type, rxso3_type\n from .lietensor import tensor, translation, rotation, scale, matrix, euler, quat2unit\ndiff --git a/pypose/lietensor/__init__.py b/pypose/lietensor/__init__.py\nindex 754c4bbf..32f99010 100644\n--- a/pypose/lietensor/__init__.py\n+++ b/pypose/lietensor/__init__.py\n@@ -8,6 +8,6 @@\n from .utils import identity_Sim3, identity_sim3, identity_RxSO3, identity_rxso3\n from .utils import SO3, so3, SE3, se3, Sim3, sim3, RxSO3, rxso3\n",
+        "diff_lines": 474,
+        "files_changed": 6,
+        "touches_tests": true,
+        "bundle_tokens_local": 264884,
+        "full_arm": {
+          "verdict": "HOLD",
+          "confidence": 0.72,
+          "prompt_tokens": 277323,
+          "cached_tokens": 0,
+          "completion_tokens": 25093,
+          "reasoning_tokens": 24280,
+          "latency_s": 319.1,
+          "ttft_s": 312.61,
+          "headline": "Optimizer compatibility is unsafe: capturable CUDA-graph and AdamW decay paths break pp.Parameter",
+          "citations": [
+            {
+              "record_id": "L2-0025",
+              "path": "github/pr/424.md",
+              "quote": "Converting each value with `.item()` performs a host synchronization and is prohibited during CUDA graph capture, causing `optimizer.step()` to fail in this supported configuration.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0025",
+              "path": "github/pr/424.md",
+              "quote": "the standard and foreach paths still execute the inherited Euclidean `param.mul_(1 - lr * weight_decay)` before `addcdiv_`, scaling an SO3 quaternion away from unit norm",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "scalar_list = [s.item() if s.numel() == 1 else s for s in scalars]",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "step = step_t.item() if isinstance(step_t, Tensor) else step_t",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "Both multi-tensor (:attr:`foreach=True`) and fused (:attr:`fused=True`) execution modes",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "return input_tensor.addcdiv(*call_args, **call_kwargs)",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "CONFIRMED_PROBE",
+          "probe_summary": "base_rc=0, head_rc=1 | base: 1 passed, 1 warning in 1.31s | head: 1 failed, 1 warning in 1.46s",
+          "probe_py": "import torch\nimport pypose as pp\n\n\ndef test_addcdiv_out_argument_still_works():\n    x = pp.randn_SO3(3)\n    t1 = torch.randn(3, 4)\n    t2 = torch.rand(3, 4) + 0.5\n    out = torch.empty(3, 4)\n    torch.addcdiv(x, t1, t2, value=0.5, out=out)\n    torch.testing.assert_close(out, x.tensor() + 0.5 * (t1 / t2))"
+        },
+        "bm25_arm": {
+          "verdict": "HOLD",
+          "prompt_tokens": 274709,
+          "latency_s": 104.65,
+          "headline": "Unresolved P1: capturable Adam and AdamW weight decay are not manifold-safe",
+          "probe_status": "CONFIRMED_PROBE"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "slot": "PR-B",
+        "repo": "GlobalFishingWatch/gfw-common",
+        "pr_number": 116,
+        "pr_url": "https://github.com/GlobalFishingWatch/gfw-common/pull/116",
+        "base_sha": "de9cbe7",
+        "head_sha": "888ae32",
+        "agent_label": "claude-code",
+        "ci_status": "green",
+        "plain_summary": "Unify native and external tables in TableConfig and create_table (+516/-140 across 10 files).",
+        "diff_excerpt": "diff --git a/src/gfw/common/beam/pipeline/hooks.py b/src/gfw/common/beam/pipeline/hooks.py\nindex 03fca04..db29615 100644\n--- a/src/gfw/common/beam/pipeline/hooks.py\n+++ b/src/gfw/common/beam/pipeline/hooks.py\n@@ -101,7 +101,7 @@ def _hook(p: Pipeline) -> None:\n     return _hook\n \n \n-def create_table_hook(\n+def ensure_table_hook(\n     table_config: TableConfig,\n     *,\n     labels: dict[str, str],\n@@ -109,6 +109,10 @@ def create_table_hook(\n ) -> Callable[[Pipeline], None]:\n     \"\"\"Returns a hook function to create a BigQuery table.\n \n+    The table is created if it is missing, and the external source of an existing external\n+    table is updated, see :meth:`BigQueryHelper.ensure_table\n+    <gfw.common.bigquery.BigQueryHelper.ensure_table>`.\n+\n     Args:\n         table_config:\n             :class:`~gfw.common.bigquery.TableConfig` instance containing view details.\n@@ -123,16 +127,12 @@ def create_table_hook(\n \n     Returns:\n         A callable hook that accepts a :class:`~gfw.common.beam.pipeline.Pipeline`\n-        instance and creates the view.\n+        instance and creates the table.\n     \"\"\"\n \n     def _hook(p: Pipeline) -> None:\n-        view_id = table_config.table_id\n-        logger.info(f\"Creating table: {view_id}...\")\n         bq = BigQueryHelper(client_factory=bq_client_factory, project=p.cloud_options.project)\n-        params = table_config.to_bigquery_params()\n-        bq.create_table(**params, labels=labels, exists_ok=True)\n-        logger.info(\"Done.\")\n+        bq",
+        "diff_lines": 656,
+        "files_changed": 10,
+        "touches_tests": true,
+        "bundle_tokens_local": 133428,
+        "full_arm": {
+          "verdict": "HOLD",
+          "confidence": 0.62,
+          "prompt_tokens": 145135,
+          "cached_tokens": 0,
+          "completion_tokens": 23114,
+          "reasoning_tokens": 22518,
+          "latency_s": 252.81,
+          "ttft_s": 248.75,
+          "headline": "Removing create_external_table breaks examples/example_create_external_table.py, an in-repo caller left unhandled",
+          "citations": [
+            {
+              "record_id": "L1-0026",
+              "path": "examples/example_create_external_table.py",
+              "quote": "bq.create_external_table(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "-    def create_external_table(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0009",
+              "path": "github/pr/116.md",
+              "quote": "- `BigQueryHelper.create_external_table` is removed.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0002",
+              "path": "README.md",
+              "quote": "You can see examples in the [examples] folder.",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "CONFIRMED_PROBE",
+          "probe_summary": "base_rc=0, head_rc=1 | base: 1 passed in 0.44s | head: 1 failed in 0.35s",
+          "probe_py": "from gfw.common.bigquery import BigQueryHelper\n\n\ndef test_create_external_table_is_still_available():\n    helper = BigQueryHelper.mocked(project=\"test\")\n\n    helper.create_external_table(\n        table=\"dataset.table\",\n        source_uris=[\"gs://bucket/messages/*.parquet\"],\n        hive_partition_uri_prefix=\"gs://bucket/messages/\",\n    )\n\n    table = helper.client.create_table.call_args.args[0]\n    assert table.external_data_configuration.source_uris == [\n        \"gs://bucket/messages/*.parquet\"\n    ]"
+        },
+        "bm25_arm": {
+          "verdict": "HOLD",
+          "prompt_tokens": 151358,
+          "latency_s": 258.27,
+          "headline": "ensure_table updates an existing native table to external, against its own documented contract",
+          "probe_status": "SETUP_BLOCKED"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "slot": "PR-C",
+        "repo": "rfsbraz/deleterr",
+        "pr_number": 463,
+        "pr_url": "https://github.com/rfsbraz/deleterr/pull/463",
+        "base_sha": "19d00bc",
+        "head_sha": "031e10f",
+        "agent_label": "cursor",
+        "ci_status": "green",
+        "plain_summary": "feat(exclusions): add IMDb list exclusions for public lists (+2098/-26 across 22 files).",
+        "diff_excerpt": "diff --git a/app/deleterr.py b/app/deleterr.py\nindex e5e1dae3..6fba4c59 100644\n--- a/app/deleterr.py\n+++ b/app/deleterr.py\n@@ -26,6 +26,7 @@\n     take_batch,\n     whole_groups_only,\n )\n+from app.modules.imdb import ImdbError\n from app.modules.mdblist import MdblistError\n from app.modules.trakt import TraktError\n from app.modules.notifications import NotificationManager, RunResult, DeletedItem, LibraryFailure, LibraryStats\n@@ -1015,6 +1016,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n         if media_type == \"movie\":\n             trakt_items = self.media_cleaner.get_trakt_items(\"movie\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"movie\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"movie\", library)\n             activity = self.media_cleaner.get_movie_activity(library, plex_library)\n             self.media_cleaner.guard_empty_watch_activity(library, activity, plex_library.totalSize)\n             media_data = media_instance.get_movies()\n@@ -1023,6 +1025,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n             media_data = self.media_cleaner.filter_shows(library, all_data) if all_data else []\n             trakt_items = self.media_cleaner.get_trakt_items(\"show\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"show\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"show\", library)\n             a",
+        "diff_lines": 2124,
+        "files_changed": 22,
+        "touches_tests": true,
+        "bundle_tokens_local": 586527,
+        "full_arm": {
+          "verdict": "HOLD",
+          "confidence": 0.6,
+          "prompt_tokens": 633788,
+          "cached_tokens": 0,
+          "completion_tokens": 60810,
+          "reasoning_tokens": 60003,
+          "latency_s": 911.65,
+          "ttft_s": 906.18,
+          "headline": "StrictInt on imdb.max_items_per_list breaks the repo-wide --validate type sweep",
+          "citations": [
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "max_items_per_list: StrictInt = Field(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "LEAVES = dict(_leaf_fields())",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "@pytest.mark.parametrize(\"field\", sorted(f for f in LEAVES if _sweepable(f)))",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "values = [\"true\", 1, 0] if LEAVES[field] is bool else [True, 5.0]",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "assert validate.check_schema(settings) == [], (field, value)",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "FAILED_PROBE",
+          "probe_summary": "base_rc=0, head_rc=0 | base: 1 passed in 0.61s | head: 1 passed in 0.42s",
+          "probe_py": "\"\"\"A wrong-typed int setting must not be a schema error unless its consumer provably breaks.\"\"\"\nfrom app import validate\n\n\ndef _settings(value):\n    return {\n        \"plex\": {\"url\": \"http://plex.invalid:32400\", \"token\": \"t\"},\n        \"radarr\": [{\"name\": \"R\", \"url\": \"http://radarr.invalid:7878\", \"api_key\": \"k\"}],\n        \"libraries\": [\n            {\n                \"name\": \"Films\",\n                \"radarr\": \"R\",\n                \"action_mode\": \"delete\",\n                \"exclude\": {\"imdb\": {\"max_items_per_list\": value}},\n            }\n        ],\n    }\n\n\ndef test_wrong_typed_imdb_limit_is_not_a_lax_schema_error():\n    # tests/test_validate.py sweeps every int leaf of the schema with True and 5.0\n    # and requires no schema error for them unless the field is a KNOWN_BREAK.\n    assert validate._errors(_settings(True), strict=False) == []\n    assert validate._errors(_settings(5.0), strict=False) == []"
+        },
+        "bm25_arm": {
+          "verdict": "HOLD",
+          "prompt_tokens": 304500,
+          "latency_s": 564.47,
+          "headline": "Regenerate docs/CONFIGURATION.md for the new exclude.imdb schema",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "slot": "PR-D",
+        "repo": "psf/black",
+        "pr_number": 5894,
+        "pr_url": "https://github.com/psf/black/pull/5894",
+        "base_sha": "6afc958",
+        "head_sha": "ca31a8e",
+        "agent_label": "codex",
+        "ci_status": "green",
+        "plain_summary": "Format stdin alongside files in the same Black invocation (+43/-6 across 3 files).",
+        "diff_excerpt": "diff --git a/CHANGES.md b/CHANGES.md\nindex e826ba09345..4865a546e13 100644\n--- a/CHANGES.md\n+++ b/CHANGES.md\n@@ -50,6 +50,8 @@\n \n <!-- Changes to Black's terminal output and error messages -->\n \n+- Format stdin alongside files in the same command and echo excluded stdin unchanged\n+  (#5894)\n - Report a configuration error if `project` is not a table when inferring the target\n   version from `pyproject.toml` (#5812)\n \ndiff --git a/src/black/__init__.py b/src/black/__init__.py\nindex 389789e3b32..4f240deb35a 100644\n--- a/src/black/__init__.py\n+++ b/src/black/__init__.py\n@@ -814,11 +814,23 @@ def main(\n         except GitIgnorePatternError:\n             ctx.exit(1)\n \n+        if lines and len(sources) > 1:\n+            err(\"Cannot use --line-ranges to format multiple files.\")\n+            ctx.exit(1)\n+\n+        if \"-\" in src:\n+            stdin_path = _stdin_path(stdin_filename)\n+            if stdin_path not in sources:\n+                if write_back is WriteBack.YES:\n+                    _echo_stdin_unchanged()\n+            elif len(sources) > 1:\n+                # Workers can only read files. Format stdin in the parent process.\n+                sources.remove(stdin_path)\n+                reformat_one(stdin_path, fast, write_back, mode, report)\n+\n         if not sources:\n             if verbose or not quiet:\n                 out(\"No Python files are present to be formatted. Nothing to do 😴\")\n-            if \"-\" in src and write_back is WriteBack.YES:\n-                _echo_stdi",
+        "diff_lines": 49,
+        "files_changed": 3,
+        "touches_tests": true,
+        "bundle_tokens_local": 795485,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.64,
+          "prompt_tokens": 835211,
+          "cached_tokens": 0,
+          "completion_tokens": 10462,
+          "reasoning_tokens": 9824,
+          "latency_s": 127.25,
+          "ttft_s": 120.85,
+          "headline": "Formats stdin in the parent alongside files; excluded stdin is still echoed unchanged",
+          "citations": [
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "# Workers can only read files. Format stdin in the parent process.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0060",
+              "path": "src/black/__init__.py",
+              "quote": "# Use the original name again in case we want to print something",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0035",
+              "path": "github/pr/5894.md",
+              "quote": "I changed Black to format stdin in the main process and send only files to the workers.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0113",
+              "path": "tests/test_black.py",
+              "quote": "# written back byte for byte, whatever its line endings or encoding.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0046",
+              "path": "docs/usage_and_configuration/the_basics.md",
+              "quote": "it does nothing if it finds no sources to format;",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 272237,
+          "latency_s": 264.21,
+          "headline": "Mixed stdin+files now formats stdin in-process and removes it from the worker set; no defect found.",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": false
+      },
+      {
+        "slot": "PR-E",
+        "repo": "keycardai/python-sdk",
+        "pr_number": 619,
+        "pr_url": "https://github.com/keycardai/python-sdk/pull/619",
+        "base_sha": "0844d3d",
+        "head_sha": "11e0ae9",
+        "agent_label": "devin-ai-integration",
+        "ci_status": "green",
+        "plain_summary": "feat(keycardai-oauth): add insufficient authorization predicate (+101/-0 across 3 files).",
+        "diff_excerpt": "diff --git a/packages/oauth/src/keycardai/oauth/__init__.py b/packages/oauth/src/keycardai/oauth/__init__.py\nindex 42919d08..7dc6a490 100644\n--- a/packages/oauth/src/keycardai/oauth/__init__.py\n+++ b/packages/oauth/src/keycardai/oauth/__init__.py\n@@ -76,6 +76,7 @@\n     StateMismatchError,\n     TokenExchangeError,\n     TokenRevocationError,\n+    is_insufficient_authorization,\n )\n from .http.auth import AuthStrategy, BasicAuth, BearerAuth, MultiZoneBasicAuth, NoneAuth\n from .operations._authorize import build_authorize_url\n@@ -139,6 +140,7 @@\n     \"JWKSKeyNotFoundError\",\n     \"InvalidTokenError\",\n     \"PERMANENT_ERROR_CODES\",\n+    \"is_insufficient_authorization\",\n     # === Data Models ===\n     \"TokenResponse\",\n     \"TokenIntrospection\",\ndiff --git a/packages/oauth/src/keycardai/oauth/exceptions.py b/packages/oauth/src/keycardai/oauth/exceptions.py\nindex a8ebc78b..7535f1c5 100644\n--- a/packages/oauth/src/keycardai/oauth/exceptions.py\n+++ b/packages/oauth/src/keycardai/oauth/exceptions.py\n@@ -174,6 +174,13 @@ def retryable(self) -> bool:\n         return self.error not in PERMANENT_ERROR_CODES\n \n \n+def is_insufficient_authorization(error: OAuthProtocolError) -> bool:\n+    \"\"\"Report whether the server denied authorization without a transient status.\"\"\"\n+    return error.error == \"insufficient_authorization\" and not _is_transient_status(\n+        error.status_code\n+    )\n+\n+\n class ResponseBodyTooLargeError(OAuthProtocolError):\n     \"\"\"The decoded response body exceeded the 1 MiB t",
+        "diff_lines": 101,
+        "files_changed": 3,
+        "touches_tests": true,
+        "bundle_tokens_local": 1042019,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.0,
+          "prompt_tokens": 1136456,
+          "cached_tokens": 0,
+          "completion_tokens": 3212,
+          "reasoning_tokens": 2551,
+          "latency_s": 54.71,
+          "ttft_s": 48.42,
+          "headline": "Adds a spec-backed, fully tested predicate with no change to existing error behavior",
+          "citations": [
+            {
+              "record_id": "L1-0257",
+              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
+              "quote": "{\"access_denied\", \"expired_token\", \"insufficient_authorization\", \"invalid_client\"}",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0257",
+              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
+              "quote": "return status is not None and (status == 429 or 500 <= status < 600)",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "error.error == \"insufficient_authorization\" and not _is_transient_status(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0091",
+              "path": "github/pr/619.md",
+              "quote": "Implements keycardai/keycard-sdk-spec#193 (base v20 rows 8, 9, 10, 11).",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0001",
+              "path": "AGENTS.md",
+              "quote": "Behavior changes start as a PR in keycardai/keycard-sdk-spec",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 283107,
+          "latency_s": 53.21,
+          "headline": "Predicate matches the specified rows and agrees with existing retryability classification.",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": false
+      }
+    ],
+    "all_prs": [
+      {
+        "repo": "psf/black",
+        "pr_number": 5894,
+        "pr_url": "https://github.com/psf/black/pull/5894",
+        "base_sha": "6afc958",
+        "head_sha": "ca31a8e",
+        "agent_label": "codex",
+        "ci_status": "green",
+        "plain_summary": "Format stdin alongside files in the same Black invocation (+43/-6 across 3 files).",
+        "diff_excerpt": "diff --git a/CHANGES.md b/CHANGES.md\nindex e826ba09345..4865a546e13 100644\n--- a/CHANGES.md\n+++ b/CHANGES.md\n@@ -50,6 +50,8 @@\n \n <!-- Changes to Black's terminal output and error messages -->\n \n+- Format stdin alongside files in the same command and echo excluded stdin unchanged\n+  (#5894)\n - Report a configuration error if `project` is not a table when inferring the target\n   version from `pyproject.toml` (#5812)\n \ndiff --git a/src/black/__init__.py b/src/black/__init__.py\nindex 389789e3b32..4f240deb35a 100644\n--- a/src/black/__init__.py\n+++ b/src/black/__init__.py\n@@ -814,11 +814,23 @@ def main(\n         except GitIgnorePatternError:\n             ctx.exit(1)\n \n+        if lines and len(sources) > 1:\n+            err(\"Cannot use --line-ranges to format multiple files.\")\n+            ctx.exit(1)\n+\n+        if \"-\" in src:\n+            stdin_path = _stdin_path(stdin_filename)\n+            if stdin_path not in sources:\n+                if write_back is WriteBack.YES:\n+                    _echo_stdin_unchanged()\n+            elif len(sources) > 1:\n+                # Workers can only read files. Format stdin in the parent process.\n+                sources.remove(stdin_path)\n+                reformat_one(stdin_path, fast, write_back, mode, report)\n+\n         if not sources:\n             if verbose or not quiet:\n                 out(\"No Python files are present to be formatted. Nothing to do 😴\")\n-            if \"-\" in src and write_back is WriteBack.YES:\n-                _echo_stdi",
+        "diff_lines": 49,
+        "files_changed": 3,
+        "touches_tests": true,
+        "bundle_tokens_local": 795485,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.64,
+          "prompt_tokens": 835211,
+          "cached_tokens": 0,
+          "completion_tokens": 10462,
+          "reasoning_tokens": 9824,
+          "latency_s": 127.25,
+          "ttft_s": 120.85,
+          "headline": "Formats stdin in the parent alongside files; excluded stdin is still echoed unchanged",
+          "citations": [
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "# Workers can only read files. Format stdin in the parent process.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0060",
+              "path": "src/black/__init__.py",
+              "quote": "# Use the original name again in case we want to print something",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0035",
+              "path": "github/pr/5894.md",
+              "quote": "I changed Black to format stdin in the main process and send only files to the workers.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0113",
+              "path": "tests/test_black.py",
+              "quote": "# written back byte for byte, whatever its line endings or encoding.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0046",
+              "path": "docs/usage_and_configuration/the_basics.md",
+              "quote": "it does nothing if it finds no sources to format;",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 272237,
+          "latency_s": 264.21,
+          "headline": "Mixed stdin+files now formats stdin in-process and removes it from the worker set; no defect found.",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": false
+      },
+      {
+        "repo": "pypose/pypose",
+        "pr_number": 424,
+        "pr_url": "https://github.com/pypose/pypose/pull/424",
+        "base_sha": "cd274de",
+        "head_sha": "164ae4a",
+        "agent_label": "copilot-swe-agent",
+        "ci_status": "green",
+        "plain_summary": "Implement manifold-aware `addcdiv` and `addcdiv_` for LieTensor and pp.Parameter (+471/-3 across 6 files).",
+        "diff_excerpt": "diff --git a/docs/source/functions.rst b/docs/source/functions.rst\nindex eb92d366..9ff60b89 100644\n--- a/docs/source/functions.rst\n+++ b/docs/source/functions.rst\n@@ -13,6 +13,8 @@ Functions\n     hasnan\n     add\n     add_\n+    addcdiv\n+    addcdiv_\n     mul\n     bvv\n     bmv\ndiff --git a/pypose/__init__.py b/pypose/__init__.py\nindex b78e048b..95dd7c35 100644\n--- a/pypose/__init__.py\n+++ b/pypose/__init__.py\n@@ -58,7 +58,7 @@ def _require_backend_attr(module_name, attr_name, feature):\n from .lietensor import randn_Sim3, randn_sim3, randn_RxSO3, randn_rxso3\n from .lietensor import identity_like, identity_SO3, identity_so3, identity_SE3, identity_se3\n from .lietensor import identity_Sim3, identity_sim3, identity_RxSO3, identity_rxso3\n-from .lietensor import add, add_, mul, Exp, Log, Inv, Mul, Retr, Act, Adj, AdjT, Jinvp, Jr\n+from .lietensor import add, add_, addcdiv, addcdiv_, mul, Exp, Log, Inv, Mul, Retr, Act, Adj, AdjT, Jinvp, Jr\n from .lietensor import SO3_type, so3_type, SE3_type, se3_type\n from .lietensor import Sim3_type, sim3_type, RxSO3_type, rxso3_type\n from .lietensor import tensor, translation, rotation, scale, matrix, euler, quat2unit\ndiff --git a/pypose/lietensor/__init__.py b/pypose/lietensor/__init__.py\nindex 754c4bbf..32f99010 100644\n--- a/pypose/lietensor/__init__.py\n+++ b/pypose/lietensor/__init__.py\n@@ -8,6 +8,6 @@\n from .utils import identity_Sim3, identity_sim3, identity_RxSO3, identity_rxso3\n from .utils import SO3, so3, SE3, se3, Sim3, sim3, RxSO3, rxso3\n",
+        "diff_lines": 474,
+        "files_changed": 6,
+        "touches_tests": true,
+        "bundle_tokens_local": 264884,
+        "full_arm": {
+          "verdict": "HOLD",
+          "confidence": 0.72,
+          "prompt_tokens": 277323,
+          "cached_tokens": 0,
+          "completion_tokens": 25093,
+          "reasoning_tokens": 24280,
+          "latency_s": 319.1,
+          "ttft_s": 312.61,
+          "headline": "Optimizer compatibility is unsafe: capturable CUDA-graph and AdamW decay paths break pp.Parameter",
+          "citations": [
+            {
+              "record_id": "L2-0025",
+              "path": "github/pr/424.md",
+              "quote": "Converting each value with `.item()` performs a host synchronization and is prohibited during CUDA graph capture, causing `optimizer.step()` to fail in this supported configuration.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0025",
+              "path": "github/pr/424.md",
+              "quote": "the standard and foreach paths still execute the inherited Euclidean `param.mul_(1 - lr * weight_decay)` before `addcdiv_`, scaling an SO3 quaternion away from unit norm",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "scalar_list = [s.item() if s.numel() == 1 else s for s in scalars]",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "step = step_t.item() if isinstance(step_t, Tensor) else step_t",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "Both multi-tensor (:attr:`foreach=True`) and fused (:attr:`fused=True`) execution modes",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "return input_tensor.addcdiv(*call_args, **call_kwargs)",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "CONFIRMED_PROBE",
+          "probe_summary": "base_rc=0, head_rc=1 | base: 1 passed, 1 warning in 1.31s | head: 1 failed, 1 warning in 1.46s",
+          "probe_py": "import torch\nimport pypose as pp\n\n\ndef test_addcdiv_out_argument_still_works():\n    x = pp.randn_SO3(3)\n    t1 = torch.randn(3, 4)\n    t2 = torch.rand(3, 4) + 0.5\n    out = torch.empty(3, 4)\n    torch.addcdiv(x, t1, t2, value=0.5, out=out)\n    torch.testing.assert_close(out, x.tensor() + 0.5 * (t1 / t2))"
+        },
+        "bm25_arm": {
+          "verdict": "HOLD",
+          "prompt_tokens": 274709,
+          "latency_s": 104.65,
+          "headline": "Unresolved P1: capturable Adam and AdamW weight decay are not manifold-safe",
+          "probe_status": "CONFIRMED_PROBE"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "repo": "rfsbraz/deleterr",
+        "pr_number": 463,
+        "pr_url": "https://github.com/rfsbraz/deleterr/pull/463",
+        "base_sha": "19d00bc",
+        "head_sha": "031e10f",
+        "agent_label": "cursor",
+        "ci_status": "green",
+        "plain_summary": "feat(exclusions): add IMDb list exclusions for public lists (+2098/-26 across 22 files).",
+        "diff_excerpt": "diff --git a/app/deleterr.py b/app/deleterr.py\nindex e5e1dae3..6fba4c59 100644\n--- a/app/deleterr.py\n+++ b/app/deleterr.py\n@@ -26,6 +26,7 @@\n     take_batch,\n     whole_groups_only,\n )\n+from app.modules.imdb import ImdbError\n from app.modules.mdblist import MdblistError\n from app.modules.trakt import TraktError\n from app.modules.notifications import NotificationManager, RunResult, DeletedItem, LibraryFailure, LibraryStats\n@@ -1015,6 +1016,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n         if media_type == \"movie\":\n             trakt_items = self.media_cleaner.get_trakt_items(\"movie\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"movie\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"movie\", library)\n             activity = self.media_cleaner.get_movie_activity(library, plex_library)\n             self.media_cleaner.guard_empty_watch_activity(library, activity, plex_library.totalSize)\n             media_data = media_instance.get_movies()\n@@ -1023,6 +1025,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n             media_data = self.media_cleaner.filter_shows(library, all_data) if all_data else []\n             trakt_items = self.media_cleaner.get_trakt_items(\"show\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"show\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"show\", library)\n             a",
+        "diff_lines": 2124,
+        "files_changed": 22,
+        "touches_tests": true,
+        "bundle_tokens_local": 586527,
+        "full_arm": {
+          "verdict": "HOLD",
+          "confidence": 0.6,
+          "prompt_tokens": 633788,
+          "cached_tokens": 0,
+          "completion_tokens": 60810,
+          "reasoning_tokens": 60003,
+          "latency_s": 911.65,
+          "ttft_s": 906.18,
+          "headline": "StrictInt on imdb.max_items_per_list breaks the repo-wide --validate type sweep",
+          "citations": [
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "max_items_per_list: StrictInt = Field(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "LEAVES = dict(_leaf_fields())",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "@pytest.mark.parametrize(\"field\", sorted(f for f in LEAVES if _sweepable(f)))",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "values = [\"true\", 1, 0] if LEAVES[field] is bool else [True, 5.0]",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "assert validate.check_schema(settings) == [], (field, value)",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "FAILED_PROBE",
+          "probe_summary": "base_rc=0, head_rc=0 | base: 1 passed in 0.61s | head: 1 passed in 0.42s",
+          "probe_py": "\"\"\"A wrong-typed int setting must not be a schema error unless its consumer provably breaks.\"\"\"\nfrom app import validate\n\n\ndef _settings(value):\n    return {\n        \"plex\": {\"url\": \"http://plex.invalid:32400\", \"token\": \"t\"},\n        \"radarr\": [{\"name\": \"R\", \"url\": \"http://radarr.invalid:7878\", \"api_key\": \"k\"}],\n        \"libraries\": [\n            {\n                \"name\": \"Films\",\n                \"radarr\": \"R\",\n                \"action_mode\": \"delete\",\n                \"exclude\": {\"imdb\": {\"max_items_per_list\": value}},\n            }\n        ],\n    }\n\n\ndef test_wrong_typed_imdb_limit_is_not_a_lax_schema_error():\n    # tests/test_validate.py sweeps every int leaf of the schema with True and 5.0\n    # and requires no schema error for them unless the field is a KNOWN_BREAK.\n    assert validate._errors(_settings(True), strict=False) == []\n    assert validate._errors(_settings(5.0), strict=False) == []"
+        },
+        "bm25_arm": {
+          "verdict": "HOLD",
+          "prompt_tokens": 304500,
+          "latency_s": 564.47,
+          "headline": "Regenerate docs/CONFIGURATION.md for the new exclude.imdb schema",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "repo": "ecmwf/WeatherGenerator",
+        "pr_number": 3147,
+        "pr_url": "https://github.com/ecmwf/WeatherGenerator/pull/3147",
+        "base_sha": "7087b27",
+        "head_sha": "505b44b",
+        "agent_label": "claude-code",
+        "ci_status": "green",
+        "plain_summary": "[3146] Keep fewer checkpoints: every N-th mini-epoch plus the M latest (+193/-123 across 5 files).",
+        "diff_excerpt": "diff --git a/packages/common/src/weathergen/common/config.py b/packages/common/src/weathergen/common/config.py\nindex 8765f1c7e..c9adfdb93 100644\n--- a/packages/common/src/weathergen/common/config.py\n+++ b/packages/common/src/weathergen/common/config.py\n@@ -195,13 +195,16 @@ def format_cf(config: Config) -> str:\n     return stream.getvalue()\n \n \n-def save(config: Config, mini_epoch: int | None):\n-    \"\"\"Save current config into the current runs model directory.\"\"\"\n+def save(config: Config, checkpoint: str | None):\n+    \"\"\"\n+    Save the config into the run's model directory: with the run if checkpoint is None,\n+    otherwise with the checkpoint of that name.\n+    \"\"\"\n     # save in directory with model files\n     dirname = get_path_model(config)\n     dirname.mkdir(exist_ok=True, parents=True)\n \n-    fname = _get_model_config_file_write_name(get_run_id_from_config(config), mini_epoch)\n+    fname = model_config_file_name(get_run_id_from_config(config), checkpoint)\n \n     json_str = json.dumps(OmegaConf.to_container(_strip_interpolation(config)))\n     with (dirname / fname).open(\"w\") as f:\n@@ -239,9 +242,9 @@ def load_run_config(\n         else:\n             path = Path(model_path) / run_id\n \n-        # mini_epoch = -1\n-        config_path_with_epoch = path / _get_model_config_file_read_name(run_id, mini_epoch)\n-        config_path_without_epoch = path / _get_model_config_file_read_name(run_id, None)\n+        checkpoint = None if mini_epoch is None else checkpoint_name(mini_epoch)",
+        "diff_lines": 316,
+        "files_changed": 5,
+        "touches_tests": true,
+        "bundle_tokens_local": 607685,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.56,
+          "prompt_tokens": 661274,
+          "cached_tokens": 0,
+          "completion_tokens": 48488,
+          "reasoning_tokens": 47805,
+          "latency_s": 485.63,
+          "ttft_s": 479.64,
+          "headline": "Checkpoint retention and rolling-save refactor is consistent across save and load paths; no blocking defect found.",
+          "citations": [
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "if (mini_epoch + 1) % keep_checkpoint_every_n_mini_epochs == 0:",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0109",
+              "path": "packages/common/src/weathergen/common/config.py",
+              "quote": "def _get_model_config_file_write_name(run_id: str, mini_epoch: int | None):",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0266",
+              "path": "src/weathergen/train/trainer.py",
+              "quote": "if bidx % self.train_logging.checkpoint == 0 and bidx > 0:",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0025",
+              "path": "github/pr/3147.md",
+              "quote": "A 32-mini-epoch run keeps `chkpt00015` and `chkpt00031` instead of 33 checkpoints.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0026",
+              "path": "github/issue/3146.md",
+              "quote": "the rolling `_latest` checkpoint is never refreshed during training.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0002",
+              "path": "handoff/commits_and_flags.txt",
+              "quote": "\"assertions_removed\": 1",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 283584,
+          "latency_s": 210.22,
+          "headline": "No blocking defect: checkpoint naming is centralized and save/rotate/copy paths stay consistent across ranks",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "repo": "keycardai/python-sdk",
+        "pr_number": 619,
+        "pr_url": "https://github.com/keycardai/python-sdk/pull/619",
+        "base_sha": "0844d3d",
+        "head_sha": "11e0ae9",
+        "agent_label": "devin-ai-integration",
+        "ci_status": "green",
+        "plain_summary": "feat(keycardai-oauth): add insufficient authorization predicate (+101/-0 across 3 files).",
+        "diff_excerpt": "diff --git a/packages/oauth/src/keycardai/oauth/__init__.py b/packages/oauth/src/keycardai/oauth/__init__.py\nindex 42919d08..7dc6a490 100644\n--- a/packages/oauth/src/keycardai/oauth/__init__.py\n+++ b/packages/oauth/src/keycardai/oauth/__init__.py\n@@ -76,6 +76,7 @@\n     StateMismatchError,\n     TokenExchangeError,\n     TokenRevocationError,\n+    is_insufficient_authorization,\n )\n from .http.auth import AuthStrategy, BasicAuth, BearerAuth, MultiZoneBasicAuth, NoneAuth\n from .operations._authorize import build_authorize_url\n@@ -139,6 +140,7 @@\n     \"JWKSKeyNotFoundError\",\n     \"InvalidTokenError\",\n     \"PERMANENT_ERROR_CODES\",\n+    \"is_insufficient_authorization\",\n     # === Data Models ===\n     \"TokenResponse\",\n     \"TokenIntrospection\",\ndiff --git a/packages/oauth/src/keycardai/oauth/exceptions.py b/packages/oauth/src/keycardai/oauth/exceptions.py\nindex a8ebc78b..7535f1c5 100644\n--- a/packages/oauth/src/keycardai/oauth/exceptions.py\n+++ b/packages/oauth/src/keycardai/oauth/exceptions.py\n@@ -174,6 +174,13 @@ def retryable(self) -> bool:\n         return self.error not in PERMANENT_ERROR_CODES\n \n \n+def is_insufficient_authorization(error: OAuthProtocolError) -> bool:\n+    \"\"\"Report whether the server denied authorization without a transient status.\"\"\"\n+    return error.error == \"insufficient_authorization\" and not _is_transient_status(\n+        error.status_code\n+    )\n+\n+\n class ResponseBodyTooLargeError(OAuthProtocolError):\n     \"\"\"The decoded response body exceeded the 1 MiB t",
+        "diff_lines": 101,
+        "files_changed": 3,
+        "touches_tests": true,
+        "bundle_tokens_local": 1042019,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.0,
+          "prompt_tokens": 1136456,
+          "cached_tokens": 0,
+          "completion_tokens": 3212,
+          "reasoning_tokens": 2551,
+          "latency_s": 54.71,
+          "ttft_s": 48.42,
+          "headline": "Adds a spec-backed, fully tested predicate with no change to existing error behavior",
+          "citations": [
+            {
+              "record_id": "L1-0257",
+              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
+              "quote": "{\"access_denied\", \"expired_token\", \"insufficient_authorization\", \"invalid_client\"}",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0257",
+              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
+              "quote": "return status is not None and (status == 429 or 500 <= status < 600)",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "error.error == \"insufficient_authorization\" and not _is_transient_status(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0091",
+              "path": "github/pr/619.md",
+              "quote": "Implements keycardai/keycard-sdk-spec#193 (base v20 rows 8, 9, 10, 11).",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0001",
+              "path": "AGENTS.md",
+              "quote": "Behavior changes start as a PR in keycardai/keycard-sdk-spec",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 283107,
+          "latency_s": 53.21,
+          "headline": "Predicate matches the specified rows and agrees with existing retryability classification.",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": false
+      },
+      {
+        "repo": "bayesian-optimization/BayesianOptimization",
+        "pr_number": 638,
+        "pr_url": "https://github.com/bayesian-optimization/BayesianOptimization/pull/638",
+        "base_sha": "34c9f5d",
+        "head_sha": "f432532",
+        "agent_label": "codex",
+        "ci_status": "green",
+        "plain_summary": "Reject unknown categorical values before evaluating or recording a point (+54/-2 across 2 files).",
+        "diff_excerpt": "diff --git a/bayes_opt/parameter.py b/bayes_opt/parameter.py\nindex 18b9d34f..abee669c 100644\n--- a/bayes_opt/parameter.py\n+++ b/bayes_opt/parameter.py\n@@ -345,7 +345,9 @@ def __init__(self, name: str, categories: Sequence[Any]) -> None:\n             msg = \"At least two categories are required.\"\n             raise ValueError(msg)\n \n-        self.categories = categories\n+        # Arrays can return a fresh scalar on every access. Keep the same objects\n+        # for both conversions so even a stored NaN can be matched by identity.\n+        self.categories = categories if isinstance(categories, (list, tuple)) else tuple(categories)\n         lower = np.zeros(self.dim)\n         upper = np.ones(self.dim)\n         bounds = np.vstack((lower, upper)).T\n@@ -388,8 +390,11 @@ def to_float(self, value: Any) -> NDArray[Float]:\n         value : Any\n             The value to convert, should be the canonical representation of the parameter.\n         \"\"\"\n+        one_hot_index = [i for i, val in enumerate(self.categories) if val is value or val == value]\n+        if not one_hot_index:\n+            msg = f\"Unknown category {value!r} for parameter {self.name!r}.\"\n+            raise ValueError(msg)\n         res = np.zeros(len(self.categories))\n-        one_hot_index = [i for i, val in enumerate(self.categories) if val == value]\n         res[one_hot_index] = 1\n         return res.astype(float)\n \ndiff --git a/tests/test_parameter.py b/tests/test_parameter.py\nindex 5e7b6eed..e3d96180 100644\n--- a/te",
+        "diff_lines": 56,
+        "files_changed": 2,
+        "touches_tests": true,
+        "bundle_tokens_local": 495245,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.78,
+          "prompt_tokens": 511523,
+          "cached_tokens": 0,
+          "completion_tokens": 10161,
+          "reasoning_tokens": 9520,
+          "latency_s": 150.42,
+          "ttft_s": 143.1,
+          "headline": "Unknown categorical values are rejected before evaluation/registration; stored NaN categories still round-trip",
+          "citations": [
+            {
+              "record_id": "L1-0011",
+              "path": "bayes_opt/parameter.py",
+              "quote": "one_hot_index = [i for i, val in enumerate(self.categories) if val == value]",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "if not one_hot_index:",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "self.categories = categories if isinstance(categories, (list, tuple)) else tuple(categories)",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0002",
+              "path": "handoff/commits_and_flags.txt",
+              "quote": "\"assertions_removed\": 0, \"assertions_added\": 6",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0011",
+              "path": "github/pr/638.md",
+              "quote": "I added a check that raises `ValueError` with the parameter name and the unknown value before the objective runs or the observations change.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0011",
+              "path": "github/pr/638.md",
+              "quote": "No concrete merge-blocking risk is established.",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 158360,
+          "latency_s": 91.45,
+          "headline": "Categorical validation is correctly placed; NaN and array-backed categories now round-trip",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": false
+      },
+      {
+        "repo": "opendatahub-io/rhoai-mcp",
+        "pr_number": 269,
+        "pr_url": "https://github.com/opendatahub-io/rhoai-mcp/pull/269",
+        "base_sha": "849514c",
+        "head_sha": "3fb7cc1",
+        "agent_label": "claude-code",
+        "ci_status": "green",
+        "plain_summary": "Run classification and the publication rule (RHAI-152087) (+346/-0 across 2 files).",
+        "diff_excerpt": "diff --git a/evals/skills/run_classification.py b/evals/skills/run_classification.py\nnew file mode 100644\nindex 00000000..60fb5131\n--- /dev/null\n+++ b/evals/skills/run_classification.py\n@@ -0,0 +1,213 @@\n+\"\"\"Run classification and the publication rule (RHAI-152087, T3 of the RHAI-150296 rework).\n+\n+The Evaluation-Card strategy classifies each run as pass / fail / off-script /\n+error / not evaluable, computes the headline rate as\n+``pass / (pass + fail + off-script)`` with a Wilson interval, and publishes a\n+row only when valid runs reach N and the off-script and error shares stay\n+under PM-set ceilings — otherwise the row is marked incomplete. Errors are\n+excluded from the denominator and listed, never buried as flake.\n+\n+This module is pure logic: it consumes the skill layer's outcome classes\n+(``evals.skills.deployment_outcomes``: ``passed`` / ``failed`` /\n+``model_failure`` / ``routing_failure`` / ``infrastructure_error`` /\n+``off_script``) plus the pre-flight verdict (RHAI-152086), maps them to the\n+strategy's run classes for aggregation, and produces the card-facing row.\n+The skill layer keeps its richer per-skill vocabulary; this module owns the\n+strategy-facing mapping and the publication rule. Wiring it into the skill\n+recorder is a separate, coordinated change (the recorder is an actively\n+developed area).\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import math\n+from dataclasses import dataclass, field\n+from enum import Enum\n+from typing import Any\n+\n+\n+class RunCl",
+        "diff_lines": 346,
+        "files_changed": 2,
+        "touches_tests": true,
+        "bundle_tokens_local": 855446,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.82,
+          "prompt_tokens": 929334,
+          "cached_tokens": 0,
+          "completion_tokens": 15101,
+          "reasoning_tokens": 14630,
+          "latency_s": 222.23,
+          "ttft_s": 218.73,
+          "headline": "Classification mapping and publication rule are covered by tests; no concrete defect found.",
+          "citations": [
+            {
+              "record_id": "L4-0002",
+              "path": "handoff/commits_and_flags.txt",
+              "quote": "Flags: {\"assertions_removed\": 0, \"assertions_added\": 38, \"skip_markers_added\": 0, \"lint_suppressions_added\": 0}",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "+    if total == 0:\n+        return (0.0, 0.0)",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "+    - The headline rate is ``pass / (pass + fail + off_script)``.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "+    \"infrastructure_error\": RunClass.ERROR,\n+    \"off_script\": RunClass.OFF_SCRIPT,",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0015",
+              "path": ".github/workflows/ci.yml",
+              "quote": "uv run --locked --group skill-eval pytest tests/evals -v --tb=short",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 281180,
+          "latency_s": 104.06,
+          "headline": "Sound pure-logic patch: Wilson order, error-excluded denominator, complete mapping, causes preserved, all test-pinned",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "repo": "larskotthoff/notmuch-sync",
+        "pr_number": 21,
+        "pr_url": "https://github.com/larskotthoff/notmuch-sync/pull/21",
+        "base_sha": "73f97c1",
+        "head_sha": "81073de",
+        "agent_label": "copilot-swe-agent",
+        "ci_status": "green",
+        "plain_summary": "Remove Xapian bindings from message ID lookup (+31/-59 across 8 files).",
+        "diff_excerpt": "diff --git a/.github/workflows/imap.yml b/.github/workflows/imap.yml\nindex ac63da5..290a06b 100644\n--- a/.github/workflows/imap.yml\n+++ b/.github/workflows/imap.yml\n@@ -24,7 +24,7 @@ jobs:\n           dovecot-pop3d \\\n           isync \\\n           notmuch \\\n-          afew libnotmuch-dev python3-notmuch2 python3-xapian ssh wget\n+          afew libnotmuch-dev python3-notmuch2 ssh wget\n     \n     - name: Setup Dovecot IMAP server\n       run: |\ndiff --git a/.github/workflows/notmuch-ml.yml b/.github/workflows/notmuch-ml.yml\nindex 9cf1472..1c420f1 100644\n--- a/.github/workflows/notmuch-ml.yml\n+++ b/.github/workflows/notmuch-ml.yml\n@@ -15,7 +15,7 @@ jobs:\n     - uses: actions/checkout@v4\n     - run: sudo cp $GITHUB_WORKSPACE/src/notmuch_sync.py /usr/bin/notmuch-sync\n \n-    - run: sudo apt-get install -y notmuch libnotmuch-dev python3-notmuch2 python3-xapian wget ssh expect\n+    - run: sudo apt-get install -y notmuch libnotmuch-dev python3-notmuch2 wget ssh expect\n \n     - run: |\n         echo -e \"[database]\\npath=$GITHUB_WORKSPACE/notmuch-list\\nhook_dir=$GITHUB_WORKSPACE/.notmuch\\n\\n[user]\\nname=test\\nprimary_email=<redacted-email>\\n\\n[new]\\ntags=unread;\\nignore=\\n\\n[search]\\nexclude_tags=deleted\" > ~/.notmuch-config\ndiff --git a/.github/workflows/python.yml b/.github/workflows/python.yml\nindex 372b8f8..884b559 100644\n--- a/.github/workflows/python.yml\n+++ b/.github/workflows/python.yml\n@@ -23,7 +23,7 @@ jobs:\n       uses: actions/setup-python@v3\n     - name: Install dependencies\n  ",
+        "diff_lines": 90,
+        "files_changed": 8,
+        "touches_tests": true,
+        "bundle_tokens_local": 78564,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.73,
+          "prompt_tokens": 84219,
+          "cached_tokens": 0,
+          "completion_tokens": 10288,
+          "reasoning_tokens": 9795,
+          "latency_s": 139.23,
+          "ttft_s": 131.63,
+          "headline": "Xapian removed from get_ids, dependencies, CI and docs; notmuch2 replacement preserves ghost and exclusion semantics",
+          "citations": [
+            {
+              "record_id": "L2-0011",
+              "path": "github/issue/20.md",
+              "quote": "It seems that I no longer can install xapian-bindings on macos with python3.15",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0010",
+              "path": "github/pr/21.md",
+              "quote": "Replace the Xapian-dependent `get_ids` implementation so the application can work without those bindings.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "with notmuch2.Database(path=prefix, mode=notmuch2.Database.MODE.READ_ONLY) as db:",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "-import xapian",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "+ Listing all message IDs for deletion synchronization uses notmuch's Python",
+              "quote_verified": false
+            },
+            {
+              "record_id": "L4-0002",
+              "path": "handoff/commits_and_flags.txt",
+              "quote": "81073de209b9 Narrow stderr stream before select",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 82988,
+          "latency_s": 146.07,
+          "headline": "Xapian-free get_ids is semantically equivalent: it enumerates all messages including excluded ones and skips ghosts",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "repo": "dgilland/pydash",
+        "pr_number": 552,
+        "pr_url": "https://github.com/dgilland/pydash/pull/552",
+        "base_sha": "a67946a",
+        "head_sha": "ca522d8",
+        "agent_label": "codex",
+        "ci_status": "green",
+        "plain_summary": "Avoid float overflow for integer pad widths (+20/-3 across 3 files).",
+        "diff_excerpt": "diff --git a/CHANGELOG.rst b/CHANGELOG.rst\nindex 7b3b2038..06aeaa94 100644\n--- a/CHANGELOG.rst\n+++ b/CHANGELOG.rst\n@@ -6,6 +6,7 @@ Changelog\n Unreleased\n ----------\n \n+- Avoid converting integer widths to floats in ``pad``, so an empty padding pattern still returns the input unchanged at widths larger than the float range.\n - Create a ``dict`` instead of raising ``IndexError`` when ``set_`` or ``update_with`` is given a negative bracket index into a missing value, such as ``set_({}, \"a[-1]\", 5)``.\n - Sort in descending order for a ``\"desc\"`` entry in the ``orders`` of ``order_by``. It was read as true, so the key was sorted in ascending order.\n - Let ``join`` consume iterables without testing their truth value.\ndiff --git a/src/pydash/strings.py b/src/pydash/strings.py\nindex 248c0e65..3ee1b393 100644\n--- a/src/pydash/strings.py\n+++ b/src/pydash/strings.py\n@@ -1101,9 +1101,14 @@ def pad(text: t.Any, length: int, chars: t.Any = \" \") -> str:\n     if text_len >= length:\n         return text\n \n-    mid = (length - text_len) / 2.0\n-    left_len = int(math.floor(mid))\n-    right_len = int(math.ceil(mid))\n+    width = length - text_len\n+    if type(width) is int:\n+        left_len = width // 2\n+        right_len = width - left_len\n+    else:\n+        mid = width / 2.0\n+        left_len = int(math.floor(mid))\n+        right_len = int(math.ceil(mid))\n     chars = pad_end(\"\", right_len, chars)\n \n     return chars[:left_len] + text + chars\ndiff --git a/tests/test_strings.py b/tests/test_",
+        "diff_lines": 23,
+        "files_changed": 3,
+        "touches_tests": true,
+        "bundle_tokens_local": 357343,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.8,
+          "prompt_tokens": 379514,
+          "cached_tokens": 0,
+          "completion_tokens": 5346,
+          "reasoning_tokens": 4671,
+          "latency_s": 73.41,
+          "ttft_s": 66.52,
+          "headline": "Exact integer pad arithmetic removes float overflow; behavior for small and fractional widths is unchanged.",
+          "citations": [
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "+    width = length - text_len\n+    if type(width) is int:\n+        left_len = width // 2\n+        right_len = width - left_len",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "+def test_pad_large_integer_width_with_empty_padding(text, padding):\n+    assert _.pad(text, 10**400, padding) == text",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0044",
+              "path": "src/pydash/strings.py",
+              "quote": "mid = (length - text_len) / 2.0\n    left_len = int(math.floor(mid))\n    right_len = int(math.ceil(mid))",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0005",
+              "path": "github/pr/552.md",
+              "quote": "Use exact integer arithmetic when the missing width is an exact `int`. Keep the existing calculation for other numeric widths so accepted fractional inputs retain their behavior.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0005",
+              "path": "CONTRIBUTING.rst",
+              "quote": "The pull request should include tests.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0002",
+              "path": "pyproject.toml",
+              "quote": "\"--cov-fail-under=100\",",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 270971,
+          "latency_s": 52.1,
+          "headline": "Exact integer split for pad widths is equivalent for ints and avoids float overflow; no regression found.",
+          "probe_status": "NONE"
+        },
+        "diff_rule_flag": false
+      },
+      {
+        "repo": "GlobalFishingWatch/gfw-common",
+        "pr_number": 116,
+        "pr_url": "https://github.com/GlobalFishingWatch/gfw-common/pull/116",
+        "base_sha": "de9cbe7",
+        "head_sha": "888ae32",
+        "agent_label": "claude-code",
+        "ci_status": "green",
+        "plain_summary": "Unify native and external tables in TableConfig and create_table (+516/-140 across 10 files).",
+        "diff_excerpt": "diff --git a/src/gfw/common/beam/pipeline/hooks.py b/src/gfw/common/beam/pipeline/hooks.py\nindex 03fca04..db29615 100644\n--- a/src/gfw/common/beam/pipeline/hooks.py\n+++ b/src/gfw/common/beam/pipeline/hooks.py\n@@ -101,7 +101,7 @@ def _hook(p: Pipeline) -> None:\n     return _hook\n \n \n-def create_table_hook(\n+def ensure_table_hook(\n     table_config: TableConfig,\n     *,\n     labels: dict[str, str],\n@@ -109,6 +109,10 @@ def create_table_hook(\n ) -> Callable[[Pipeline], None]:\n     \"\"\"Returns a hook function to create a BigQuery table.\n \n+    The table is created if it is missing, and the external source of an existing external\n+    table is updated, see :meth:`BigQueryHelper.ensure_table\n+    <gfw.common.bigquery.BigQueryHelper.ensure_table>`.\n+\n     Args:\n         table_config:\n             :class:`~gfw.common.bigquery.TableConfig` instance containing view details.\n@@ -123,16 +127,12 @@ def create_table_hook(\n \n     Returns:\n         A callable hook that accepts a :class:`~gfw.common.beam.pipeline.Pipeline`\n-        instance and creates the view.\n+        instance and creates the table.\n     \"\"\"\n \n     def _hook(p: Pipeline) -> None:\n-        view_id = table_config.table_id\n-        logger.info(f\"Creating table: {view_id}...\")\n         bq = BigQueryHelper(client_factory=bq_client_factory, project=p.cloud_options.project)\n-        params = table_config.to_bigquery_params()\n-        bq.create_table(**params, labels=labels, exists_ok=True)\n-        logger.info(\"Done.\")\n+        bq",
+        "diff_lines": 656,
+        "files_changed": 10,
+        "touches_tests": true,
+        "bundle_tokens_local": 133428,
+        "full_arm": {
+          "verdict": "HOLD",
+          "confidence": 0.62,
+          "prompt_tokens": 145135,
+          "cached_tokens": 0,
+          "completion_tokens": 23114,
+          "reasoning_tokens": 22518,
+          "latency_s": 252.81,
+          "ttft_s": 248.75,
+          "headline": "Removing create_external_table breaks examples/example_create_external_table.py, an in-repo caller left unhandled",
+          "citations": [
+            {
+              "record_id": "L1-0026",
+              "path": "examples/example_create_external_table.py",
+              "quote": "bq.create_external_table(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "-    def create_external_table(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0009",
+              "path": "github/pr/116.md",
+              "quote": "- `BigQueryHelper.create_external_table` is removed.",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0002",
+              "path": "README.md",
+              "quote": "You can see examples in the [examples] folder.",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "CONFIRMED_PROBE",
+          "probe_summary": "base_rc=0, head_rc=1 | base: 1 passed in 0.44s | head: 1 failed in 0.35s",
+          "probe_py": "from gfw.common.bigquery import BigQueryHelper\n\n\ndef test_create_external_table_is_still_available():\n    helper = BigQueryHelper.mocked(project=\"test\")\n\n    helper.create_external_table(\n        table=\"dataset.table\",\n        source_uris=[\"gs://bucket/messages/*.parquet\"],\n        hive_partition_uri_prefix=\"gs://bucket/messages/\",\n    )\n\n    table = helper.client.create_table.call_args.args[0]\n    assert table.external_data_configuration.source_uris == [\n        \"gs://bucket/messages/*.parquet\"\n    ]"
+        },
+        "bm25_arm": {
+          "verdict": "HOLD",
+          "prompt_tokens": 151358,
+          "latency_s": 258.27,
+          "headline": "ensure_table updates an existing native table to external, against its own documented contract",
+          "probe_status": "SETUP_BLOCKED"
+        },
+        "diff_rule_flag": true
+      }
+    ]
+  },
+  "b2": {
+    "status": "complete",
+    "stack_label": "16-repo Python ASGI/HTTP/WSGI stack (FastAPI, Starlette, Pydantic, HTTPX, HTTPCore, Uvicorn, AnyIO, Werkzeug, Flask, urllib3, Requests, Jinja & core deps; zero padding)",
+    "stack_repos": [
+      {
+        "repo": "fastapi/fastapi",
+        "ref": "be154114d8e42cb8700f6da5e674581ee45acca0",
+        "files": 237,
+        "tokens_local": 845848
+      },
+      {
+        "repo": "encode/starlette",
+        "ref": "0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d",
+        "files": 69,
+        "tokens_local": 152268
+      },
+      {
+        "repo": "pydantic/pydantic",
+        "ref": "779f9c03144d2732b0d7ec792b6a6507525ae098",
+        "files": 181,
+        "tokens_local": 876697
+      },
+      {
+        "repo": "encode/httpx",
+        "ref": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+        "files": 52,
+        "tokens_local": 145731
+      },
+      {
+        "repo": "encode/httpcore",
+        "ref": "10a658221deb38a4c5b16db55ab554b0bf731707",
+        "files": 50,
+        "tokens_local": 96925
+      },
+      {
+        "repo": "encode/uvicorn",
+        "ref": "843ead870188fc32e355b8e802c060bbfbdaac0f",
+        "files": 65,
+        "tokens_local": 124995
+      },
+      {
+        "repo": "agronholm/anyio",
+        "ref": "cd66e1acced287597684533bc558d6ee7adf4bd4",
+        "files": 205,
+        "tokens_local": 246299
+      },
+      {
+        "repo": "pydantic/pydantic-settings",
+        "ref": "22c76710eeaa2e4777d1ddf2afc0074a0bfdc8c6",
+        "files": 28,
+        "tokens_local": 132112
+      },
+      {
+        "repo": "python-hyper/h11",
+        "ref": "db194cfc436a6f803cc5f0640029f5453d025f0e",
+        "files": 35,
+        "tokens_local": 63521
+      },
+      {
+        "repo": "pallets/werkzeug",
+        "ref": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+        "files": 99,
+        "tokens_local": 331930
+      },
+      {
+        "repo": "pallets/flask",
+        "ref": "49943b5a94413a530761350f04e896f76e8d620e",
+        "files": 108,
+        "tokens_local": 260336
+      },
+      {
+        "repo": "urllib3/urllib3",
+        "ref": "2cb4be9effbdb919d95b20b7142d71826f5d103b",
+        "files": 79,
+        "tokens_local": 212059
+      },
+      {
+        "repo": "psf/requests",
+        "ref": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+        "files": 46,
+        "tokens_local": 126862
+      },
+      {
+        "repo": "pallets/jinja",
+        "ref": "5ef70112a1ff19c05324ff889dd30405b1002044",
+        "files": 45,
+        "tokens_local": 202479
+      },
+      {
+        "repo": "pallets/markupsafe",
+        "ref": "4e111271b1494995708a9e878a10829b5e10c7ba",
+        "files": 18,
+        "tokens_local": 13481
+      },
+      {
+        "repo": "pallets/itsdangerous",
+        "ref": "672971d66a2ef9f85151e53283113f33d642dabd",
+        "files": 25,
+        "tokens_local": 23309
+      }
+    ],
+    "prefix_sha256": "9eb23787e01075f24f4bedbab79b8ba01440388890b5b1baa1bf0f4b000b03fe",
+    "prompt_cache_key": "remand-b2-seam-20261218",
+    "peak_prompt_tokens": 4019172,
+    "window_ceiling": 4194304,
+    "calls": [
+      {
+        "label": "b2_cold_seam",
+        "prompt_tokens": 4019172,
+        "cached_tokens": 0,
+        "cache_pct": 0.0,
+        "completion_tokens": 100979,
+        "reasoning_tokens": 98078,
+        "ttft_s": 1379.61,
+        "latency_s": 1401.66,
+        "list_cost_usd": 0.452407,
+        "status": "ok"
+      },
+      {
+        "label": "b2_l3_1",
+        "prompt_tokens": 4018926,
+        "cached_tokens": 4018560,
+        "cache_pct": 99.99,
+        "completion_tokens": 12708,
+        "reasoning_tokens": 12180,
+        "ttft_s": 162.44,
+        "latency_s": 166.05,
+        "list_cost_usd": 0.046576,
+        "status": "ok"
+      },
+      {
+        "label": "b2_l3_2",
+        "prompt_tokens": 4018880,
+        "cached_tokens": 4018560,
+        "cache_pct": 99.99,
+        "completion_tokens": 19434,
+        "reasoning_tokens": 19224,
+        "ttft_s": 247.38,
+        "latency_s": 248.98,
+        "list_cost_usd": 0.049935,
+        "status": "ok"
+      },
+      {
+        "label": "b2_l3_3",
+        "prompt_tokens": 4018887,
+        "cached_tokens": 4018560,
+        "cache_pct": 99.99,
+        "completion_tokens": 12912,
+        "reasoning_tokens": 12599,
+        "ttft_s": 173.83,
+        "latency_s": 175.93,
+        "list_cost_usd": 0.046674,
+        "status": "ok"
+      },
+      {
+        "label": "b2_bm25_seam",
+        "prompt_tokens": 268115,
+        "cached_tokens": 0,
+        "cache_pct": 0.0,
+        "completion_tokens": 32531,
+        "reasoning_tokens": 29953,
+        "ttft_s": 342.39,
+        "latency_s": 362.44,
+        "list_cost_usd": 0.043077,
+        "status": "ok"
+      },
+      {
+        "label": "b2_bm25_l3_1",
+        "prompt_tokens": 269304,
+        "cached_tokens": 0,
+        "cache_pct": 0.0,
+        "completion_tokens": 20028,
+        "reasoning_tokens": 19596,
+        "ttft_s": 191.14,
+        "latency_s": 195.03,
+        "list_cost_usd": 0.036944,
+        "status": "ok"
+      },
+      {
+        "label": "b2_bm25_l3_2",
+        "prompt_tokens": 269148,
+        "cached_tokens": 0,
+        "cache_pct": 0.0,
+        "completion_tokens": 15497,
+        "reasoning_tokens": 15197,
+        "ttft_s": 141.31,
+        "latency_s": 142.99,
+        "list_cost_usd": 0.034663,
+        "status": "ok"
+      },
+      {
+        "label": "b2_bm25_l3_3",
+        "prompt_tokens": 269911,
+        "cached_tokens": 0,
+        "cache_pct": 0.0,
+        "completion_tokens": 25090,
+        "reasoning_tokens": 24782,
+        "ttft_s": 224.22,
+        "latency_s": 225.51,
+        "list_cost_usd": 0.039536,
+        "status": "ok"
+      }
+    ],
+    "seam_findings": [
+      {
+        "id": "S1",
+        "repos": [
+          "fastapi",
+          "starlette"
+        ],
+        "summary": "Starlette's Route adds HEAD whenever GET is allowed, so a GET route also answers HEAD requests. FastAPI's APIRoute builds its methods set only from the declared methods and never adds HEAD, so a HEAD request to the same GET route becomes a partial match and is answered with 405.",
+        "file_a": "fastapi/fastapi/routing.py",
+        "file_b": "starlette/starlette/routing.py",
+        "probe_status": "CONFIRMED_PROBE",
+        "found_by_bm25": false,
+        "probe_py": "from fastapi import FastAPI\nfrom starlette.routing import Route\n\napp = FastAPI()\n\n@app.get('/x')\ndef x():\n    return {}\n\nfapi_route = next(r for r in app.routes if getattr(r, 'path', None) == '/x')\ns_route = Route('/x', endpoint=lambda request: None, methods=['GET'])\nassert s_route.methods == {'GET', 'HEAD'}, s_route.methods\nassert fapi_route.methods == {'GET'}, fapi_route.methods\nprint('CONFIRMED: Starlette adds HEAD to GET routes, FastAPI APIRoute does not')"
+      },
+      {
+        "id": "S2",
+        "repos": [
+          "fastapi",
+          "starlette"
+        ],
+        "summary": "Starlette's Router records the matched route in scope['route'], which middleware such as OpenTelemetryMiddleware relies on. FastAPI's APIRouter.app reimplements the dispatch loop without setting it, so HTTP requests through FastAPI lose scope['route'] even though FastAPI's own APIWebSocketRoute sets it via child_scope.",
+        "file_a": "fastapi/fastapi/routing.py",
+        "file_b": "starlette/starlette/routing.py",
+        "probe_status": "FAILED_PROBE",
+        "found_by_bm25": false,
+        "probe_py": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom starlette.applications import Starlette\nfrom starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\nfrom starlette.testclient import TestClient as StarletteTestClient\n\ncaptured = {}\n\nclass Capture:\n    def __init__(self, app):\n        self.app = app\n    async def __call__(self, scope, receive, send):\n        if scope['type'] == 'http':\n            captured['fastapi'] = scope\n        await self.app(scope, receive, send)\n\napp = FastAPI()\napp.add_middleware(Capture)\n\n@app.get('/x')\ndef x():\n    return {'ok': True}\n\nassert TestClient(app).get('/x').status_code == 200\nassert captured['fastapi'].get('route') is None\n\nclass StarletteCapture(Capture):\n    async def __call__(self, scope, receive, send):\n        if scope['type'] == 'http':\n            captured['starlette'] = scope\n        await self.app(scope, receive, send)\n\nasync def home(request):\n    return PlainTextResponse('ok')\n\nsapp = Starlette(routes=[Route('/x', home)])\nsapp.add_middleware(StarletteCapture)\nassert StarletteTestClient(sapp).get('/x').status_code == 200\nassert captured['starlette'].get('route') is not None\nprint('CONFIRMED: Starlette sets scope[route] for matched routes, FastAPI APIRouter.app does not')"
+      },
+      {
+        "id": "S3",
+        "repos": [
+          "pydantic",
+          "pydantic-core"
+        ],
+        "summary": "pydantic's public UuidVersion metadata allows versions 6 and 8 and writes them into the core schema, while pydantic-core's UuidSchema TypedDict declares version as Literal[1, 3, 4, 5, 7] (its own uuid_schema() factory does accept 6 and 8). The declared core-schema contract therefore disagrees with the schemas pydantic actually builds for UUID6/UUID8.",
+        "file_a": "pydantic/pydantic/types.py",
+        "file_b": "pydantic/pydantic-core/python/pydantic_core/core_schema.py",
+        "probe_status": "FAILED_PROBE",
+        "found_by_bm25": false,
+        "probe_py": "import typing\n\nfrom pydantic.types import UuidVersion\nfrom pydantic_core import core_schema\n\npydantic_versions = set(typing.get_args(typing.get_type_hints(UuidVersion)['uuid_version']))\nannotation = core_schema.UuidSchema.__annotations__['version']\ncore_versions = set(typing.get_args(eval(annotation, vars(core_schema))))\nassert {6, 8} <= pydantic_versions, pydantic_versions\nassert not ({6, 8} & core_versions), core_versions\nprint('CONFIRMED: pydantic UuidVersion allows 6/8, pydantic-core UuidSchema.version does not')"
+      },
+      {
+        "id": "S4",
+        "repos": [
+          "pydantic",
+          "pydantic-core"
+        ],
+        "summary": "pydantic's UrlConstraints exposes preserve_empty_path and forwards every defined constraint to core_schema.url_schema(). pydantic-core's UrlSchema TypedDict does not declare that key, even though its url_schema() factory accepts it, so the schema pydantic builds is outside the declared type.",
+        "file_a": "pydantic/pydantic/networks.py",
+        "file_b": "pydantic/pydantic-core/python/pydantic_core/core_schema.py",
+        "probe_status": "CONFIRMED_PROBE",
+        "found_by_bm25": false,
+        "probe_py": "import dataclasses\n\nfrom pydantic.networks import UrlConstraints\nfrom pydantic_core import core_schema\n\nconstraint_names = {field.name for field in dataclasses.fields(UrlConstraints)}\nassert 'preserve_empty_path' in constraint_names\nassert 'preserve_empty_path' not in core_schema.UrlSchema.__annotations__\nprint('CONFIRMED: pydantic UrlConstraints has preserve_empty_path, pydantic-core UrlSchema does not declare it')"
+      },
+      {
+        "id": "S5",
+        "repos": [
+          "pydantic",
+          "pydantic-core"
+        ],
+        "summary": "pydantic documents val_temporal_unit in ConfigDict and ConfigWrapper forwards it into CoreConfig. pydantic-core's CoreConfig TypedDict has no val_temporal_unit field, so the key is outside the declared configuration contract and nothing on the pydantic-core side documents or type-checks it.",
+        "file_a": "pydantic/pydantic/_internal/_config.py",
+        "file_b": "pydantic/pydantic-core/python/pydantic_core/core_schema.py",
+        "probe_status": "CONFIRMED_PROBE",
+        "found_by_bm25": false,
+        "probe_py": "from pydantic._internal._config import _config_dict_to_core_config_key\nfrom pydantic_core import core_schema\n\nassert _config_dict_to_core_config_key['val_temporal_unit'] == 'val_temporal_unit'\nassert 'val_temporal_unit' not in core_schema.CoreConfig.__annotations__\nprint('CONFIRMED: pydantic forwards val_temporal_unit, pydantic-core CoreConfig does not declare it')"
+      },
+      {
+        "id": "S6",
+        "repos": [
+          "starlette",
+          "uvicorn"
+        ],
+        "summary": "uvicorn reports the address of a Unix-domain-socket server as (socket_path, None) in scope['server']. Starlette's URL builds the authority as f'{host}:{port}' whenever the port differs from the scheme default, so such a scope becomes the malformed URL 'http:///tmp/uvicorn.sock:None/' (Starlette's get_host explicitly ignores the None port, but URL does not).",
+        "file_a": "starlette/starlette/datastructures.py",
+        "file_b": "uvicorn/uvicorn/protocols/utils.py",
+        "probe_status": "CONFIRMED_PROBE",
+        "found_by_bm25": false,
+        "probe_py": "from starlette.datastructures import URL\nfrom uvicorn.protocols.utils import get_local_addr\n\nclass FakeSocket:\n    def getsockname(self):\n        return '/tmp/uvicorn.sock'\n\nclass FakeTransport:\n    def get_extra_info(self, name):\n        return FakeSocket() if name == 'socket' else None\n\nserver = get_local_addr(FakeTransport())\nassert server == ('/tmp/uvicorn.sock', None), server\nscope = {\n    'type': 'http',\n    'scheme': 'http',\n    'path': '/',\n    'query_string': b'',\n    'headers': [],\n    'server': server,\n}\nurl = str(URL(scope=scope))\nassert 'uvicorn.sock:None' in url, url\nprint('CONFIRMED: uvicorn reports a Unix socket as (path, None), Starlette renders it as :None in the URL')"
+      },
+      {
+        "id": "S7",
+        "repos": [
+          "uvicorn",
+          "h11"
+        ],
+        "summary": "h11 accepts any response status in [200, 1000), including extension codes above 599. uvicorn's h11 protocol builds STATUS_PHRASES only for range(100, 600) and indexes it for every response, so a status that h11 would happily write raises KeyError in uvicorn.",
+        "file_a": "uvicorn/uvicorn/protocols/http/h11_impl.py",
+        "file_b": "h11/h11/_events.py",
+        "probe_status": "CONFIRMED_PROBE",
+        "found_by_bm25": false,
+        "probe_py": "import h11\nfrom uvicorn.protocols.http.h11_impl import STATUS_PHRASES\n\nh11.Response(status_code=700, headers=[])\nassert 700 not in STATUS_PHRASES\ntry:\n    STATUS_PHRASES[700]\nexcept KeyError:\n    pass\nelse:\n    raise AssertionError('expected a KeyError')\nprint('CONFIRMED: h11 accepts status 700 while uvicorn STATUS_PHRASES stops at 599')"
+      }
+    ],
+    "level3_counts": [
+      {
+        "id": "L3-1",
+        "query": "List every non-test `.py` file in the prefix that defines at least one `class` decorated with `dataclasses.dataclass` (whether `@dataclass`, `@dataclass(...)`, `@dataclasses.dataclass`, or via an aliased import from `dataclasses`). Exclude files that only use `pydantic.dataclasses.dataclass` or only import/mention `dataclass` without decorating a class, and exclude occurrences inside comments or strings.",
+        "symbol": "dataclasses.dataclass",
+        "ast_oracle_count": 42,
+        "literal_grep_count": 16,
+        "savant_4m_count": 40,
+        "savant_4m_abs_err": 2,
+        "savant_4m_file_f1": 0.9756,
+        "bm25_256k_count": 35,
+        "bm25_256k_abs_err": 7,
+        "bm25_256k_file_f1": 0.9091
+      },
+      {
+        "id": "L3-2",
+        "query": "List every non-test `.py` file in the prefix that defines at least one function decorated with `contextlib.contextmanager` (via `from contextlib import contextmanager`, `@contextlib.contextmanager`, or aliased import; NOT `asynccontextmanager`). Exclude comments and strings.",
+        "symbol": "contextlib.contextmanager",
+        "ast_oracle_count": 24,
+        "literal_grep_count": 14,
+        "savant_4m_count": 16,
+        "savant_4m_abs_err": 8,
+        "savant_4m_file_f1": 0.8,
+        "bm25_256k_count": 23,
+        "bm25_256k_abs_err": 1,
+        "bm25_256k_file_f1": 0.8085
+      },
+      {
+        "id": "L3-3",
+        "query": "List every non-test `.py` file in the prefix that defines at least one `class` directly inheriting from `Protocol` (imported from `typing` or `typing_extensions`, including subscripted `Protocol[T]` and aliases). Exclude `asyncio.Protocol`, bare imports, comments, and strings.",
+        "symbol": "typing.Protocol",
+        "ast_oracle_count": 26,
+        "literal_grep_count": 0,
+        "savant_4m_count": 25,
+        "savant_4m_abs_err": 1,
+        "savant_4m_file_f1": 0.9804,
+        "bm25_256k_count": 21,
+        "bm25_256k_abs_err": 5,
+        "bm25_256k_file_f1": 0.8936
+      }
+    ]
+  },
+  "b3": {
+    "status": "complete",
+    "summary": "Across 10 audited PRs (6 Wild Docket, 4 B1; 114 blind Snap 1.3 noul gates, p>=0.5), cited-excerpt support was 48/57 (84.2%) vs negative distractor false positives 3/57 (5.3%), net_lift=+0.7895.",
+    "total_gates": 114,
+    "rows": [
+      {
+        "source": "docket",
+        "label": "Ikhwanzaq/rust-high-concurrency-system#22",
+        "verdict_reviewed": "SHIP",
+        "cited_count": 15,
+        "cited_supported": 13,
+        "control_count": 15,
+        "control_fp": 2,
+        "net_lift": 0.7333,
+        "latency_s": 0.458,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "docket",
+        "label": "Ikhwanzaq/rust-high-concurrency-system#30",
+        "verdict_reviewed": "SHIP",
+        "cited_count": 5,
+        "cited_supported": 3,
+        "control_count": 5,
+        "control_fp": 0,
+        "net_lift": 0.6,
+        "latency_s": 0.347,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "docket",
+        "label": "Ikhwanzaq/rust-high-concurrency-system#6",
+        "verdict_reviewed": "SHIP",
+        "cited_count": 9,
+        "cited_supported": 6,
+        "control_count": 9,
+        "control_fp": 1,
+        "net_lift": 0.5556,
+        "latency_s": 0.351,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "docket",
+        "label": "minthold/games#113",
+        "verdict_reviewed": "SHIP",
+        "cited_count": 1,
+        "cited_supported": 1,
+        "control_count": 1,
+        "control_fp": 0,
+        "net_lift": 1.0,
+        "latency_s": 0.344,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "docket",
+        "label": "minthold/games#117",
+        "verdict_reviewed": "SHIP",
+        "cited_count": 3,
+        "cited_supported": 2,
+        "control_count": 3,
+        "control_fp": 0,
+        "net_lift": 0.6667,
+        "latency_s": 0.317,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "docket",
+        "label": "raccioly/websec-validator#213",
+        "verdict_reviewed": "SHIP",
+        "cited_count": 3,
+        "cited_supported": 2,
+        "control_count": 3,
+        "control_fp": 0,
+        "net_lift": 0.6667,
+        "latency_s": 0.25,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "b1",
+        "label": "pypose/pypose#424",
+        "verdict_reviewed": "HOLD",
+        "cited_count": 6,
+        "cited_supported": 6,
+        "control_count": 6,
+        "control_fp": 0,
+        "net_lift": 1.0,
+        "latency_s": 0.303,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "b1",
+        "label": "rfsbraz/deleterr#463",
+        "verdict_reviewed": "HOLD",
+        "cited_count": 5,
+        "cited_supported": 5,
+        "control_count": 5,
+        "control_fp": 0,
+        "net_lift": 1.0,
+        "latency_s": 0.309,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "b1",
+        "label": "GlobalFishingWatch/gfw-common#116",
+        "verdict_reviewed": "HOLD",
+        "cited_count": 4,
+        "cited_supported": 4,
+        "control_count": 4,
+        "control_fp": 0,
+        "net_lift": 1.0,
+        "latency_s": 0.372,
+        "note": "seed=20261218; threshold=0.5"
+      },
+      {
+        "source": "b1",
+        "label": "ecmwf/WeatherGenerator#3147",
+        "verdict_reviewed": "SHIP",
+        "cited_count": 6,
+        "cited_supported": 6,
+        "control_count": 6,
+        "control_fp": 0,
+        "net_lift": 1.0,
+        "latency_s": 0.284,
+        "note": "seed=20261218; threshold=0.5"
+      }
+    ]
+  },
+  "limits": [
+    "All API calls ran during SubQ's verified free holiday window ($0 billed); list_cost_usd figures reflect hypothetical post-free-window rates (Savant $0.10/1M uncached in, $0.01/1M cached in, $0.50/1M out; Snap $0.04/1M in).",
+    "B2a seam probes run offline inside isolated Docker (--network=none --read-only) with cloned source overlays; network-dependent or dependency-incompatible seams cannot be dynamically confirmed and remain STATIC_VERIFIED or FAILED_PROBE.",
+    "B2a findings S3, S4, and S5 compare the pydantic package against pydantic-core, which are separate Python distributions co-located inside the single pydantic/pydantic monorepo checkout (S1, S6, and S7 span distinct git repositories). The 256K BM25 seam baseline independently produced 6/6 Docker-confirmed seams on keyword-matched files with 0/7 overlap against the 4M full-stack S1-S7 set (neither arm is a subset of the other).",
+    "B2b Level-3 ground truth is exact Python AST import-resolved file counts over the exact non-test .py files in b2_prefix.txt (excluding .pyi and docs); BM25 baseline is restricted to .py chunks (256K o200k_base budget) for fairness.",
+    "B1 captures a point-in-time snapshot of live open coding-agent PRs prior to merge; verdicts are automated audit outputs with SHA-256 hash commitments and were NOT posted to GitHub. Binary verdicts (SHIP/HOLD) agreed on 10/10 PRs (3 HOLD, 7 SHIP), though full and BM25 arms surfaced distinct underlying defects on 2 of the 3 HOLDs (rfsbraz/deleterr#463 and GlobalFishingWatch/gfw-common#116).",
+    "B1 citation verification matched 53/54 (98.1%) full-arm quotes verbatim against the compiled records (the single unverified quote was on larskotthoff/notmuch-sync#21). One full-arm SHIP call (keycardai/python-sdk#619) emitted confidence=0.0 alongside a coherent SHIP rationale and is preserved unmodified.",
+    "B1 Docker probes execute offline (--network=none) on archived base and head commits with each repo's declared dependencies installed at image build time (pypose used CPU-only torch==2.6.0 per its requirements/runtime.txt `torch==2.*` constraint; gfw-common used its declared `bq` extra including pyarrow~=18.1). Probes on GlobalFishingWatch/gfw-common#116 (BM25 arm) tested the PR's newly added ExternalSource class, producing base_rc=2 (ImportError on base) and head_rc=1 (AssertionError confirming ensure_table called update_table); it is conservatively scored SETUP_BLOCKED under the strict base_rc=0 & head_rc=1 rule. On pypose/pypose#424, the BM25 probe skipped base via a LieTensor.__dict__ guard before failing on head, whereas the full-arm probe executed directly on base and failed with TypeError on head.",
+    "B3 blind Snap 1.3 verification pairs ledger/B1-cited excerpts with random negative distractors sampled from other audited PRs (seed=20261218), which measures cross-PR discrimination and relevance rather than full semantic proof of absence of bugs. Ikhwanzaq/rust-high-concurrency-system#22 was capped at its first 15 triptych excerpts (30 gates) for balanced batching.",
+    "Single-run protocol (Savant temperature locked to 1 by API, reasoning_effort='high', max_tokens omitted); variance across repeated runs is not estimated."
+  ]
+}

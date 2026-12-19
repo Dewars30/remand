@@ -4,7 +4,7 @@ RUN_WITH ?=
 # web/ needs pnpm 9. On a newer pnpm: make web-install web-build PNPM="npx --yes pnpm@9"
 PNPM ?= pnpm
 
-.PHONY: traces motion-check sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build share-images share-check verify
+.PHONY: traces motion-check sync smoke mine bundle counterfactual replay eval estimate results test lint claims claims-check web-install web-dev web-build share-images share-check verify judge
 
 sync:
 	uv sync
@@ -80,3 +80,10 @@ share-check:
 	uv run python scripts/check_clean_urls.py
 
 verify: lint test claims-check motion-check web-build share-check
+
+judge:
+	uv run python bench/verify.py
+	PYTHONPATH=src uv run python -B scripts/check_trial.py
+	uv run python scripts/render_claims.py --check
+	if [ -f scripts/check_checks.py ] && [ -f data/public/analysis/prereg/prereg7-dec18/checks_data.json ]; then python3 scripts/check_checks.py; fi
+	uv run pytest -q

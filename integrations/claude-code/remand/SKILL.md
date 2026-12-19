@@ -9,7 +9,7 @@ Remand reads the project's full record (code, commit history, governance docs an
 diff) and answers **SHIP** (fine to merge), **HOLD** (a person should look first) or
 **ABSTAIN** (the record is not enough to decide). It also re-runs the project's tests
 if you give it a test command. Every flag below is a real `remand-writ` flag; do not
-invent others. Check them with `uvx --from git+https://github.com/Dewars30/remand@v1.0.3 remand-writ --help`.
+invent others. Check them with `uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ --help`.
 
 ## Before running
 
@@ -29,7 +29,7 @@ invent others. Check them with `uvx --from git+https://github.com/Dewars30/reman
 ## Run
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand@v1.0.3 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.1.0 remand-writ \
   --repo . --base origin/<default-branch> --head HEAD \
   --replay-cmd "<test command>" \
   --markdown .remand-writ/decision_ledger.md
@@ -65,3 +65,11 @@ Read `.remand-writ/decision_ledger.json` and report, in at most six short lines:
    a SHIP is not a guarantee.
 
 Do not merge, push, or change any file because of the verdict unless the user asks.
+
+## MCP server (`remand-mcp`)
+
+For direct tool calls inside Claude Code, register `remand-mcp` over stdio (exposes `remand_size`, `remand_audit`, `remand_verify_ledger`, and `remand_check_citation`):
+
+```json
+{"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.0", "remand-mcp"]}}}
+```

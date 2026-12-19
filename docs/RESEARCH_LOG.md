@@ -66,7 +66,7 @@ On this mission the steelman was right and Remand was wrong. It also produced th
 
 ### C. `remand-writ`: verification boundary and dogfood run
 
-To turn the empirical findings above into a standalone, zero-clone developer security tool (`remand-writ` via `uvx` or `uses: Dewars30/remand@v1.0.3`), we unified five design decisions grounded in our SQLGlot/Pillow experiments and modern CI supply-chain standards:
+To turn the empirical findings above into a standalone, zero-clone developer security tool (`remand-writ` via `uvx` or `uses: Dewars30/remand@v1.1.0`), we unified five design decisions grounded in our SQLGlot/Pillow experiments and modern CI supply-chain standards:
 
 1. **Deterministic + 4M-context Boundary Unification:** Declarative `[policy]`, `[provenance]`, and `[replay]` rules in `.remand.toml` execute `--replay-cmd` (local or `--network=none` Docker) before calling SubQ. Any failing execution receipt (`exit != 0`) forces `verdict = "HOLD"` (`verdict_override_reason = "deterministic_replay_failed"`), while passing replays still undergo full `L1–L4` provenance reconciliation.
 2. **Diff-Integrity Reconciliation Without False Positives:** Rather than blocking PRs purely on shallow regex alerts (`assertions_removed`, `.skip()`, `# noqa`, `|| true`, `.github/workflows/**` changes), `src/remand/writ_policy.py` computes structured diff-integrity counters into `L4_HANDOFF` (`handoff/diff_integrity.json`) so Snap 1.3 + Savant 1.4 can check authorization and context.

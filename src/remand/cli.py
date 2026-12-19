@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 from rich.console import Console
@@ -373,6 +373,23 @@ def writ(
         "--dry-run",
         help="Compile L1-L4 bundle, run diff/replay checks, and emit hash ledger without SubQ API.",
     ),
+    dep_repo: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--dep-repo",
+            help="Pinned dependency repository directory to pack under L1_REPO/deps/ (repeatable).",
+        ),
+    ] = None,
+    stream: bool = typer.Option(
+        False,
+        "--stream",
+        help="Stream Savant 1.4 responses via SSE and record TTFT.",
+    ),
+    cache_key: str | None = typer.Option(
+        None,
+        "--cache-key",
+        help="Optional prompt_cache_key for Savant 1.4 prefix-cache routing.",
+    ),
 ) -> None:
     """Issue a hash-bound Remand Writ (Decision Ledger + replay receipt) for any repo or PR."""
     from remand.writ import run_writ
@@ -410,6 +427,9 @@ def writ(
             post_pr_comment=post_pr_comment,
             write_step_summary=write_step_summary,
             fail_on=fail_on_list,
+            dep_repos=[Path(p) for p in dep_repo] if dep_repo else None,
+            stream=stream,
+            cache_key=cache_key,
         )
     except ValueError as exc:
         console.print(f"[red]Error:[/red] {exc}")

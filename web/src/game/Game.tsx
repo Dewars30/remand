@@ -104,13 +104,19 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         Free to play. No key or sign-up required. We chose the cases after recording the runs.{" "}
         The {TOTAL} scored cases include {TOTAL - CONSTRUCTED} original records and {CONSTRUCTED} version with a fictional decision.
       </p>
-      <a href="/context.html" className="mt-5 block rounded-[2px] border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
+      <a href="/checks" className="mt-5 block rounded-[2px] border border-[var(--paper-ink)] border-l-[4px] border-l-[var(--subq-emerald)] p-4 text-left hover:bg-black/5">
+        <strong>Five green handoffs. Two checks left. →</strong>
+        <span className="mt-1 block text-[15px]">
+          4.02M-token multi-repo audit, 10 open agent PRs with Docker probes, and Level-3 AST counting.
+        </span>
+      </a>
+      <a href="/context" className="mt-3 block rounded-[2px] border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
         <strong>Explore 3.79 million prompt tokens →</strong>
         <span className="mt-1 block text-[15px]">
           Same patch. Remove a fictional ruling and see when Savant changes its mind.
         </span>
       </a>
-      <a href="/trial.html" className="mt-5 block rounded-[2px] border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
+      <a href="/trial" className="mt-3 block rounded-[2px] border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">
         <strong>Put Remand on trial →</strong>
         <span className="mt-1 block text-[15px]">
           A game requires one font. A patch adds a second. Make your call, then check Remand’s evidence.
