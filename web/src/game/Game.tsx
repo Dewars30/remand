@@ -105,9 +105,9 @@ function Intro({ onStart, friend }: { onStart: () => void; friend: number | null
         The {TOTAL} scored cases include {TOTAL - CONSTRUCTED} original records and {CONSTRUCTED} version with a fictional decision.
       </p>
       <a href="/checks" className="mt-5 block rounded-[2px] border border-[var(--paper-ink)] border-l-[4px] border-l-[var(--subq-emerald)] p-4 text-left hover:bg-black/5">
-        <strong>Five green handoffs. Two checks left. →</strong>
+        <strong>Both requests returned 200. One URL got :None. →</strong>
         <span className="mt-1 block text-[15px]">
-          4.02M-token multi-repo audit, 10 open agent PRs with Docker probes, and Level-3 AST counting.
+          One 4,019,172-token pass across 16 repos, offline Uvicorn/Starlette replay, and 10 open agent PRs.
         </span>
       </a>
       <a href="/context" className="mt-3 block rounded-[2px] border border-[var(--paper-ink)] p-4 text-left hover:bg-black/5">

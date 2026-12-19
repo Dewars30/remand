@@ -26,7 +26,7 @@ RUN git init starlette \
     && git -C uvicorn remote add origin https://github.com/encode/uvicorn.git \
     && git -C uvicorn fetch --depth 1 origin 843ead870188fc32e355b8e802c060bbfbdaac0f \
     && git -C uvicorn checkout --detach FETCH_HEAD \
-    && pip install --no-cache-dir --no-deps --no-build-isolation ./starlette ./uvicorn \
+    && pip install --no-cache-dir --no-deps ./starlette ./uvicorn \
     && python -c "import starlette, uvicorn, h11; print('S6_ENV_OK', starlette.__version__, uvicorn.__version__)"
 
 WORKDIR /work

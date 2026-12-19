@@ -63,9 +63,16 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "replay_cmd": {
                     "type": "string",
                     "description": (
-                        "Optional explicit host shell verification command (executes on host only "
-                        "when supplied here in an authorized environment; omitted skips replay even "
-                        "if .remand.toml sets [replay].command)."
+                        "Optional explicit host shell verification command (executes on host unless "
+                        "replay_docker_image is also passed; omitted skips replay even if "
+                        ".remand.toml sets [replay].command)."
+                    ),
+                },
+                "replay_docker_image": {
+                    "type": "string",
+                    "description": (
+                        "Optional explicit Docker image for --network=none replay execution "
+                        "(not inherited from .remand.toml when omitted)."
                     ),
                 },
                 "dep_repos": {
@@ -219,6 +226,7 @@ def _tool_remand_audit(args: dict[str, Any]) -> dict[str, Any]:
     head = _optional_str(args, "head", "HEAD") or "HEAD"
     pr = _optional_str(args, "pr")
     replay_cmd = _optional_str(args, "replay_cmd")
+    replay_docker_image = _optional_str(args, "replay_docker_image")
     dep_repos = _optional_dep_repos(args)
     config = _optional_str(args, "config")
     config_path = Path(config).expanduser().resolve() if config else None
@@ -240,6 +248,7 @@ def _tool_remand_audit(args: dict[str, Any]) -> dict[str, Any]:
         config_path=config_path,
         pr_spec=pr,
         replay_cmd=replay_cmd,
+        replay_docker_image=replay_docker_image,
         dep_repos=dep_repos,
         allow_policy_replay=False,
     )

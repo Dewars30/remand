@@ -308,3 +308,43 @@ def test_streaming_distinguishes_missing_usage_from_reported_usage() -> None:
     assert resp_zero.prompt_tokens == 0
     assert resp_zero.usage_reported is True
     assert resp_zero.raw["usage_reported"] is True
+
+
+@pytest.mark.parametrize(
+    "usage_val", ["absent", None, {"prompt_tokens": 0, "completion_tokens": 0}]
+)
+def test_non_streaming_savant_and_snap_handle_null_or_missing_usage(usage_val: Any) -> None:
+    def savant_handler(_request: httpx.Request) -> httpx.Response:
+        body: dict[str, Any] = {
+            "model": SAVANT_MODEL_ID,
+            "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+        }
+        if usage_val != "absent":
+            body["usage"] = usage_val
+        return httpx.Response(200, json=body)
+
+    def snap_handler(_request: httpx.Request) -> httpx.Response:
+        body: dict[str, Any] = {"model": "subq-snap-1.3", "answers": {}}
+        if usage_val != "absent":
+            body["usage"] = (
+                {"input_tokens": 0, "output_tokens": 0}
+                if isinstance(usage_val, dict)
+                else usage_val
+            )
+        return httpx.Response(200, json=body)
+
+    expected_reported = isinstance(usage_val, dict)
+    with _make_client(savant_handler) as client:
+        s_resp = client.savant_chat(messages=[{"role": "user", "content": "hi"}])
+    assert s_resp.prompt_tokens == 0
+    assert s_resp.usage_reported is expected_reported
+
+    with _make_client(snap_handler) as client:
+        sn_resp = client.snap_decide(
+            state="s",
+            questions={
+                "q": {"type": "noul", "instructions": "i", "criteria": {"true": "t", "false": "f"}}
+            },
+        )
+    assert sn_resp.input_tokens == 0
+    assert sn_resp.usage_reported is expected_reported

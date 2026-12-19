@@ -48,8 +48,18 @@ h2{font-size:clamp(28px,3.9vw,52px);letter-spacing:-.015em;margin-top:6px}
 h3{font-size:clamp(22px,2.5vw,32px);line-height:1.12}
 p{color:var(--body);margin:10px 0;max-width:78ch;overflow-wrap:anywhere}
 code{overflow-wrap:anywhere}
-.hero{margin:34px 0 22px}
-.hero p{font-size:clamp(16px,1.5vw,20px);max-width:74ch;margin-top:12px}
+.hero{margin:18px 0 18px}
+.hero p{font-size:clamp(16px,1.5vw,19px);max-width:74ch;margin-top:8px}
+.hero-h1{font-size:clamp(32px,5.2vw,68px);letter-spacing:-.025em;margin-top:6px}
+.hero-cta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.s6-note{font:400 13px/1.5 var(--mono);color:var(--dim);margin:8px 0 0}
+.ov-bar{display:flex;width:100%;height:22px;border-radius:4px;overflow:hidden;border:1px solid var(--hair);margin:10px 0 12px}
+.ov-seg{height:100%;border-right:1px solid var(--bg)}
+.ov-seg:last-child{border-right:none}
+.ov-legend{display:flex;flex-wrap:wrap;gap:10px 18px;font:400 12.5px/1.4 var(--mono);color:var(--body);margin-bottom:12px}
+.ov-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.outcome-banner{padding:16px 20px;background:var(--card);border:1px solid var(--hair);border-left:4px solid var(--gold);border-radius:6px;margin:0 0 16px}
+.outcome-banner p{margin:4px 0;font-size:15px}
 .jump{justify-content:flex-start;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid #282f39}
 .jump a{font:400 12.5px/1.4 var(--mono);color:var(--dim);text-decoration:none}
 .jump a:hover{color:var(--paper);text-decoration:underline}
@@ -182,9 +192,10 @@ footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
 </header>
 <main>
   <div id="proof" class="hero">
-    <div class="eyebrow"><span>One request &nbsp; / &nbsp; 16 repositories &nbsp; / &nbsp; 4,019,172 API prompt tokens</span><span class="pill confirmed">Recorded offline replay</span></div>
-    <h1>One 4.02M-token pass found a Starlette/Uvicorn mismatch.</h1>
-    <p>Savant 1.4 read 1,342 files across 16 pinned Python repositories (3,854,852 local <code>o200k_base</code> tokens; zero padding) in one request and flagged seam <strong>S6</strong>. We then reproduced it with a real HTTP/1.0 request over a Unix domain socket inside an offline container, alongside a working <code>Host</code> control.</p>
+    <div class="eyebrow"><span>One 4,019,172-token request &nbsp; / &nbsp; 16 repos</span><span class="pill confirmed">Recorded offline replay</span></div>
+    <h1 class="hero-h1">Both requests returned 200. Why did one produce a broken URL?</h1>
+    <p>Savant read 16 repositories in one 4,019,172-token request. We replayed the interaction it flagged between Uvicorn and Starlette.</p>
+    <div id="s6-mount"></div>
     <nav class="jump" aria-label="Page sections">
       <a href="#proof">S6 replay</a>
       <a href="#b1">Five PRs (from 10)</a>
@@ -194,21 +205,20 @@ footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
       <a href="#snap">Snap relevance</a>
       <a href="#watchlist">Watchlist</a>
     </nav>
-    <div id="s6-mount"></div>
     <div id="cmp-strip-mount"></div>
   </div>
 
   <section id="b1">
     <div class="section-head">
-      <div class="eyebrow"><span>5 featured from 10 open green-CI agent PRs &nbsp; / &nbsp; Recorded selection</span><span id="b1-pill"></span></div>
+      <div class="eyebrow"><span>5 featured from 10 open green-CI agent PRs &nbsp; / &nbsp; Ordered by sha256(head_sha)</span><span id="b1-pill"></span></div>
       <h2 id="hero-title">Five green handoffs. Two checks left.</h2>
-      <p id="b1-sub">Pick two PRs to inspect, then compare your picks against the recorded model calls and offline probes. Recorded results only: no live checks are launched here.</p>
+      <p id="b1-sub">Pick two PRs to inspect, then reveal the recorded model verdicts and offline probes. No live checks are launched here.</p>
     </div>
     <div id="b1-notice"></div>
     <div class="controls row" id="b1-controls" hidden>
       <div class="counter" id="pick-counter" aria-live="polite">0/2 <span>selected</span></div>
       <div class="actions">
-        <button type="button" id="btn-watch">Watch recorded picks</button>
+        <button type="button" id="btn-watch">Reveal all five</button>
         <button type="button" id="btn-lock" class="primary" disabled>Lock picks</button>
         <button type="button" id="btn-reset" hidden>Reset</button>
       </div>
@@ -265,7 +275,6 @@ const DATA = __DATA__;
 const $ = id => document.getElementById(id);
 const PALETTE = ['#92bafa', '#65c6ab', '#ffcf84', '#d5acff', '#ef9aa5', '#88d4e8'];
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-const DEFAULT_WINDOW = 4194304;
 
 function el(tag, props, ...children) {
   const node = document.createElement(tag);
@@ -440,17 +449,17 @@ function initS6Proof() {
   if (!s6 || !Array.isArray(s6.cases)) return;
 
   let revealed = false;
-  const resultsBox = el('div', { hidden: true, style: { marginTop: '12px' } });
+  const resultsBox = el('div', { hidden: true, class: 's6-card' });
   const btn = el('button', {
     type: 'button',
     class: 'primary',
     'aria-expanded': 'false',
-    text: 'Reveal recorded HTTP/1.0 outputs',
+    text: 'Compare the two requests',
     onclick: () => {
       revealed = !revealed;
       resultsBox.hidden = !revealed;
       btn.setAttribute('aria-expanded', String(revealed));
-      btn.textContent = revealed ? 'Hide recorded HTTP/1.0 outputs' : 'Reveal recorded HTTP/1.0 outputs';
+      btn.textContent = revealed ? 'Hide the two requests' : 'Compare the two requests';
     },
   });
 
@@ -464,7 +473,20 @@ function initS6Proof() {
     );
   });
 
+  const srcLinks = el('div', { class: 's6-links' });
+  const starUrl = safeGithubUrl(s6.starlette_url);
+  const uvUrl = safeGithubUrl(s6.uvicorn_url);
+  const dfUrl = safeGithubUrl(s6.dockerfile_url);
+  if (starUrl) srcLinks.append(el('a', { href: starUrl, target: '_blank', rel: 'noopener noreferrer', text: 'encode/starlette@' + String(s6.starlette_ref || '').slice(0, 10) + ' ' + s6.starlette_file + ' ↗' }));
+  if (uvUrl) srcLinks.append(el('a', { href: uvUrl, target: '_blank', rel: 'noopener noreferrer', text: 'encode/uvicorn@' + String(s6.uvicorn_ref || '').slice(0, 10) + ' ' + s6.uvicorn_file + ' ↗' }));
+  if (dfUrl) srcLinks.append(el('a', { href: dfUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Dockerfile.s6 ↗' }));
+
   resultsBox.append(
+    el('div', { class: 'row' },
+      el('span', { class: 'mono', style: { color: 'var(--gold)' }, text: 'SEAM S6 · UNIX SOCKET HTTP/1.0 REPLAY' }),
+      el('span', { class: 'pill neutral', text: 'Offline Docker (--network=none)' })
+    ),
+    el('p', { style: { color: 'var(--paper)', marginTop: '8px' }, text: 'Uvicorn encodes a Unix domain socket as (socket_path, None) in scope["server"]. When an HTTP/1.0 request omits the Host header, Starlette formats None directly into the URL authority as :None.' }),
     el('div', { class: 'table-wrap' },
       el('table', { style: { minWidth: '520px' } },
         el('thead', null, el('tr', null,
@@ -476,39 +498,21 @@ function initS6Proof() {
         el('tbody', null, ...rows)
       )
     ),
-    el('p', { style: { fontSize: '13.5px', margin: '10px 0 0', color: 'var(--dim)' }, text: s6.caveat || '' })
-  );
-
-  const srcLinks = el('div', { class: 's6-links' });
-  const starUrl = safeGithubUrl(s6.starlette_url);
-  const uvUrl = safeGithubUrl(s6.uvicorn_url);
-  const dfUrl = safeGithubUrl(s6.dockerfile_url);
-  if (starUrl) srcLinks.append(el('a', { href: starUrl, target: '_blank', rel: 'noopener noreferrer', text: 'encode/starlette@' + String(s6.starlette_ref || '').slice(0, 10) + ' ' + s6.starlette_file + ' ↗' }));
-  if (uvUrl) srcLinks.append(el('a', { href: uvUrl, target: '_blank', rel: 'noopener noreferrer', text: 'encode/uvicorn@' + String(s6.uvicorn_ref || '').slice(0, 10) + ' ' + s6.uvicorn_file + ' ↗' }));
-  if (dfUrl) srcLinks.append(el('a', { href: dfUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Dockerfile.s6 ↗' }));
-
-  const codeDetails = el('details', { class: 'inset', style: { marginTop: '12px' } },
-    el('summary', { text: 'Inspect s6_uds_replay.py (offline Docker, --network=none)' }),
-    el('pre', { class: 'code' }, el('code', { text: s6.script_source || '' }))
-  );
-
-  const card = el('div', { class: 's6-card' },
-    el('div', { class: 'row' },
-      el('span', { class: 'mono', style: { color: 'var(--gold)' }, text: 'SEAM S6 · UNIX SOCKET ADDRESS → URL AUTHORITY' }),
-      el('span', { class: 'pill neutral', text: 'Recorded offline Docker replay' })
-    ),
-    el('p', { style: { color: 'var(--paper)', marginTop: '8px' }, text: 'Uvicorn encodes a Unix domain socket as (socket_path, None) in scope["server"]. When an HTTP/1.0 request omits the Host header, Starlette formats the None port directly into the URL authority as :None.' }),
+    el('p', { style: { fontSize: '13.5px', margin: '10px 0 0', color: 'var(--dim)' }, text: s6.caveat || '' }),
     srcLinks,
-    el('div', { class: 's6-box' },
-      el('div', { class: 'row' },
-        el('small', { class: 'mono', text: 'docker run --rm -i --network=none --read-only ... python - < s6_uds_replay.py' }),
-        btn
-      ),
-      resultsBox,
-      codeDetails
+    el('details', { class: 'inset', style: { marginTop: '10px' } },
+      el('summary', { text: 'Inspect s6_uds_replay.py (build downloads pinned SHAs; replay runs offline)' }),
+      el('pre', { class: 'code' }, el('code', { text: s6.script_source || '' }))
     )
   );
-  mount.replaceChildren(card);
+
+  mount.replaceChildren(
+    el('div', { class: 'hero-cta-row' },
+      btn,
+      el('small', { class: 'mono', text: 'Zero live inference · exact recorded outputs' })
+    ),
+    resultsBox
+  );
 
   const fullSeams = Array.isArray(b2.seam_findings) ? b2.seam_findings : [];
   const fullConf = fullSeams.filter(s => String(s.probe_status || '').toUpperCase() === 'CONFIRMED_PROBE').length;
@@ -517,10 +521,7 @@ function initS6Proof() {
   const b1All = (DATA && DATA.b1 && Array.isArray(DATA.b1.all_prs)) ? DATA.b1.all_prs : [];
   const holds = b1All.filter(p => String(p.full_arm?.verdict || '').toUpperCase() === 'HOLD').length;
   const ships = b1All.filter(p => String(p.full_arm?.verdict || '').toUpperCase() === 'SHIP').length;
-  const l3 = Array.isArray(b2.level3_counts) ? b2.level3_counts : [];
-  const l3Tp = l3.reduce((s, q) => s + (Number(q.savant_4m_count) || 0), 0);
-  const l3Target = l3.reduce((s, q) => s + (Number(q.ast_oracle_count) || 0), 0);
-  const l3Recall = l3Target ? (100 * l3Tp / l3Target).toFixed(1) : '—';
+  const ov = b2.level3_overlap && b2.level3_overlap.totals ? b2.level3_overlap.totals : null;
   const warmCount = (Array.isArray(b2.calls) ? b2.calls : []).filter(c => Number(c.cached_tokens) >= 4000000).length;
 
   stripMount.replaceChildren(el('div', { class: 'cmp-strip' },
@@ -532,12 +533,12 @@ function initS6Proof() {
     el('div', { class: 'cmp-tile' },
       el('small', { class: 'mono', text: 'OPEN PR VERDICTS' }),
       el('div', { class: 'cmp-val', text: b1All.length + '/' + b1All.length + ' agree' }),
-      el('small', { text: holds + ' HOLD · ' + ships + ' SHIP · 2 probes' })
+      el('small', { text: holds + ' HOLD · ' + ships + ' SHIP · different tests' })
     ),
     el('div', { class: 'cmp-tile' },
-      el('small', { class: 'mono', text: 'AST COUNTS (3 QUERIES)' }),
-      el('div', { class: 'cmp-val', text: '2/3 F1 wins' }),
-      el('small', { text: l3Tp + '/' + l3Tp + ' prec · ' + l3Tp + '/' + l3Target + ' (' + l3Recall + '%) recall' })
+      el('small', { class: 'mono', text: 'AST PATH OVERLAP' }),
+      el('div', { class: 'cmp-val', text: ov ? ov.full_only + ' vs ' + ov.retrieval_only : '—' }),
+      el('small', { text: ov ? ov.shared + ' shared · ' + ov.retrieval_fp + ' retrieval FP' : '' })
     ),
     el('div', { class: 'cmp-tile' },
       el('small', { class: 'mono', text: 'WARM PREFIX CACHE' }),
@@ -564,7 +565,7 @@ function initB1() {
   const pickWord = maxPicks === 1 ? 'One check' : 'Two checks';
   $('hero-title').textContent = countWord + ' green handoff' + (slots.length === 1 ? '' : 's') + '. ' + pickWord + ' left.';
   const snapDate = b1.snapshot_utc ? ' · Snapshot ' + b1.snapshot_utc : '';
-  $('b1-sub').textContent = 'Pick two PRs to inspect, then compare against the recorded model calls and offline probes' + snapDate + '. Scores cover only the 2 reproduced probe behaviors and cannot adjudicate unseen bugs across the 7 SHIPs.';
+  $('b1-sub').textContent = 'Pick two PRs to inspect, then reveal the recorded verdicts and probes' + snapDate + '. 5 cards were chosen from 10 after outcomes were known and ordered by sha256(head_sha) so slot letters carry no outcome signal.';
 
   if (b1.status === 'partial') {
     renderNotice('b1-notice', 'PARTIAL BATCH',
@@ -573,37 +574,25 @@ function initB1() {
 
   const controls = $('b1-controls');
   controls.hidden = false;
-  const armPicks = resolveArmPicks(b1, slots, maxPicks);
   const slotMap = new Map(slots.map(s => [s.slot, s]));
   const totalConfirmed = slots.filter(s => probeStatusOf(s) === 'CONFIRMED_PROBE').length;
 
   let selected = [];
   let locked = false;
-  let usedRecorded = false;
+  let revealedAll = false;
 
   function renderComparison() {
     const wrap = $('comp-wrap');
     if (!locked) { wrap.replaceChildren(); return; }
-    const rows = [
-      { cls: 'mine', label: usedRecorded ? 'Recorded picks' : 'Your ' + maxPicks + ' picks', picks: selected },
-      { cls: 'savant', label: 'Savant full-record', picks: armPicks.savant },
-      { cls: 'bm25', label: '256K BM25', picks: armPicks.bm25 },
-      { cls: 'diff', label: 'Diff-size heuristic', picks: armPicks.diff },
-    ];
-    const grid = el('div', { class: 'comp-grid' }, ...rows.map(r => {
-      const hits = r.picks.filter(id => probeStatusOf(slotMap.get(id)) === 'CONFIRMED_PROBE').length;
-      const holds = r.picks.filter(id => String(slotMap.get(id)?.full_arm?.verdict || '').toUpperCase() === 'HOLD').length;
-      const hitText = totalConfirmed > 0
-        ? hits + ' / ' + totalConfirmed + ' reproduced probe' + (totalConfirmed === 1 ? '' : 's')
-        : '0 reproduced probes in set';
-      return el('div', { class: 'comp-card ' + r.cls },
-        el('small', { class: 'mono', text: r.label }),
-        el('div', { class: 'comp-picks', text: r.picks.length ? r.picks.join(' · ') : '—' }),
-        el('div', { class: 'comp-stat' + (hits > 0 ? ' hit' : ''), text: hitText }),
-        el('div', { class: 'comp-stat', text: holds + ' of ' + r.picks.length + ' held · 7 SHIPs unadjudicated' })
-      );
-    }));
-    wrap.replaceChildren(grid);
+    const hits = selected.filter(id => probeStatusOf(slotMap.get(id)) === 'CONFIRMED_PROBE').length;
+    const title = revealedAll
+      ? 'All five revealed (no picks scored)'
+      : 'Your picks covered ' + hits + ' / ' + totalConfirmed + ' reproduced full-arm probe behavior' + (totalConfirmed === 1 ? '' : 's') + ' (' + selected.join(' + ') + ').';
+    wrap.replaceChildren(el('div', { class: 'outcome-banner' },
+      el('strong', { class: 'mono', style: { color: 'var(--gold)' }, text: title }),
+      el('p', { style: { color: 'var(--paper)' }, text: 'Both reviews flagged the same three changes (3 HOLD, 7 SHIP across all 10 PRs). Their tests checked different things.' }),
+      el('small', { text: '5 cards were selected from 10 after outcomes were known and ordered by sha256(head_sha). Neither model was asked to rank this queue in one call. The 7 SHIPs across all 10 PRs are unadjudicated.' })
+    ));
   }
 
   function renderCards() {
@@ -619,7 +608,7 @@ function initB1() {
         el('span', { class: 'slot-id', text: item.slot || 'PR' }),
         item.agent_label ? el('span', { class: 'pill neutral', text: item.agent_label }) : null,
         item.ci_status ? el('span', { class: 'pill neutral', text: 'CI: ' + item.ci_status }) : null,
-        locked && isSel ? el('span', { class: 'pill picked', text: usedRecorded ? 'Recorded pick' : 'Your pick' }) : null
+        locked && isSel ? el('span', { class: 'pill picked', text: 'Your pick' }) : null
       );
 
       let toggleBtn = null;
@@ -669,13 +658,14 @@ function initB1() {
 
         const full = item.full_arm || {};
         const fullMeta = [
+          typeof full.confidence === 'number' ? 'conf ' + full.confidence.toFixed(2) : null,
           fmtTok(full.prompt_tokens ?? full.tokens),
           'TTFT ' + fmtMs(full.ttft_ms ?? (typeof full.ttft_s === 'number' ? full.ttft_s * 1000 : null)),
           'total ' + fmtMs(full.latency_ms ?? (typeof full.latency_s === 'number' ? full.latency_s * 1000 : null)),
-        ].join(' · ');
+        ].filter(Boolean).join(' · ');
 
         const fullBox = el('div', { class: 'arm-box' },
-          el('small', { class: 'mono', text: 'SAVANT 1.4 · FULL RECORD' }),
+          el('div', { class: 'row' }, el('small', { class: 'mono', text: 'SAVANT 1.4 · FULL RECORD' }), probeBadge(full.probe_status)),
           el('div', { class: 'verdict-line' },
             el('span', { class: 'verdict-word ' + verdictClass(full.verdict), text: full.verdict || '—' }),
             el('small', { text: fullMeta })
@@ -693,10 +683,15 @@ function initB1() {
         }
 
         const bm = item.bm25_arm || {};
+        const bmMeta = [
+          typeof bm.confidence === 'number' ? 'conf ' + bm.confidence.toFixed(2) : null,
+          fmtTok(bm.prompt_tokens),
+        ].filter(Boolean).join(' · ');
         const bmBox = el('div', { class: 'arm-box' },
-          el('small', { class: 'mono', text: '256K BM25 BASELINE' }),
+          el('div', { class: 'row' }, el('small', { class: 'mono', text: '256K BM25 BASELINE' }), probeBadge(bm.probe_status)),
           el('div', { class: 'verdict-line' },
-            el('span', { class: 'verdict-word ' + verdictClass(bm.verdict), text: bm.verdict || '—' })
+            el('span', { class: 'verdict-word ' + verdictClass(bm.verdict), text: bm.verdict || '—' }),
+            bmMeta ? el('small', { text: bmMeta }) : null
           ),
           bm.headline || bm.headline_finding
             ? el('p', { class: 'arm-headline', text: bm.headline || bm.headline_finding })
@@ -739,8 +734,8 @@ function initB1() {
     const counter = $('pick-counter');
     counter.replaceChildren();
     if (locked) {
-      counter.append(document.createTextNode(usedRecorded ? 'Revealed · ' : 'Locked · '),
-        el('span', { text: selected.join(' + ') }));
+      counter.append(document.createTextNode(revealedAll ? 'All five revealed' : 'Locked · '),
+        revealedAll ? document.createTextNode('') : el('span', { text: selected.join(' + ') }));
     } else {
       counter.append(document.createTextNode(selected.length + '/' + maxPicks + ' '),
         el('span', { text: 'selected' }));
@@ -759,15 +754,15 @@ function initB1() {
   $('btn-lock').addEventListener('click', () => {
     if (selected.length !== maxPicks) return;
     locked = true;
-    usedRecorded = false;
+    revealedAll = false;
     sync();
     $('comp-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
   $('btn-watch').addEventListener('click', () => {
-    selected = [...armPicks.recorded];
+    selected = [];
     locked = true;
-    usedRecorded = true;
+    revealedAll = true;
     sync();
     $('comp-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
@@ -775,7 +770,7 @@ function initB1() {
   $('btn-reset').addEventListener('click', () => {
     selected = [];
     locked = false;
-    usedRecorded = false;
+    revealedAll = false;
     sync();
   });
 
@@ -943,15 +938,75 @@ function initB2() {
   }
 
   const countMount = $('counting');
+  const ov = b2.level3_overlap;
+  const ovTot = ov && ov.totals ? ov.totals : null;
   const l3Tp = counting.reduce((s, q) => s + (Number(q.savant_4m_count) || 0), 0);
   const l3Target = counting.reduce((s, q) => s + (Number(q.ast_oracle_count) || 0), 0);
   const l3RecallPct = l3Target ? (100 * l3Tp / l3Target).toFixed(1) : '—';
   countMount.replaceChildren(
     el('div', { class: 'subhead' },
       el('h3', { text: 'Level-3 “Count the Hay”' }),
-      el('small', { text: 'Full 4.02M: ' + l3Tp + '/' + l3Tp + ' precision (100.0%) · ' + l3Tp + '/' + l3Target + ' micro recall (' + l3RecallPct + '%) · deterministic AST oracle beats both models' })
+      el('small', { text: 'Full 4.02M: ' + l3Tp + '/' + l3Tp + ' precision (0 FP) · ' + l3Tp + '/' + l3Target + ' micro recall (' + l3RecallPct + '%) · AST parser suffices for these narrow tasks' })
     )
   );
+  if (ov && ovTot && Array.isArray(ov.queries)) {
+    const tTotal = ov.target_total || 92;
+    const bar = el('div', { class: 'ov-bar', role: 'img', 'aria-label': 'File path overlap across 92 AST oracle targets' },
+      el('div', { class: 'ov-seg', style: { width: (100 * ovTot.shared / tTotal) + '%', background: '#65c6ab' }, title: 'Both correct: ' + ovTot.shared }),
+      el('div', { class: 'ov-seg', style: { width: (100 * ovTot.full_only / tTotal) + '%', background: '#92bafa' }, title: 'Full only: ' + ovTot.full_only }),
+      el('div', { class: 'ov-seg', style: { width: (100 * ovTot.retrieval_only / tTotal) + '%', background: '#ffcf84' }, title: 'Retrieval only: ' + ovTot.retrieval_only }),
+      el('div', { class: 'ov-seg', style: { width: (100 * ovTot.missed_by_both / tTotal) + '%', background: '#ef9aa5' }, title: 'Both missed: ' + ovTot.missed_by_both })
+    );
+    const legend = el('div', { class: 'ov-legend' },
+      el('span', null, el('span', { class: 'ov-dot', style: { background: '#65c6ab' } }), 'Both correct: ' + ovTot.shared),
+      el('span', null, el('span', { class: 'ov-dot', style: { background: '#92bafa' } }), 'Full only: ' + ovTot.full_only),
+      el('span', null, el('span', { class: 'ov-dot', style: { background: '#ffcf84' } }), 'Retrieval only: ' + ovTot.retrieval_only),
+      el('span', null, el('span', { class: 'ov-dot', style: { background: '#ef9aa5' } }), 'Both missed: ' + ovTot.missed_by_both),
+      el('span', { style: { color: 'var(--dim)' } }, 'FP: full 0 · retrieval ' + ovTot.retrieval_fp)
+    );
+    const ovRows = ov.queries.map(q => el('tr', null,
+      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: q.symbol }),
+      el('td', { class: 'num', text: fmtInt(q.shared) }),
+      el('td', { class: 'num', text: fmtInt(q.full_only) }),
+      el('td', { class: 'num', text: fmtInt(q.retrieval_only) }),
+      el('td', { class: 'num', text: fmtInt(q.missed_by_both) }),
+      el('td', { class: 'num', text: fmtInt(q.retrieval_fp) }),
+      el('td', { class: 'num', text: fmtInt(q.bm25_256k_prompt_tokens) })
+    ));
+    ovRows.push(el('tr', null,
+      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: 'Total (92 targets)' }),
+      el('td', { class: 'num', text: fmtInt(ovTot.shared) }),
+      el('td', { class: 'num', text: fmtInt(ovTot.full_only) }),
+      el('td', { class: 'num', text: fmtInt(ovTot.retrieval_only) }),
+      el('td', { class: 'num', text: fmtInt(ovTot.missed_by_both) }),
+      el('td', { class: 'num', text: fmtInt(ovTot.retrieval_fp) }),
+      el('td', { class: 'num', text: '—' })
+    ));
+    const pathsLink = safeGithubUrl(ov.paths_url);
+    countMount.append(el('div', { class: 'stack-wrap', style: { marginTop: '0' } },
+      el('div', { class: 'row' },
+        el('small', { class: 'mono', text: 'POST HOC PATH OVERLAP (3 WARM CALLS VS 256K BM25)' }),
+        pathsLink ? el('a', { href: pathsLink, target: '_blank', rel: 'noopener noreferrer', style: { fontSize: '12.5px', fontFamily: 'var(--mono)' }, text: 'l3_path_overlap.json ↗' }) : null
+      ),
+      bar,
+      legend,
+      el('div', { class: 'table-wrap' },
+        el('table', null,
+          el('thead', null, el('tr', null,
+            el('th', { scope: 'col', text: 'Query' }),
+            el('th', { scope: 'col', class: 'num', text: 'Both correct' }),
+            el('th', { scope: 'col', class: 'num', text: 'Full only' }),
+            el('th', { scope: 'col', class: 'num', text: 'Retrieval only' }),
+            el('th', { scope: 'col', class: 'num', text: 'Both missed' }),
+            el('th', { scope: 'col', class: 'num', text: 'Retrieval FP' }),
+            el('th', { scope: 'col', class: 'num', text: 'BM25 API tok' })
+          )),
+          el('tbody', null, ...ovRows)
+        )
+      ),
+      el('p', { style: { fontSize: '13px', margin: '8px 0 0', color: 'var(--dim)' }, text: 'Union covers 90/92 targets with 4 false positives (arithmetic on existing answers; no new run). Counting calls reused the cold discovery prefix; BM25 prompts measured 269,304, 269,148, and 269,911 API tokens.' })
+    ));
+  }
   if (counting.length) {
     const tbody = el('tbody', null, ...counting.map(row => {
       const oracle = Number(row.ast_oracle_count ?? row.ast_oracle ?? row.oracle ?? row.ast_count ?? 0);

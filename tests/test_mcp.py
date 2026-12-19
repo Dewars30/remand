@@ -293,3 +293,37 @@ def test_remand_size_reports_local_estimate_and_output_headroom(tmp_path: Path) 
     assert sized["savant_max_context_tokens"] == 4_000_000
     assert sized["output_headroom_reserved"] > 0
     assert sized["fits_4m_with_headroom"] is True
+
+
+def test_remand_audit_does_not_inherit_policy_docker_image(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from remand import writ
+
+    repo = _init_repo(tmp_path)
+    (repo / ".remand.toml").write_text(
+        '[replay]\ncommand = "echo ok"\ndocker_image = "policy-image:never"\n',
+        encoding="utf-8",
+    )
+    _git(repo, "add", ".remand.toml")
+    _git(repo, "commit", "-m", "add policy docker image")
+
+    seen: list[str] = []
+
+    def fake_replay(_repo: Path, _cmd: str, *, docker_image: str = "", timeout_seconds: int = 180):
+        seen.append(docker_image)
+        return {"status": "PASS", "command": _cmd, "exit_code": 0}
+
+    monkeypatch.setattr(writ, "run_replay_command", fake_replay)
+    monkeypatch.delenv("SUBQ_API_KEY", raising=False)
+
+    is_err, _ = _call_tool("remand_audit", {"repo": str(repo), "replay_cmd": "echo hi"})
+    assert not is_err
+    assert seen[-1] == ""
+
+    is_err, _ = _call_tool(
+        "remand_audit",
+        {"repo": str(repo), "replay_cmd": "echo hi", "replay_docker_image": "explicit:img"},
+    )
+    assert not is_err
+    assert seen[-1] == "explicit:img"

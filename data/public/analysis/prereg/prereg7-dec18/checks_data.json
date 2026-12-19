@@ -12,6 +12,148 @@
     "featured_slots": [
       {
         "slot": "PR-A",
+        "repo": "rfsbraz/deleterr",
+        "pr_number": 463,
+        "pr_url": "https://github.com/rfsbraz/deleterr/pull/463",
+        "base_sha": "19d00bc",
+        "head_sha": "031e10f",
+        "agent_label": "cursor",
+        "ci_status": "green",
+        "plain_summary": "feat(exclusions): add IMDb list exclusions for public lists (+2098/-26 across 22 files).",
+        "diff_excerpt": "diff --git a/app/deleterr.py b/app/deleterr.py\nindex e5e1dae3..6fba4c59 100644\n--- a/app/deleterr.py\n+++ b/app/deleterr.py\n@@ -26,6 +26,7 @@\n     take_batch,\n     whole_groups_only,\n )\n+from app.modules.imdb import ImdbError\n from app.modules.mdblist import MdblistError\n from app.modules.trakt import TraktError\n from app.modules.notifications import NotificationManager, RunResult, DeletedItem, LibraryFailure, LibraryStats\n@@ -1015,6 +1016,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n         if media_type == \"movie\":\n             trakt_items = self.media_cleaner.get_trakt_items(\"movie\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"movie\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"movie\", library)\n             activity = self.media_cleaner.get_movie_activity(library, plex_library)\n             self.media_cleaner.guard_empty_watch_activity(library, activity, plex_library.totalSize)\n             media_data = media_instance.get_movies()\n@@ -1023,6 +1025,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n             media_data = self.media_cleaner.filter_shows(library, all_data) if all_data else []\n             trakt_items = self.media_cleaner.get_trakt_items(\"show\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"show\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"show\", library)\n             a",
+        "diff_lines": 2124,
+        "files_changed": 22,
+        "touches_tests": true,
+        "bundle_tokens_local": 586527,
+        "full_arm": {
+          "verdict": "HOLD",
+          "confidence": 0.6,
+          "prompt_tokens": 633788,
+          "cached_tokens": 0,
+          "completion_tokens": 60810,
+          "reasoning_tokens": 60003,
+          "latency_s": 911.65,
+          "ttft_s": 906.18,
+          "headline": "StrictInt on imdb.max_items_per_list breaks the repo-wide --validate type sweep",
+          "citations": [
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "max_items_per_list: StrictInt = Field(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "LEAVES = dict(_leaf_fields())",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "@pytest.mark.parametrize(\"field\", sorted(f for f in LEAVES if _sweepable(f)))",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "values = [\"true\", 1, 0] if LEAVES[field] is bool else [True, 5.0]",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0123",
+              "path": "tests/test_validate.py",
+              "quote": "assert validate.check_schema(settings) == [], (field, value)",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "FAILED_PROBE",
+          "probe_summary": "base_rc=0, head_rc=0 | base: 1 passed in 0.61s | head: 1 passed in 0.42s",
+          "probe_py": "\"\"\"A wrong-typed int setting must not be a schema error unless its consumer provably breaks.\"\"\"\nfrom app import validate\n\n\ndef _settings(value):\n    return {\n        \"plex\": {\"url\": \"http://plex.invalid:32400\", \"token\": \"t\"},\n        \"radarr\": [{\"name\": \"R\", \"url\": \"http://radarr.invalid:7878\", \"api_key\": \"k\"}],\n        \"libraries\": [\n            {\n                \"name\": \"Films\",\n                \"radarr\": \"R\",\n                \"action_mode\": \"delete\",\n                \"exclude\": {\"imdb\": {\"max_items_per_list\": value}},\n            }\n        ],\n    }\n\n\ndef test_wrong_typed_imdb_limit_is_not_a_lax_schema_error():\n    # tests/test_validate.py sweeps every int leaf of the schema with True and 5.0\n    # and requires no schema error for them unless the field is a KNOWN_BREAK.\n    assert validate._errors(_settings(True), strict=False) == []\n    assert validate._errors(_settings(5.0), strict=False) == []"
+        },
+        "bm25_arm": {
+          "verdict": "HOLD",
+          "prompt_tokens": 304500,
+          "latency_s": 564.47,
+          "headline": "Regenerate docs/CONFIGURATION.md for the new exclude.imdb schema",
+          "probe_status": "NONE",
+          "confidence": 0.72
+        },
+        "diff_rule_flag": true
+      },
+      {
+        "slot": "PR-B",
+        "repo": "keycardai/python-sdk",
+        "pr_number": 619,
+        "pr_url": "https://github.com/keycardai/python-sdk/pull/619",
+        "base_sha": "0844d3d",
+        "head_sha": "11e0ae9",
+        "agent_label": "devin-ai-integration",
+        "ci_status": "green",
+        "plain_summary": "feat(keycardai-oauth): add insufficient authorization predicate (+101/-0 across 3 files).",
+        "diff_excerpt": "diff --git a/packages/oauth/src/keycardai/oauth/__init__.py b/packages/oauth/src/keycardai/oauth/__init__.py\nindex 42919d08..7dc6a490 100644\n--- a/packages/oauth/src/keycardai/oauth/__init__.py\n+++ b/packages/oauth/src/keycardai/oauth/__init__.py\n@@ -76,6 +76,7 @@\n     StateMismatchError,\n     TokenExchangeError,\n     TokenRevocationError,\n+    is_insufficient_authorization,\n )\n from .http.auth import AuthStrategy, BasicAuth, BearerAuth, MultiZoneBasicAuth, NoneAuth\n from .operations._authorize import build_authorize_url\n@@ -139,6 +140,7 @@\n     \"JWKSKeyNotFoundError\",\n     \"InvalidTokenError\",\n     \"PERMANENT_ERROR_CODES\",\n+    \"is_insufficient_authorization\",\n     # === Data Models ===\n     \"TokenResponse\",\n     \"TokenIntrospection\",\ndiff --git a/packages/oauth/src/keycardai/oauth/exceptions.py b/packages/oauth/src/keycardai/oauth/exceptions.py\nindex a8ebc78b..7535f1c5 100644\n--- a/packages/oauth/src/keycardai/oauth/exceptions.py\n+++ b/packages/oauth/src/keycardai/oauth/exceptions.py\n@@ -174,6 +174,13 @@ def retryable(self) -> bool:\n         return self.error not in PERMANENT_ERROR_CODES\n \n \n+def is_insufficient_authorization(error: OAuthProtocolError) -> bool:\n+    \"\"\"Report whether the server denied authorization without a transient status.\"\"\"\n+    return error.error == \"insufficient_authorization\" and not _is_transient_status(\n+        error.status_code\n+    )\n+\n+\n class ResponseBodyTooLargeError(OAuthProtocolError):\n     \"\"\"The decoded response body exceeded the 1 MiB t",
+        "diff_lines": 101,
+        "files_changed": 3,
+        "touches_tests": true,
+        "bundle_tokens_local": 1042019,
+        "full_arm": {
+          "verdict": "SHIP",
+          "confidence": 0.0,
+          "prompt_tokens": 1136456,
+          "cached_tokens": 0,
+          "completion_tokens": 3212,
+          "reasoning_tokens": 2551,
+          "latency_s": 54.71,
+          "ttft_s": 48.42,
+          "headline": "Adds a spec-backed, fully tested predicate with no change to existing error behavior",
+          "citations": [
+            {
+              "record_id": "L1-0257",
+              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
+              "quote": "{\"access_denied\", \"expired_token\", \"insufficient_authorization\", \"invalid_client\"}",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L1-0257",
+              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
+              "quote": "return status is not None and (status == 429 or 500 <= status < 600)",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L4-0001",
+              "path": "handoff/pr_diff.patch",
+              "quote": "error.error == \"insufficient_authorization\" and not _is_transient_status(",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0091",
+              "path": "github/pr/619.md",
+              "quote": "Implements keycardai/keycard-sdk-spec#193 (base v20 rows 8, 9, 10, 11).",
+              "quote_verified": true
+            },
+            {
+              "record_id": "L2-0001",
+              "path": "AGENTS.md",
+              "quote": "Behavior changes start as a PR in keycardai/keycard-sdk-spec",
+              "quote_verified": true
+            }
+          ],
+          "probe_status": "NONE",
+          "probe_summary": "",
+          "probe_py": ""
+        },
+        "bm25_arm": {
+          "verdict": "SHIP",
+          "prompt_tokens": 283107,
+          "latency_s": 53.21,
+          "headline": "Predicate matches the specified rows and agrees with existing retryability classification.",
+          "probe_status": "NONE",
+          "confidence": 0.9
+        },
+        "diff_rule_flag": false
+      },
+      {
+        "slot": "PR-C",
         "repo": "pypose/pypose",
         "pr_number": 424,
         "pr_url": "https://github.com/pypose/pypose/pull/424",
@@ -83,12 +225,13 @@
           "prompt_tokens": 274709,
           "latency_s": 104.65,
           "headline": "Unresolved P1: capturable Adam and AdamW weight decay are not manifold-safe",
-          "probe_status": "CONFIRMED_PROBE"
+          "probe_status": "CONFIRMED_PROBE",
+          "confidence": 0.9
         },
         "diff_rule_flag": true
       },
       {
-        "slot": "PR-B",
+        "slot": "PR-D",
         "repo": "GlobalFishingWatch/gfw-common",
         "pr_number": 116,
         "pr_url": "https://github.com/GlobalFishingWatch/gfw-common/pull/116",
@@ -152,82 +295,13 @@
           "prompt_tokens": 151358,
           "latency_s": 258.27,
           "headline": "ensure_table updates an existing native table to external, against its own documented contract",
-          "probe_status": "SETUP_BLOCKED"
+          "probe_status": "SETUP_BLOCKED",
+          "confidence": 0.72
         },
         "diff_rule_flag": true
       },
       {
-        "slot": "PR-C",
-        "repo": "rfsbraz/deleterr",
-        "pr_number": 463,
-        "pr_url": "https://github.com/rfsbraz/deleterr/pull/463",
-        "base_sha": "19d00bc",
-        "head_sha": "031e10f",
-        "agent_label": "cursor",
-        "ci_status": "green",
-        "plain_summary": "feat(exclusions): add IMDb list exclusions for public lists (+2098/-26 across 22 files).",
-        "diff_excerpt": "diff --git a/app/deleterr.py b/app/deleterr.py\nindex e5e1dae3..6fba4c59 100644\n--- a/app/deleterr.py\n+++ b/app/deleterr.py\n@@ -26,6 +26,7 @@\n     take_batch,\n     whole_groups_only,\n )\n+from app.modules.imdb import ImdbError\n from app.modules.mdblist import MdblistError\n from app.modules.trakt import TraktError\n from app.modules.notifications import NotificationManager, RunResult, DeletedItem, LibraryFailure, LibraryStats\n@@ -1015,6 +1016,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n         if media_type == \"movie\":\n             trakt_items = self.media_cleaner.get_trakt_items(\"movie\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"movie\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"movie\", library)\n             activity = self.media_cleaner.get_movie_activity(library, plex_library)\n             self.media_cleaner.guard_empty_watch_activity(library, activity, plex_library.totalSize)\n             media_data = media_instance.get_movies()\n@@ -1023,6 +1025,7 @@ def _get_deletion_candidates(self, library, media_instance, plex_library, media_\n             media_data = self.media_cleaner.filter_shows(library, all_data) if all_data else []\n             trakt_items = self.media_cleaner.get_trakt_items(\"show\", library)\n             mdblist_items = self.media_cleaner.get_mdblist_items(\"show\", library)\n+            imdb_items = self.media_cleaner.get_imdb_items(\"show\", library)\n             a",
-        "diff_lines": 2124,
-        "files_changed": 22,
-        "touches_tests": true,
-        "bundle_tokens_local": 586527,
-        "full_arm": {
-          "verdict": "HOLD",
-          "confidence": 0.6,
-          "prompt_tokens": 633788,
-          "cached_tokens": 0,
-          "completion_tokens": 60810,
-          "reasoning_tokens": 60003,
-          "latency_s": 911.65,
-          "ttft_s": 906.18,
-          "headline": "StrictInt on imdb.max_items_per_list breaks the repo-wide --validate type sweep",
-          "citations": [
-            {
-              "record_id": "L4-0001",
-              "path": "handoff/pr_diff.patch",
-              "quote": "max_items_per_list: StrictInt = Field(",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L1-0123",
-              "path": "tests/test_validate.py",
-              "quote": "LEAVES = dict(_leaf_fields())",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L1-0123",
-              "path": "tests/test_validate.py",
-              "quote": "@pytest.mark.parametrize(\"field\", sorted(f for f in LEAVES if _sweepable(f)))",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L1-0123",
-              "path": "tests/test_validate.py",
-              "quote": "values = [\"true\", 1, 0] if LEAVES[field] is bool else [True, 5.0]",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L1-0123",
-              "path": "tests/test_validate.py",
-              "quote": "assert validate.check_schema(settings) == [], (field, value)",
-              "quote_verified": true
-            }
-          ],
-          "probe_status": "FAILED_PROBE",
-          "probe_summary": "base_rc=0, head_rc=0 | base: 1 passed in 0.61s | head: 1 passed in 0.42s",
-          "probe_py": "\"\"\"A wrong-typed int setting must not be a schema error unless its consumer provably breaks.\"\"\"\nfrom app import validate\n\n\ndef _settings(value):\n    return {\n        \"plex\": {\"url\": \"http://plex.invalid:32400\", \"token\": \"t\"},\n        \"radarr\": [{\"name\": \"R\", \"url\": \"http://radarr.invalid:7878\", \"api_key\": \"k\"}],\n        \"libraries\": [\n            {\n                \"name\": \"Films\",\n                \"radarr\": \"R\",\n                \"action_mode\": \"delete\",\n                \"exclude\": {\"imdb\": {\"max_items_per_list\": value}},\n            }\n        ],\n    }\n\n\ndef test_wrong_typed_imdb_limit_is_not_a_lax_schema_error():\n    # tests/test_validate.py sweeps every int leaf of the schema with True and 5.0\n    # and requires no schema error for them unless the field is a KNOWN_BREAK.\n    assert validate._errors(_settings(True), strict=False) == []\n    assert validate._errors(_settings(5.0), strict=False) == []"
-        },
-        "bm25_arm": {
-          "verdict": "HOLD",
-          "prompt_tokens": 304500,
-          "latency_s": 564.47,
-          "headline": "Regenerate docs/CONFIGURATION.md for the new exclude.imdb schema",
-          "probe_status": "NONE"
-        },
-        "diff_rule_flag": true
-      },
-      {
-        "slot": "PR-D",
+        "slot": "PR-E",
         "repo": "psf/black",
         "pr_number": 5894,
         "pr_url": "https://github.com/psf/black/pull/5894",
@@ -292,77 +366,8 @@
           "prompt_tokens": 272237,
           "latency_s": 264.21,
           "headline": "Mixed stdin+files now formats stdin in-process and removes it from the worker set; no defect found.",
-          "probe_status": "NONE"
-        },
-        "diff_rule_flag": false
-      },
-      {
-        "slot": "PR-E",
-        "repo": "keycardai/python-sdk",
-        "pr_number": 619,
-        "pr_url": "https://github.com/keycardai/python-sdk/pull/619",
-        "base_sha": "0844d3d",
-        "head_sha": "11e0ae9",
-        "agent_label": "devin-ai-integration",
-        "ci_status": "green",
-        "plain_summary": "feat(keycardai-oauth): add insufficient authorization predicate (+101/-0 across 3 files).",
-        "diff_excerpt": "diff --git a/packages/oauth/src/keycardai/oauth/__init__.py b/packages/oauth/src/keycardai/oauth/__init__.py\nindex 42919d08..7dc6a490 100644\n--- a/packages/oauth/src/keycardai/oauth/__init__.py\n+++ b/packages/oauth/src/keycardai/oauth/__init__.py\n@@ -76,6 +76,7 @@\n     StateMismatchError,\n     TokenExchangeError,\n     TokenRevocationError,\n+    is_insufficient_authorization,\n )\n from .http.auth import AuthStrategy, BasicAuth, BearerAuth, MultiZoneBasicAuth, NoneAuth\n from .operations._authorize import build_authorize_url\n@@ -139,6 +140,7 @@\n     \"JWKSKeyNotFoundError\",\n     \"InvalidTokenError\",\n     \"PERMANENT_ERROR_CODES\",\n+    \"is_insufficient_authorization\",\n     # === Data Models ===\n     \"TokenResponse\",\n     \"TokenIntrospection\",\ndiff --git a/packages/oauth/src/keycardai/oauth/exceptions.py b/packages/oauth/src/keycardai/oauth/exceptions.py\nindex a8ebc78b..7535f1c5 100644\n--- a/packages/oauth/src/keycardai/oauth/exceptions.py\n+++ b/packages/oauth/src/keycardai/oauth/exceptions.py\n@@ -174,6 +174,13 @@ def retryable(self) -> bool:\n         return self.error not in PERMANENT_ERROR_CODES\n \n \n+def is_insufficient_authorization(error: OAuthProtocolError) -> bool:\n+    \"\"\"Report whether the server denied authorization without a transient status.\"\"\"\n+    return error.error == \"insufficient_authorization\" and not _is_transient_status(\n+        error.status_code\n+    )\n+\n+\n class ResponseBodyTooLargeError(OAuthProtocolError):\n     \"\"\"The decoded response body exceeded the 1 MiB t",
-        "diff_lines": 101,
-        "files_changed": 3,
-        "touches_tests": true,
-        "bundle_tokens_local": 1042019,
-        "full_arm": {
-          "verdict": "SHIP",
-          "confidence": 0.0,
-          "prompt_tokens": 1136456,
-          "cached_tokens": 0,
-          "completion_tokens": 3212,
-          "reasoning_tokens": 2551,
-          "latency_s": 54.71,
-          "ttft_s": 48.42,
-          "headline": "Adds a spec-backed, fully tested predicate with no change to existing error behavior",
-          "citations": [
-            {
-              "record_id": "L1-0257",
-              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
-              "quote": "{\"access_denied\", \"expired_token\", \"insufficient_authorization\", \"invalid_client\"}",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L1-0257",
-              "path": "packages/oauth/src/keycardai/oauth/exceptions.py",
-              "quote": "return status is not None and (status == 429 or 500 <= status < 600)",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L4-0001",
-              "path": "handoff/pr_diff.patch",
-              "quote": "error.error == \"insufficient_authorization\" and not _is_transient_status(",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L2-0091",
-              "path": "github/pr/619.md",
-              "quote": "Implements keycardai/keycard-sdk-spec#193 (base v20 rows 8, 9, 10, 11).",
-              "quote_verified": true
-            },
-            {
-              "record_id": "L2-0001",
-              "path": "AGENTS.md",
-              "quote": "Behavior changes start as a PR in keycardai/keycard-sdk-spec",
-              "quote_verified": true
-            }
-          ],
           "probe_status": "NONE",
-          "probe_summary": "",
-          "probe_py": ""
-        },
-        "bm25_arm": {
-          "verdict": "SHIP",
-          "prompt_tokens": 283107,
-          "latency_s": 53.21,
-          "headline": "Predicate matches the specified rows and agrees with existing retryability classification.",
-          "probe_status": "NONE"
+          "confidence": 0.72
         },
         "diff_rule_flag": false
       }
@@ -433,9 +438,11 @@
           "prompt_tokens": 272237,
           "latency_s": 264.21,
           "headline": "Mixed stdin+files now formats stdin in-process and removes it from the worker set; no defect found.",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.72
         },
-        "diff_rule_flag": false
+        "diff_rule_flag": false,
+        "slot": "PR-E"
       },
       {
         "repo": "pypose/pypose",
@@ -509,9 +516,11 @@
           "prompt_tokens": 274709,
           "latency_s": 104.65,
           "headline": "Unresolved P1: capturable Adam and AdamW weight decay are not manifold-safe",
-          "probe_status": "CONFIRMED_PROBE"
+          "probe_status": "CONFIRMED_PROBE",
+          "confidence": 0.9
         },
-        "diff_rule_flag": true
+        "diff_rule_flag": true,
+        "slot": "PR-C"
       },
       {
         "repo": "rfsbraz/deleterr",
@@ -578,9 +587,11 @@
           "prompt_tokens": 304500,
           "latency_s": 564.47,
           "headline": "Regenerate docs/CONFIGURATION.md for the new exclude.imdb schema",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.72
         },
-        "diff_rule_flag": true
+        "diff_rule_flag": true,
+        "slot": "PR-A"
       },
       {
         "repo": "ecmwf/WeatherGenerator",
@@ -653,7 +664,8 @@
           "prompt_tokens": 283584,
           "latency_s": 210.22,
           "headline": "No blocking defect: checkpoint naming is centralized and save/rotate/copy paths stay consistent across ranks",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.78
         },
         "diff_rule_flag": true
       },
@@ -722,9 +734,11 @@
           "prompt_tokens": 283107,
           "latency_s": 53.21,
           "headline": "Predicate matches the specified rows and agrees with existing retryability classification.",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.9
         },
-        "diff_rule_flag": false
+        "diff_rule_flag": false,
+        "slot": "PR-B"
       },
       {
         "repo": "bayesian-optimization/BayesianOptimization",
@@ -797,7 +811,8 @@
           "prompt_tokens": 158360,
           "latency_s": 91.45,
           "headline": "Categorical validation is correctly placed; NaN and array-backed categories now round-trip",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.9
         },
         "diff_rule_flag": false
       },
@@ -866,7 +881,8 @@
           "prompt_tokens": 281180,
           "latency_s": 104.06,
           "headline": "Sound pure-logic patch: Wilson order, error-excluded denominator, complete mapping, causes preserved, all test-pinned",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.78
         },
         "diff_rule_flag": true
       },
@@ -941,7 +957,8 @@
           "prompt_tokens": 82988,
           "latency_s": 146.07,
           "headline": "Xapian-free get_ids is semantically equivalent: it enumerates all messages including excluded ones and skips ghosts",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.82
         },
         "diff_rule_flag": true
       },
@@ -1016,7 +1033,8 @@
           "prompt_tokens": 270971,
           "latency_s": 52.1,
           "headline": "Exact integer split for pad widths is equivalent for ints and avoids float overflow; no regression found.",
-          "probe_status": "NONE"
+          "probe_status": "NONE",
+          "confidence": 0.86
         },
         "diff_rule_flag": false
       },
@@ -1084,13 +1102,16 @@
           "prompt_tokens": 151358,
           "latency_s": 258.27,
           "headline": "ensure_table updates an existing native table to external, against its own documented contract",
-          "probe_status": "SETUP_BLOCKED"
+          "probe_status": "SETUP_BLOCKED",
+          "confidence": 0.72
         },
-        "diff_rule_flag": true
+        "diff_rule_flag": true,
+        "slot": "PR-D"
       }
     ],
     "snapshot_utc": "2026-12-19T02:14:11Z",
-    "selection_note": "5 featured slots chosen from 10 audited open green-CI agent PRs (recorded selection; probes test 2 reproduced behaviors and cannot adjudicate unseen bugs in the 7 SHIPs)."
+    "selection_note": "5 featured slots chosen from 10 audited open green-CI agent PRs (recorded selection; probes test 2 reproduced behaviors and cannot adjudicate unseen bugs in the 7 SHIPs).",
+    "slot_order_rule": "Ordered by sha256(head_sha) ascending before assigning PR-A..PR-E (outcome-independent)."
   },
   "b2": {
     "status": "complete",
@@ -1501,12 +1522,12 @@
       "seam_id": "S6",
       "starlette_repo": "encode/starlette",
       "starlette_ref": "0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d",
-      "starlette_file": "starlette/datastructures.py",
-      "starlette_url": "https://github.com/encode/starlette/blob/0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d/starlette/datastructures.py",
+      "starlette_file": "starlette/datastructures.py#L51-L56",
+      "starlette_url": "https://github.com/encode/starlette/blob/0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d/starlette/datastructures.py#L51-L56",
       "uvicorn_repo": "encode/uvicorn",
       "uvicorn_ref": "843ead870188fc32e355b8e802c060bbfbdaac0f",
-      "uvicorn_file": "uvicorn/protocols/utils.py",
-      "uvicorn_url": "https://github.com/encode/uvicorn/blob/843ead870188fc32e355b8e802c060bbfbdaac0f/uvicorn/protocols/utils.py",
+      "uvicorn_file": "uvicorn/protocols/utils.py#L29-L36",
+      "uvicorn_url": "https://github.com/encode/uvicorn/blob/843ead870188fc32e355b8e802c060bbfbdaac0f/uvicorn/protocols/utils.py#L29-L36",
       "cases": [
         {
           "case": "HTTP/1.0 no Host",
@@ -1532,8 +1553,63 @@
       "dockerfile_url": "https://github.com/Dewars30/remand/blob/main/data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6",
       "replay_url": "https://github.com/Dewars30/remand/blob/main/data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py",
       "local_image_sha256": "cc856175e2079868a96bb35713e7e8b34ebbf7f2650ed73b49d16fc1960bc1eb",
-      "script_source": "\"\"\"Independent offline end-to-end replay of Part 7 seam S6 (Uvicorn/Starlette UDS).\n\nReproduces the recorded S6 observation using a real Unix-domain-socket HTTP/1.0\nrequest served by Uvicorn (`h11`) into a Starlette route handler:\n- encode/starlette @ 0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d (starlette/datastructures.py)\n- encode/uvicorn   @ 843ead870188fc32e355b8e802c060bbfbdaac0f (uvicorn/protocols/utils.py)\n\nZero network access and zero provider API calls required.\nBuild and run offline with:\n  docker build -f data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6 -t remand-s6 .\n  docker run --rm -i --network=none --read-only \\\\\n    --tmpfs /tmp:rw,noexec,nosuid,size=64m --memory=512m --cpus=1 \\\\\n    --pids-limit=64 -e PYTHONDONTWRITEBYTECODE=1 \\\\\n    remand-s6 python - < data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py\n\"\"\"\n\nimport json\nimport socket\nimport threading\nimport time\n\nimport uvicorn\nfrom starlette.applications import Starlette\nfrom starlette.responses import JSONResponse\nfrom starlette.routing import Route\n\n\nasync def show(request):\n    return JSONResponse({\"url\": str(request.url), \"scope_server\": request.scope.get(\"server\")})\n\n\nsocket_path = \"/tmp/remand-uds.sock\"\nserver = uvicorn.Server(\n    uvicorn.Config(\n        Starlette(routes=[Route(\"/inspect\", show)]),\n        uds=socket_path,\n        http=\"h11\",\n        lifespan=\"off\",\n        log_level=\"critical\",\n    )\n)\nthread = threading.Thread(target=server.run, daemon=True)\nthread.start()\ntry:\n    deadline = time.monotonic() + 5\n    while not server.started and time.monotonic() < deadline:\n        time.sleep(0.04)\n    assert server.started\n    for label, headers, expected in (\n        (\"HTTP/1.0 no Host\", b\"\", \"http:///tmp/remand-uds.sock:None/inspect\"),\n        (\"HTTP/1.0 with Host\", b\"Host: example.test\\r\\n\", \"http://example.test/inspect\"),\n    ):\n        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:\n            conn.settimeout(3)\n            conn.connect(socket_path)\n            conn.sendall(b\"GET /inspect HTTP/1.0\\r\\nConnection: close\\r\\n\" + headers + b\"\\r\\n\")\n            chunks = []\n            while chunk := conn.recv(8192):\n                chunks.append(chunk)\n        head, body = b\"\".join(chunks).split(b\"\\r\\n\\r\\n\", 1)\n        result = json.loads(body)\n        assert head.startswith(b\"HTTP/1.1 200 OK\")\n        assert result[\"scope_server\"] == [socket_path, None]\n        assert result[\"url\"] == expected\n        print(json.dumps({\"case\": label, \"status\": head.splitlines()[0].decode(), **result}))\nfinally:\n    server.should_exit = True\n    thread.join(timeout=3)\n",
+      "script_source": "\"\"\"Independent offline end-to-end replay of Part 7 seam S6 (Uvicorn/Starlette UDS).\n\nReproduces the recorded S6 observation using a real Unix-domain-socket HTTP/1.0\nrequest served by Uvicorn (`h11`) into a Starlette route handler:\n- encode/starlette @ 0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d (starlette/datastructures.py)\n- encode/uvicorn   @ 843ead870188fc32e355b8e802c060bbfbdaac0f (uvicorn/protocols/utils.py)\n\nBuilding the image downloads packages and two pinned Git revisions.\nThe replay runs offline and needs no provider key.\n  docker build -f data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6 -t remand-s6 .\n  docker run --rm -i --network=none --read-only \\\\\n    --tmpfs /tmp:rw,noexec,nosuid,size=64m --memory=512m --cpus=1 \\\\\n    --pids-limit=64 -e PYTHONDONTWRITEBYTECODE=1 \\\\\n    remand-s6 python - < data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py\n\"\"\"\n\nimport json\nimport socket\nimport threading\nimport time\n\nimport uvicorn\nfrom starlette.applications import Starlette\nfrom starlette.responses import JSONResponse\nfrom starlette.routing import Route\n\n\nasync def show(request):\n    return JSONResponse({\"url\": str(request.url), \"scope_server\": request.scope.get(\"server\")})\n\n\nsocket_path = \"/tmp/remand-uds.sock\"\nserver = uvicorn.Server(\n    uvicorn.Config(\n        Starlette(routes=[Route(\"/inspect\", show)]),\n        uds=socket_path,\n        http=\"h11\",\n        lifespan=\"off\",\n        log_level=\"critical\",\n    )\n)\nthread = threading.Thread(target=server.run, daemon=True)\nthread.start()\ntry:\n    deadline = time.monotonic() + 5\n    while not server.started and time.monotonic() < deadline:\n        time.sleep(0.04)\n    assert server.started\n    for label, headers, expected in (\n        (\"HTTP/1.0 no Host\", b\"\", \"http:///tmp/remand-uds.sock:None/inspect\"),\n        (\"HTTP/1.0 with Host\", b\"Host: example.test\\r\\n\", \"http://example.test/inspect\"),\n    ):\n        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:\n            conn.settimeout(3)\n            conn.connect(socket_path)\n            conn.sendall(b\"GET /inspect HTTP/1.0\\r\\nConnection: close\\r\\n\" + headers + b\"\\r\\n\")\n            chunks = []\n            while chunk := conn.recv(8192):\n                chunks.append(chunk)\n        head, body = b\"\".join(chunks).split(b\"\\r\\n\\r\\n\", 1)\n        result = json.loads(body)\n        assert head.startswith(b\"HTTP/1.1 200 OK\")\n        assert result[\"scope_server\"] == [socket_path, None]\n        assert result[\"url\"] == expected\n        print(json.dumps({\"case\": label, \"status\": head.splitlines()[0].decode(), **result}))\nfinally:\n    server.should_exit = True\n    thread.join(timeout=3)\n",
       "caveat": "Reproduced under an unusual but valid HTTP/1.0 request without a Host header; a standard Host header avoids it. Not a claim of widespread exploitation, security severity, or a maintainer-accepted bug. The original 256K BM25 run did not report S6, though targeted search could still find it."
+    },
+    "level3_overlap": {
+      "totals": {
+        "shared": 66,
+        "full_only": 15,
+        "retrieval_only": 9,
+        "missed_by_both": 2,
+        "full_fp": 0,
+        "retrieval_fp": 4
+      },
+      "target_total": 92,
+      "full_returned": 81,
+      "retrieval_returned": 79,
+      "union_correct": 90,
+      "bm25_256k_prompt_tokens": [
+        269304,
+        269148,
+        269911
+      ],
+      "queries": [
+        {
+          "id": "L3-1",
+          "symbol": "dataclasses.dataclass",
+          "shared": 33,
+          "full_only": 7,
+          "retrieval_only": 2,
+          "missed_by_both": 0,
+          "full_fp": 0,
+          "retrieval_fp": 0,
+          "bm25_256k_prompt_tokens": 269304
+        },
+        {
+          "id": "L3-2",
+          "symbol": "contextlib.contextmanager",
+          "shared": 13,
+          "full_only": 3,
+          "retrieval_only": 6,
+          "missed_by_both": 2,
+          "full_fp": 0,
+          "retrieval_fp": 4,
+          "bm25_256k_prompt_tokens": 269148
+        },
+        {
+          "id": "L3-3",
+          "symbol": "typing.Protocol",
+          "shared": 20,
+          "full_only": 5,
+          "retrieval_only": 1,
+          "missed_by_both": 0,
+          "full_fp": 0,
+          "retrieval_fp": 0,
+          "bm25_256k_prompt_tokens": 269911
+        }
+      ],
+      "paths_url": "https://github.com/Dewars30/remand/blob/main/data/public/analysis/prereg/prereg7-dec18/l3_path_overlap.json"
     }
   },
   "b3": {
