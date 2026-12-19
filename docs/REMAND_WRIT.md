@@ -154,7 +154,11 @@ When `require_citation_proof = true` and replay is `SKIPPED` on a `SHIP`, `verdi
 
 ### MCP server (`remand-mcp`)
 
-`remand-mcp` is a zero-extra-dependency JSON-RPC 2.0 `stdio` MCP server exposing four tools: `remand_size` (local `o200k_base` estimate with output headroom), `remand_audit` (defaults to `dry_run: true` and planning-only — ignores `.remand.toml` `[replay].command` unless `replay_cmd` is explicitly supplied in an authorized environment; direct CLI `remand-writ --dry-run` still runs `.remand.toml` replay on trusted checkouts), `remand_verify_ledger`, and `remand_check_citation`.
+The stdio server exposes `remand_size`, `remand_audit`, `remand_verify_ledger` and `remand_check_citation`. By default `remand_audit` plans the audit without calling the model or running the repository’s replay command. Explicit commands can execute even in dry-run mode. Use a trusted checkout and review the command first.
+
+- **v1.1.1**, pinned below, can inherit the repository’s Docker image for an explicit `replay_cmd`.
+- **Source on main since PR #15** ignores both repository replay settings for MCP. Supply `replay_docker_image` alongside `replay_cmd` to choose Docker. Supplying only the command runs it on the host. This source also distinguishes missing or null non-streaming usage from a reported zero.
+- **Direct CLI** `remand-writ --dry-run` still honors the configured replay command and image.
 
 ```json
 {"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.1", "remand-mcp"]}}}

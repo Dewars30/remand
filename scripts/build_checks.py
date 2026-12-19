@@ -36,6 +36,28 @@ def render_checks(
     return template.replace("/*fonts*/", fonts, 1).replace("__DATA__", payload, 1)
 
 
+def add_path_breakdown(data: dict, source: Path) -> None:
+    """Derive the expandable file lists from the same public sets as verify_part7."""
+    overlap = data.get("b2", {}).get("level3_overlap")
+    if not overlap:
+        return
+    evidence = json.loads(source.read_text(encoding="utf-8"))
+    by_id = {row["id"]: row for row in evidence["queries"]}
+    for query in overlap["queries"]:
+        row = by_id[query["id"]]
+        target = set(row["ast_oracle_files"])
+        full = set(row["savant_4m_files"])
+        search = set(row["bm25_256k_files"])
+        query["paths"] = {
+            "Full record only": sorted((target & full) - search),
+            "Search only": sorted((target & search) - full),
+            "Missed by both": sorted(target - full - search),
+            "Full record false positives": sorted(full - target),
+            "Search false positives": sorted(search - target),
+            "Both correct": sorted(target & full & search),
+        }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build standalone /checks HTML from JSON data.")
     parser.add_argument(
@@ -48,6 +70,7 @@ def main() -> None:
 
     raw = args.input.read_bytes()
     data = json.loads(raw.decode("utf-8"))
+    add_path_breakdown(data, args.input.with_name("l3_path_overlap.json"))
     rendered = render_checks(data).encode("utf-8")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

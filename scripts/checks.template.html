@@ -3,23 +3,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'">
-<title>The Last Check · Remand</title>
-<meta name="description" content="One 4,019,172-token Savant 1.4 pass across 16 repos reproduced a Starlette/Uvicorn HTTP/1.0 mismatch offline, followed by five featured open green-CI agent PRs from ten.">
+<title>Both requests returned 200. One URL broke. · Remand</title>
+<meta name="description" content="Savant flagged an interaction across two libraries in one 4,019,172-token request. Remand replayed it offline. Compare the two URLs and see what search found.">
 <link rel="canonical" href="https://remand-theta.vercel.app/checks">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Remand">
 <meta property="og:url" content="https://remand-theta.vercel.app/checks">
-<meta property="og:title" content="The Last Check · Remand">
-<meta property="og:description" content="One 4,019,172-token request across 16 repos reproduced a Starlette/Uvicorn mismatch in Docker, plus five featured open agent PRs from ten.">
+<meta property="og:title" content="Both requests returned 200. One URL broke. · Remand">
+<meta property="og:description" content="Savant flagged an interaction across two libraries in one 4,019,172-token request. Remand replayed it offline. Compare the two URLs and see what search found.">
 <meta property="og:image" content="https://remand-theta.vercel.app/og/checks.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Last Check: one 4.02M-token request, real UDS replay, and five featured agent PRs.">
+<meta property="og:image:alt" content="Two HTTP responses with status 200. Only the request without a Host header produces a URL containing :None.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The Last Check · Remand">
-<meta name="twitter:description" content="One 4,019,172-token request across 16 repos reproduced a Starlette/Uvicorn mismatch in Docker, plus five featured open agent PRs from ten.">
+<meta name="twitter:title" content="Both requests returned 200. One URL broke. · Remand">
+<meta name="twitter:description" content="Savant flagged an interaction across two libraries in one 4,019,172-token request. Remand replayed it offline. Compare the two URLs and see what search found.">
 <meta name="twitter:image" content="https://remand-theta.vercel.app/og/checks.png">
-<meta name="twitter:image:alt" content="The Last Check: one 4.02M-token request, real UDS replay, and five featured agent PRs.">
+<meta name="twitter:image:alt" content="Two HTTP responses with status 200. Only the request without a Host header produces a URL containing :None.">
 <style>
 /*fonts*/
 :root{color-scheme:dark;--bg:#11151b;--card:#1c222b;--inset:#161b23;--dim:#b6c0ca;--body:#d8dce2;--hair:#404750;--gold:#ffcf84;--mint:#87e0ba;--blue:#aecbff;--rose:#ef9aa5;--paper:#f7f6f2;--serif:'Instrument Serif',Georgia,serif;--mono:'Roboto Mono',monospace}
@@ -50,7 +50,7 @@ p{color:var(--body);margin:10px 0;max-width:78ch;overflow-wrap:anywhere}
 code{overflow-wrap:anywhere}
 .hero{margin:18px 0 18px}
 .hero p{font-size:clamp(16px,1.5vw,19px);max-width:74ch;margin-top:8px}
-.hero-h1{font-size:clamp(32px,5.2vw,68px);letter-spacing:-.025em;margin-top:6px}
+.hero-h1{text-wrap:balance;font-size:clamp(32px,5.2vw,68px);letter-spacing:-.025em;margin-top:6px}
 .hero-cta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .s6-note{font:400 13px/1.5 var(--mono);color:var(--dim);margin:8px 0 0}
 .ov-bar{display:flex;width:100%;height:22px;border-radius:4px;overflow:hidden;border:1px solid var(--hair);margin:10px 0 12px}
@@ -89,15 +89,6 @@ button.pick-btn{min-width:128px;text-align:center}
 .counter span{color:var(--dim)}
 .notice{padding:16px 20px;background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--gold);border-radius:4px;margin:14px 0}
 .notice p{margin:4px 0;font-size:15px}
-.comp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px;min-width:0;max-width:100%}
-.comp-card{padding:16px 18px;background:var(--card);border:1px solid var(--hair);border-radius:6px;display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}
-.comp-card.mine{border-top:3px solid var(--blue)}
-.comp-card.savant{border-top:3px solid var(--mint)}
-.comp-card.bm25{border-top:3px solid var(--gold)}
-.comp-card.diff{border-top:3px solid #7f8b99}
-.comp-picks{font:400 28px/1.1 var(--serif);color:var(--paper);margin-top:2px}
-.comp-stat{font:400 12.5px/1.45 var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
-.comp-stat.hit{color:var(--mint)}
 .cards{display:flex;flex-direction:column;gap:14px;min-width:0;max-width:100%}
 article.card{padding:20px 24px;background:var(--card);border:1px solid var(--hair);border-radius:6px;min-width:0;max-width:100%;transition:border-color .12s,background-color .12s}
 article.card.selected{border-color:var(--blue);background:#1f2733}
@@ -170,6 +161,12 @@ th.num{text-align:right}
 .s6-card{margin:18px 0 14px;padding:22px 24px;background:var(--card);border:1px solid #6f6448;border-left:4px solid var(--gold);border-radius:6px;min-width:0;max-width:100%}
 .s6-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 14px;min-width:0}
 .s6-links a{font:400 12.5px/1.45 var(--mono);color:var(--blue);overflow-wrap:anywhere}
+.s6-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:10px}
+.s6-pair code{display:block;font-size:clamp(13px,1.25vw,17px);margin-top:8px}
+.s6-pair .row{gap:4px 12px}
+.s6-card p{font-size:16px;margin:12px 0 0;max-width:88ch}
+.paths{overflow-wrap:anywhere}
+.paths ul{font:13px/1.7 var(--mono);margin:4px 0 12px;padding-left:18px}
 .s6-box{padding:14px 16px;background:var(--inset);border:1px solid #303741;border-radius:5px;min-width:0;max-width:100%;margin-top:12px}
 .s6-url-bad{color:var(--gold);font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
 .s6-url-ok{color:var(--mint);font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
@@ -181,8 +178,14 @@ th.num{text-align:right}
 .pr-links a{font:400 12px/1.4 var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
-@media(max-width:860px){.comp-grid,.cmp-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.arms{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){header .hdr-mid{display:none}.hero{margin:22px 0 16px}article.card,.seam,.stack-wrap,.s6-card,.s6-box{padding:14px}.comp-grid,.cmp-strip{grid-template-columns:minmax(0,1fr)}section{padding:26px 0}.controls{padding:12px 14px}.controls .actions{width:100%}button.pick-btn{width:100%;min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.jump{gap:10px 14px}}
+@media(max-width:860px){.cmp-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.arms{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header .hdr-mid{display:none}.hero{margin:22px 0 16px}article.card,.seam,.stack-wrap,.s6-card,.s6-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:10px}
+.s6-pair code{display:block;font-size:clamp(13px,1.25vw,17px);margin-top:8px}
+.s6-pair .row{gap:4px 12px}
+.s6-card p{font-size:16px;margin:12px 0 0;max-width:88ch}
+.paths{overflow-wrap:anywhere}
+.paths ul{font:13px/1.7 var(--mono);margin:4px 0 12px;padding-left:18px}
+.s6-box{padding:14px}.cmp-strip{grid-template-columns:minmax(0,1fr)}section{padding:26px 0}.controls{padding:12px 14px}.controls .actions{width:100%}button.pick-btn{width:100%;min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.jump{gap:10px 14px}}
 </style></head>
 <body>
 <header>
@@ -192,16 +195,16 @@ footer{padding:24px 0 42px;border-top:1px solid var(--hair);margin-top:20px}
 </header>
 <main>
   <div id="proof" class="hero">
-    <div class="eyebrow"><span>One 4,019,172-token request &nbsp; / &nbsp; 16 repos</span><span class="pill confirmed">Recorded offline replay</span></div>
+    <div class="eyebrow"><span>4,019,172 tokens &nbsp; / &nbsp; 16 repos</span><span class="pill confirmed">Recorded offline replay</span></div>
     <h1 class="hero-h1">Both requests returned 200. Why did one produce a broken URL?</h1>
-    <p>Savant read 16 repositories in one 4,019,172-token request. We replayed the interaction it flagged between Uvicorn and Starlette.</p>
+    <p>In one request, Savant read 1,342 files and flagged a mismatch between Uvicorn and Starlette. We tested it by changing one HTTP header.</p>
     <div id="s6-mount"></div>
     <nav class="jump" aria-label="Page sections">
-      <a href="#proof">S6 replay</a>
+      <a href="#proof">Replay</a>
       <a href="#b1">Five PRs (from 10)</a>
-      <a href="#ceiling">4.02M prefix</a>
-      <a href="#seams">Cross-repo seams</a>
-      <a href="#counting">Count the hay</a>
+      <a href="#ceiling">Inside the request</a>
+      <a href="#seams">All findings</a>
+      <a href="#counting">Compare file lists</a>
       <a href="#snap">Snap relevance</a>
       <a href="#watchlist">Watchlist</a>
     </nav>
@@ -384,52 +387,6 @@ function lineTotals(item) {
   return { text: parts.join(' · ') || 'Diff size not recorded', total: changed || 0 };
 }
 
-function verdictWeight(v) {
-  const u = String(v || '').toUpperCase();
-  if (u === 'HOLD') return 0;
-  if (u === 'ABSTAIN') return 1;
-  if (u === 'SHIP') return 2;
-  return 3;
-}
-
-function resolveArmPicks(b1, slots, maxPicks) {
-  const valid = new Set(slots.map(s => s.slot));
-  const clean = arr => Array.isArray(arr) ? arr.filter(x => valid.has(x)).slice(0, maxPicks) : [];
-  const p = b1.picks || {};
-
-  const rankBy = armKey => [...slots].sort((a, b) => {
-    const ar = a[armKey] && typeof a[armKey].rank === 'number' ? a[armKey].rank : 999;
-    const br = b[armKey] && typeof b[armKey].rank === 'number' ? b[armKey].rank : 999;
-    if (ar !== br) return ar - br;
-    const aw = verdictWeight(a[armKey]?.verdict);
-    const bw = verdictWeight(b[armKey]?.verdict);
-    if (aw !== bw) return aw - bw;
-    const ac = typeof a[armKey]?.confidence === 'number' ? a[armKey].confidence : -1;
-    const bc = typeof b[armKey]?.confidence === 'number' ? b[armKey].confidence : -1;
-    if (ac !== bc) return bc - ac;
-    return lineTotals(b).total - lineTotals(a).total;
-  }).slice(0, maxPicks).map(s => s.slot);
-
-  const byDiff = [...slots].sort((a, b) => {
-    const af = a.diff_rule_flag === true ? 0 : 1;
-    const bf = b.diff_rule_flag === true ? 0 : 1;
-    if (af !== bf) return af - bf;
-    return lineTotals(b).total - lineTotals(a).total;
-  }).slice(0, maxPicks).map(s => s.slot);
-
-  const savant = clean(b1.savant_picks || p.savant_full || p.savant);
-  const bm25 = clean(b1.bm25_picks || p.bm25);
-  const diff = clean(b1.diff_size_picks || p.diff_size);
-  const recorded = clean(b1.recorded_picks || b1.recorded_human_picks || p.recorded);
-
-  return {
-    savant: savant.length ? savant : rankBy('full_arm'),
-    bm25: bm25.length ? bm25 : rankBy('bm25_arm'),
-    diff: diff.length ? diff : byDiff,
-    recorded: recorded.length ? recorded : slots.slice(0, maxPicks).map(s => s.slot),
-  };
-}
-
 function buildProbeDetails(status, summary, code) {
   if (!summary && !code) return null;
   const label = String(status || '').toUpperCase() === 'CONFIRMED_PROBE'
@@ -449,11 +406,11 @@ function initS6Proof() {
   if (!s6 || !Array.isArray(s6.cases)) return;
 
   let revealed = false;
-  const resultsBox = el('div', { hidden: true, class: 's6-card' });
+  const resultsBox = el('div', { hidden: true, class: 's6-card', id: 'requests' });
   const btn = el('button', {
     type: 'button',
     class: 'primary',
-    'aria-expanded': 'false',
+    'aria-expanded': 'false', 'aria-controls': 'requests',
     text: 'Compare the two requests',
     onclick: () => {
       revealed = !revealed;
@@ -463,13 +420,15 @@ function initS6Proof() {
     },
   });
 
+  const searchTokens = fmtInt(b2.calls.find(c => c.label === 'b2_bm25_seam')?.prompt_tokens);
   const rows = s6.cases.map(c => {
     const isBad = String(c.url || '').includes(':None');
-    return el('tr', null,
-      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: c.case || '—' }),
-      el('td', { class: 'mono', text: c.status || '—' }),
-      el('td', null, el('span', { class: isBad ? 's6-url-bad' : 's6-url-ok', text: c.url || '—' })),
-      el('td', { class: 'mono', style: { color: 'var(--dim)' }, text: JSON.stringify(c.scope_server || []) })
+    return el('div', { class: 's6-box' },
+      el('div', { class: 'row' },
+        el('span', { class: 'mono', text: c.case }),
+        el('span', { class: 'mono', text: c.status })
+      ),
+      el('code', { class: isBad ? 's6-url-bad' : 's6-url-ok', text: c.url })
     );
   });
 
@@ -482,26 +441,18 @@ function initS6Proof() {
   if (dfUrl) srcLinks.append(el('a', { href: dfUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Dockerfile.s6 ↗' }));
 
   resultsBox.append(
-    el('div', { class: 'row' },
-      el('span', { class: 'mono', style: { color: 'var(--gold)' }, text: 'SEAM S6 · UNIX SOCKET HTTP/1.0 REPLAY' }),
-      el('span', { class: 'pill neutral', text: 'Offline Docker (--network=none)' })
-    ),
-    el('p', { style: { color: 'var(--paper)', marginTop: '8px' }, text: 'Uvicorn encodes a Unix domain socket as (socket_path, None) in scope["server"]. When an HTTP/1.0 request omits the Host header, Starlette formats None directly into the URL authority as :None.' }),
-    el('div', { class: 'table-wrap' },
-      el('table', { style: { minWidth: '520px' } },
-        el('thead', null, el('tr', null,
-          el('th', { scope: 'col', text: 'Request' }),
-          el('th', { scope: 'col', text: 'Response' }),
-          el('th', { scope: 'col', text: 'Observed request.url' }),
-          el('th', { scope: 'col', text: 'scope["server"]' })
-        )),
-        el('tbody', null, ...rows)
-      )
-    ),
-    el('p', { style: { fontSize: '13.5px', margin: '10px 0 0', color: 'var(--dim)' }, text: s6.caveat || '' }),
+    el('small', { text: 'GET /inspect · Unix socket' }),
+    el('div', { class: 's6-pair' }, ...rows),
+    el('p', { text: 'A Unix socket has a path but no port. Without a Host header, Starlette wrote the missing port as :None. Adding Host: example.test fixed the URL.' }),
+    el('p', { class: 's6-note', text: 'This is an unusual HTTP/1.0 case. A test checking only the status would pass twice. Check the URL too.' }),
+    el('p', null, 'Did search catch it? Savant with BM25 search saw ' + searchTokens + ' prompt tokens. It reported six different findings, all reproduced. We reproduced five of seven from the full request, including this one. Targeted search could still find it. ',
+      el('a', { href: '#seams', text: 'Compare all 13 findings' })),
     srcLinks,
     el('details', { class: 'inset', style: { marginTop: '10px' } },
-      el('summary', { text: 'Inspect s6_uds_replay.py (build downloads pinned SHAs; replay runs offline)' }),
+      el('summary', { text: 'Inspect the replay, socket address and limitations' }),
+      el('p', { class: 'mono', text: 'Both requests used scope["server"] = ' + JSON.stringify(s6.cases[0].scope_server) }),
+      el('p', { text: s6.caveat }),
+      el('p', null, el('a', { href: 'https://github.com/Dewars30/remand/blob/main/docs/JUDGES.md#reproduce-the-two-responses', text: 'Run the replay locally ↗' })),
       el('pre', { class: 'code' }, el('code', { text: s6.script_source || '' }))
     )
   );
@@ -509,7 +460,7 @@ function initS6Proof() {
   mount.replaceChildren(
     el('div', { class: 'hero-cta-row' },
       btn,
-      el('small', { class: 'mono', text: 'Zero live inference · exact recorded outputs' })
+      el('small', { class: 'mono', text: 'Recorded results · no API key' })
     ),
     resultsBox
   );
@@ -522,28 +473,29 @@ function initS6Proof() {
   const holds = b1All.filter(p => String(p.full_arm?.verdict || '').toUpperCase() === 'HOLD').length;
   const ships = b1All.filter(p => String(p.full_arm?.verdict || '').toUpperCase() === 'SHIP').length;
   const ov = b2.level3_overlap && b2.level3_overlap.totals ? b2.level3_overlap.totals : null;
+  const agreements = b1All.filter(p => p.full_arm?.verdict && p.full_arm.verdict === p.bm25_arm?.verdict).length;
   const warmCount = (Array.isArray(b2.calls) ? b2.calls : []).filter(c => Number(c.cached_tokens) >= 4000000).length;
 
   stripMount.replaceChildren(el('div', { class: 'cmp-strip' },
     el('div', { class: 'cmp-tile' },
-      el('small', { class: 'mono', text: 'SEAMS (DISJOINT)' }),
+      el('small', { class: 'mono', text: 'REPRODUCED FINDINGS' }),
       el('div', { class: 'cmp-val', text: fullConf + '/' + fullSeams.length + ' vs ' + bmConf + '/' + bmSeams.length }),
-      el('small', { text: 'Full 4.02M vs 256K BM25 · 0/7 overlap' })
+      el('small', { text: 'Full vs search · different file pairs' })
     ),
     el('div', { class: 'cmp-tile' },
       el('small', { class: 'mono', text: 'OPEN PR VERDICTS' }),
-      el('div', { class: 'cmp-val', text: b1All.length + '/' + b1All.length + ' agree' }),
+      el('div', { class: 'cmp-val', text: agreements + '/' + b1All.length + ' agree' }),
       el('small', { text: holds + ' HOLD · ' + ships + ' SHIP · different tests' })
     ),
     el('div', { class: 'cmp-tile' },
-      el('small', { class: 'mono', text: 'AST PATH OVERLAP' }),
-      el('div', { class: 'cmp-val', text: ov ? ov.full_only + ' vs ' + ov.retrieval_only : '—' }),
-      el('small', { text: ov ? ov.shared + ' shared · ' + ov.retrieval_fp + ' retrieval FP' : '' })
+      el('small', { class: 'mono', text: 'UNIQUE CORRECT MATCHES' }),
+      el('div', { class: 'cmp-val', text: ov ? ov.full_only + ' full · ' + ov.retrieval_only + ' search' : '—' }),
+      el('small', { text: ov ? ov.shared + ' shared · ' + ov.missed_by_both + ' missed by both' : '' })
     ),
     el('div', { class: 'cmp-tile' },
       el('small', { class: 'mono', text: 'WARM PREFIX CACHE' }),
       el('div', { class: 'cmp-val', text: '4,018,560 tok' }),
-      el('small', { text: 'Reused on all ' + warmCount + ' warm L3 calls' })
+      el('small', { text: 'Reused across ' + warmCount + ' file searches' })
     )
   ));
 }
@@ -565,7 +517,7 @@ function initB1() {
   const pickWord = maxPicks === 1 ? 'One check' : 'Two checks';
   $('hero-title').textContent = countWord + ' green handoff' + (slots.length === 1 ? '' : 's') + '. ' + pickWord + ' left.';
   const snapDate = b1.snapshot_utc ? ' · Snapshot ' + b1.snapshot_utc : '';
-  $('b1-sub').textContent = 'Pick two PRs to inspect, then reveal the recorded verdicts and probes' + snapDate + '. 5 cards were chosen from 10 after outcomes were known and ordered by sha256(head_sha) so slot letters carry no outcome signal.';
+  $('b1-sub').textContent = 'Pick two PRs to inspect, then reveal the recorded verdicts and probes' + snapDate + '. We chose five cards after seeing the results, then sorted them by a hash of each head commit ID.';
 
   if (b1.status === 'partial') {
     renderNotice('b1-notice', 'PARTIAL BATCH',
@@ -587,7 +539,7 @@ function initB1() {
     const hits = selected.filter(id => probeStatusOf(slotMap.get(id)) === 'CONFIRMED_PROBE').length;
     const title = revealedAll
       ? 'All five revealed (no picks scored)'
-      : 'Your picks covered ' + hits + ' / ' + totalConfirmed + ' reproduced full-arm probe behavior' + (totalConfirmed === 1 ? '' : 's') + ' (' + selected.join(' + ') + ').';
+      : 'You picked ' + hits + ' of the ' + totalConfirmed + ' changes with a reproduced full-record test result (' + selected.join(' + ') + ').';
     wrap.replaceChildren(el('div', { class: 'outcome-banner' },
       el('strong', { class: 'mono', style: { color: 'var(--gold)' }, text: title }),
       el('p', { style: { color: 'var(--paper)' }, text: 'Both reviews flagged the same three changes (3 HOLD, 7 SHIP across all 10 PRs). Their tests checked different things.' }),
@@ -688,7 +640,7 @@ function initB1() {
           fmtTok(bm.prompt_tokens),
         ].filter(Boolean).join(' · ');
         const bmBox = el('div', { class: 'arm-box' },
-          el('div', { class: 'row' }, el('small', { class: 'mono', text: '256K BM25 BASELINE' }), probeBadge(bm.probe_status)),
+          el('div', { class: 'row' }, el('small', { class: 'mono', text: 'SAVANT 1.4 · BM25 SEARCH' }), probeBadge(bm.probe_status)),
           el('div', { class: 'verdict-line' },
             el('span', { class: 'verdict-word ' + verdictClass(bm.verdict), text: bm.verdict || '—' }),
             bmMeta ? el('small', { text: bmMeta }) : null
@@ -748,7 +700,11 @@ function initB1() {
     watchBtn.hidden = locked;
     resetBtn.hidden = !locked && selected.length === 0;
     renderComparison();
+    const focused = document.activeElement;
+    const index = Array.from(document.querySelectorAll('.pick-btn')).indexOf(focused);
     renderCards();
+    if (index >= 0) document.querySelectorAll('.pick-btn')[index]?.focus({ preventScroll: true });
+    else if (focused?.hidden) (locked ? resetBtn : watchBtn).focus({ preventScroll: true });
   }
 
   $('btn-lock').addEventListener('click', () => {
@@ -756,7 +712,7 @@ function initB1() {
     locked = true;
     revealedAll = false;
     sync();
-    $('comp-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('comp-wrap').scrollIntoView({ block: 'nearest' });
   });
 
   $('btn-watch').addEventListener('click', () => {
@@ -764,7 +720,7 @@ function initB1() {
     locked = true;
     revealedAll = true;
     sync();
-    $('comp-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('comp-wrap').scrollIntoView({ block: 'nearest' });
   });
 
   $('btn-reset').addEventListener('click', () => {
@@ -880,7 +836,7 @@ function initB2() {
   const seamsMount = $('seams');
   seamsMount.replaceChildren(
     el('div', { class: 'subhead' },
-      el('h3', { text: 'Cross-repo seam findings' }),
+      el('h3', { text: 'Full request · proposed interactions' }),
       el('small', { text: seams.length + ' finding' + (seams.length === 1 ? '' : 's') })
     )
   );
@@ -891,10 +847,10 @@ function initB2() {
       const bmFound = s.found_by_bm25 === true;
       const box = el('article', { class: 'seam' + (confirmed ? ' is-confirmed' : '') },
         el('div', { class: 'row' },
-          el('span', { class: 'mono', style: { color: 'var(--paper)' }, text: repoList || 'Cross-repo seam' }),
+          el('span', { class: 'mono', style: { color: 'var(--paper)' }, text: s.id + ' · ' + repoList }),
           el('div', { class: 'row', style: { gap: '8px' } },
             probeBadge(s.probe_status),
-            el('span', { class: 'pill ' + (bmFound ? 'neutral' : 'gold'), text: bmFound ? 'Found by BM25' : 'Missed by BM25' })
+            el('span', { class: 'pill ' + (bmFound ? 'neutral' : 'gold'), text: bmFound ? 'Found by BM25' : 'Unreported by search' })
           )
         ),
         el('p', { style: { margin: '8px 0 4px', color: 'var(--paper)' }, text: s.summary || '' }),
@@ -919,8 +875,8 @@ function initB2() {
     ));
     seamsMount.append(
       el('div', { class: 'subhead' },
-        el('h3', { text: '256K BM25 disjoint seams' }),
-        el('small', { text: bm25Seams.length + '/' + bm25Seams.length + ' confirmed · 0/7 overlap with S1–S7' })
+        el('h3', { text: 'Savant with BM25 search' }),
+        el('small', { text: bm25Seams.filter(s => s.probe_status === 'CONFIRMED_PROBE').length + '/' + bm25Seams.length + ' reproduced · no matching file pairs across runs' })
       ),
       el('div', { class: 'table-wrap' },
         el('table', null,
@@ -940,17 +896,18 @@ function initB2() {
   const countMount = $('counting');
   const ov = b2.level3_overlap;
   const ovTot = ov && ov.totals ? ov.totals : null;
-  const l3Tp = counting.reduce((s, q) => s + (Number(q.savant_4m_count) || 0), 0);
+  const l3Tp = ovTot ? ovTot.shared + ovTot.full_only : 0;
   const l3Target = counting.reduce((s, q) => s + (Number(q.ast_oracle_count) || 0), 0);
   const l3RecallPct = l3Target ? (100 * l3Tp / l3Target).toFixed(1) : '—';
   countMount.replaceChildren(
     el('div', { class: 'subhead' },
-      el('h3', { text: 'Level-3 “Count the Hay”' }),
-      el('small', { text: 'Full 4.02M: ' + l3Tp + '/' + l3Tp + ' precision (0 FP) · ' + l3Tp + '/' + l3Target + ' micro recall (' + l3RecallPct + '%) · AST parser suffices for these narrow tasks' })
+      el('h3', { text: 'Which files did each approach find?' }),
+      el('small', { text: 'Full record · ' + l3Tp + '/' + l3Target + ' correct matches (' + l3RecallPct + '% recall)' })
     )
   );
   if (ov && ovTot && Array.isArray(ov.queries)) {
-    const tTotal = ov.target_total || 92;
+    const tTotal = ov.target_total;
+    countMount.append(el('p', { text: 'We asked Savant three separate questions about the same code, then checked each file against a Python parser. The full record found ' + l3Tp + ' correct matches with ' + ovTot.full_fp + ' false positives. BM25 search found ' + (ovTot.shared + ovTot.retrieval_only) + ' with ' + ovTot.retrieval_fp + ' false positives. Search did better on contextmanager. For these specific questions, the parser alone is enough.' }));
     const bar = el('div', { class: 'ov-bar', role: 'img', 'aria-label': 'File path overlap across 92 AST oracle targets' },
       el('div', { class: 'ov-seg', style: { width: (100 * ovTot.shared / tTotal) + '%', background: '#65c6ab' }, title: 'Both correct: ' + ovTot.shared }),
       el('div', { class: 'ov-seg', style: { width: (100 * ovTot.full_only / tTotal) + '%', background: '#92bafa' }, title: 'Full only: ' + ovTot.full_only }),
@@ -962,7 +919,7 @@ function initB2() {
       el('span', null, el('span', { class: 'ov-dot', style: { background: '#92bafa' } }), 'Full only: ' + ovTot.full_only),
       el('span', null, el('span', { class: 'ov-dot', style: { background: '#ffcf84' } }), 'Retrieval only: ' + ovTot.retrieval_only),
       el('span', null, el('span', { class: 'ov-dot', style: { background: '#ef9aa5' } }), 'Both missed: ' + ovTot.missed_by_both),
-      el('span', { style: { color: 'var(--dim)' } }, 'FP: full 0 · retrieval ' + ovTot.retrieval_fp)
+      el('span', { style: { color: 'var(--dim)' } }, 'False positives · full ' + ovTot.full_fp + ' · search ' + ovTot.retrieval_fp)
     );
     const ovRows = ov.queries.map(q => el('tr', null,
       el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: q.symbol }),
@@ -974,7 +931,7 @@ function initB2() {
       el('td', { class: 'num', text: fmtInt(q.bm25_256k_prompt_tokens) })
     ));
     ovRows.push(el('tr', null,
-      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: 'Total (92 targets)' }),
+      el('th', { scope: 'row', class: 'mono', style: { color: 'var(--paper)' }, text: 'Total (' + tTotal + ' targets)' }),
       el('td', { class: 'num', text: fmtInt(ovTot.shared) }),
       el('td', { class: 'num', text: fmtInt(ovTot.full_only) }),
       el('td', { class: 'num', text: fmtInt(ovTot.retrieval_only) }),
@@ -985,11 +942,17 @@ function initB2() {
     const pathsLink = safeGithubUrl(ov.paths_url);
     countMount.append(el('div', { class: 'stack-wrap', style: { marginTop: '0' } },
       el('div', { class: 'row' },
-        el('small', { class: 'mono', text: 'POST HOC PATH OVERLAP (3 WARM CALLS VS 256K BM25)' }),
+        el('small', { class: 'mono', text: 'Explore the paths · post hoc comparison' }),
         pathsLink ? el('a', { href: pathsLink, target: '_blank', rel: 'noopener noreferrer', style: { fontSize: '12.5px', fontFamily: 'var(--mono)' }, text: 'l3_path_overlap.json ↗' }) : null
       ),
       bar,
       legend,
+      ...ov.queries.map(q => el('details', { class: 'paths' },
+        el('summary', { text: q.symbol + ' · ' + q.full_only + ' full only, ' + q.retrieval_only + ' search only' }),
+        ...Object.entries(q.paths).filter(([, files]) => files.length).map(([group, files]) =>
+          el('div', null, el('small', { text: group + ' (' + files.length + ')' }),
+            el('ul', null, ...files.map(file => el('li', { text: file })))))
+      )),
       el('div', { class: 'table-wrap' },
         el('table', null,
           el('thead', null, el('tr', null,
@@ -1057,7 +1020,7 @@ function initB2() {
           el('th', { scope: 'col', class: 'num', text: 'AST oracle' }),
           el('th', { scope: 'col', class: 'num', text: 'Literal grep' }),
           el('th', { scope: 'col', class: 'num', text: 'Savant 4M warm' }),
-          el('th', { scope: 'col', class: 'num', text: '256K BM25' })
+          el('th', { scope: 'col', class: 'num', text: 'BM25 search' })
         )),
         tbody
       )
@@ -1075,13 +1038,13 @@ function initB3() {
 
   if (empty) {
     renderNotice('b3-notice', 'NO BLIND VERIFICATION CASES RECORDED',
-      (b3 && b3.status_note) || 'No Snap 1.3 blind verification rows are present in this dataset yet.');
+      (b3 && b3.status_note) || 'No Snap 1.3 shuffled relevance rows are present in this dataset yet.');
     return;
   }
 
   if (b3.status === 'partial') {
     renderNotice('b3-notice', 'PARTIAL VERIFICATION RECORD',
-      b3.status_note || 'Additional blind verification cases are still pending.');
+      b3.status_note || 'Additional shuffled relevance cases are still pending.');
   }
 
   const tbody = el('tbody', null, ...cases.map(c => {
@@ -1159,7 +1122,7 @@ function initWatchlist() {
           el('th', { scope: 'col', text: 'Slot' }),
           el('th', { scope: 'col', text: 'Agent' }),
           el('th', { scope: 'col', text: 'Savant full' }),
-          el('th', { scope: 'col', text: '256K BM25' }),
+          el('th', { scope: 'col', text: 'BM25 search' }),
           el('th', { scope: 'col', text: 'Probe' }),
           el('th', { scope: 'col', class: 'num', text: 'Prompt tokens' }),
           el('th', { scope: 'col', text: 'Headline' })

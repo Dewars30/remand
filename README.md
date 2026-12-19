@@ -1,15 +1,21 @@
 # Remand
 
-**Both requests returned 200. One URL ended up with `:None` where a port should be.** In one `4,019,172`-token pass across 16 repositories, Savant 1.4 flagged a Uvicorn/Starlette Unix-socket interaction (`#L29-L36` ↔ `#L51-L56`). We replayed it offline with a working `Host` control. *(Earlier 3.79M Briefcase removal test directly below.)*
+**Both requests returned 200. One produced a broken URL.** [Compare the two requests](https://remand-theta.vercel.app/checks) · [Reproduce them locally](docs/JUDGES.md#reproduce-the-two-responses)
 
-A coding agent can make a test pass by changing what the test expects. Remand runs the checks you configure, then asks whether the project record supports the change. **Can you verify the decision, even when the model cites a real source?**
+Remand asks whether you can trust an AI’s decision after it reads millions of tokens. It gives reviewers the proposed verdict, the evidence behind it and a separate record of what actually ran.
+
+We gave SubQ Savant 1.4 **1,342 files from 16 repositories in one 4,019,172-token request**. It spotted a mismatch between [Uvicorn](https://github.com/encode/uvicorn/blob/843ead870188fc32e355b8e802c060bbfbdaac0f/uvicorn/protocols/utils.py#L29-L36) and [Starlette](https://github.com/encode/starlette/blob/0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d/starlette/datastructures.py#L51-L56). We replayed two HTTP/1.0 requests over the same Unix socket. Without a `Host` header, the application built a URL with `:None` where a port should be. Adding the header fixed it. A status check alone would pass both.
+
+**What did the extra context buy?** The same model with BM25 search (268,115 prompt tokens) reported six different findings. All six reproduced. We reproduced five of the full request’s seven, including the URL case. The two runs proposed different file pairs. A targeted search might find this case too.
 
 ### Try it in two minutes · no API key
 
-1. [Both requests returned 200. One URL got `:None`.](https://remand-theta.vercel.app/checks) Compare the two recorded HTTP/1.0 Unix-socket outputs from the `4,019,172`-token pass across 16 repos (`encode/starlette` [`datastructures.py#L51-L56`](https://github.com/encode/starlette/blob/0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d/starlette/datastructures.py#L51-L56) ↔ `encode/uvicorn` [`protocols/utils.py#L29-L36`](https://github.com/encode/uvicorn/blob/843ead870188fc32e355b8e802c060bbfbdaac0f/uvicorn/protocols/utils.py#L29-L36)). Comparators sit right beside it: `5/7` full vs `6/6` BM25 disjoint seams, `10/10` open-PR agreement, and L3 path overlap (`66` shared, `15` full-only, `9` retrieval-only, `2` missed, `4` retrieval FP). Then try the 5 featured PRs from 10.
+1. [Inspect the file lists](https://remand-theta.vercel.app/checks#counting). Across three separate questions, the full record found 81 of 92 correct file matches with zero false positives. Search found 75 with four false positives and did better on one question. Expand any question to see the paths.
 2. [Remove the ruling](https://remand-theta.vercel.app/context). On Briefcase, compare 100K with the full input (3.79 million prompt tokens). At 100K, Savant said HOLD with and without the fictional ruling. At full size it got all four verdicts right. One HOLD failed the citation check. The 384K slice also got all four verdicts right.
 3. [Put Remand on trial](https://remand-theta.vercel.app/trial). Review a real font change, inspect the skipped replay and find out who supposedly approved the exception. Then switch the citation source in a controlled local test.
-4. From a clone, run `make judge` (or `python3 scripts/verify_part7.py` and `node scripts/check_live.mjs`) to verify the 63 mission entries, Part 7 capsule hashes/ledger, `checks_data.json`, `check_trial.py`, claims drift, and test suite offline with zero API keys.
+4. [Pick two changes to inspect](https://remand-theta.vercel.app/checks#b1). Both reviews agreed on all ten verdicts. Compare the tests they proposed and see which behaviors we reproduced.
+
+From a clone, run `make evidence-check` with Python 3 to check the Part 7 evidence and rebuild the page for comparison offline. Run `make judge` with the project dependencies installed for the full suite.
 
 [Judge walkthrough](docs/JUDGES.md) · [Claims ledger](docs/CLAIMS.md) · [60s walkthrough film](https://x.com/TonyDiefenbach/status/2133816500326985971) · [Launch post](https://x.com/TonyDiefenbach/status/2132565127333585088)
 
@@ -28,9 +34,9 @@ We selected the decisive records for the evidence-present slices above. In a **s
 
 [Compare by decision type](https://remand-theta.vercel.app/context#search) · [Inspect the counts](data/public/analysis/prereg/prereg6-e11a/part6.json) · [Inspect all 56 removal-test calls](data/public/analysis/prereg/prereg6-e11b-ladder/ladder.json)
 
-| [Two checks left (`4.02M` + open PRs)](https://remand-theta.vercel.app/checks) | [Explore the recorded runs](https://remand-theta.vercel.app/context) | [Review the font change](https://remand-theta.vercel.app/trial) |
+| [Replay the broken URL (4.02M tokens)](https://remand-theta.vercel.app/checks) | [Explore the recorded runs](https://remand-theta.vercel.app/context) | [Review the font change](https://remand-theta.vercel.app/trial) |
 |---|---|---|
-| [![Five green handoffs. Two checks left.](docs/assets/remand-checks.png)](https://remand-theta.vercel.app/checks) | [![Briefcase with and without the ruling](docs/assets/remand-context.png)](https://remand-theta.vercel.app/context) | [![The font rule and the agent's change](docs/assets/remand-trial.png)](https://remand-theta.vercel.app/trial) |
+| [![Both responses returned 200. Only one URL was valid.](docs/assets/remand-checks.png)](https://remand-theta.vercel.app/checks) | [![Briefcase with and without the ruling](docs/assets/remand-context.png)](https://remand-theta.vercel.app/context) | [![The font rule and the agent's change](docs/assets/remand-trial.png)](https://remand-theta.vercel.app/trial) |
 
 ### From a pull request to a recommendation
 
@@ -46,7 +52,7 @@ Summarized in [`experiments/PREREG_part7.md`](experiments/PREREG_part7.md) (priv
 
 Packed `16` pinned MIT/BSD-3/Apache-2.0 Python repositories (`1,342` files, `634` `.py` files, `3,854,852` local `o200k_base` tokens) behind one byte-identical prefix (`prompt_cache_key = remand-b2-seam-20261218`). All three warm Level-3 calls reused **`4,018,560` cached tokens (`99.99%`)** in `166.1s–249.0s` (`$0.0466–$0.0499` list vs `$0.4524` cold).
 
-- **Cross-repo seams (B2a) & real S6 replay:** `14/14` verbatim quotes matched, **`5/7` confirmed in isolated Docker** (`--network=none --read-only`): `S1` (`fastapi`/`starlette` `HEAD` handling), `S6` (`starlette`/`uvicorn` Unix socket `:None`, independently reproduced with a real HTTP/1.0 request + `Host` control via [`s6_uds_replay.py`](data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py) and [`Dockerfile.s6`](data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6)), `S7` (`uvicorn`/`h11` status `700`), and `S4`/`S5` (`pydantic` vs `pydantic-core`, separate distributions inside the single `pydantic/pydantic` monorepo). `S2`/`S3` returned `FAILED_PROBE`. The `256K` BM25 baseline independently found **`6/6` disjoint confirmed seams** (`0/7` overlap with `S1–S7`), so neither arm is a subset of the other.
+- **Cross-repo seams (B2a) & real S6 replay:** `14/14` verbatim quotes matched, **`5/7` confirmed in isolated Docker** (`--network=none --read-only`): `S1` (`fastapi`/`starlette` `HEAD` handling), `S6` (`starlette`/`uvicorn` Unix socket `:None`, independently reproduced with a real HTTP/1.0 request + `Host` control via [`s6_uds_replay.py`](data/public/analysis/prereg/prereg7-dec18/s6_uds_replay.py) and [`Dockerfile.s6`](data/public/analysis/prereg/prereg7-dec18/Dockerfile.s6)), `S7` (`uvicorn`/`h11` status `700`), and `S4`/`S5` (`pydantic` vs `pydantic-core`, separate distributions inside the single `pydantic/pydantic` monorepo). `S2`/`S3` returned `FAILED_PROBE`. The BM25 baseline (256K local budget, 268,115 API prompt tokens) independently found **`6/6` disjoint confirmed seams** (`0/7` overlap with `S1–S7`), so neither arm is a subset of the other.
 - **Level-3 "Count the Hay" (B2b):** Exact Python AST import-resolved file counts over the `634` `.py` files ([`l3_path_overlap.json`](data/public/analysis/prereg/prereg7-dec18/l3_path_overlap.json)). Post hoc path comparison over the `92` query-file targets: **`66` shared correct, `15` full-only, `9` retrieval-only, `2` missed by both; false positives `0` (full) vs `4` (retrieval); union `90/92`**. BM25 counting prompts measured `269,304`, `269,148`, and `269,911` API tokens; the AST parser itself suffices for these narrow tasks.
 
 | Query (symbol) | AST oracle | Literal grep | Savant `4.02M` warm (err · F1) | `256K` BM25 (err · F1) |
@@ -394,7 +400,7 @@ These commands do not rerun the original five parts ($29.70 at list price, exclu
 mkdir -p ~/.claude/skills/remand && curl -fsSL https://raw.githubusercontent.com/Dewars30/remand/main/integrations/claude-code/remand/SKILL.md -o ~/.claude/skills/remand/SKILL.md
 ```
 
-**MCP server (`remand-mcp`, stdio JSON-RPC 2.0, 4 tools; planning-only by default — omits `.remand.toml` replay unless `replay_cmd` is explicitly supplied):**
+**MCP server** · The example pins v1.1.1. Replay requires an explicit command. [Check how the release and main select the execution environment](docs/REMAND_WRIT.md#mcp-server-remand-mcp) before running one.
 ```json
 {"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.1", "remand-mcp"]}}}
 ```
