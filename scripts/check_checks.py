@@ -264,7 +264,7 @@ def verify(input_path: Path, html_path: Path | None) -> tuple[list[tuple[str, bo
                         f"mismatch: {html_path} is {len(got)} bytes vs rebuilt {len(want)} bytes",
                     )
     else:
-        record("html_match", True, f"{html_path} absent (skipped)")
+        record("html_match", html_path is None, f"{html_path} absent")
 
     all_ok = all(ok for _, ok, _ in checks)
     return checks, all_ok

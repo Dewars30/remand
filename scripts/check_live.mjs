@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,10 +17,11 @@ const ROUTES = [
   '/og/checks.png',
   '/assets/remand-e11-ladder.svg',
 ];
-const HTML_COMPARE = new Map([
+const PARITY_FILES = new Map([
   ['/context', resolve(ROOT, 'data/public/context.html')],
   ['/trial', resolve(ROOT, 'data/public/trial.html')],
   ['/checks', resolve(ROOT, 'data/public/checks.html')],
+  ['/og/checks.png', resolve(ROOT, 'data/public/og/checks.png')],
 ]);
 const EXPECTED_MISSIONS = 63;
 
@@ -106,9 +107,11 @@ async function main() {
   const results = [];
 
   if (offline) {
-    for (const [route, localPath] of HTML_COMPARE.entries()) {
-      const rel = `data/public/${route.slice(1)}.html`;
-      if (existsSync(localPath)) {
+    for (const localPath of PARITY_FILES.values()) {
+      const rel = relative(ROOT, localPath);
+      if (!existsSync(localPath)) {
+        results.push({ name: `local ${rel}`, ok: false, detail: 'missing file' });
+      } else {
         const buf = readFileSync(localPath);
         results.push({
           name: `local ${rel}`,
@@ -123,10 +126,12 @@ async function main() {
       const route = ROUTES[i];
       const { row, body } = fetched[i];
       results.push(row);
-      const localPath = HTML_COMPARE.get(route);
-      if (localPath && existsSync(localPath)) {
-        const rel = `data/public/${route.slice(1)}.html`;
-        if (!body) {
+      const localPath = PARITY_FILES.get(route);
+      if (localPath) {
+        const rel = relative(ROOT, localPath);
+        if (!existsSync(localPath)) {
+          results.push({ name: `local ${rel}`, ok: false, detail: 'missing file' });
+        } else if (!body) {
           results.push({
             name: `sha256 ${route}`,
             ok: false,

@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +75,20 @@ def main() -> int:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     files = manifest.get("files", {})
     expected = manifest.get("expected_totals", {})
+    required_files = {
+        str((CAPSULE_DIR / name).relative_to(ROOT))
+        for name in (
+            "checks_data.json",
+            "ledger_public.jsonl",
+            "l3_path_overlap.json",
+            "s6_uds_replay.py",
+            "s6_uds_replay.jsonl",
+            "Dockerfile.s6",
+        )
+    } | {"experiments/PREREG_part7.md"}
+    if set(files) != required_files:
+        print("[FAIL] capsule_hashes: manifest does not enumerate the exact required files")
+        return 1
 
     # 1. File SHA-256 verification
     hash_errors: list[str] = []
@@ -90,6 +105,10 @@ def main() -> int:
         not hash_errors,
         "; ".join(hash_errors) if hash_errors else f"{len(files)}/{len(files)} SHA-256 exact match",
     )
+
+    if hash_errors:
+        print(f"[FAIL] capsule_hashes: {'; '.join(hash_errors)}")
+        return 1
 
     # 2. Public ledger arithmetic
     ledger_path = CAPSULE_DIR / "ledger_public.jsonl"
@@ -132,12 +151,31 @@ def main() -> int:
     b2 = data["b2"]
     b3 = data["b3"]
 
+    ledger_by_id = {r["cell_id"]: r for r in rows}
+    calls = {c["label"]: c for c in b2["calls"]}
+    if (
+        len(ledger_by_id) != len(rows)
+        or len(calls) != len(b2["calls"])
+        or set(calls) != {key for key in ledger_by_id if key.startswith("b2_")}
+        or any(
+            call[field] != ledger_by_id[key][field]
+            for key, call in calls.items()
+            for field in ("prompt_tokens", "cached_tokens", "completion_tokens", "reasoning_tokens")
+        )
+    ):
+        print("[FAIL] ledger_public: displayed B2 calls differ from ledger")
+        return 1
+
     full_seams = b2.get("seam_findings", [])
     bm25_seams = b2.get("bm25_seam_findings", [])
     full_conf = sum(1 for s in full_seams if s.get("probe_status") == "CONFIRMED_PROBE")
     bm25_conf = sum(1 for s in bm25_seams if s.get("probe_status") == "CONFIRMED_PROBE")
+    full_pairs = {tuple(sorted((s["file_a"], s["file_b"]))) for s in full_seams}
+    bm25_pairs = {tuple(sorted((s["file_a"], s["file_b"]))) for s in bm25_seams}
+    pair_overlap = full_pairs & bm25_pairs
     seams_ok = (
-        len(full_seams) == expected["b2_full_seams_total"]
+        not pair_overlap
+        and len(full_seams) == expected["b2_full_seams_total"]
         and full_conf == expected["b2_full_seams_confirmed"]
         and len(bm25_seams) == expected["b2_bm25_seams_total"]
         and bm25_conf == expected["b2_bm25_seams_confirmed"]
@@ -145,7 +183,9 @@ def main() -> int:
     record(
         "b2_seams",
         seams_ok,
-        f"full={full_conf}/{len(full_seams)} confirmed, bm25={bm25_conf}/{len(bm25_seams)} confirmed",
+        f"full={full_conf}/{len(full_seams)} confirmed, "
+        f"bm25={bm25_conf}/{len(bm25_seams)} confirmed, "
+        f"shared file pairs={len(pair_overlap)}",
     )
 
     # Compute exact L3 overlap, precision, recall, and F1 from l3_path_overlap.json
@@ -153,15 +193,14 @@ def main() -> int:
     ov_doc = json.loads(ov_path.read_text(encoding="utf-8"))
     ov_queries = {q["id"]: q for q in ov_doc["queries"]}
     l3 = b2.get("level3_counts", [])
-    totals_calc = {
-        "shared": 0,
-        "full_only": 0,
-        "retrieval_only": 0,
-        "missed_by_both": 0,
-        "full_fp": 0,
-        "retrieval_fp": 0,
-    }
-    l3_f1_ok = True
+    totals_calc: Counter[str] = Counter()
+    ui_overlap = b2["level3_overlap"]
+    ui_queries = {q["id"]: q for q in ui_overlap["queries"]}
+    l3_ids = {q["id"] for q in l3}
+    l3_f1_ok = len(l3) == len(l3_ids) == len(ov_doc["queries"]) == len(
+        ui_overlap["queries"]
+    ) == 3 and l3_ids == set(ov_queries) == set(ui_queries)
+    bm25_prompts = []
     l3_full_tp = 0
     l3_full_ret = 0
     l3_bm_tp = 0
@@ -175,18 +214,36 @@ def main() -> int:
         t_set = set(oq["ast_oracle_files"])
         f_set = set(oq["savant_4m_files"])
         b_set = set(oq["bm25_256k_files"])
-        sh = len(f_set & b_set & t_set)
-        fo = len((f_set - b_set) & t_set)
-        ro = len((b_set - f_set) & t_set)
-        mb = len(t_set - (f_set | b_set))
-        ffp = len(f_set - t_set)
-        bfp = len(b_set - t_set)
-        totals_calc["shared"] += sh
-        totals_calc["full_only"] += fo
-        totals_calc["retrieval_only"] += ro
-        totals_calc["missed_by_both"] += mb
-        totals_calc["full_fp"] += ffp
-        totals_calc["retrieval_fp"] += bfp
+        overlap = {
+            "shared": len(f_set & b_set & t_set),
+            "full_only": len((f_set - b_set) & t_set),
+            "retrieval_only": len((b_set - f_set) & t_set),
+            "missed_by_both": len(t_set - (f_set | b_set)),
+            "full_fp": len(f_set - t_set),
+            "retrieval_fp": len(b_set - t_set),
+        }
+        prompt = ledger_by_id[f"b2_bm25_l3_{q['id'].removeprefix('L3-')}"]["prompt_tokens"]
+        bm25_prompts.append(prompt)
+        if (
+            oq["overlap"] != overlap
+            or oq["symbol"] != q["symbol"]
+            or oq["bm25_256k_prompt_tokens"] != prompt
+            or ui_queries.get(q["id"])
+            != {
+                "id": q["id"],
+                "symbol": q["symbol"],
+                **overlap,
+                "bm25_256k_prompt_tokens": prompt,
+            }
+            or q["savant_4m_abs_err"] != abs(len(f_set) - len(t_set))
+            or q["bm25_256k_abs_err"] != abs(len(b_set) - len(t_set))
+            or any(
+                len(oq[key]) != len(set(oq[key]))
+                for key in ("ast_oracle_files", "savant_4m_files", "bm25_256k_files")
+            )
+        ):
+            l3_f1_ok = False
+        totals_calc.update(overlap)
 
         f_tp = len(f_set & t_set)
         b_tp = len(b_set & t_set)
@@ -213,6 +270,13 @@ def main() -> int:
         and totals_calc == ov_doc["totals"]
         and totals_calc["full_fp"] == 0
         and l3_f1_ok
+        and ui_overlap["totals"] == totals_calc
+        and ui_overlap["target_total"] == l3_oracle
+        and ui_overlap["full_returned"] == l3_full_ret
+        and ui_overlap["retrieval_returned"] == l3_bm_ret
+        and ui_overlap["union_correct"] == l3_oracle - totals_calc["missed_by_both"]
+        and ov_doc["bm25_256k_prompt_tokens"] == bm25_prompts
+        and ui_overlap["bm25_256k_prompt_tokens"] == bm25_prompts
     )
     record(
         "b2_level3",
@@ -231,8 +295,20 @@ def main() -> int:
     b1_conf = sum(
         1 for p in all_prs if p.get("full_arm", {}).get("probe_status") == "CONFIRMED_PROBE"
     )
+    featured = b1["featured_slots"]
+    by_head = {p["head_sha"]: p for p in all_prs}
+    featured_heads = [p["head_sha"] for p in featured]
+    verdict_agreement = sum(p["full_arm"]["verdict"] == p["bm25_arm"]["verdict"] for p in all_prs)
     b1_ok = (
-        len(all_prs) == expected["b1_pr_count"]
+        len(by_head) == len(all_prs)
+        and len(set(featured_heads)) == len(featured_heads)
+        and featured_heads
+        == sorted(featured_heads, key=lambda head: hashlib.sha256(head.encode()).hexdigest())
+        and [p["slot"] for p in featured] == ["PR-A", "PR-B", "PR-C", "PR-D", "PR-E"]
+        and all(by_head.get(p["head_sha"]) == p for p in featured)
+        and all(p.get("slot") is None for p in all_prs if p["head_sha"] not in featured_heads)
+        and verdict_agreement == len(all_prs)
+        and len(all_prs) == expected["b1_pr_count"]
         and holds == expected["b1_holds"]
         and ships == expected["b1_ships"]
         and b1_conf == expected["b1_confirmed_probes"]
@@ -241,7 +317,7 @@ def main() -> int:
     record(
         "b1_watchlist",
         b1_ok,
-        f"prs={len(all_prs)} (featured=5), holds={holds}, ships={ships}, confirmed={b1_conf}",
+        f"prs={len(all_prs)} (featured=5), holds={holds}, ships={ships}, confirmed={b1_conf}, agreement={verdict_agreement}/{len(all_prs)}",
     )
 
     b3_rows = b3.get("rows", [])
@@ -250,8 +326,22 @@ def main() -> int:
     fp = sum(int(r["control_fp"]) for r in b3_rows)
     tc = sum(int(r["control_count"]) for r in b3_rows)
     nl = (cs / cc) - (fp / tc) if (cc and tc) else 0.0
+    row_scores_ok = all(
+        r["cited_count"] > 0
+        and r["control_count"] > 0
+        and 0 <= r["cited_supported"] <= r["cited_count"]
+        and 0 <= r["control_fp"] <= r["control_count"]
+        and abs(
+            r["net_lift"]
+            - (r["cited_supported"] / r["cited_count"] - r["control_fp"] / r["control_count"])
+        )
+        <= 0.0002
+        for r in b3_rows
+    )
     b3_ok = (
-        cs == expected["b3_cited_supported"]
+        row_scores_ok
+        and b3["total_gates"] == cc + tc
+        and cs == expected["b3_cited_supported"]
         and cc == expected["b3_cited_count"]
         and fp == expected["b3_control_fp"]
         and tc == expected["b3_control_count"]
@@ -270,10 +360,26 @@ def main() -> int:
         if line.strip()
     ]
     urls = [row.get("url") for row in s6_lines]
-    s6_ok = urls == [
-        "http:///tmp/remand-uds.sock:None/inspect",
-        "http://example.test/inspect",
-    ] and all(row.get("scope_server") == ["/tmp/remand-uds.sock", None] for row in s6_lines)
+    expected_replay = [
+        {
+            "case": case,
+            "status": "HTTP/1.1 200 OK",
+            "url": url,
+            "scope_server": ["/tmp/remand-uds.sock", None],
+        }
+        for case, url in (
+            ("HTTP/1.0 no Host", "http:///tmp/remand-uds.sock:None/inspect"),
+            ("HTTP/1.0 with Host", "http://example.test/inspect"),
+        )
+    ]
+    s6 = b2["s6_end_to_end"]
+    s6_ok = (
+        s6_lines == expected_replay
+        and s6["cases"] == s6_lines
+        and s6["script_source"] == (CAPSULE_DIR / "s6_uds_replay.py").read_text(encoding="utf-8")
+        and s6["script_path"] == str((CAPSULE_DIR / "s6_uds_replay.py").relative_to(ROOT))
+        and s6["dockerfile_path"] == str((CAPSULE_DIR / "Dockerfile.s6").relative_to(ROOT))
+    )
     record("s6_uds_replay", s6_ok, f"cases={len(s6_lines)}, urls={urls}")
 
     # 5. Secret and local-path scan across capsule files + manifest

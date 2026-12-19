@@ -46,6 +46,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
+      - name: Check Part 7 evidence and reproduce the standalone page
+        run: make evidence-check
       - name: Re-render claims from data/public and fail on any drift
         run: |
           make claims
