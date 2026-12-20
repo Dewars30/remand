@@ -4,7 +4,7 @@
 
 [Judge a recorded review](https://remand-theta.vercel.app/trial) · [Compare what search could see](https://remand-theta.vercel.app/checks#retrieval) · [Install CLI, Action or MCP](docs/REMAND_WRIT.md) · [Judge walkthrough](docs/JUDGES.md)
 
-**The 4.02M-token experiment. Both requests returned 200. One produced a broken URL.** [Compare the two requests](https://remand-theta.vercel.app/checks) · [Reproduce them locally](docs/JUDGES.md#reproduce-the-two-responses)
+**The 4.02M-token experiment. Both requests returned 200. One produced a broken URL.** [36s URL replay](https://x.com/TonyDiefenbach/status/2134171129036390650) · [Compare the two requests](https://remand-theta.vercel.app/checks) · [Reproduce them locally](docs/JUDGES.md#reproduce-the-two-responses)
 
 We gave SubQ Savant 1.4 **1,342 files from 16 repositories in one 4,019,172-token request**. It spotted a mismatch between [Uvicorn](https://github.com/encode/uvicorn/blob/843ead870188fc32e355b8e802c060bbfbdaac0f/uvicorn/protocols/utils.py#L29-L36) and [Starlette](https://github.com/encode/starlette/blob/0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d/starlette/datastructures.py#L51-L56). We replayed two HTTP/1.0 requests over the same Unix socket. Without a `Host` header, the application built a URL with `:None` where a port should be. Adding the header fixed it. A status check alone would pass both.
 
@@ -361,7 +361,7 @@ See the full product handbook at [`docs/REMAND_WRIT.md`](docs/REMAND_WRIT.md).
 
 ```bash
 # Zero-clone CLI via uvx (add --dry-run to run without SUBQ_API_KEY)
-uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.1.2 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
@@ -392,7 +392,7 @@ These commands do not rerun the original five parts ($29.70 at list price, exclu
 
 **Drop-in GitHub Action ([`action.yml`](action.yml)):**
 ```yaml
-- uses: Dewars30/remand@v1.1.1
+- uses: Dewars30/remand@v1.1.2
   with:
     replay-cmd: uv run pytest -q
     subq-api-key: ${{ secrets.SUBQ_API_KEY }}
@@ -403,9 +403,9 @@ These commands do not rerun the original five parts ($29.70 at list price, exclu
 mkdir -p ~/.claude/skills/remand && curl -fsSL https://raw.githubusercontent.com/Dewars30/remand/main/integrations/claude-code/remand/SKILL.md -o ~/.claude/skills/remand/SKILL.md
 ```
 
-**MCP server** · The example pins v1.1.1. Replay requires an explicit command. [Check how the release and main select the execution environment](docs/REMAND_WRIT.md#mcp-server-remand-mcp) before running one.
+**MCP server** · In v1.1.2, an explicit `replay_cmd` runs on the host unless you also supply `replay_docker_image`. [Review the MCP upgrade guidance](docs/REMAND_WRIT.md#mcp-server-remand-mcp) before running a command.
 ```json
-{"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.1", "remand-mcp"]}}}
+{"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.2", "remand-mcp"]}}}
 ```
 
 Configured via [`.remand.toml`](.remand.toml), issuing a hash-bound `decision_ledger.json` (signable with Sigstore via `actions/attest`, opt-in `attest: true`) + sticky PR comments (`<!-- remand-writ:sticky-comment -->`) + an `in-toto` v1 Statement + SARIF 2.1.0 (`remand_writ.sarif`). See [`.github/workflows/remand-writ.yml`](.github/workflows/remand-writ.yml).

@@ -4,7 +4,7 @@
 
 Start with the execution receipt. A failing check forces `HOLD`. A skipped check leaves the behavior untested by Remand. Then read the cited evidence. If the agent says a requirement changed, look for the decision that authorized that change. [See a real example](DOCKET.md#who-approved-the-exception).
 
-Run `remand-writ` locally with `uvx` or in GitHub Actions with `Dewars30/remand@v1.1.1`. Checks run locally by default. Set `--replay-docker-image` for Docker with networking disabled. A live audit sends the handoff and available trace evidence to Snap 1.3, then the assembled record to Savant 1.4. A session trace requires `--trace`. The `--pr` option adds the PR discussion and directly referenced issues, subject to collection limits.
+Run `remand-writ` locally with `uvx` or in GitHub Actions with `Dewars30/remand@v1.1.2`. Checks run locally by default. Set `--replay-docker-image` for Docker with networking disabled. A live audit sends the handoff and available trace evidence to Snap 1.3, then the assembled record to Savant 1.4. A session trace requires `--trace`. The `--pr` option adds the PR discussion and directly referenced issues, subject to collection limits.
 
 ### What you get
 
@@ -22,7 +22,7 @@ Run `remand-writ` locally with `uvx` or in GitHub Actions with `Dewars30/remand@
 Use [uv](https://docs.astral.sh/uv/) with Python 3.13 in a trusted checkout. Check `.remand.toml` first. Even with `--dry-run`, Remand executes a test command configured there or supplied with `--replay-cmd`. Replace `origin/main` if your PR targets another branch.
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.1.2 remand-writ \
   --repo . --base origin/main --head HEAD \
   --markdown .remand-writ/decision_ledger.md \
   --dry-run
@@ -35,7 +35,7 @@ Open `.remand-writ/decision_ledger.md` to inspect the diff checks and execution 
 For a trusted Python checkout with `SUBQ_API_KEY` configured, use the command below. Replace the test command with the check that covers the behavior under review. Use an isolated environment for untrusted revisions.
 
 ```bash
-uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ \
+uvx --from git+https://github.com/Dewars30/remand@v1.1.2 remand-writ \
   --repo . --base origin/main --head HEAD \
   --replay-cmd "uv run pytest -q" \
   --markdown .remand-writ/decision_ledger.md \
@@ -45,7 +45,7 @@ uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ \
 
 Add `--pr owner/repo#123` to include the PR discussion, review comments and directly referenced issues.
 
-### Drop-In GitHub Action (`uses: Dewars30/remand@v1.1.1`)
+### Drop-In GitHub Action (`uses: Dewars30/remand@v1.1.2`)
 
 ```yaml
 name: Remand Writ PR Audit
@@ -64,7 +64,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: Dewars30/remand@v1.1.1
+      - uses: Dewars30/remand@v1.1.2
         with:
           replay-cmd: uv run pytest -q
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
@@ -156,12 +156,11 @@ When `require_citation_proof = true` and replay is `SKIPPED` on a `SHIP`, `verdi
 
 The stdio server exposes `remand_size`, `remand_audit`, `remand_verify_ledger` and `remand_check_citation`. By default `remand_audit` plans the audit without calling the model or running the repository’s replay command. Explicit commands can execute even in dry-run mode. Use a trusted checkout and review the command first.
 
-- **v1.1.1**, pinned below, can inherit the repository’s Docker image for an explicit `replay_cmd`.
-- **Source on main since PR #15** ignores both repository replay settings for MCP. Supply `replay_docker_image` alongside `replay_cmd` to choose Docker. Supplying only the command runs it on the host. This source also distinguishes missing or null non-streaming usage from a reported zero.
+- **Upgrading from v1.1.1?** Check any client that sends `replay_cmd`. Previously, the repository could select a Docker image. In v1.1.2, MCP ignores both replay settings in `.remand.toml`. A command alone runs on the host, even during a dry run. To keep running in Docker, send a trusted `replay_docker_image` together with `replay_cmd`.
 - **Direct CLI** `remand-writ --dry-run` still honors the configured replay command and image.
 
 ```json
-{"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.1", "remand-mcp"]}}}
+{"mcpServers": {"remand": {"command": "uvx", "args": ["--from", "git+https://github.com/Dewars30/remand@v1.1.2", "remand-mcp"]}}}
 ```
 
 Agent skills are shipped for [Claude Code](../integrations/claude-code/remand/SKILL.md), [OpenCode](../integrations/opencode/SKILL.md), and [Codex](../integrations/codex/SKILL.md).
@@ -223,7 +222,7 @@ Attestation is off by default. Turn it on with `attest: true`; the action then p
     steps:
       - name: Run Remand Writ
         id: writ
-        uses: Dewars30/remand@v1.1.1
+        uses: Dewars30/remand@v1.1.2
         with:
           replay-cmd: uv run pytest -q
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}

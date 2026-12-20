@@ -11,12 +11,12 @@ interface EvalStageProps {
   missionIds: MissionId[];
 }
 
-const CLI_SNIPPET = `uvx --from git+https://github.com/Dewars30/remand@v1.1.1 remand-writ \\
+const CLI_SNIPPET = `uvx --from git+https://github.com/Dewars30/remand@v1.1.2 remand-writ \\
   --repo . --base origin/main --head HEAD \\
   --replay-cmd "uv run pytest -q" \\
   --intoto decision_ledger.intoto.json --sarif remand_writ.sarif`;
 
-const ACTION_SNIPPET = `- uses: Dewars30/remand@v1.1.1
+const ACTION_SNIPPET = `- uses: Dewars30/remand@v1.1.2
   with:
     replay-cmd: uv run pytest -q
     subq-api-key: \${{ secrets.SUBQ_API_KEY }}`;
